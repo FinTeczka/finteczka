@@ -1,5 +1,11 @@
 # FinTeczka
 
+[![Ostatnia wersja](https://img.shields.io/github/v/release/finteczka/finteczka?style=flat-square&label=Wersja&color=1D3B6E&labelColor=141B26)](https://github.com/finteczka/finteczka/releases/latest)
+[![Pobrania](https://img.shields.io/github/downloads/finteczka/finteczka/total?style=flat-square&label=Downloads&color=165B3F&labelColor=141B26)](https://github.com/finteczka/finteczka/releases)
+[![Linux x64 / ARM64](https://img.shields.io/badge/Linux-x64%20%7C%20ARM64-164B70?style=flat-square&logo=linux&logoColor=white&labelColor=141B26)](#2-debian--ubuntu--istniejący-kontener-lxc--mały-vps-x64-oraz-arm64)
+[![Proxmox VE LXC](https://img.shields.io/badge/Proxmox%20VE-LXC-2B549A?style=flat-square&logo=proxmox&logoColor=white&labelColor=141B26)](#1-proxmox-ve---kontener-lxc-zalecane-jedno-polecenie-na-hoście)
+[![Docker / Podman](https://img.shields.io/badge/Docker%20%2F%20Podman-amd64%20%7C%20arm64-164B70?style=flat-square&logo=docker&logoColor=white&labelColor=141B26)](#3-docker--podman-multi-arch-linuxamd64-linuxarm64)
+
 **Twoje finanse. Wreszcie czytelnie. Zaszyfrowane dla innych.**
 
 Osobisty monitor finansów na Twoim serwerze: portfel inwestycyjny (akcje, ETF-y, obligacje skarbowe, kryptowaluty), pomocnicze zestawienia do PIT-38 i symulator podatkowy, wydatki z wyciągów bankowych, nieruchomości i media, majątek netto oraz czerwona teczka dla bliskich.
