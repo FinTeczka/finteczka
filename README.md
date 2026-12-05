@@ -80,7 +80,7 @@ Za serwerem pośredniczącym (Caddy, nginx, Traefik) wymagana jest obsługa WebS
 
 ## Zgłaszanie błędów i brakujących formatów importu
 
-Znalazłeś błąd albo masz plik z banku/biura maklerskiego, którego FinTeczka jeszcze nie rozpoznaje? Napisz na **kontakt@finteczka.pl** (pamiętaj o usunięciu prawdziwych kwot i danych osobowych z przykładowych plików).
+Znalazłeś błąd albo masz plik z banku/biura maklerskiego, którego FinTeczka jeszcze nie rozpoznaje? Dodaj zgłoszenie w [GitHub Issues](https://github.com/FinTeczka/finteczka/issues) (zgłoszenia są publiczne - pamiętaj o usunięciu danych osobowych i zastąpieniu prawdziwych kwot zmyślonymi w przykładowych plikach).
 
 ## Licencja i zastrzeżenia
 
