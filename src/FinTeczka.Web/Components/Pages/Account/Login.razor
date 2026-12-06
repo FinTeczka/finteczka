@@ -1,0 +1,143 @@
+@page "/login"
+@attribute [AllowAnonymous]
+@attribute [ExcludeFromInteractiveRouting]
+@layout AuthLayout
+@using System.ComponentModel.DataAnnotations
+@inject UserService Users
+@inject FinTeczka.Application.Security.UserKeyService Keys
+@inject FinTeczka.Application.Security.TwoFactorService TwoFactor
+@inject PendingSignIns Pending
+@inject DemoAccountService Demo
+@inject NavigationManager Nav
+
+<PageTitle>Logowanie · FinTeczka</PageTitle>
+
+<div class="auth-card">
+    <h1>Zaloguj się</h1>
+    <p class="muted">Witaj ponownie! Podaj login i hasło.</p>
+
+    @if (PasswordChanged is "zmienione" or "passkeys")
+    {
+        <div class="alert alert-info"><span>Hasło zmienione - zaloguj się nowym hasłem.@(PasswordChanged == "passkeys"
+            ? " Passkeys są teraz drugim składnikiem logowania - otwieranie nimi danych włączysz ponownie w Ustawieniach przyciskiem „Otwieraj nim dane”."
+            : "")</span></div>
+    }
+
+    @if (!string.IsNullOrEmpty(error))
+    {
+        <div class="alert alert-error">@error</div>
+    }
+
+    <EditForm Model="Input" method="post" OnValidSubmit="LoginAsync" FormName="login" class="auth-form">
+        <DataAnnotationsValidator />
+        <label>Login
+            <InputText @bind-Value="Input.UserName" class="input" autocomplete="username" autofocus />
+        </label>
+        <ValidationMessage For="() => Input.UserName" class="validation" />
+        <label>Hasło
+            <InputText @bind-Value="Input.Password" type="password" class="input" autocomplete="current-password" />
+        </label>
+        <ValidationMessage For="() => Input.Password" class="validation" />
+        <label class="check"><InputCheckbox @bind-Value="Input.RememberMe" id="remember-me" /> Zapamiętaj mnie</label>
+        <button type="submit" class="btn btn-primary btn-block">Zaloguj</button>
+    </EditForm>
+
+    @* Pokazywane przez passkeys.js tylko w przeglądarce z obsługą passkeys; „Zapamiętaj mnie” z formularza obok (data-remember). *@
+    <div data-passkey hidden>
+        <div class="auth-divider"><span>albo</span></div>
+        <button type="button" class="btn btn-block" data-return="@SafeReturnUrl" data-remember="remember-me" onclick="finteczkaPasskeys.loginButton(this)"><Icon Name="key" Size="18" /> Zaloguj się passkeyem</button>
+        <div class="alert alert-error mt-1" data-passkey-error hidden></div>
+    </div>
+
+    @if (demoEnabled)
+    {
+        <div class="alert alert-info mt-2"><span>Chcesz najpierw zobaczyć aplikację? Zaloguj się na konto demonstracyjne: login <b>demo</b>,
+            hasło <b>demo</b> (fikcyjne dane, tylko podgląd).</span></div>
+    }
+
+    @if (canRegister)
+    {
+        <p class="auth-switch">Nie masz konta? <a href="register">Zarejestruj się</a></p>
+    }
+</div>
+
+@code {
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+    [SupplyParameterFromForm] private LoginInput Input { get; set; } = default!;
+    [SupplyParameterFromQuery] private string? ReturnUrl { get; set; }
+
+    /// <summary>Po zmianie hasła w Ustawieniach: „zmienione”, a gdy passkeys otwierały dane - „passkeys” (zostały drugim składnikiem).</summary>
+    [SupplyParameterFromQuery(Name = "haslo")] private string? PasswordChanged { get; set; }
+
+    private string? error;
+    private bool canRegister;
+    private bool demoEnabled;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Input ??= new();
+        if (await Users.IsFirstRunAsync())
+        {
+            Nav.NavigateTo("register", forceLoad: true);
+            return;
+        }
+
+        canRegister = await Users.CanRegisterAsync();
+        demoEnabled = await Demo.IsEnabledAsync();
+        if (HttpMethods.IsGet(HttpContext.Request.Method))
+        {
+            if (HttpContext.User.Identity?.IsAuthenticated == true)
+            {
+                Nav.NavigateTo(SafeReturnUrl, forceLoad: true);
+                return;
+            }
+
+            if (demoEnabled)
+            {
+                Demo.RecordLoginPageView(); // w pamięci - ekran logowania nie czeka na zapis licznika i nie zależy od jego powodzenia
+            }
+        }
+    }
+
+    private string SafeReturnUrl => SignInFlow.SafeReturnUrl(ReturnUrl);
+
+    private async Task LoginAsync()
+    {
+        var user = await Users.ValidateCredentialsAsync(Input.UserName, Input.Password);
+        if (user is null)
+        {
+            error = "Nieprawidłowy login lub hasło.";
+            return;
+        }
+
+        // Logowanie dwuskładnikowe: hasło czeka (zaszyfrowane kluczem z ciasteczka) na kod z aplikacji, kod zapasowy albo passkey - razem ze
+        // znacznikiem bezpieczeństwa konta, więc zmiana albo reset hasła w tym czasie przerywa logowanie.
+        if (await TwoFactor.IsRequiredAsync(user))
+        {
+            Pending.Start(HttpContext, user, Input.Password, Input.RememberMe, SafeReturnUrl);
+            Nav.NavigateTo("login/weryfikacja", forceLoad: true);
+            return;
+        }
+
+        // Klucze danych: przy pierwszym logowaniu włączenie szyfrowania (i zaszyfrowanie dotychczasowych danych), potem otwarcie hasłem.
+        var keys = await Keys.OpenAsync(user, Input.Password);
+        await SignInFlow.SignInAsync(HttpContext, Users, user, keys, Input.RememberMe);
+        if (user.IsDemo)
+        {
+            Demo.RecordLogin();
+        }
+
+        Nav.NavigateTo(AuthConstants.AfterSignIn(keys, SafeReturnUrl), forceLoad: true);
+    }
+
+    private sealed class LoginInput
+    {
+        [Required(ErrorMessage = "Podaj login.")]
+        public string UserName { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Podaj hasło.")]
+        public string Password { get; set; } = string.Empty;
+
+        public bool RememberMe { get; set; } = true;
+    }
+}

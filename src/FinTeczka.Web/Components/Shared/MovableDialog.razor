@@ -1,0 +1,117 @@
+@inject NetWorthService Wealth
+@inject ToastService Toast
+@inject UserContext Ctx
+@using FinTeczka.Domain.NetWorth
+
+@* Ruchomość w Majątku: kruszec (waga czystego kruszcu - wartość z notowań), kamienie, biżuteria, pojazd (z terminami), kolekcja. *@
+<AppDialog @bind-Visible="visible" Width="680px" IsModal="true" ShowCloseIcon="true">
+    <Header>@(editedId is null ? "Nowa ruchomość" : "Edycja ruchomości")</Header>
+    <Content>
+        @if (error is not null)
+        {
+            <div class="alert alert-error"><Icon Name="alert" Size="18" /><span>@error</span></div>
+        }
+        <div class="form-grid">
+            <div class="field"><TextField @bind-Value="name" Label="Nazwa, np. Krugerrand 1 oz albo Skoda Octavia" maxlength="80" /></div>
+            <div class="field">
+                <SelectField TValue="MovableKind" TItem="KindOption" DataSource="@Kinds" @bind-Value="kind" Label="Rodzaj" Text="@nameof(KindOption.Label)" ValueField="@nameof(KindOption.Value)" />
+            </div>
+            @if (kind != MovableKind.Vehicle)
+            {
+                <div class="field"><NumberField TValue="int?" @bind-Value="pieces" Min="1" Max="100000" Format="0" Label="Liczba sztuk" ShowSpinButton="false" /></div>
+            }
+            @if (kind.IsMetal())
+            {
+                <div class="field">
+                    <NumberField TValue="decimal?" @bind-Value="fineWeight" Min="0" Decimals="4" Format="0.####" Label="Czysty kruszec w jednej sztuce" ShowSpinButton="false" />
+                </div>
+                <div class="field">
+                    <SelectField TValue="MetalWeightUnit" TItem="UnitOption" DataSource="@Units" @bind-Value="unit" Label="Jednostka wagi" Text="@nameof(UnitOption.Label)" ValueField="@nameof(UnitOption.Value)" />
+                </div>
+                <div class="field full"><div class="hint">Waga czystego kruszcu, nie całej monety: uncja złota (1 oz) to 31,1035 g, sztabka 100 g próby 999,9 - 100 g.
+                    Wartość policzy się z dzisiejszego notowania kruszcu przeliczonego na złote; własna wycena (np. cena odkupu mennicy) ją zastąpi.</div></div>
+            }
+            <div class="field"><DateField TValue="DateOnly?" @bind-Value="purchaseDate" Format="dd.MM.yyyy" Label="Dzień zakupu (opcjonalnie)" /></div>
+            <div class="field"><NumberField TValue="decimal?" @bind-Value="purchasePrice" Min="0" Decimals="2" Format="n2" Label="Cena zakupu razem (zł)" ShowSpinButton="false" /></div>
+            <div class="field"><NumberField TValue="decimal?" @bind-Value="ownValue" Min="0" Decimals="2" Format="n2" Label="Własna wycena razem (zł, opcjonalnie)" ShowSpinButton="false" /></div>
+            <div class="field"><DateField TValue="DateOnly?" @bind-Value="ownValueDate" Format="dd.MM.yyyy" Label="Dzień wyceny (puste: dziś)" /></div>
+            @if (kind == MovableKind.Vehicle)
+            {
+                <div class="field"><TextField @bind-Value="registration" Label="Numer rejestracyjny" maxlength="20" /></div>
+                <div class="field"><TextField @bind-Value="vin" Label="VIN" maxlength="30" /></div>
+                <div class="field"><TextField @bind-Value="insurer" Label="Ubezpieczyciel (OC / AC)" maxlength="120" /></div>
+                <div class="field"><TextField @bind-Value="policyNumber" Label="Numer polisy" maxlength="60" /></div>
+                <div class="field"><DateField TValue="DateOnly?" @bind-Value="insuranceEnd" Format="dd.MM.yyyy" Label="Ubezpieczenie do" /></div>
+                <div class="field"><DateField TValue="DateOnly?" @bind-Value="inspectionDue" Format="dd.MM.yyyy" Label="Badanie techniczne do" /></div>
+                <div class="field full"><TextField @bind-Value="workshop" Label="Warsztat (nazwa, telefon)" maxlength="200" /></div>
+            }
+            <div class="field full"><TextField @bind-Value="location" Label="Gdzie jest (sejf, skrytka bankowa, garaż) i gdzie są dokumenty" maxlength="300" /></div>
+            <div class="field full"><TextField @bind-Value="notes" Multiline="true" Label="Notatki" FloatAuto="true" maxlength="1000" /></div>
+        </div>
+        <p class="muted small mt-2">Ruchomość liczy się do majątku i trafia sama do czerwonej teczki - @(kind == MovableKind.Vehicle ? "do „Pojazdów”, a koniec ubezpieczenia i badanie techniczne do kalendarza" : "do „Kosztowności”").
+            Bez własnej wyceny i notowań wartością jest cena zakupu.</p>
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => visible = false">Anuluj</button>
+        <button class="btn btn-primary" disabled="@saving" @onclick="SaveAsync">Zapisz</button>
+    </FooterTemplate>
+</AppDialog>
+
+@code {
+    [Parameter] public EventCallback OnSaved { get; set; }
+
+    public sealed record KindOption(MovableKind Value, string Label);
+    public sealed record UnitOption(MetalWeightUnit Value, string Label);
+
+    private static readonly List<KindOption> Kinds = Enum.GetValues<MovableKind>().Select(k => new KindOption(k, k.DisplayName())).ToList();
+    private static readonly List<UnitOption> Units = [new(MetalWeightUnit.Gram, "gramy (g)"), new(MetalWeightUnit.TroyOunce, "uncje trojańskie (oz)")];
+
+    private bool visible, saving;
+    private string? error;
+    private Guid? editedId;
+    private string? name, location, notes, registration, vin, insurer, policyNumber, workshop;
+    private MovableKind kind;
+    private MetalWeightUnit unit;
+    private int? pieces;
+    private decimal? fineWeight, purchasePrice, ownValue;
+    private DateOnly? purchaseDate, ownValueDate, insuranceEnd, inspectionDue;
+
+    /// <summary>Nowa ruchomość (null) albo edycja istniejącej.</summary>
+    public void Open(Movable? movable)
+    {
+        (editedId, error) = (movable?.Id, null);
+        (name, kind, pieces, fineWeight, unit) = (movable?.Name, movable?.Kind ?? MovableKind.Gold, movable?.Pieces ?? 1, movable?.FineWeight, movable?.WeightUnit ?? MetalWeightUnit.Gram);
+        (purchaseDate, purchasePrice, ownValue, ownValueDate) = (movable?.PurchaseDate, movable?.PurchasePrice, movable?.OwnValue, movable?.OwnValueDate);
+        (location, notes) = (movable?.Location, movable?.Notes);
+        (registration, vin, insurer, policyNumber, insuranceEnd, inspectionDue, workshop) =
+            (movable?.Registration, movable?.Vin, movable?.Insurer, movable?.PolicyNumber, movable?.InsuranceEnd, movable?.InspectionDue, movable?.Workshop);
+        visible = true;
+        StateHasChanged();
+    }
+
+    private async Task SaveAsync()
+    {
+        if (saving)
+        {
+            return;
+        }
+
+        (saving, error) = (true, null);
+        try
+        {
+            await Wealth.SaveMovableAsync(Ctx.UserId, editedId, new MovableInput(name ?? "", kind, kind == MovableKind.Vehicle ? 1 : pieces ?? 1, fineWeight, unit,
+                purchaseDate, purchasePrice, ownValue, ownValueDate, location, notes, registration, vin, insurer, policyNumber, insuranceEnd, inspectionDue, workshop));
+            visible = false;
+            Toast.Success(editedId is null ? "Dodano ruchomość." : "Zapisano ruchomość.");
+            await OnSaved.InvokeAsync();
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+}

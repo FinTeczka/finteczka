@@ -1,0 +1,250 @@
+@inject NetWorthService Wealth
+@inject ToastService Toast
+@inject UserContext Ctx
+@using FinTeczka.Domain.NetWorth
+@inject IAppClock Clock
+
+@* Kredyt (Opis.txt pkt 56): stan dziś, nadpłaty i zmiany oprocentowania, harmonogram i symulacja nadpłaty. *@
+<div class="card mb-2">
+    <div class="card-header">
+        <div>
+            <h3><Icon Name="banknote" Size="18" /> @Loan.Name</h3>
+            <div class="card-sub">@Loan.Kind.DisplayName()@(Loan.Lender is { } lender ? $" · {lender}" : "")@(View.EstateName is { } estate ? $" · {estate}" : "") · @Loan.Installment.DisplayName()</div>
+        </div>
+        <div class="flex gap-1 flex-wrap">
+            <button class="tab-btn btn-sm @(panel == "schedule" ? "active" : "")" @onclick="@(() => Toggle("schedule"))">Harmonogram</button>
+            <button class="tab-btn btn-sm @(panel == "simulation" ? "active" : "")" @onclick="@(() => Toggle("simulation"))">Symulacja nadpłaty</button>
+            <EditLock>
+                <button class="btn btn-sm" title="Nadpłata albo zmiana oprocentowania" @onclick="OpenEvent"><Icon Name="plus" Size="15" /> Nadpłata / stopa</button>
+                <button class="icon-btn" title="Edytuj" @onclick="() => OnEdit.InvokeAsync(Loan)"><Icon Name="edit" Size="16" /></button>
+                <button class="icon-btn" title="Usuń" @onclick="() => OnDelete.InvokeAsync(Loan)"><Icon Name="trash" Size="16" /></button>
+            </EditLock>
+        </div>
+    </div>
+
+    <div class="grid grid-4">
+        <div><div class="muted small">Kapitał do spłaty</div><div class="kpi-value sm">@Fmt.Money(View.Balance)</div></div>
+        <div>
+            <div class="muted small">Najbliższa rata</div>
+            <div class="kpi-value sm">@(View.Next is { } next ? Fmt.Money(next.Payment) : "—")</div>
+            <div class="muted small">@(View.Next is { } due ? $"{Fmt.Date(due.Date)} · odsetki {Fmt.Money(due.Interest)}" : "kredyt spłacony")</div>
+        </div>
+        <div>
+            <div class="muted small">Oprocentowanie</div>
+            <div class="kpi-value sm">@Percent(Loan.RateOn(Today))</div>
+            <div class="muted small">odsetki do końca @Fmt.Money(View.InterestLeft, decimals: 0)</div>
+        </div>
+        <div>
+            <div class="muted small">Koniec spłaty</div>
+            <div class="kpi-value sm">@Fmt.Date(View.Schedule.EndDate)</div>
+            <div class="muted small">@Fmt.Count(View.Schedule.Installments.Count(i => i.Date >= Today), "rata", "raty", "rat") przed nami</div>
+        </div>
+    </div>
+
+    @if (Loan.Events.Count > 0)
+    {
+        <div class="flex gap-1 flex-wrap mt-2">
+            @foreach (var item in Loan.Events)
+            {
+                var change = item;
+                <span class="chip" title="@(change.Kind == LoanEventKind.Overpayment ? $"Nadpłata - {change.Effect.DisplayName()}" : "Zmiana oprocentowania")">
+                    @Fmt.Date(change.Date): @(change.Kind == LoanEventKind.Overpayment ? $"nadpłata {Fmt.Money(change.Value, decimals: 0)} ({change.Effect.DisplayName()})" : $"stopa {Percent(change.Value)}")
+                    <EditLock><button class="icon-btn" title="Usuń" @onclick="() => RemoveEventAsync(change)"><Icon Name="x" Size="13" /></button></EditLock>
+                </span>
+            }
+        </div>
+    }
+
+    @if (panel == "simulation")
+    {
+        var simulation = LoanCalculator.Simulate(Loan, Today, simOneTime ?? 0m, simMonthly ?? 0m, simEffect);
+        <div class="form-grid mt-2">
+            <div class="field">
+                <NumberField TValue="decimal?" @bind-Value="simOneTime" Min="0" Decimals="2" Format="n2" Label="Nadpłata jednorazowa dziś (zł)" ShowSpinButton="false" />
+            </div>
+            <div class="field">
+                <NumberField TValue="decimal?" @bind-Value="simMonthly" Min="0" Decimals="2" Format="n2" Label="Nadpłata co miesiąc z ratą (zł)" ShowSpinButton="false" />
+            </div>
+            <div class="field">
+                <label class="small muted">Skutek nadpłaty</label>
+                <select class="input input-sm" value="@simEffect" @onchange="e => simEffect = ParseEffect(e.Value)">
+                    <option value="@OverpaymentEffect.ShortenTerm">krótszy okres, rata bez zmian</option>
+                    <option value="@OverpaymentEffect.LowerInstallment">niższa rata, okres bez zmian</option>
+                </select>
+            </div>
+        </div>
+        @if ((simOneTime ?? 0m) > 0 || (simMonthly ?? 0m) > 0)
+        {
+            <div class="alert alert-info mt-1">
+                <Icon Name="info" Size="18" />
+                <div>
+                    Odsetki do końca niższe o <b class="pos">@Fmt.Money(simulation.InterestSaved, decimals: 0)</b>.
+                    @if (simulation.InstallmentsSaved > 0)
+                    {
+                        <span> Koniec spłaty <b>@Fmt.Date(simulation.WithOverpayment.EndDate)</b> zamiast @Fmt.Date(simulation.Current.EndDate) - o @Fmt.Count(simulation.InstallmentsSaved, "ratę", "raty", "rat") krócej.</span>
+                    }
+                    @if (simulation is { NewPayment: { } newPayment, CurrentPayment: { } currentPayment } && newPayment < currentPayment - 0.005m)
+                    {
+                        <span> Rata <b>@Fmt.Money(newPayment)</b> zamiast @Fmt.Money(currentPayment).</span>
+                    }
+                    @if ((simOneTime ?? 0m) > 0 && (simMonthly ?? 0m) == 0)
+                    {
+                        <EditLock><button class="btn btn-sm mt-1" disabled="@busy" @onclick="SaveSimulatedAsync">Zapisz tę nadpłatę z dzisiejszą datą</button></EditLock>
+                    }
+                </div>
+            </div>
+        }
+        <p class="muted small mt-1">Symulacja liczy od dziś na obecnym oprocentowaniu; harmonogram banku może się różnić o zaokrąglenia i sposób liczenia dni.</p>
+    }
+    else if (panel == "schedule")
+    {
+        var rows = View.Schedule.Installments.Where(i => showPast || i.Date >= Today).ToList();
+        <div class="flex gap-1 mt-2">
+            <button class="tab-btn btn-sm @(showPast ? "" : "active")" @onclick="() => showPast = false">Od dziś</button>
+            <button class="tab-btn btn-sm @(showPast ? "active" : "")" @onclick="() => showPast = true">Cały</button>
+        </div>
+        <div class="table-wrap mt-1">
+            <table class="simple fixed-cols" style="min-width:700px">
+                <colgroup><col style="width:70px" /><col style="width:120px" /><col style="width:130px" /><col style="width:120px" /><col style="width:120px" /><col style="width:140px" /></colgroup>
+                <thead><tr><th class="num">Nr</th><th>Data</th><th class="num">Rata</th><th class="num">Odsetki</th><th class="num">Kapitał</th><th class="num">Pozostaje</th></tr></thead>
+                <tbody>
+                    @foreach (var row in rows.Take(shown))
+                    {
+                        <tr>
+                            <td class="num">@row.Number</td>
+                            <td>@Fmt.Date(row.Date)</td>
+                            <td class="num">@Fmt.Money(row.Payment)</td>
+                            <td class="num">@Fmt.Money(row.Interest)</td>
+                            <td class="num">@Fmt.Money(row.Principal)</td>
+                            <td class="num">@Fmt.Money(row.Balance)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (rows.Count > shown)
+        {
+            <button class="btn btn-sm mt-1" @onclick="() => shown += 60">Pokaż więcej (@(rows.Count - shown))</button>
+        }
+        <p class="muted small mt-1">Odsetki za rzeczywistą liczbę dni między ratami. Suma odsetek całego harmonogramu: @Fmt.Money(View.Schedule.TotalInterest, decimals: 0).</p>
+    }
+</div>
+
+<AppDialog @bind-Visible="eventDialog" Width="520px" IsModal="true" ShowCloseIcon="true">
+    <Header>@Loan.Name - nadpłata albo zmiana oprocentowania</Header>
+    <Content>
+        @if (error is not null)
+        {
+            <div class="alert alert-error"><Icon Name="alert" Size="18" /><span>@error</span></div>
+        }
+        <div class="form-grid">
+            <div class="field">
+                <label class="small muted">Zdarzenie</label>
+                <select class="input input-sm" value="@eventKind" @onchange="e => eventKind = Enum.Parse<LoanEventKind>(e.Value as string ?? nameof(LoanEventKind.Overpayment))">
+                    <option value="@LoanEventKind.Overpayment">Nadpłata kapitału</option>
+                    <option value="@LoanEventKind.RateChange">Zmiana oprocentowania</option>
+                </select>
+            </div>
+            <div class="field">
+                <DateField TValue="DateOnly" @bind-Value="eventDate" Format="dd.MM.yyyy" Label="Data" />
+            </div>
+            <div class="field">
+                <NumberField TValue="decimal?" @bind-Value="eventValue" Min="0" Decimals="4" Format="#,0.00##" ShowSpinButton="false"
+                             Label="@(eventKind == LoanEventKind.Overpayment ? "Kwota nadpłaty (zł)" : "Nowe oprocentowanie roczne (%)")" />
+            </div>
+            @if (eventKind == LoanEventKind.Overpayment)
+            {
+                <div class="field">
+                    <label class="small muted">Skutek nadpłaty</label>
+                    <select class="input input-sm" value="@eventEffect" @onchange="e => eventEffect = ParseEffect(e.Value)">
+                        <option value="@OverpaymentEffect.ShortenTerm">krótszy okres, rata bez zmian</option>
+                        <option value="@OverpaymentEffect.LowerInstallment">niższa rata, okres bez zmian</option>
+                    </select>
+                </div>
+            }
+        </div>
+        <p class="muted small mt-1">Nadpłata w dniu raty liczy się po tej racie. Zmiana oprocentowania przelicza ratę na pozostały okres.</p>
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => eventDialog = false">Anuluj</button>
+        <button class="btn btn-primary" disabled="@(busy || eventValue is null)" @onclick="SaveEventAsync">Zapisz</button>
+    </FooterTemplate>
+</AppDialog>
+
+@code {
+    [Parameter, EditorRequired] public LoanView View { get; set; } = default!;
+    [Parameter] public EventCallback OnChanged { get; set; }
+    [Parameter] public EventCallback<Loan> OnEdit { get; set; }
+    [Parameter] public EventCallback<Loan> OnDelete { get; set; }
+
+    private Loan Loan => View.Loan;
+    private DateOnly Today => Clock.Today;
+
+    private string? panel;
+    private bool showPast, eventDialog, busy;
+    private int shown = 24;
+    private decimal? simOneTime, simMonthly, eventValue;
+    private OverpaymentEffect simEffect, eventEffect;
+    private LoanEventKind eventKind = LoanEventKind.Overpayment;
+    private DateOnly eventDate;
+    private string? error;
+
+    private static string Percent(decimal rate) => rate.ToString("0.##", Fmt.Pl) + "%";
+
+    private static OverpaymentEffect ParseEffect(object? value) => Enum.Parse<OverpaymentEffect>(value as string ?? nameof(OverpaymentEffect.ShortenTerm));
+
+    private void Toggle(string name) => (panel, shown) = (panel == name ? null : name, 24);
+
+    private void OpenEvent()
+    {
+        (eventKind, eventDate, eventValue, eventEffect, error) = (LoanEventKind.Overpayment, Today, null, OverpaymentEffect.ShortenTerm, null);
+        eventDialog = true;
+    }
+
+    private Task SaveEventAsync() => ChangeAsync(async () =>
+    {
+        await Wealth.AddLoanEventAsync(Ctx.UserId, Loan.Id, new LoanEvent(eventDate, eventKind, eventValue ?? 0m, eventEffect));
+        eventDialog = false;
+        Toast.Success(eventKind == LoanEventKind.Overpayment ? "Dodano nadpłatę." : "Zapisano zmianę oprocentowania.");
+    });
+
+    private Task SaveSimulatedAsync() => ChangeAsync(async () =>
+    {
+        await Wealth.AddLoanEventAsync(Ctx.UserId, Loan.Id, new LoanEvent(Today, LoanEventKind.Overpayment, simOneTime ?? 0m, simEffect));
+        simOneTime = null;
+        Toast.Success("Dodano nadpłatę.");
+    });
+
+    private Task RemoveEventAsync(LoanEvent change) => ChangeAsync(() => Wealth.RemoveLoanEventAsync(Ctx.UserId, Loan.Id, change));
+
+    private async Task ChangeAsync(Func<Task> change)
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        error = null;
+        try
+        {
+            await change();
+            await OnChanged.InvokeAsync();
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+        {
+            if (eventDialog)
+            {
+                error = ex.Message;
+            }
+            else
+            {
+                Toast.Error(ex.Message);
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

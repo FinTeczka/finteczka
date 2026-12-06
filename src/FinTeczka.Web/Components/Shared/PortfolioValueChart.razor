@@ -1,0 +1,229 @@
+@* Wykres wartości portfela na Pulpicie. Nad wykresem liczby wybranego okresu: wartość na koniec, zmiana i jej rozbicie na wpłaty netto
+   i wynik (zmiana wartości minus wpłaty), szczyt okresu. Dwa widoki: „Wartość” (pole wartości i schodkowa linia wpłat netto) oraz „Wynik”
+   (wartość minus wpłaty netto - narastający zysk albo strata). Ostatni punkt jest wyróżniony kropką z podpisem, szczyt okresu osobną kropką.
+   Wykres wypełnia wysokość kafelka; przybliżanie kółkiem jak na pozostałych wykresach czasowych. *@
+@using FinTeczka.Domain.Portfolio
+@inject IAppClock Clock
+@inject UserContext Ctx
+
+<div class="card value-chart">
+    <div class="card-header">
+        <h3><Icon Name="activity" Size="18" /> Wartość portfela</h3>
+        <div class="vc-controls">
+            <div class="tabs-bar mb-0" role="group" aria-label="Co pokazuje wykres">
+                <button class="tab-btn btn-sm @(profit ? null : "active")" aria-pressed="@(!profit)" @onclick="() => profit = false">Wartość</button>
+                <button class="tab-btn btn-sm @(profit ? "active" : null)" aria-pressed="@profit" title="Wartość minus wpłaty netto - narastający zysk albo strata"
+                        @onclick="() => profit = true">Wynik</button>
+            </div>
+            <div class="tabs-bar mb-0" role="group" aria-label="Okres">
+                @foreach (var p in Periods)
+                {
+                    <button class="tab-btn btn-sm @(period == p ? "active" : null)" aria-pressed="@(period == p)" @onclick="() => period = p">@p</button>
+                }
+            </div>
+        </div>
+    </div>
+    @if (History is null)
+    {
+        <div class="skeleton vc-plot"></div>
+    }
+    else if (Points.Count < 2)
+    {
+        <EmptyState IconName="activity" Title="Za mało danych" Text="Wykres pojawi się po zaksięgowaniu operacji z co najmniej dwóch dni." />
+    }
+    else
+    {
+        var s = Summary;
+        var color = profit ? (s.EndProfit >= 0 ? Ctx.Colors.Pos : Ctx.Colors.Neg) : Ctx.Colors.Accent;
+        <div class="vc-summary">
+            @* Duża liczba to zmiana w okresie - to, czego nie ma na kafelkach obok (wartość na dziś pokazuje kafelek i podpis ostatniego punktu). *@
+            <div class="vc-now">
+                <span class="vc-value @Fmt.Sign(profit ? s.Gain : s.Change)">@Signed(profit ? s.Gain : s.Change)</span>
+                <span class="muted">@(profit ? "wynik" : "zmiana wartości") @PeriodText</span>
+            </div>
+            <div class="vc-facts">
+                @if (!profit)
+                {
+                    <span><i class="vc-key" style="background:@color"></i>wartość</span>
+                    <span><i class="vc-key dash"></i>wpłaty netto <b>@Signed(s.Flows)</b></span>
+                    <span>wynik <b class="@Fmt.Sign(s.Gain)">@Signed(s.Gain)</b></span>
+                }
+                else
+                {
+                    <span><i class="vc-key" style="background:@color"></i>wartość minus wpłaty netto</span>
+                }
+                <span>szczyt <b>@(profit ? Signed(s.PeakValue) : Fmt.Money(s.PeakValue, "PLN", 0))</b> <span class="muted">@Fmt.Date(s.PeakDate)</span></span>
+            </div>
+        </div>
+        <div class="vc-plot">
+            <ChartZoomArea Context="zoom" Key="@((period, profit, OwnerKey))">
+                <RadzenChart Style="height:calc(100% - 6px);--fm-dash:4 4">
+                    <RadzenChartTooltipOptions Shared="true" />
+                    <RadzenLegend Visible="false" />
+                    <RadzenCategoryAxis Formatter="@ChartLabels.Date(XFormat)">
+                        <RadzenAxisCrosshair Visible="true" />
+                    </RadzenCategoryAxis>
+                    <RadzenValueAxis Formatter="@ChartLabels.Amount" Min="@Range.Min" Max="@Range.Max" Step="@Range.Step" StrokeWidth="0">
+                        <RadzenGridLines Visible="true" LineType="LineType.Dashed" />
+                    </RadzenValueAxis>
+                    @if (profit)
+                    {
+                        <RadzenAreaSeries Data="@zoom.Slice(Points, p => p.Date, p => (double)p.Profit)" CategoryProperty="Date" ValueProperty="Profit" Title="Wynik" Stroke="@color"
+                                          StrokeWidth="2.4" Fill="@color" FillMode="FillMode.Gradient" GradientStartOpacity="0.4" GradientEndOpacity="0">
+                            <TooltipTemplate Context="point"><ChartTip Color="@color" Label="Wynik" Value="@Signed(point.Profit)" /></TooltipTemplate>
+                            <ChildContent><ChartMarks Items="@Marks" /></ChildContent>
+                        </RadzenAreaSeries>
+                    }
+                    else
+                    {
+                        <RadzenAreaSeries Data="@zoom.Slice(Points, p => p.Date, p => (double)p.Value)" CategoryProperty="Date" ValueProperty="Value" Title="Wartość" Stroke="@color"
+                                          StrokeWidth="2.4" Fill="@color" FillMode="FillMode.Gradient" GradientStartOpacity="0.4" GradientEndOpacity="0">
+                            <TooltipTemplate Context="point"><ChartTip Color="@color" Label="Wartość" Value="@Fmt.Money(point.Value, "PLN", 0)" /></TooltipTemplate>
+                            <ChildContent><ChartMarks Items="@Marks" /></ChildContent>
+                        </RadzenAreaSeries>
+                        <RadzenLineSeries Data="@zoom.Slice(InvestedPoints, p => p.Date, p => (double)p.Invested)" CategoryProperty="Date" ValueProperty="Invested" Title="Wpłaty netto" Interpolation="Interpolation.Step"
+                                          Stroke="@Ctx.Colors.Muted" StrokeWidth="1.5" LineType="LineType.Dashed">
+                            <TooltipTemplate Context="point"><ChartTip Color="@Ctx.Colors.Muted" Label="Wpłaty netto" Value="@Fmt.Money(point.Invested, "PLN", 0)" /></TooltipTemplate>
+                        </RadzenLineSeries>
+                    }
+                </RadzenChart>
+            </ChartZoomArea>
+        </div>
+    }
+</div>
+
+@code {
+    /// <summary>Dzienne wartości portfela z całej historii; null - jeszcze się wczytują.</summary>
+    [Parameter] public IReadOnlyList<DailyValue>? History { get; set; }
+    /// <summary>Czyj portfel - zmiana właściciela zaczyna przybliżanie od nowa.</summary>
+    [Parameter] public Guid OwnerKey { get; set; }
+
+    private static readonly string[] Periods = ["1M", "3M", "YTD", "1R", "3L", "MAX"];
+
+    private readonly SeriesMemo memo = new();   // punkty, liczby okresu i wyróżnione punkty liczone raz dla historii, okresu i widoku
+    private string period = "1R";
+    private bool profit;
+
+    public sealed record ValuePoint(DateTime Date, decimal Value, decimal Invested)
+    {
+        public decimal Profit => Value - Invested;
+    }
+
+    /// <summary>Liczby okresu: zmiana wartości = wpłaty netto + wynik.</summary>
+    public sealed record PeriodSummary(decimal EndValue, decimal EndProfit, decimal Change, decimal Flows, decimal Gain, decimal PeakValue, DateOnly PeakDate);
+
+    private string XFormat => period is "1M" or "3M" ? "dd MMM" : "MMM yy";
+
+    private string PeriodText => period switch
+    {
+        "1M" => "w miesiąc",
+        "3M" => "w 3 miesiące",
+        "YTD" => "od początku roku",
+        "1R" => "w rok",
+        "3L" => "w 3 lata",
+        _ => "od początku",
+    };
+
+    private List<ValuePoint> Points => memo.Get((History, period), nameof(Points), () => BuildPoints(History, period, Clock.Today));
+    /// <summary>
+    /// Te same punkty jako osobna lista dla linii wpłat: przerzedza się ją według wpłat (schodek zostaje w dniu wpłaty), a pamięć wycinków
+    /// <see cref="ChartZoomArea"/> rozróżnia serie po liście.
+    /// </summary>
+    private List<ValuePoint> InvestedPoints => memo.Get<List<ValuePoint>>((History, period), nameof(InvestedPoints), () => [.. Points]);
+    private PeriodSummary Summary => memo.Get((History, period), nameof(Summary) + profit, () => Summarize(Points, profit));
+    private AxisRange Range => memo.Get((History, period), nameof(Range) + profit, () => BuildRange(Points, profit));
+    private List<ChartMark> Marks => memo.Get((History, period), nameof(Marks) + profit + Ctx.Colors.Accent, BuildMarks);
+
+    private static string Signed(decimal value) => (value > 0 ? "+" : string.Empty) + Fmt.Money(value, "PLN", 0);
+
+    /// <summary>
+    /// Dzienne punkty okresu z narastającymi wpłatami netto (liczonymi od początku historii). Bez przerzedzania - liczby okresu (szczyt)
+    /// biorą się z każdego dnia, a liczbę punktów na wykresie ogranicza <see cref="ChartZoomArea.Slice"/> z zachowaniem szczytów i dołków
+    /// (linia prostymi odcinkami: przy kilkuset punktach wygładzanie nic nie daje, a potrajało rozmiar rysunku).
+    /// </summary>
+    public static List<ValuePoint> BuildPoints(IReadOnlyList<DailyValue>? history, string period, DateOnly today)
+    {
+        if (history is null || history.Count == 0)
+        {
+            return [];
+        }
+
+        DateOnly? from = period switch
+        {
+            "1M" => today.AddMonths(-1),
+            "3M" => today.AddMonths(-3),
+            "YTD" => new DateOnly(today.Year, 1, 1),
+            "1R" => today.AddYears(-1),
+            "3L" => today.AddYears(-3),
+            _ => null,
+        };
+        decimal invested = 0;
+        var points = new List<ValuePoint>();
+        foreach (var day in history)
+        {
+            invested += day.NetFlow;
+            if (from is null || day.Date >= from)
+            {
+                points.Add(new ValuePoint(day.Date.ToDateTime(TimeOnly.MinValue), day.Value, invested));
+            }
+        }
+
+        return points;
+    }
+
+    /// <summary>Liczby okresu z punktów; szczyt - największa wartość (w widoku wyniku: największy wynik) i jej dzień.</summary>
+    public static PeriodSummary Summarize(IReadOnlyList<ValuePoint> points, bool profit)
+    {
+        ValuePoint first = points[0], last = points[^1];
+        var peak = points.MaxBy(p => profit ? p.Profit : p.Value)!;
+        var change = last.Value - first.Value;
+        var flows = last.Invested - first.Invested;
+        return new PeriodSummary(last.Value, last.Profit, change, flows, change - flows, profit ? peak.Profit : peak.Value, DateOnly.FromDateTime(peak.Date));
+    }
+
+    /// <summary>Zakres osi wartości z okrągłymi krańcami.</summary>
+    public sealed record AxisRange(double Min, double Max, double Step);
+
+    /// <summary>
+    /// Oś wartości obejmuje dane okresu (wartość z wpłatami netto albo sam wynik) z zapasem, a nie zaczyna się od zera - przy portfelu,
+    /// który przez rok zmienił się o kilkanaście procent, wykres od zera był prawie płaską linią. Wynik zawsze obejmuje zero.
+    /// </summary>
+    public static AxisRange BuildRange(IReadOnlyList<ValuePoint> points, bool profit)
+    {
+        var values = profit ? points.Select(p => (double)p.Profit).Append(0d) : points.SelectMany(p => new[] { (double)p.Value, (double)p.Invested });
+        double min = double.MaxValue, max = double.MinValue;
+        foreach (var value in values)
+        {
+            min = Math.Min(min, value);
+            max = Math.Max(max, value);
+        }
+
+        var margin = Math.Max((max - min) * .08, Math.Abs(max) * .01 + 1);
+        var (low, high, step) = ChartLabels.NiceRange(profit && min >= 0 ? 0 : min - margin, max + margin, 300);
+        return new AxisRange(low, high, step);
+    }
+
+    private List<ChartMark> BuildMarks()
+    {
+        var points = Points;
+        if (points.Count < 2)
+        {
+            return [];
+        }
+
+        var s = Summary;
+        var color = profit ? (s.EndProfit >= 0 ? Ctx.Colors.Pos : Ctx.Colors.Neg) : Ctx.Colors.Accent;
+        var last = points[^1];
+        var peak = points.MaxBy(p => profit ? p.Profit : p.Value)!;
+        var marks = new List<ChartMark>();
+        // Szczyt tuż przy końcu okresu miałby podpis na podpisie ostatniego punktu - wtedy zostaje tylko w liczbach nad wykresem.
+        if ((last.Date - peak.Date).Ticks > (last.Date - points[0].Date).Ticks * .12)
+        {
+            marks.Add(new ChartMark(peak.Date, (double)(profit ? peak.Profit : peak.Value), "szczyt", Ctx.Colors.Muted));
+        }
+
+        var value = profit ? last.Profit : last.Value;
+        marks.Add(new ChartMark(last.Date, (double)value, profit ? Signed(value) : Fmt.Money(value, "PLN", 0), color, Pulse: true));
+        return marks;
+    }
+}

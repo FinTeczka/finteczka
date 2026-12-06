@@ -1,0 +1,154 @@
+@* Mapa pozycji portfela (treemap): pole kafelka - wartość pozycji, kolor - wynik niezrealizowany albo zmiana dziś (przełącznik), w pięciu
+   stopniach w każdą stronę jak na mapach giełdowych. Kafelek prowadzi do strony waloru, dymek (title) ma szczegóły. Najmniejsze pozycje
+   (poniżej 0,4% wartości albo poza 36 największymi) są razem w kafelku „Pozostałe”. Układ liczony dwa razy (TreemapLayout): szeroki dla
+   komputera i wysoki dla telefonu - CSS pokazuje jeden; napisy w kafelku znikają, gdy się nie mieszczą (zapytania o kontener w app.css). *@
+@using System.Globalization
+
+<div class="card mt-2">
+    <div class="card-header">
+        <div>
+            <h3><Icon Name="treemap" Size="18" /> Mapa pozycji</h3>
+            <div class="card-sub">wielkość - wartość pozycji, kolor - @(day ? "zmiana dziś" : "wynik niezrealizowany"); kliknięcie otwiera walor</div>
+        </div>
+        <div class="tabs-bar mb-0" role="group" aria-label="Kolor mapy pozycji">
+            <button class="tab-btn btn-sm @(day ? null : "active")" aria-pressed="@(!day)" @onclick="() => SetMode(false)">Wynik</button>
+            <button class="tab-btn btn-sm @(day ? "active" : null)" aria-pressed="@day" @onclick="() => SetMode(true)">Dziś</button>
+        </div>
+    </div>
+    @foreach (var (css, width, height) in Layouts)
+    {
+        <div class="tm @css" style="aspect-ratio:@Css(width) / @Css(height)" role="list" aria-label="Mapa pozycji">
+            @for (var i = 0; i < tiles.Count; i++)
+            {
+                var tile = tiles[i];
+                var rect = css == "tm-wide" ? tile.Wide : tile.Tall;
+                var style = $"left:{Css(rect.X / width * 100)}%;top:{Css(rect.Y / height * 100)}%;width:{Css(rect.Width / width * 100)}%;height:{Css(rect.Height / height * 100)}%";
+                if (tile.Id is { } id)
+                {
+                    <a class="tm-tile @StepClass(tile)" href="instruments/@id" title="@tile.Tip" style="@style" role="listitem">@Label(tile)</a>
+                }
+                else
+                {
+                    <div class="tm-tile @StepClass(tile)" title="@tile.Tip" style="@style" role="listitem">@Label(tile)</div>
+                }
+            }
+        </div>
+    }
+    <div class="tm-legend" aria-label="Skala kolorów">
+        @for (var step = -Steps.Length; step <= Steps.Length; step++)
+        {
+            <span class="tm-tile-chip @StepClass(step)">@StepText(step)</span>
+        }
+    </div>
+</div>
+
+@code {
+    /// <summary>Pozycje portfela z kont (snapshot.Holdings) - ten sam papier z kilku kont to jeden kafelek.</summary>
+    [Parameter, EditorRequired] public IEnumerable<HoldingView> Items { get; set; } = [];
+
+    private const int MaxTiles = 36;
+    private const decimal MinShare = 0.4m;
+    private static readonly (string Css, double Width, double Height)[] Layouts = [("tm-wide", 1000, 440), ("tm-tall", 600, 760)];
+    /// <summary>Progi stopni koloru w procentach: wynik niezrealizowany i zmiana dziś.</summary>
+    private static readonly decimal[] ResultSteps = [2, 10, 25, 50];
+    private static readonly decimal[] DaySteps = [0.25m, 1, 2, 4];
+
+    private bool day;
+    private IEnumerable<HoldingView>? source;
+    private List<Tile> tiles = [];
+
+    private decimal[] Steps => day ? DaySteps : ResultSteps;
+
+    protected override void OnParametersSet()
+    {
+        if (!ReferenceEquals(source, Items))
+        {
+            source = Items;
+            Build();
+        }
+    }
+
+    private void SetMode(bool dayChange)
+    {
+        day = dayChange;
+        Build();
+    }
+
+    private void Build()
+    {
+        var held = Items.GroupBy(h => h.Instrument.Id)
+            .Select(g => (Id: g.Key, First: g.First(), Holdings: g.ToList(), Value: g.Sum(h => h.ValuePln)))
+            .Where(g => g.Value > 0)
+            .OrderByDescending(g => g.Value)
+            .ToList();
+        var total = held.Sum(g => g.Value);
+        if (total <= 0)
+        {
+            tiles = [];
+            return;
+        }
+
+        var shown = held.Where((g, i) => i < MaxTiles && g.Value / total * 100 >= MinShare).ToList();
+        var rest = held.Skip(shown.Count).ToList();
+        var list = shown.Select(g => NewTile(g.Id, g.First.Symbol, g.First.Name, g.Holdings, total)).ToList();
+        if (rest.Count > 0)
+        {
+            list.Add(NewTile(null, $"Pozostałe ({rest.Count})", string.Join(", ", rest.Select(g => g.First.Symbol)), [.. rest.SelectMany(g => g.Holdings)], total));
+        }
+
+        var weights = list.Select(t => (double)t.ValuePln).ToList();
+        var wide = TreemapLayout.Squarify(weights, Layouts[0].Width, Layouts[0].Height);
+        var tall = TreemapLayout.Squarify(weights, Layouts[1].Width, Layouts[1].Height);
+        tiles = [.. list.Select((t, i) => t with { Wide = wide[i], Tall = tall[i] })];
+    }
+
+    private Tile NewTile(Guid? id, string symbol, string name, IReadOnlyList<HoldingView> holdings, decimal total)
+    {
+        var value = holdings.Sum(h => h.ValuePln);
+        var cost = holdings.Sum(h => h.CostPln);
+        var dayChange = holdings.Sum(h => h.DayChangePln);
+        var unrealized = value - cost;
+        decimal? resultPercent = cost == 0 ? null : unrealized / cost * 100;
+        decimal? dayPercent = value - dayChange == 0 ? null : dayChange / (value - dayChange) * 100;
+        var percent = day ? dayPercent : resultPercent;
+        var tip = $"{symbol} · {name}\nWartość: {Fmt.Money(value)} ({Fmt.Num(value / total * 100, 1)}% portfela)\n"
+            + $"Wynik: {Fmt.SignedMoney(unrealized)} ({Fmt.Pct(resultPercent)})\nDziś: {Fmt.SignedMoney(dayChange)} ({Fmt.Pct(dayPercent)})";
+        return new Tile(id, symbol, value, percent, Step(percent), tip, default, default);
+    }
+
+    /// <summary>Stopień koloru: znak wyniku razy liczba przekroczonych progów (0 - prawie bez zmiany albo brak danych).</summary>
+    private int Step(decimal? percent) =>
+        percent is { } p ? Math.Sign(p) * Steps.Count(threshold => Math.Abs(p) >= threshold) : 0;
+
+    private static string StepClass(Tile tile) => StepClass(tile.Step);
+
+    private static string StepClass(int step) => step switch
+    {
+        > 0 => $"tm-pos-{step}",
+        < 0 => $"tm-neg-{-step}",
+        _ => "tm-flat",
+    };
+
+    /// <summary>Opis stopnia w legendzie: „≥ +10%”, „±2%”, „≤ -25%”.</summary>
+    private string StepText(int step)
+    {
+        if (step == 0)
+        {
+            return $"±{Fmt.Num(Steps[0], Steps[0] < 1 ? 2 : 0)}%";
+        }
+
+        var threshold = Steps[Math.Abs(step) - 1];
+        var text = Fmt.Num(threshold, threshold < 1 ? 2 : 0);
+        return step > 0 ? $"≥ +{text}%" : $"≤ -{text}%";
+    }
+
+    private RenderFragment Label(Tile tile) => @<span class="tm-label">
+        <b>@tile.Symbol</b>
+        <span class="tm-pct">@Fmt.Pct(tile.Percent, 1)</span>
+        <span class="tm-val">@Fmt.Money(tile.ValuePln, decimals: 0)</span>
+    </span>;
+
+    private static string Css(double value) => Math.Round(value, 3).ToString(CultureInfo.InvariantCulture);
+
+    private sealed record Tile(Guid? Id, string Symbol, decimal ValuePln, decimal? Percent, int Step, string Tip, TreemapRect Wide, TreemapRect Tall);
+}

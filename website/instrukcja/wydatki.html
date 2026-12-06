@@ -1,0 +1,1156 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wydatki - Instrukcja FinTeczki</title>
+<meta name="description" content="Wydatki w FinTeczce: import wyciągów bankowych, kategorie, przelewy własne, zwroty, analiza wydatków i reguły rozpoznawania operacji.">
+<link rel="canonical" href="https://finteczka.pl/instrukcja/wydatki.html">
+<link rel="license" href="./#prawa">
+<meta name="color-scheme" content="dark light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="icon" href="../img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/manual.css">
+<script src="../js/manual.js" defer></script>
+</head>
+<body data-chapter="wydatki">
+<a class="skip" href="#tresc">Przejdź do treści</a>
+<header class="m-top">
+    <a class="m-brand" href="../" aria-label="FinTeczka - strona programu"><img src="../img/logo.svg" width="30" height="30" alt=""><span>Fin<b>Teczka</b></span></a>
+    <a class="m-title" href="./">Instrukcja</a>
+    <div class="m-tools"><a class="m-btn" href="../">Strona programu</a></div>
+</header>
+<div class="m-layout">
+<nav class="m-side" aria-label="Rozdziały"><a href="./">Początek</a><div class="g">Na start</div><a href="pierwsze-kroki.html">Pierwsze kroki</a><a href="bezpieczenstwo.html">Logowanie i ochrona danych</a><div class="g">Przegląd</div><a href="pulpit.html">Pulpit i kalendarz</a><a href="konta.html">Konta i instytucje</a><a href="majatek-i-cele.html">Majątek i cele</a><div class="g">Inwestycje</div><a href="portfel.html">Portfel i transakcje</a><a href="obligacje.html">Obligacje skarbowe</a><div class="g">Rynek</div><a href="rynek.html">Notowania i instrumenty</a><div class="g">Analiza</div><a href="wskazniki.html">Wskaźniki: wyniki i ryzyko</a><a href="wskazniki-struktura.html">Wskaźniki: struktura i dochód</a><a href="podatki.html">Podatki i symulator podatkowy</a><div class="g">Dom i budżet</div><a href="wydatki.html" aria-current="page">Wydatki</a><a href="nieruchomosci.html">Nieruchomości</a><a href="media.html">Media i fotowoltaika</a><div class="g">Dla bliskich</div><a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a><div class="g">Dane</div><a href="import.html">Import, eksport i raporty</a><a href="ustawienia.html">Ustawienia</a><a href="administracja.html">Instalacja i administracja</a><div class="g">Na koniec</div><a href="slownik.html">Słownik pojęć</a></nav>
+<main class="m-doc" id="tresc">
+    <p class="m-crumb">Instrukcja · Dom i budżet</p>
+    <h1>Wydatki</h1>
+    <p class="lead">Wydatki to domowy budżet w FinTeczce. Wczytujesz wyciągi ze swoich banków, a program sam układa operacje w kategorie, odsiewa przelewy między Twoimi kontami i pokazuje, ile średnio wydajesz i zarabiasz w miesiącu, na co idą pieniądze i jak to się zmienia w czasie.</p>
+
+    <section id="po-co">
+        <h2>Po co śledzić wydatki</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dom i budżet → Wydatki</span></p>
+        <p>Większość ludzi wie, ile zarabia, ale tylko z grubsza wie, ile wydaje. A to właśnie miesięczne wydatki są liczbą, od której zależy prawie każdy plan finansowy: jak dużą rezerwę na czarną godzinę warto mieć, ile można odkładać i jak duży kapitał wystarczyłby kiedyś na życie bez pracy.</p>
+        <p>Zapisywanie każdego paragonu szybko się nudzi. FinTeczka robi to inaczej: bierze gotową listę operacji z banku (<a class="term" href="slownik.html#wyciag-bankowy">wyciąg bankowy</a> w pliku) i sama robi z niej porządek. Dzięki temu:</p>
+        <ul>
+            <li>widzisz <b>średnie miesięczne wydatki i wpływy</b> - z ostatnich 12 miesięcy i z każdego roku osobno,</li>
+            <li>widzisz, <b>na co</b> idą pieniądze - operacje same trafiają do kategorii takich jak „Artykuły spożywcze” czy „Paliwo”,</li>
+            <li>przelewy między Twoimi własnymi kontami <b>nie udają wydatków</b> - program je rozpoznaje i pomija w sumach,</li>
+            <li>możesz porównać miesiąc z miesiącem, kwartał z kwartałem i rok z rokiem,</li>
+            <li>jednym przyciskiem przenosisz średnie wydatki do zakładki <span class="ui">Zasada 3%</span> we Wskaźnikach, która liczy, ile kapitału potrzeba, żeby z niego żyć (opis w rozdziale <a href="wskazniki-struktura.html">Wskaźniki: struktura i dochód</a>).</li>
+        </ul>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Wydatki są <b>prywatne</b>. Widzi je tylko właściciel konta w programie - także wtedy, gdy udostępniasz komuś swój portfel inwestycyjny. Osoba, która ogląda Twój portfel, po wejściu w <span class="ui">Wydatki</span> zobaczy swoje własne konta bankowe, a nie Twoje.</p></div>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Program niczego nie pobiera z banku sam i nie potrzebuje Twojego hasła do bankowości. Wyciąg pobierasz w swoim banku jako plik i wczytujesz go w zakładce <span class="ui">Import</span>. Wszystkie kwoty, opisy i numery rachunków są zapisywane w postaci zaszyfrowanej Twoim hasłem (więcej w rozdziale <a href="bezpieczenstwo.html">Logowanie i ochrona danych</a>).</p></div>
+    </section>
+
+    <section id="pojecia">
+        <h2>Pojęcia, które warto znać</h2>
+        <p>Te kilka słów wraca na każdej zakładce. Jeśli je znasz, przejdź od razu do <a href="#strona">opisu strony</a>.</p>
+
+        <div class="ind" id="wyciag">
+            <h3>Wyciąg bankowy</h3>
+            <p class="plain"><b>Prostymi słowami:</b> lista wszystkiego, co działo się na koncie w wybranym czasie - każda płatność kartą, przelew, wypłata z bankomatu i każdy wpływ.</p>
+            <p>Bank pozwala pobrać taką listę jako plik (najczęściej w formacie <a class="term" href="slownik.html#csv">CSV</a>, czyli zwykłej tabeli zapisanej tekstem, albo jako arkusz <a class="term" href="slownik.html#xlsx">XLSX</a>). W bankowości internetowej ta funkcja nazywa się zwykle „historia”, „eksport” albo „pobierz”. Taki plik wczytujesz do programu - nie musisz niczego przepisywać ręcznie.</p>
+        </div>
+
+        <div class="ind" id="operacja">
+            <h3>Operacja, wydatek i wpływ</h3>
+            <p class="plain"><b>Prostymi słowami:</b> <a class="term" href="slownik.html#operacja-bankowa">operacja</a> to jeden wiersz wyciągu - jedno zdarzenie na koncie. Pieniądze, które z konta wyszły, to <b>wydatek</b>, a te, które na nie wpłynęły, to <b>wpływ</b>.</p>
+            <p>W programie każda operacja ma <b>rodzaj</b>. Jest ich pięć: <span class="ui">Wydatek</span>, <span class="ui">Wpływ</span>, <span class="ui">Przelew własny</span>, <span class="ui">Pominięta</span> i <span class="ui">Zwrot zakupu</span>. Do sum i średnich liczą się tylko dwa pierwsze. Program ustawia rodzaj sam, a Ty możesz go zawsze zmienić.</p>
+            <p class="read"><b>Jak czytać:</b> wydatki mają w tabelach kwotę ujemną (z minusem, na czerwono), wpływy - dodatnią (na zielono).</p>
+        </div>
+
+        <div class="ind" id="kategoria-i-grupa">
+            <h3>Kategoria i grupa kategorii</h3>
+            <p class="plain"><b>Prostymi słowami:</b> <a class="term" href="slownik.html#kategoria-wydatkow">kategoria</a> to szufladka z etykietą, do której trafia operacja - np. „Paliwo”, „Apteka i leki”, „Wynagrodzenie”. Kilka pokrewnych kategorii tworzy <b>grupę</b> - np. „Paliwo”, „Komunikacja publiczna” i „Parkingi i opłaty drogowe” należą do grupy „Transport”.</p>
+            <p>Kategorie są osobne dla wydatków i dla wpływów. Program ma gotowy zestaw kategorii i sam przypisuje do nich operacje; możesz dodawać własne. Operacja, której nie udało się nigdzie przypisać, jest „bez kategorii” - nadal liczy się do sum, tylko nie wiadomo, na co poszła.</p>
+        </div>
+
+        <div class="ind" id="przelew-wlasny">
+            <h3>Przelew własny</h3>
+            <p class="plain"><b>Prostymi słowami:</b> <a class="term" href="slownik.html#przelew-wlasny">przelew własny</a> to przeniesienie pieniędzy między Twoimi własnymi kontami - np. z konta osobistego na oszczędnościowe albo na rachunek u <a class="term" href="slownik.html#broker">brokera</a> (firmy, przez którą kupuje się akcje i obligacje). Pieniądze zmieniają miejsce, ale nadal są Twoje, więc to <b>nie jest ani wydatek, ani wpływ</b>.</p>
+            <p>To najważniejsze rozróżnienie w całych Wydatkach. Gdyby program liczył takie przelewy, odkładanie pieniędzy wyglądałoby jak ich wydawanie, a średnie byłyby mocno zawyżone.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Zarabiasz 6&nbsp;000&nbsp;zł, w sklepach i na rachunki wydajesz 4&nbsp;000&nbsp;zł, a 2&nbsp;000&nbsp;zł przelewasz na konto oszczędnościowe. Na wyciągu konta osobistego wyszło 6&nbsp;000&nbsp;zł, ale Twoje wydatki to 4&nbsp;000&nbsp;zł. Przelew 2&nbsp;000&nbsp;zł program oznacza jako przelew własny - po obu stronach, czyli także wpłata na koncie oszczędnościowym nie liczy się jako wpływ.</p></div>
+            <figure><svg viewBox="0 0 720 250" role="img" aria-label="Wynagrodzenie od pracodawcy to wpływ, płatność w sklepie to wydatek, a przelew między dwoma własnymi kontami nie liczy się do sum">
+                <rect x="232" y="14" width="256" height="222" rx="10" fill="none" stroke="var(--line-2)" stroke-dasharray="6 5"/>
+                <text x="360" y="36" text-anchor="middle" font-size="14" fill="currentColor">Twoje konta</text>
+                <rect x="20" y="60" width="150" height="50" rx="6" fill="none" stroke="var(--mut)"/>
+                <text x="95" y="90" text-anchor="middle" font-size="15" fill="currentColor">Pracodawca</text>
+                <rect x="270" y="60" width="180" height="50" rx="6" fill="none" stroke="var(--accent)" stroke-width="2"/>
+                <text x="360" y="90" text-anchor="middle" font-size="15" fill="currentColor">Konto osobiste</text>
+                <rect x="550" y="60" width="150" height="50" rx="6" fill="none" stroke="var(--mut)"/>
+                <text x="625" y="90" text-anchor="middle" font-size="15" fill="currentColor">Sklep</text>
+                <rect x="270" y="170" width="180" height="50" rx="6" fill="none" stroke="var(--accent)" stroke-width="2"/>
+                <text x="360" y="200" text-anchor="middle" font-size="15" fill="currentColor">Konto oszczędnościowe</text>
+                <line x1="172" y1="85" x2="258" y2="85" stroke="var(--green)" stroke-width="3"/>
+                <path d="M258 78 L270 85 L258 92 Z" fill="var(--green)"/>
+                <text x="215" y="72" text-anchor="middle" font-size="14" fill="currentColor">wpływ</text>
+                <line x1="452" y1="85" x2="538" y2="85" stroke="var(--red)" stroke-width="3"/>
+                <path d="M538 78 L550 85 L538 92 Z" fill="var(--red)"/>
+                <text x="500" y="72" text-anchor="middle" font-size="14" fill="currentColor">wydatek</text>
+                <line x1="360" y1="112" x2="360" y2="158" stroke="var(--mut)" stroke-width="3" stroke-dasharray="6 5"/>
+                <path d="M353 158 L360 170 L367 158 Z" fill="var(--mut)"/>
+                <text x="374" y="145" font-size="14" fill="currentColor">przelew własny</text>
+            </svg><figcaption>Do sum liczy się tylko to, co przekracza granicę Twoich kont: wpływ z zewnątrz i wydatek na zewnątrz. Przelew w środku jest poza sumami.</figcaption></figure>
+        </div>
+
+        <div class="ind" id="zwrot-zakupu">
+            <h3>Zwrot zakupu</h3>
+            <p class="plain"><b>Prostymi słowami:</b> <a class="term" href="slownik.html#zwrot-zakupu">zwrot zakupu</a> to pieniądze, które sklep oddał Ci za odesłany albo reklamowany towar. To nie jest zarobek - to cofnięcie wcześniejszego wydatku.</p>
+            <p>Dlatego zwrot <b>nie liczy się jako wpływ</b>. Zamiast tego program łączy go z zakupem, którego dotyczy, i pomniejsza ten zakup - w miesiącu zakupu, a nie w miesiącu zwrotu.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>W marcu kupujesz buty za 300&nbsp;zł, w kwietniu je odsyłasz i sklep oddaje 300&nbsp;zł. Wydatki marca maleją o 300&nbsp;zł, a wpływy kwietnia się nie zmieniają. Gdyby sklep oddał tylko 250&nbsp;zł (bo potrącił koszt przesyłki), do wydatków marca liczyłoby się 50&nbsp;zł.</p></div>
+        </div>
+
+        <div class="ind" id="pominieta">
+            <h3>Operacja pominięta</h3>
+            <p class="plain"><b>Prostymi słowami:</b> operacja, którą świadomie wyłączasz z rachunku. Zostaje na liście, ale nie liczy się ani do wydatków, ani do wpływów.</p>
+            <p>Przydaje się, gdy pieniądze tylko „przeszły” przez Twoje konto. Przykład: płacisz swoją kartą 1&nbsp;000&nbsp;zł za służbowy hotel, a pracodawca Ci to oddaje. Oznacz płatność i zwrot od pracodawcy jako <span class="ui">Pominięta</span> - inaczej wydatki i wpływy byłyby zawyżone o 1&nbsp;000&nbsp;zł.</p>
+        </div>
+
+        <div class="ind" id="pokryte-przez-innych">
+            <h3>Część pokryta przez innych</h3>
+            <p class="plain"><b>Prostymi słowami:</b> kawałek wydatku, który ktoś Ci oddał - zwykle gotówką albo w inny sposób, którego nie widać na wyciągu. Do Twoich wydatków liczy się tylko reszta.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Płacisz kartą 400&nbsp;zł za wspólną kolację czterech osób, a troje znajomych oddaje Ci po 100&nbsp;zł gotówką. Przy tej operacji wpisujesz 300&nbsp;zł jako kwotę pokrytą przez innych. W sumach wydatków kolacja liczy się jako 100&nbsp;zł.</p></div>
+        </div>
+
+        <div class="ind" id="srednia-miesieczna">
+            <h3>Średnia miesięczna</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile przeciętnie wydajesz (albo dostajesz) w jednym miesiącu. Program dodaje wydatki z okresu i dzieli je przez liczbę miesięcy.</p>
+            <p>Ważny szczegół: dzieli przez liczbę miesięcy, <b>w których są jakieś operacje</b>, a nie przez liczbę miesięcy w kalendarzu. Jeśli masz wczytane wyciągi tylko za pół roku, średnia jest z sześciu miesięcy - puste miesiące jej nie zaniżają.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>W ostatnich 12 miesiącach Twoje wydatki to razem 60&nbsp;000&nbsp;zł i w każdym miesiącu były operacje: średnia to 5&nbsp;000&nbsp;zł. Gdyby w programie było tylko 6 z tych miesięcy z sumą 30&nbsp;000&nbsp;zł, średnia też wyniosłaby 5&nbsp;000&nbsp;zł, a obok byłby dopisek, że dane są z 6 miesięcy.</p></div>
+        </div>
+
+        <div class="ind" id="budzet-okresu">
+            <h3>Budżet okresu</h3>
+            <p class="plain"><b>Prostymi słowami:</b> <a class="term" href="slownik.html#budzet">budżet</a> to zestawienie tego, co wpłynęło, z tym, co zostało wydane w wybranym czasie. Na wykresie „Skąd i dokąd” budżet okresu to wszystkie pieniądze, które w tym czasie były w grze.</p>
+            <p>Jeśli wpływy były większe niż wydatki, budżet jest równy wpływom, a nadwyżka pokazuje się jako <span class="ui">Zostaje</span>. Jeśli wydatki były większe niż wpływy, budżet jest równy wydatkom, a brakującą część pokazuje pozycja <span class="ui">Z oszczędności</span>.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Wpływy 8&nbsp;000&nbsp;zł, wydatki 6&nbsp;500&nbsp;zł: budżet to 8&nbsp;000&nbsp;zł, „Zostaje” 1&nbsp;500&nbsp;zł. Wpływy 5&nbsp;000&nbsp;zł, wydatki 6&nbsp;000&nbsp;zł: budżet to 6&nbsp;000&nbsp;zł, z czego 1&nbsp;000&nbsp;zł przyszło „Z oszczędności”.</p></div>
+        </div>
+    </section>
+
+    <section id="strona">
+        <h2>Strona Wydatki w skrócie</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dom i budżet → Wydatki</span></p>
+        <p>Na górze strony jest tytuł z podpisem „Konta bankowe i wyciągi - średnie miesięczne wydatki do zasady 3% i 4%” oraz przycisk <span class="ui">Dodaj operację</span> - nim wpisujesz operacje, których nie ma na wyciągach, np. wydatki gotówką. Pod spodem jest osiem zakładek:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Zakładka</th><th>Do czego służy</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Podsumowanie</span></td><td>Średnie miesięczne, wykres wydatków i wpływów, podział na kategorie i wykres „Skąd i dokąd”.</td></tr>
+                <tr><td><span class="ui">Operacje</span></td><td>Pełna lista operacji z wyszukiwaniem. Tu poprawiasz kategorię i rodzaj operacji.</td></tr>
+                <tr><td><span class="ui">Analiza</span></td><td>Porównanie wydatków między miesiącami, kwartałami i latami oraz zestawienie rachunków za media ze zużyciem.</td></tr>
+                <tr><td><span class="ui">Stałe obciążenia</span></td><td>Twoja lista subskrypcji, abonamentów i rachunków, które wracają co miesiąc, kwartał albo rok - ile kosztują razem i kiedy przyjdzie następne.</td></tr>
+                <tr><td><span class="ui">Do sprawdzenia</span></td><td>Operacje, co do których program nie ma pewności - prosi Cię o decyzję.</td></tr>
+                <tr><td><span class="ui">Kategorie</span></td><td>Lista kategorii, Twoje własne kategorie i reguły, które przypisują kategorie.</td></tr>
+                <tr><td><span class="ui">Konta i reguły</span></td><td>Lista kont bankowych i reguły, które rozpoznają rodzaj operacji.</td></tr>
+                <tr><td><span class="ui">Import</span></td><td>Wczytywanie wyciągów z banku i historia importów.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Gdy w zakładce <span class="ui">Do sprawdzenia</span> coś czeka, przy jej nazwie widać liczbę, a ikona <span class="ui">Wydatki</span> w menu bocznym zmienia kolor na bursztynowy (po najechaniu pokazuje dymek „Operacje do sprawdzenia…”).</p>
+        <p>Liczba przy zakładce <span class="ui">Stałe obciążenia</span> znaczy co innego: tyle nowych stałych obciążeń program widzi w operacjach, a nie ma ich jeszcze na Twojej liście. Ikona <span class="ui">Wydatki</span> w menu też jest wtedy bursztynowa, z dymkiem „Stałe obciążenia spoza listy: …” - patrz <a href="#stale-wykrywanie">Przycisk „Wykryj stałe obciążenia”</a>.</p>
+        <p>Dopóki nie ma żadnych operacji, zakładka <span class="ui">Podsumowanie</span> pokazuje tylko komunikat <span class="ui">Brak operacji</span> z podpowiedzią, żeby dodać wyciąg w zakładce <span class="ui">Import</span>.</p>
+
+        <h3 id="pierwszy-raz">Pierwszy raz: od pustej strony do podsumowania</h3>
+        <ol class="steps">
+            <li>W swoim banku pobierz historię konta jako plik - najlepiej za ostatnie 12 miesięcy albo dłużej (jak to zrobić w konkretnych bankach, podpowiada <a href="#skad-plik">lista w zakładce Import</a>).</li>
+            <li>Otwórz <span class="ui">Wydatki</span>, zakładka <span class="ui">Import</span>, i przeciągnij plik na pole <span class="ui">Wybierz pliki</span>. Możesz dodać kilka plików naraz, także z różnych banków.</li>
+            <li>Sprawdź podgląd: czy program rozpoznał bank, ile jest operacji i na jakie konto trafią. Kliknij <span class="ui">Importuj … operacji</span>.</li>
+            <li>Jeśli w komunikacie po imporcie pojawi się przycisk <span class="ui">Sprawdź</span>, przejdź do zakładki <span class="ui">Do sprawdzenia</span> i rozstrzygnij podpowiedzi.</li>
+            <li>Otwórz <span class="ui">Podsumowanie</span>. Rozwiń pozycję „Bez kategorii” w tabeli kategorii i przypisz kategorie operacjom, których program nie rozpoznał - podobne operacje poprawią się same.</li>
+        </ol>
+        <div class="box tip"><p class="box-title">Wskazówka</p><p>Wczytaj wyciągi ze <b>wszystkich</b> swoich kont, także oszczędnościowych. Program najpewniej rozpoznaje przelew własny wtedy, gdy widzi obie jego strony: wypłatę z jednego konta i wpłatę na drugie.</p></div>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Tabele na tej stronie działają tak jak w całym programie: filtry w nagłówkach kolumn, sortowanie, wybór widocznych kolumn i zapamiętany wygląd. Opisuje to rozdział <a href="pierwsze-kroki.html">Pierwsze kroki</a>. Na <a class="term" href="slownik.html#konto-demonstracyjne">koncie demonstracyjnym</a> wszystko można oglądać, ale niczego nie da się zmienić.</p></div>
+        <figure><a href="../img/instrukcja/wydatki-podsumowanie.webp"><img src="../img/instrukcja/wydatki-podsumowanie.webp" width="1600" height="1000" loading="lazy" alt="Wydatki, zakładka Podsumowanie: kafelki „Średnie wydatki / mies.”, „Średnie wpływy / mies.”, „Zostaje / mies.” i „Operacje” oraz wykres „Wydatki i wpływy w miesiącach” z liniami trendu"></a><figcaption>Zakładka „Podsumowanie” (dane zmyślone).</figcaption></figure>
+    </section>
+
+    <section id="podsumowanie">
+        <h2>Zakładka Podsumowanie</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dom i budżet → Wydatki</span>, zakładka <span class="ui">Podsumowanie</span></p>
+        <p>To miejsce, w którym widać wynik całej pracy: ile średnio wydajesz, ile wpływa, na co idą pieniądze i skąd przychodzą. Wszystkie sumy i średnie na tej zakładce są <b>w złotych</b> i liczą się według jednej zasady:</p>
+        <ul>
+            <li>liczą się operacje o rodzaju <span class="ui">Wydatek</span> i <span class="ui">Wpływ</span>,</li>
+            <li>nie liczą się przelewy własne, operacje pominięte i zwroty zakupów,</li>
+            <li>wydatek liczy się bez części pokrytej przez innych i bez tego, co zostało zwrócone,</li>
+            <li>operacja w obcej walucie bez kursu (dopisek „brak kursu”) nie wchodzi do sum,</li>
+            <li>jeśli odznaczysz jakieś kategorie w tabeli <a href="#na-co-wydaje">Na co wydaję</a>, nie liczą się także one.</li>
+        </ul>
+        <p>Jeżeli analizator ma niesprawdzone podpowiedzi, na górze zakładki jest pasek ostrzeżenia „Analizator znalazł … do sprawdzenia” z przyciskiem <span class="ui">Sprawdź</span>. Dopóki ich nie rozstrzygniesz, takie operacje liczą się jako zwykłe wydatki i wpływy.</p>
+
+        <h3 id="kafelki">Kafelki</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Kafelek</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Średnie wydatki / mies.</span></td><td>Średnie miesięczne wydatki z ostatnich 12 pełnych miesięcy (bez bieżącego, który jeszcze trwa). Pod spodem dopisek „ostatnie 12 mies. (… z danymi)” - liczba w nawiasie mówi, w ilu z tych miesięcy były operacje; przez tyle miesięcy dzielona jest suma. Gdy nie ma ani jednego pełnego miesiąca, kafelek pokazuje „—” i „brak pełnych miesięcy”. Dopisek „tylko zaznaczone kategorie” przypomina, że część kategorii jest odznaczona.</td></tr>
+                <tr><td><span class="ui">Średnie wpływy / mies.</span></td><td>To samo dla wpływów: wynagrodzenie, odsetki, świadczenia i inne pieniądze z zewnątrz.</td></tr>
+                <tr><td><span class="ui">Zostaje / mies.</span></td><td>Średnie wpływy minus średnie wydatki. Liczba dodatnia (zielona) znaczy, że przeciętnie co miesiąc coś zostaje; ujemna (czerwona) - że wydajesz więcej, niż wpływa.</td></tr>
+                <tr><td><span class="ui">Operacje</span></td><td>Liczba wszystkich operacji w programie. Pod spodem: ile z nich to przelewy własne, operacje pominięte i zwroty zakupów - czyli ile jest „poza sumami”.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="box example"><p class="box-title">Przykład</p><p>Średnie wpływy 8&nbsp;000&nbsp;zł, średnie wydatki 6&nbsp;500&nbsp;zł: kafelek <span class="ui">Zostaje / mies.</span> pokazuje 1&nbsp;500&nbsp;zł. To przeciętna z roku - w pojedynczych miesiącach może być inaczej.</p></div>
+
+        <h3 id="wykres-wydatki-i-wplywy">Wykres „Wydatki i wpływy”</h3>
+        <p>Dla każdego miesiąca (albo roku) stoją obok siebie dwa słupki: czerwony to wydatki, zielony - wpływy. Najechanie kursorem pokazuje dokładne kwoty. Nad wykresem są przełączniki:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Element</th><th>Co robi</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Miesiące</span> / <span class="ui">Lata</span></td><td>Słupki dla miesięcy albo dla całych lat.</td></tr>
+                <tr><td>Lista zakresu (przy miesiącach)</td><td><span class="ui">24 miesiące</span>, <span class="ui">36 miesięcy</span>, <span class="ui">5 lat</span> albo <span class="ui">Cały okres</span> - ile ostatnich miesięcy z operacjami widać.</td></tr>
+                <tr><td>Lista sposobu (przy latach)</td><td><span class="ui">Suma w roku</span> - suma wydatków i wpływów z całego roku; <span class="ui">Średnio na miesiąc</span> - średnia miesięczna każdego roku. Rok niepełny ma w podpisie liczbę miesięcy, np. „2026 (10 mies.)”.</td></tr>
+                <tr><td><span class="ui">Linia trendu</span></td><td>Włącza dwie przerywane linie: trend wydatków i trend wpływów.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="ind" id="linia-trendu">
+            <h3>Linia trendu</h3>
+            <p class="plain"><b>Prostymi słowami:</b> prosta linia poprowadzona „przez środek” słupków. Pokazuje ogólny kierunek - czy wydatki z czasem rosną, czy maleją - bez patrzenia na pojedyncze skoki.</p>
+            <p class="read"><b>Jak czytać:</b> pod wykresem jest zdanie w rodzaju „Trend: wydatki +120&nbsp;zł na miesiąc, wpływy +200&nbsp;zł na miesiąc”. Znaczy to, że przeciętnie każdy kolejny miesiąc jest o tyle droższy (albo bogatszy) od poprzedniego. Minus oznacza spadek, „bez zmian” - linię poziomą.</p>
+            <p>Przy latach z sumami trend liczy się tylko z pełnych lat (12 miesięcy z operacjami), bo rok niepełny sztucznie by go zaniżył. Potrzebne są co najmniej dwa takie lata - inaczej program podpowiada, żeby wybrać <span class="ui">Średnio na miesiąc</span>.</p>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary><p>Linia trendu to prosta dopasowana do słupków tak, żeby łączna odległość słupków od linii była jak najmniejsza (regresja liniowa). Kwota „na miesiąc” to różnica między końcem a początkiem linii podzielona przez liczbę kroków. Miesiące bez operacji nie mają słupka, ale linia uwzględnia przerwę w czasie.</p></details>
+        </div>
+        <p>Pod wykresem jest przypomnienie o walutach: operacje w euro, dolarach i innych walutach są przeliczane na złote przy imporcie (szczegóły w części <a href="#waluty">Operacje w walutach</a>), a zwrot zakupu pomniejsza zakup w jego miesiącu.</p>
+
+        <h3 id="srednie-miesieczne">Tabela „Średnie miesięczne”</h3>
+        <p>Pierwszy wiersz to <span class="ui">Ostatnie 12 mies.</span>, kolejne - każdy rok z operacjami, od najnowszego.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Okres</span></td><td>Ostatnie 12 miesięcy albo rok.</td></tr>
+                <tr><td><span class="ui">Miesięcy</span></td><td>W ilu miesiącach okresu są operacje. Przez tę liczbę dzielone są sumy.</td></tr>
+                <tr><td><span class="ui">Śr. wydatki</span></td><td>Średnie miesięczne wydatki w okresie.</td></tr>
+                <tr><td><span class="ui">Śr. wpływy</span></td><td>Średnie miesięczne wpływy w okresie.</td></tr>
+                <tr><td><span class="ui">Wydatki razem</span></td><td>Suma wydatków w okresie.</td></tr>
+                <tr><td>przycisk <span class="ui">Do zasady 3%</span></td><td>Zapisuje średnie wydatki z tego wiersza jako podstawę obliczeń w <span class="ui">Wskaźniki → Zasada 3%</span>.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="ind" id="do-zasady-3">
+            <h3>Przycisk „Do zasady 3%”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> zasada 3% i 4% to popularny sposób szacowania, ile oszczędności trzeba mieć, żeby z nich żyć. Żeby to policzyć, program musi wiedzieć, ile wydajesz - i właśnie tę liczbę przenosi przycisk.</p>
+            <p>Po kliknięciu program zapisuje średnie miesięczne wydatki z wybranego wiersza razem z rokiem, którego dotyczą, i od razu przelicza zakładkę <span class="ui">Zasada 3%</span> we Wskaźnikach. W kolejnych latach sam dolicza do tej kwoty <a class="term" href="slownik.html#inflacja">inflację</a> (wzrost cen). Samą zasadę i <a class="term" href="slownik.html#stopa-wyplat">stopę wypłat</a> (jaką część oszczędności wypłaca się w ciągu roku) tłumaczy rozdział <a href="wskazniki-struktura.html">Wskaźniki: struktura i dochód</a>.</p>
+            <p>Jeśli część kategorii jest odznaczona, do zasady 3% trafi średnia już bez nich.</p>
+        </div>
+
+        <h3 id="na-co-wydaje">Tabela „Na co wydaję” / „Na co dostaję”</h3>
+        <p>Podział wydatków (albo wpływów) na kategorie w wybranym okresie. Kategorie są zebrane w grupy; wiersz grupy jest pogrubiony i sumuje swoje kategorie. Operacje bez kategorii są w osobnym wierszu „Bez kategorii”.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Element nad tabelą</th><th>Co robi</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Wydatki</span> / <span class="ui">Wpływy</span></td><td>Przełącza tabelę między kategoriami wydatków a kategoriami wpływów (zmienia się też tytuł karty).</td></tr>
+                <tr><td>Lista okresu</td><td><span class="ui">Ostatnie 12 mies.</span> (te same 12 pełnych miesięcy co na kafelkach), <span class="ui">Własny zakres dat…</span>, dowolny rok z operacjami albo dowolny miesiąc z operacjami (np. „Październik 2026”).</td></tr>
+                <tr><td>Strzałki w lewo i w prawo</td><td>Widoczne po wybraniu miesiąca - przechodzą do poprzedniego i następnego miesiąca z operacjami.</td></tr>
+                <tr><td>Pole <span class="ui">Od - do</span></td><td>Widoczne po wybraniu <span class="ui">Własny zakres dat…</span> - wybierasz dzień początku i końca. Dopóki nic nie wybierzesz, zakres to bieżący miesiąc od pierwszego dnia do dziś.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td>pole wyboru</td><td>Czy kategoria liczy się do sum i średnich (patrz niżej). Pole przy grupie zaznacza albo odznacza całą grupę.</td></tr>
+                <tr><td><span class="ui">Kategoria</span></td><td>Nazwa kategorii. Kliknięcie rozwija pod wierszem listę jej operacji z wybranego okresu.</td></tr>
+                <tr><td><span class="ui">Śr. / mies.</span></td><td>Suma kategorii podzielona przez liczbę miesięcy z operacjami w wybranym okresie (liczbę miesięcy podaje opis nad tabelą).</td></tr>
+                <tr><td><span class="ui">Razem</span></td><td>Suma kategorii w okresie, w pełnych złotych.</td></tr>
+                <tr><td><span class="ui">Operacji</span></td><td>Liczba operacji w kategorii.</td></tr>
+                <tr><td><span class="ui">Udział</span></td><td>Jaka część wszystkich wydatków (albo wpływów) okresu przypada na tę kategorię - pasek i procent.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Na dole tabeli jest wiersz <span class="ui">Razem</span>. Gdy część kategorii jest odznaczona, nazywa się <span class="ui">Razem zaznaczone</span>, a pod nim pojawia się drugi wiersz <span class="ui">Wszystkie (także odznaczone)</span> - dla porównania.</p>
+
+        <div class="ind" id="zaznaczanie-kategorii">
+            <h3>Zaznaczanie kategorii, które się liczą</h3>
+            <p class="plain"><b>Prostymi słowami:</b> pole wyboru przy kategorii decyduje, czy jej operacje wchodzą do sum i średnich. Odznacz to, czego nie chcesz widzieć w swoich „zwykłych” wydatkach.</p>
+            <p>Typowe zastosowanie: jednorazowy duży wydatek (remont, zakup samochodu) albo kategoria, którą chcesz śledzić osobno. Odznaczona kategoria zostaje w tabeli, ale jej wiersz jest wyszarzony.</p>
+            <p>Wybór działa od razu na: kafelki, wykres „Wydatki i wpływy”, tabelę „Średnie miesięczne”, wykres „Skąd i dokąd”, kwotę przenoszoną przyciskiem <span class="ui">Do zasady 3%</span> oraz - jeśli tak ustawisz - zakładkę <span class="ui">Analiza</span>. Zaznaczenia dla wydatków i dla wpływów są osobne. Wybór jest zapamiętany, a nowe kategorie liczą się od razu. Przyciski <span class="ui">Zaznacz wszystkie</span> i <span class="ui">Odznacz wszystkie</span> pod tabelą dotyczą wszystkich kategorii oglądanego rodzaju.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Średnie wydatki wynoszą 7&nbsp;000&nbsp;zł, ale w tym roku był remont łazienki za 24&nbsp;000&nbsp;zł w kategorii „Remonty i usługi domowe”. Po odznaczeniu tej kategorii średnia z 12 miesięcy spada do 5&nbsp;000&nbsp;zł - tyle kosztuje Twoje życie bez remontu.</p></div>
+        </div>
+        <p><b>Operacje kategorii.</b> Po rozwinięciu kategorii widzisz tabelę jej operacji z wybranego okresu z kolumnami <span class="ui">Data</span>, <span class="ui">Konto</span>, <span class="ui">Opis</span>, <span class="ui">Kwota</span>, <span class="ui">Kategoria</span> i <span class="ui">Rodzaj</span>. Kategorię i rodzaj można tu zmienić od ręki, tak samo jak w zakładce <a href="#operacje">Operacje</a>. To najwygodniejszy sposób na uporządkowanie pozycji „Bez kategorii”.</p>
+
+        <h3 id="skad-i-dokad">Wykres „Skąd i dokąd”</h3>
+        <p>Ten wykres pokazuje drogę pieniędzy w wybranym okresie: od źródeł, przez budżet, do miejsc, w które poszły. Im grubsza wstęga, tym większa kwota. Czyta się go od lewej do prawej:</p>
+        <ul>
+            <li><b>Po lewej - skąd.</b> Kategorie wpływów, od największej (np. „Wynagrodzenie”, „Odsetki”). Jeżeli wydatki przewyższyły wpływy, jest tu też czerwona pozycja <span class="ui">Z oszczędności</span> - tyle zabrakło i musiało pochodzić z wcześniej odłożonych pieniędzy.</li>
+            <li><b>W środku - <span class="ui">Budżet</span>.</b> Wszystkie pieniądze okresu (wyjaśnienie w części <a href="#budzet-okresu">Budżet okresu</a>).</li>
+            <li><b>Po prawej - dokąd.</b> Grupy wydatków, od największej (np. „Mieszkanie i media”, „Żywność”). Jeżeli wpływy przewyższyły wydatki, jest tu też zielona pozycja <span class="ui">Zostaje</span>.</li>
+        </ul>
+        <figure><svg viewBox="0 0 720 240" role="img" aria-label="Schemat wykresu Skąd i dokąd: wpływy po lewej, budżet w środku, grupy wydatków i pozycja Zostaje po prawej">
+            <rect x="150" y="30" width="14" height="110" fill="var(--green)"/>
+            <rect x="150" y="152" width="14" height="40" fill="var(--green)"/>
+            <rect x="353" y="30" width="14" height="150" fill="var(--accent)"/>
+            <rect x="556" y="30" width="14" height="60" fill="var(--mut)"/>
+            <rect x="556" y="98" width="14" height="40" fill="var(--mut)"/>
+            <rect x="556" y="146" width="14" height="22" fill="var(--mut)"/>
+            <rect x="556" y="176" width="14" height="28" fill="var(--green)"/>
+            <path d="M164 30 C258 30 258 30 353 30 L353 140 C258 140 258 140 164 140 Z" fill="var(--green)" opacity=".25"/>
+            <path d="M164 152 C258 152 258 140 353 140 L353 180 C258 180 258 192 164 192 Z" fill="var(--green)" opacity=".25"/>
+            <path d="M367 30 C461 30 461 30 556 30 L556 90 C461 90 461 90 367 90 Z" fill="var(--mut)" opacity=".3"/>
+            <path d="M367 90 C461 90 461 98 556 98 L556 138 C461 138 461 130 367 130 Z" fill="var(--mut)" opacity=".3"/>
+            <path d="M367 130 C461 130 461 146 556 146 L556 168 C461 168 461 152 367 152 Z" fill="var(--mut)" opacity=".3"/>
+            <path d="M367 152 C461 152 461 176 556 176 L556 204 C461 204 461 180 367 180 Z" fill="var(--green)" opacity=".25"/>
+            <text x="140" y="90" text-anchor="end" font-size="14" fill="currentColor">Wynagrodzenie</text>
+            <text x="140" y="177" text-anchor="end" font-size="14" fill="currentColor">Inne wpływy</text>
+            <text x="360" y="204" text-anchor="middle" font-size="15" fill="currentColor">Budżet</text>
+            <text x="580" y="65" font-size="14" fill="currentColor">Mieszkanie i media</text>
+            <text x="580" y="123" font-size="14" fill="currentColor">Żywność</text>
+            <text x="580" y="162" font-size="14" fill="currentColor">Transport</text>
+            <text x="580" y="195" font-size="14" fill="currentColor">Zostaje</text>
+        </svg><figcaption>Uproszczony schemat: po lewej źródła pieniędzy, w środku budżet, po prawej grupy wydatków i to, co zostało.</figcaption></figure>
+        <div class="tbl"><table>
+            <thead><tr><th>Element nad wykresem</th><th>Co robi</th></tr></thead>
+            <tbody>
+                <tr><td>Lista okresu</td><td><span class="ui">Ostatnie 12 mies.</span>, dowolny rok albo dowolny miesiąc z operacjami. Tu nie ma własnego zakresu dat.</td></tr>
+                <tr><td><span class="ui">Kategorie w grupach</span></td><td>Dokłada po prawej czwartą kolumnę: każdą grupę wydatków rozbija na jej kategorie.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Żeby wykres pozostał czytelny, program łączy drobiazgi:</p>
+        <ul>
+            <li>kategorie wpływów mniejsze niż 2% wszystkich wpływów są pokazane razem jako <span class="ui">Inne wpływy</span> (jeśli taka drobna kategoria jest tylko jedna, zostaje pod własną nazwą),</li>
+            <li>po włączeniu <span class="ui">Kategorie w grupach</span> grupa pokazuje najwyżej kilka największych kategorii; gdy ma ich więcej niż sześć, widać pięć największych, a reszta jest razem jako „… - pozostałe”. Grupa, która ma tylko jedną kategorię o tej samej nazwie (np. „Odzież i obuwie”), nie jest rozbijana.</li>
+        </ul>
+        <p>Pod wykresem jest zdanie podsumowujące okres: wpływy, wydatki i kwota, która została (albo która przyszła z oszczędności). Kolory: wpływy i „Zostaje” są zielone, „Z oszczędności” czerwone, a każda grupa wydatków ma własny kolor, który dziedziczą jej kategorie.</p>
+        <p>Wykres pomija kategorie odznaczone w tabeli „Na co wydaję” - pod tytułem pojawia się wtedy dopisek „tylko zaznaczone kategorie”.</p>
+
+        <div class="ind" id="skad-i-dokad-telefon">
+            <h3>Na telefonie: lista zamiast wykresu</h3>
+            <p>W wąskim oknie (telefon) wstęgi z podpisami by się nie zmieściły, więc w tym samym miejscu program pokazuje te same dane jako listę czytaną z góry na dół:</p>
+            <ol>
+                <li>nagłówek <span class="ui">Skąd</span> z kwotą budżetu, a pod nim źródła wpływów (i ewentualnie „Z oszczędności”),</li>
+                <li>przerywana ramka <span class="ui">Budżet</span>,</li>
+                <li>nagłówek <span class="ui">Dokąd</span> z tą samą kwotą, a pod nim grupy wydatków i „Zostaje”; po włączeniu <span class="ui">Kategorie w grupach</span> pod każdą grupą są wcięte jej kategorie.</li>
+            </ol>
+            <p class="read"><b>Jak czytać:</b> każdy wiersz ma nazwę, kwotę, procent i pasek. Procent i długość paska to udział w budżecie okresu, więc paski wpływów i wydatków można porównywać ze sobą. „&lt;1%” oznacza pozycję mniejszą niż jeden procent budżetu.</p>
+            <p>Lista włącza się sama, zależnie od szerokości karty. Z zaznaczonym <span class="ui">Kategorie w grupach</span> pojawia się już przy nieco szerszym oknie, bo wykres z czwartą kolumną potrzebuje więcej miejsca.</p>
+        </div>
+    </section>
+
+    <section id="operacje">
+        <h2>Zakładka Operacje</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dom i budżet → Wydatki</span>, zakładka <span class="ui">Operacje</span></p>
+        <p>Pełna lista operacji ze wszystkich kont - z wyciągów i wpisanych ręcznie. Tutaj szukasz konkretnej płatności, poprawiasz kategorie i rodzaje, dopisujesz notatki i oznaczasz wydatki, które ktoś Ci oddał.</p>
+        <figure><a href="../img/instrukcja/wydatki-operacje.webp"><img src="../img/instrukcja/wydatki-operacje.webp" width="1600" height="1000" loading="lazy" alt="Wydatki, zakładka Operacje: pola wyszukiwania i filtrów, a pod nimi tabela operacji z listami kategorii i rodzaju w każdym wierszu"></a><figcaption>Zakładka „Operacje”: kategorię i rodzaj zmienia się wprost w wierszu.</figcaption></figure>
+
+        <h3 id="operacje-filtry">Wyszukiwanie i filtry nad tabelą</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co robi</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Szukaj w opisie…</span></td><td>Szuka wpisanego tekstu w opisie operacji, w nazwie kontrahenta (drugiej strony operacji) i w Twojej notatce. Wielkość liter nie ma znaczenia.</td></tr>
+                <tr><td><span class="ui">Kwota, np. 588,38 · 100-200 · &gt;500</span></td><td>Szuka po kwocie, bez znaku (znajdzie i wydatek, i wpływ), w walucie operacji albo w złotych. <b>588,38</b> - dokładnie ta kwota; <b>588</b> - cała złotówka, czyli od 588,00 do 588,99; <b>100-200</b> - zakres; <b>&gt;500</b> - od 500 w górę; <b>&lt;50</b> - do 50. Gdy wpisu nie da się odczytać, pole podświetla się jako błędne.</td></tr>
+                <tr><td><span class="ui">Wszystkie konta</span></td><td>Zawęża listę do jednego konta.</td></tr>
+                <tr><td><span class="ui">Wszystkie rodzaje</span></td><td>Zawęża do jednego rodzaju: Wydatek, Wpływ, Przelew własny, Pominięta albo Zwrot zakupu.</td></tr>
+                <tr><td><span class="ui">Wszystkie kategorie</span></td><td>Zawęża do jednej kategorii (lista jest pogrupowana i można w niej pisać, żeby szybciej znaleźć pozycję). Pozycja <span class="ui">Bez kategorii</span> pokazuje operacje nieprzypisane.</td></tr>
+                <tr><td><span class="ui">Zakres dat</span></td><td>Zawęża do operacji z wybranych dni.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Po prawej stronie paska jest licznik: liczba pokazanych operacji oraz suma ich wydatków i wpływów w złotych. Sumy liczą się tak jak w podsumowaniu - bez przelewów własnych, pominiętych, zwrotów i części pokrytych przez innych. To szybki sposób, żeby sprawdzić np. „ile poszło na jeden sklep w tym roku”: wpisz nazwę sklepu, ustaw zakres dat i odczytaj sumę.</p>
+        <p>Tabela ma też zwykłe filtry w nagłówkach kolumn, sortowanie, strony (domyślnie po 50 wierszy) i grupowanie przez przeciągnięcie nagłówka kolumny nad tabelę - np. według konta albo kategorii. Jak to działa, opisuje rozdział <a href="pierwsze-kroki.html">Pierwsze kroki</a>.</p>
+
+        <h3 id="operacje-kolumny">Kolumny tabeli</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td>(pole wyboru)</td><td>Zaznaczenie operacji do zmiany wielu naraz (<a href="#operacje-zaznaczone">Zmiana wielu operacji naraz</a>).</td></tr>
+                <tr><td><span class="ui">Data</span></td><td>Dzień operacji z wyciągu.</td></tr>
+                <tr><td><span class="ui">Konto</span></td><td>Konto bankowe, na którym jest operacja. Gdy dwa konta nazywają się tak samo, program dopisuje końcówkę numeru rachunku.</td></tr>
+                <tr><td><span class="ui">Opis</span></td><td>Opis operacji z banku, pod nim nazwa kontrahenta (jeśli bank ją podał). Dopisek „wpisana ręcznie” oznacza operację spoza wyciągu. Z ikoną ołówka pokazuje się Twoja notatka.</td></tr>
+                <tr><td><span class="ui">Kategoria</span></td><td>Lista wyboru kategorii. Pierwsza pozycja „Auto: …” to kategoria, którą rozpoznał program. Gdy bank nadał operacji własną kategorię, której program nie umiał dopasować, pod listą jest dopisek „bank: …”.</td></tr>
+                <tr><td><span class="ui">Kwota</span></td><td>Kwota w walucie operacji: wydatek z minusem na czerwono, wpływ na zielono. Pod kwotą mogą być dopiski - patrz tabela niżej.</td></tr>
+                <tr><td><span class="ui">Rodzaj</span></td><td>Lista wyboru rodzaju operacji. Pierwsza pozycja „Auto: …” to rodzaj rozpoznany przez program.</td></tr>
+                <tr><td>ikony na końcu wiersza</td><td>Ołówek - okno ze szczegółami operacji; ogniwo łańcucha - reguła rodzaju dla podobnych operacji; kosz - skasowanie operacji.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="tbl"><table>
+            <thead><tr><th>Dopisek pod kwotą</th><th>Co znaczy</th></tr></thead>
+            <tbody>
+                <tr><td>kwota w złotych</td><td>Przy operacji w obcej walucie: jej wartość w złotych, która wchodzi do sum.</td></tr>
+                <tr><td>„brak kursu”</td><td>Program nie znalazł kursu waluty, więc operacja nie liczy się do sum.</td></tr>
+                <tr><td>„pokryte: …”</td><td>Część wydatku, którą oddali inni.</td></tr>
+                <tr><td>„zwrot …” z datami</td><td>Przy zakupie: ile z niego zwrócono i kiedy wpłynęły zwroty.</td></tr>
+                <tr><td>„do wydatków: …”</td><td>Ile ostatecznie liczy się do wydatków po odjęciu zwrotów i części pokrytej przez innych. Gdy wychodzi zero, kwota zakupu jest przekreślona.</td></tr>
+                <tr><td>„pomniejsza zakup z …”</td><td>Przy zwrocie: zakup, z którym zwrot jest połączony. Obok jest odnośnik <span class="ui">zmień zakup</span>.</td></tr>
+                <tr><td>„zwrot bez zakupu”</td><td>Zwrot, do którego nie znaleziono zakupu: nie jest wpływem, ale też niczego nie pomniejsza. Odnośnik <span class="ui">wskaż zakup</span> pozwala wybrać zakup ręcznie.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="zmiana-kategorii">Zmiana kategorii - dla jednej operacji i dla podobnych</h3>
+        <p>Program przypisuje kategorie sam, ale nie zawsze trafi. Poprawka jest prosta i - co ważne - uczy program na przyszłość.</p>
+        <ol class="steps">
+            <li>Znajdź operację i w kolumnie <span class="ui">Kategoria</span> rozwiń listę.</li>
+            <li>Wybierz właściwą kategorię. Lista pokazuje tylko kategorie pasujące do kierunku operacji: przy wydatku - kategorie wydatków, przy wpływie - kategorie wpływów.</li>
+            <li>Przeczytaj komunikat. Zwykle brzmi on „Kategoria … - także podobne operacje (słowo „…”): teraz …, dalej z kolejnych importów”. Znaczy to, że program utworzył <a href="#reguly-kategorii">regułę kategorii</a> i od razu zastosował ją do innych operacji tego samego sprzedawcy.</li>
+        </ol>
+        <p>Tak właśnie robi się zmianę „zbiorczą”: nie zaznaczasz wielu wierszy, tylko poprawiasz jedną operację, a reszta idzie za nią. Kategoria ustawiona ręcznie przy konkretnej operacji jest nietykalna - żadna reguła jej potem nie zmieni.</p>
+        <p>Żeby wrócić do rozpoznawania automatycznego, wybierz z listy pierwszą pozycję „Auto: …”.</p>
+        <div class="box example"><p class="box-title">Przykład</p><p>Płatność kartą w kwiaciarni „Florina” (nazwa zmyślona) jest bez kategorii. Wybierasz dla niej „Prezenty i darowizny”. Program tworzy regułę ze słowem „florina” i przenosi do tej kategorii pozostałe płatności z tym słowem w opisie - także te z przyszłych wyciągów.</p></div>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Zmiana na liście w tabeli od razu obejmuje podobne operacje. Jeśli chcesz zmienić kategorię <b>tylko tej jednej</b> operacji (bo to wyjątek), użyj ołówka: w oknie <span class="ui">Operacja</span> wybierz kategorię i odznacz <span class="ui">Także podobne operacje (teraz i w kolejnych importach)</span>.</p></div>
+        <details class="more"><summary>Dla dociekliwych: po czym program poznaje „podobne operacje”</summary>
+            <p>Program szuka w operacji czegoś, co jednoznacznie wskazuje sprzedawcę:</p>
+            <ul>
+                <li>jeśli operacja ma numer rachunku kontrahenta (np. indywidualny rachunek do opłat za prąd) - wzorcem jest ten rachunek,</li>
+                <li>w przeciwnym razie - pierwsze znaczące słowo z nazwy kontrahenta albo z opisu. Pomijane są ogólniki („płatność kartą”, „przelew”…), liczby i skróty form prawnych; z adresu strony internetowej brana jest nazwa domeny,</li>
+                <li>przy przelewie do osoby wzorcem jest imię razem z nazwiskiem - samo imię pasowałoby do zbyt wielu ludzi.</li>
+            </ul>
+            <p>Bywa, że wzorca nie da się wyznaczyć: osoba jest podana samym imieniem albo nazwa sprzedawcy ma mniej niż trzy litery. Wtedy kategorię dostaje tylko ta jedna operacja, a komunikat kończy się słowami „bez wzorca dla podobnych operacji”. Regułę możesz wtedy dodać ręcznie w zakładce <span class="ui">Kategorie</span>.</p>
+            <p>Jeśli reguła z takim samym wzorcem już istnieje, program jej nie dubluje, tylko zmienia jej kategorię - liczy się ostatnia decyzja.</p>
+        </details>
+
+        <h3 id="zmiana-rodzaju">Zmiana rodzaju: przelew własny, pominięcie, zwrot</h3>
+        <p>W kolumnie <span class="ui">Rodzaj</span> wybierasz jedną z pozycji:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Rodzaj</th><th>Kiedy go wybrać</th><th>Czy liczy się do sum</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Auto: …</span></td><td>Zostaw decyzję programowi (niedostępne przy operacjach wpisanych ręcznie).</td><td>zależnie od rozpoznania</td></tr>
+                <tr><td><span class="ui">Wydatek</span></td><td>Pieniądze wydane na zewnątrz.</td><td>tak, do wydatków</td></tr>
+                <tr><td><span class="ui">Wpływ</span></td><td>Pieniądze z zewnątrz.</td><td>tak, do wpływów</td></tr>
+                <tr><td><span class="ui">Przelew własny</span></td><td>Przeniesienie między własnymi kontami, wpłata na rachunek u brokera, wypłata gotówki, którą rozliczasz osobno.</td><td>nie</td></tr>
+                <tr><td><span class="ui">Pominięta</span></td><td>Operacja, której nie chcesz liczyć, np. wydatek w całości oddany przez kogoś.</td><td>nie</td></tr>
+                <tr><td><span class="ui">Zwrot zakupu</span></td><td>Wpływ, który jest zwrotem pieniędzy za wcześniejszy zakup. Można go ustawić tylko przy wpływie.</td><td>nie jako wpływ - pomniejsza zakup</td></tr>
+            </tbody>
+        </table></div>
+        <p>Rodzaj wybrany ręcznie zostaje na stałe - program go nie zmieni ani przy kolejnym imporcie, ani po dodaniu reguły. Wybranie „Auto: …” oddaje decyzję z powrotem programowi.</p>
+        <p>Ikona ogniwa łańcucha na końcu wiersza otwiera okno <span class="ui">Nowa reguła</span> wypełnione danymi tej operacji (rachunkiem kontrahenta, a gdy go nie ma - jego nazwą). Służy do tego, żeby ten sam rodzaj dostały wszystkie podobne operacje, także z przyszłych wyciągów. Samo okno jest opisane w części <a href="#reguly-rozpoznawania">Reguły rozpoznawania</a>.</p>
+
+        <h3 id="okno-operacja">Okno „Operacja” (ołówek)</h3>
+        <p>Przy operacji z wyciągu ołówek otwiera okno ze szczegółami. Na górze widać datę, konto, kwotę i opis - tych danych z wyciągu nie da się zmienić. Zmienić można:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Rodzaj</span></td><td>„Automatycznie (teraz: …)” albo jeden z pięciu rodzajów.</td></tr>
+                <tr><td><span class="ui">Kategoria</span></td><td>„Automatycznie (teraz: …)” albo konkretna kategoria.</td></tr>
+                <tr><td><span class="ui">Także podobne operacje (teraz i w kolejnych importach)</span></td><td>Widoczne po wybraniu kategorii. Zaznaczone - powstanie reguła kategorii. Pod spodem wybierasz, po czym rozpoznawać podobne operacje: <span class="ui">Słowo w opisie</span> albo <span class="ui">Rachunek kontrahenta</span>, i możesz poprawić zaproponowany wzorzec. Znak % zastępuje dowolny ciąg znaków. Napis „Pasuje do … operacji” od razu pokazuje, ile innych operacji obejmie reguła.</td></tr>
+                <tr><td><span class="ui">Kwota pokryta przez innych</span></td><td>Tylko przy wydatkach. Wpisz, ile z tej kwoty ktoś Ci oddał - od zera do pełnej kwoty operacji, w jej walucie. Do wydatków policzy się reszta.</td></tr>
+                <tr><td><span class="ui">Notatka (np. kto pokrył wydatek)</span></td><td>Dowolny tekst do 500 znaków. Widać go potem w kolumnie <span class="ui">Opis</span> i można po nim szukać.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="box tip"><p class="box-title">Wskazówka</p><p>Jeśli ktoś oddał Ci <b>cały</b> wydatek, wpisz pełną kwotę jako pokrytą przez innych albo po prostu ustaw rodzaj <span class="ui">Pominięta</span> - skutek dla sum jest taki sam.</p></div>
+
+        <h3 id="wskazanie-zakupu">Zwroty: okno „Który zakup zwrócono?”</h3>
+        <p>Większość zwrotów program łączy z zakupami sam (zasady są w części <a href="#rozpoznawanie-zwrotow">Jak program rozpoznaje zwroty</a>). Okno wyboru zakupu otwiera się wtedy, gdy:</p>
+        <ul>
+            <li>ustawiasz przy wpływie rodzaj <span class="ui">Zwrot zakupu</span>, a program nie umie sam znaleźć zakupu - np. sprzedawca nazywa się w zwrocie inaczej niż przy zakupie albo oddał mniej, bo potrącił koszty,</li>
+            <li>klikasz <span class="ui">wskaż zakup</span> albo <span class="ui">zmień zakup</span> pod kwotą zwrotu - np. gdy u tego samego sprzedawcy było kilka zakupów i program wybrał nie ten.</li>
+        </ul>
+        <p>W oknie jest pole wyszukiwania (opis, sprzedawca albo kwota, np. „100” lub „90-110”) i lista wydatków w tej samej walucie, nie późniejszych niż zwrot, ze wszystkich Twoich kont. Na górze są te najbardziej prawdopodobne: u tego samego sprzedawcy i na tym samym koncie. Lista pokazuje najwyżej 60 pozycji naraz - przy dłuższej zawęź wyszukiwanie.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Data</span>, <span class="ui">Konto</span>, <span class="ui">Opis</span>, <span class="ui">Kwota</span></td><td>Dane zakupu.</td></tr>
+                <tr><td><span class="ui">Niezwrócone</span></td><td>Ile z tego zakupu nie zostało jeszcze pomniejszone przez inne zwroty. Wyróżniona kwota ostrzega, że zwrot jest większy niż ta część.</td></tr>
+                <tr><td>przycisk <span class="ui">Wybierz</span></td><td>Łączy zwrot z tym zakupem. Zakup już połączony ma znaczek „wskazany”.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Zwrot mniejszy niż zakup pomniejsza go tylko o zwróconą kwotę - reszta dalej liczy się do wydatków. Zwrot większy niż niezwrócona część zakupu zmniejsza zakup do zera, a nadwyżka nie liczy się nigdzie: ani jako wydatek, ani jako wpływ (program pokazuje wtedy ostrzeżenie). Zwrot można połączyć tylko z operacją o rodzaju <span class="ui">Wydatek</span> - jeśli zakup jest np. pominięty, najpierw zmień jego rodzaj.</p>
+
+        <h3 id="dodaj-operacje">„Dodaj operację”: operacje ręczne i konto Gotówka</h3>
+        <p>Nie wszystko widać na wyciągach. Wydatki gotówką, kieszonkowe czy pieniądze otrzymane do ręki możesz dopisać przyciskiem <span class="ui">Dodaj operację</span> na górze strony. Otwiera się okno <span class="ui">Nowa operacja</span>:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Konto</span></td><td>Konto, na którym ma być operacja. Domyślnie konto gotówkowe; gdy go jeszcze nie masz, pierwsza pozycja to <span class="ui">Gotówka (nowe konto)</span> - program założy je sam, w złotych. Można też wybrać zwykłe konto bankowe. Przy koncie gotówkowym pod listą widać, ile gotówki wynika z dotychczas wpisanych operacji.</td></tr>
+                <tr><td><span class="ui">Data</span></td><td>Dzień operacji - dziś albo wcześniej.</td></tr>
+                <tr><td><span class="ui">Kwota</span></td><td>Zawsze liczba dodatnia, w walucie wybranego konta. O tym, czy to wydatek, czy wpływ, decyduje pole <span class="ui">Rodzaj</span>.</td></tr>
+                <tr><td><span class="ui">Rodzaj</span></td><td><span class="ui">Wydatek</span>, <span class="ui">Wpływ</span>, <span class="ui">Przelew własny - wpłata na to konto (np. gotówka z bankomatu)</span> albo <span class="ui">Przelew własny - wypłata z tego konta (np. wpłata gotówki do banku)</span>.</td></tr>
+                <tr><td><span class="ui">Opis (np. Zakupy na targu)</span></td><td>Obowiązkowy, krótki opis. Z niego program rozpoznaje kategorię.</td></tr>
+                <tr><td><span class="ui">Kategoria</span></td><td><span class="ui">Automatycznie (z opisu)</span> albo wybrana kategoria. Pola nie ma przy przelewie własnym.</td></tr>
+                <tr><td><span class="ui">Notatka (opcjonalnie)</span></td><td>Dowolny dopisek.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Operację wpisaną ręcznie poznasz w tabeli po dopisku „wpisana ręcznie”. W odróżnieniu od operacji z wyciągu można ją zmienić w całości - ołówek otwiera to samo okno z tytułem <span class="ui">Operacja wpisana ręcznie</span> (jeśli operacja ma w tabeli rodzaj „Pominięta” albo „Zwrot zakupu”, lista rodzajów zawiera także tę pozycję). Operacja ręczna na koncie w obcej walucie jest przeliczana na złote tak samo jak operacje z wyciągów.</p>
+
+        <div class="ind" id="gotowka-i-bankomat">
+            <h3>Gotówka z bankomatu - jak nie policzyć jej dwa razy</h3>
+            <p class="plain"><b>Prostymi słowami:</b> wypłata z bankomatu jest na wyciągu wydatkiem. Jeśli dodatkowo wpiszesz ręcznie, na co poszła ta gotówka, te same pieniądze policzą się drugi raz - chyba że powiesz programowi, że wypłata to tylko przełożenie pieniędzy z konta do portfela.</p>
+            <p>Masz dwie drogi:</p>
+            <ul>
+                <li><b>Nie zapisujesz wydatków gotówką.</b> Nic nie rób. Wypłata z bankomatu liczy się jako wydatek w kategorii „Wypłaty gotówki”.</li>
+                <li><b>Zapisujesz wydatki gotówką.</b> Oprócz samych wydatków dodaj na koncie Gotówka operację <span class="ui">Przelew własny - wpłata na to konto</span> z tą samą kwotą i datą co wypłata z bankomatu. Program sam znajdzie wypłatę na wyciągu (ta sama kwota, najwyżej 3 dni różnicy) i zamieni ją w przelew własny.</li>
+            </ul>
+            <div class="box example"><p class="box-title">Przykład</p><p>10 maja wypłacasz z bankomatu 500&nbsp;zł. Wydajesz z tego 120&nbsp;zł na targu i 80&nbsp;zł u fryzjera. Wpisujesz ręcznie: przelew własny - wpłatę 500&nbsp;zł na konto Gotówka z datą 10 maja oraz dwa wydatki (120&nbsp;zł i 80&nbsp;zł). Do wydatków maja liczy się 200&nbsp;zł, wypłata z bankomatu przestaje być wydatkiem, a w oknie dodawania operacji pod kontem Gotówka widać, że w portfelu zostało 300&nbsp;zł.</p></div>
+        </div>
+
+        <h3 id="operacje-zaznaczone">Zmiana wielu operacji naraz</h3>
+        <p>Kategorię albo rodzaj można nadać wielu operacjom jednym ruchem. Zaznacz pola wyboru na początku wierszy - pole w nagłówku zaznacza wszystkie operacje widoczne po filtrach i wyszukiwaniu - a na dole okna pojawi się pasek <span class="ui">Zaznaczono: … operacji</span>.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Na pasku</th><th>Co robi</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Kategoria…</span></td><td>Nadaje zaznaczonym operacjom wybraną kategorię - dokładnie im, bez reguły dla podobnych operacji. Pozycja <span class="ui">Auto - rozpoznawana automatycznie</span> przywraca kategorię rozpoznawaną przez program. Kategoria wydatków nie pasuje do wpływów (i odwrotnie) - takie operacje program pomija i podaje ich liczbę.</td></tr>
+                <tr><td><span class="ui">Rodzaj…</span></td><td>Nadaje zaznaczonym operacjom wybrany rodzaj; pozycja <span class="ui">Auto - rozpoznawany automatycznie</span> przywraca rodzaj rozpoznawany przez program. Pomijane są operacje, do których rodzaj nie pasuje: <span class="ui">Zwrot zakupu</span> przy wydatku i <span class="ui">Auto - rozpoznawany automatycznie</span> przy operacji wpisanej ręcznie.</td></tr>
+                <tr><td><span class="ui">Skasuj</span></td><td>Kasuje zaznaczone operacje po potwierdzeniu - z tymi samymi skutkami co kosz w wierszu.</td></tr>
+                <tr><td><span class="ui">Odznacz</span></td><td>Rezygnuje z zaznaczenia bez żadnej zmiany.</td></tr>
+            </tbody>
+        </table></div>
+        <p class="example"><b>Przykład:</b> w polu wyszukiwania wpisujesz „paczkomat”, tabela zostawia 12 operacji. Klikasz pole wyboru w nagłówku, na pasku wybierasz <span class="ui">Kategoria…</span> i <span class="ui">Zakupy internetowe i różne</span> - wszystkie 12 operacji ma nową kategorię. Jeśli wolisz, żeby program sam nadawał ją także przyszłym operacjom, wybierz kategorię w wierszu jednej z nich - powstanie reguła dla podobnych.</p>
+
+        <h3 id="usuwanie-operacji">Poprawianie i usuwanie operacji</h3>
+        <ul>
+            <li><b>Operacja z wyciągu:</b> zmieniasz rodzaj, kategorię, kwotę pokrytą przez innych i notatkę. Daty, kwoty i opisu z banku nie da się poprawić.</li>
+            <li><b>Operacja wpisana ręcznie:</b> zmieniasz wszystko.</li>
+            <li><b>Kosz</b> kasuje operację po potwierdzeniu w oknie „Skasować operację?”. Program zapamiętuje skasowaną operację z wyciągu, więc ponowny import tego samego okresu jej nie przywróci.</li>
+        </ul>
+        <div class="box tip"><p class="box-title">Wskazówka</p><p>Kasowanie przydaje się przy pomyłce banku albo zdublowanym wierszu. Jeśli chcesz tylko, żeby operacja nie liczyła się do sum, lepszy jest rodzaj <span class="ui">Pominięta</span> - operację widać na liście i w każdej chwili można przywrócić jej zwykły rodzaj.</p></div>
+    </section>
+
+    <section id="analiza">
+        <h2>Zakładka Analiza</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dom i budżet → Wydatki</span>, zakładka <span class="ui">Analiza</span></p>
+        <p>Podsumowanie odpowiada na pytanie „ile i na co”. Analiza odpowiada na pytanie „co się zmieniło”: zestawia wydatki z kolejnych miesięcy, kwartałów albo lat i pokazuje, które grupy urosły, a które zmalały. Na dole jest osobna karta, która zestawia rachunki za media z ich zużyciem. Zakładka dotyczy tylko wydatków - wpływów tu nie ma.</p>
+
+        <h3 id="analiza-ustawienia">Ustawienia nad wykresami</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Element</th><th>Co robi</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Miesiące</span> / <span class="ui">Kwartały</span> / <span class="ui">Lata</span></td><td>Długość porównywanych okresów. Kwartał to trzy miesiące (I kwartał: styczeń-marzec). Wybór działa na całą zakładkę, także na kartę mediów.</td></tr>
+                <tr><td>Lista grup</td><td><span class="ui">Wszystkie grupy wydatków</span> - porównanie grup między sobą; „Kategorie: …” - wejście w głąb jednej grupy i porównanie jej kategorii (np. „Kategorie: Transport” pokaże osobno paliwo, parkingi, komunikację).</td></tr>
+                <tr><td><span class="ui">Tylko kategorie zaznaczone w podsumowaniu</span></td><td>Zaznaczone (domyślnie) - analiza pomija kategorie odznaczone w tabeli <a href="#zaznaczanie-kategorii">Na co wydaję</a>. Odznacz, żeby zobaczyć wszystkie wydatki.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="analiza-w-czasie">Wykres „Grupy wydatków w czasie”</h3>
+        <p>Każdy słupek to jeden okres, a jego kolorowe piętra to grupy wydatków (albo kategorie wybranej grupy) ułożone jedno na drugim. Wysokość całego słupka to wszystkie wydatki okresu. Wykres pokazuje ostatnie 12 miesięcy, ostatnie 8 kwartałów albo wszystkie lata z operacjami. Legenda pod wykresem tłumaczy kolory, a najechanie na piętro pokazuje jego kwotę.</p>
+        <p class="read"><b>Jak czytać:</b> szukaj pięter, które wyraźnie grubieją albo chudną z okresu na okres. Słupek dużo wyższy od sąsiadów to okres z nietypowym wydatkiem - warto sprawdzić, które piętro go podniosło.</p>
+
+        <h3 id="analiza-porownanie">Porównanie okresów</h3>
+        <p>Pod napisem <span class="ui">Porównanie</span> wybierasz z listy okres, który Cię interesuje. Domyślnie jest to ostatni zakończony okres; okres bieżący ma dopisek „(trwa)”. Program zestawia go:</p>
+        <ul>
+            <li>z okresem bezpośrednio poprzedzającym (październik z wrześniem, III kwartał z II kwartałem, rok z poprzednim rokiem),</li>
+            <li>przy miesiącach i kwartałach także z tym samym okresem rok wcześniej (październik z październikiem ubiegłego roku). To porównanie jest uczciwsze dla wydatków sezonowych, np. ogrzewania czy wakacji.</li>
+        </ul>
+        <p>Wynik widać na wykresie (dla każdej grupy stoją obok siebie dwa albo trzy słupki: wybrany okres w kolorze wyróżnienia, okresy porównawcze w szarościach) i w tabeli:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Grupa</span> albo <span class="ui">Kategoria</span></td><td>Nazwa grupy wydatków (albo kategorii, gdy oglądasz jedną grupę). Ostatni wiersz to <span class="ui">Razem</span>.</td></tr>
+                <tr><td>kolumny z nazwami okresów</td><td>Wydatki w wybranym okresie, w poprzednim i - przy miesiącach i kwartałach - rok wcześniej, w pełnych złotych.</td></tr>
+                <tr><td><span class="ui">Zmiana</span></td><td>O ile procent wybrany okres różni się od poprzedniego.</td></tr>
+                <tr><td><span class="ui">Rok do roku</span></td><td>O ile procent wybrany okres różni się od tego samego okresu rok wcześniej (nie ma tej kolumny przy latach).</td></tr>
+            </tbody>
+        </table></div>
+        <p class="read"><b>Jak czytać:</b> plus i kolor czerwony znaczą, że wydatki są większe niż w okresie porównawczym; minus i kolor zielony - że mniejsze. „nowe” oznacza wydatki w grupie, w której wcześniej nie było żadnych, a „—” - brak wydatków w obu okresach.</p>
+        <div class="box example"><p class="box-title">Przykład</p><p>Grupa „Żywność”: październik 1&nbsp;800&nbsp;zł, wrzesień 1&nbsp;500&nbsp;zł, październik rok wcześniej 2&nbsp;000&nbsp;zł. <span class="ui">Zmiana</span> pokaże +20% (o 300&nbsp;zł więcej niż we wrześniu), a <span class="ui">Rok do roku</span> −10% (o 200&nbsp;zł mniej niż rok temu).</p></div>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Okres oznaczony „(trwa)” jest niepełny. Porównanie połowy miesiąca z całym poprzednim miesiącem zawsze pokaże spadek, którego naprawdę nie ma.</p></div>
+        <p>Pod tabelą program przypomina, co liczy: wydatki w złotych, bez przelewów własnych, operacji pominiętych i części pokrytych przez innych.</p>
+
+        <h3 id="media-a-wydatki">Karta „Zużycie mediów a wydatki”</h3>
+        <p>Ta karta łączy dwa światy: rachunki z wyciągów i odczyty liczników, które prowadzisz w części <span class="ui">Nieruchomości → Media</span> (rozdział <a href="media.html">Media i fotowoltaika</a>). Dzięki temu widać, czy rosnący rachunek za prąd bierze się z większego zużycia, czy z wyższej ceny.</p>
+        <p>Przyciski na górze karty wybierają medium: <span class="ui">Prąd</span>, <span class="ui">Gaz</span>, <span class="ui">Woda</span> albo <span class="ui">Ciepło</span>. Widać tylko te, dla których masz licznik zużycia. Bez liczników karta pokazuje komunikat <span class="ui">Brak liczników mediów</span>.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Medium</th><th>Z jakiej kategorii wydatków bierze kwoty</th></tr></thead>
+            <tbody>
+                <tr><td>Prąd</td><td>Energia elektryczna</td></tr>
+                <tr><td>Gaz</td><td>Gaz</td></tr>
+                <tr><td>Woda</td><td>Woda i ścieki</td></tr>
+                <tr><td>Ciepło</td><td>Ogrzewanie</td></tr>
+            </tbody>
+        </table></div>
+        <p>Na wykresie słupki to wydatki z tej kategorii (lewa oś, w złotych), a linie z punktami to zużycie (prawa oś, w jednostce licznika, np. <a class="term" href="slownik.html#kwh">kWh</a>, czyli kilowatogodzinach - jednostce zużycia prądu - albo m³). Gdy masz kilka liczników albo podliczniki, każda część ma własną linię, a grubsza linia to zużycie razem. Okresy są takie jak na górze zakładki, tylko dłuższe: ostatnie 24 miesiące, 12 kwartałów albo wszystkie lata.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna tabeli</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Okres</span></td><td>Miesiąc, kwartał albo rok, od najnowszego; bieżący z dopiskiem „(trwa)”.</td></tr>
+                <tr><td>kolumny zużycia</td><td>Zużycie w okresie, osobno dla każdej linii z wykresu. Znak „≈” oznacza wartość szacowaną: odczyty były rzadsze niż okres, więc program rozłożył zużycie proporcjonalnie do liczby dni.</td></tr>
+                <tr><td><span class="ui">Wydatki</span></td><td>Suma wydatków z kategorii medium w okresie.</td></tr>
+                <tr><td><span class="ui">Koszt za …</span></td><td>Wydatki podzielone przez zużycie razem, czyli ile wyszło za jedną jednostkę (np. za 1&nbsp;kWh). Gdy brakuje wydatków albo zużycia, jest „—”.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="box example"><p class="box-title">Przykład</p><p>W roku rachunki za prąd to 3&nbsp;000&nbsp;zł, a zużycie 2&nbsp;500&nbsp;kWh. Kolumna „Koszt za kWh” pokaże 1,20&nbsp;zł.</p></div>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Rachunki za media często są prognozami, a prawdziwe rozliczenie przychodzi raz w roku. Dlatego koszt za jednostkę w miesiącach i kwartałach mocno się waha i bywa mylący - wiarygodny jest dopiero w ujęciu rocznym. Karta działa też tylko wtedy, gdy rachunki za media mają właściwą kategorię: opłata za prąd schowana w „Inne wydatki” się tu nie pokaże.</p></div>
+    </section>
+
+    <section id="stale-obciazenia">
+        <h2>Zakładka Stałe obciążenia</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dom i budżet → Wydatki</span>, zakładka <span class="ui">Stałe obciążenia</span></p>
+        <p class="plain"><b>Prostymi słowami:</b> Twoja lista opłat, które wracają same - subskrypcje, abonamenty i rachunki. Widać na niej, ile kosztują razem w miesiącu i kiedy przyjdzie następna.</p>
+        <p><a class="term" href="slownik.html#stale-obciazenie">Stałe obciążenie</a> to wydatek, który powtarza się w stałym rytmie: serwis z filmami co miesiąc, opłata za odpady co kwartał, ubezpieczenie samochodu co rok. Pojedynczo takie opłaty są małe, razem bywają jedną z większych pozycji budżetu - i łatwo o nich zapomnieć. Lista jest Twoja: program podpowiada, co znalazł w operacjach kont, a Ty decydujesz, co na niej zostaje, jak się nazywa i co warto o tym wiedzieć.</p>
+        <p>Z tej samej listy korzystają dwa inne miejsca programu: <a href="dla-bliskich.html#subskrypcje">czerwona teczka</a> (bliscy wiedzą, co wypowiedzieć albo przepisać na siebie) i <a href="pulpit.html#terminy-stale-obciazenia">Kalendarz</a> (przewidywane dni obciążeń).</p>
+        <figure><a href="../img/instrukcja/wydatki-stale-obciazenia.webp"><img src="../img/instrukcja/wydatki-stale-obciazenia.webp" width="1600" height="1000" loading="lazy" alt="Wydatki, zakładka Stałe obciążenia: kafelki „Stałe obciążenia / mies.”, „Rocznie”, „Najbliższe obciążenie” i „Pozycje”, przyciski „Wykryj stałe obciążenia” i „Dodaj ręcznie” oraz tabela pozycji z kolumnami „Nazwa”, „Konto”, „Rytm”, „Kwota”, „Ostatnio”, „Następne”, „Miesięcznie” i „Skąd”"></a><figcaption>Zakładka „Stałe obciążenia” (dane zmyślone).</figcaption></figure>
+
+        <h3 id="stale-pierwszy-raz">Pierwszy raz: od pustej listy do gotowej</h3>
+        <ol class="steps">
+            <li>Wczytaj wyciągi swoich kont z co najmniej kilku miesięcy (zakładka <span class="ui">Import</span>) - program szuka powtórzeń, więc potrzebuje historii.</li>
+            <li>Kliknij <span class="ui">Wykryj stałe obciążenia</span>. Program przejrzy operacje kont z ostatnich dwóch lat i dopisze do listy wydatki, które się powtarzają.</li>
+            <li>Przejrzyj listę. Ołówkiem nadaj pozycjom zrozumiałe nazwy („Prąd” zamiast nazwy z wyciągu) i dopisz notatki dla bliskich, a koszem usuń to, co stałym obciążeniem nie jest.</li>
+            <li>Przyciskiem <span class="ui">Dodaj ręcznie</span> dopisz to, czego program nie znalazł: rachunki, których kwota co miesiąc jest inna (prąd, gaz, woda), i usługi opłacane spoza kont w programie.</li>
+        </ol>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Dopóki nie klikniesz <span class="ui">Wykryj stałe obciążenia</span> ani nie dodasz pozycji, zakładka pokazuje komunikat <span class="ui">Lista jest pusta</span>, a czerwona teczka i Kalendarz biorą obciążenia, które program znajduje sam. Od pierwszego wykrywania albo pierwszej dodanej pozycji liczy się już tylko Twoja lista - także wtedy, gdy usuniesz z niej wszystko. Jeśli zaczniesz od przycisku <span class="ui">Dodaj ręcznie</span>, program dopisze do listy także obciążenia, które znalazł sam - z teczki i z Kalendarza nic wtedy nie zniknie.</p></div>
+
+        <h3 id="stale-kafelki">Kafelki</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Kafelek</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Stałe obciążenia / mies.</span></td><td>Suma aktywnych pozycji listy w przeliczeniu na miesiąc, w złotych. Opłata roczna liczy się w jednej dwunastej, kwartalna w jednej trzeciej. Dopisek „bez … pozycji w walucie obcej” mówi, ilu pozycji suma nie obejmuje, bo program nie zna ich kwoty w złotych.</td></tr>
+                <tr><td><span class="ui">Rocznie</span></td><td>Ta sama suma pomnożona przez 12 - tyle stałe obciążenia kosztują w roku.</td></tr>
+                <tr><td><span class="ui">Najbliższe obciążenie</span></td><td>Dzień najbliższego przewidywanego obciążenia, a pod nim nazwa pozycji i kwota.</td></tr>
+                <tr><td><span class="ui">Pozycje</span></td><td>Liczba aktywnych pozycji; dopisek „i … nieaktywne” liczy pozycje, których obciążeń program już nie widzi.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="box example"><p class="box-title">Przykład</p><p>Na liście są: serwis z filmami za 50&nbsp;zł co miesiąc, opłata za odpady 90&nbsp;zł co kwartał i ubezpieczenie samochodu 1&nbsp;200&nbsp;zł co rok. Miesięcznie to 50 + 30 + 100 = 180&nbsp;zł (90 ÷ 3 = 30, 1&nbsp;200 ÷ 12 = 100), a kafelek <span class="ui">Rocznie</span> pokaże 2&nbsp;160&nbsp;zł.</p></div>
+
+        <h3 id="stale-wykrywanie">Przycisk „Wykryj stałe obciążenia”</h3>
+        <p>Program szuka wydatków, które się powtarzają: ten sam odbiorca i opis, to samo konto, kwota bliska ostatniej (różnica do 5%) i stały odstęp - co miesiąc, co kwartał albo co rok. Obciążenie musi trwać do dziś: jeśli ostatnie było dawno, usługa została pewnie wypowiedziana. Wykrywanie pomija wydatki z kategorii <span class="ui">Raty kredytów i pożyczek</span> (kredyty prowadzi <span class="ui">Majątek</span>), <span class="ui">Podatki i opłaty urzędowe</span> oraz <span class="ui">Wypłaty gotówki</span>. Wypłatę z bankomatu, która nie ma jeszcze kategorii, program poznaje po opisie; operacja z kategorią liczy się zawsze według kategorii.</p>
+        <p>Znalezione pozycje program dopisuje do listy i pokazuje komunikat „Dopisano … pozycje - sprawdź nazwy i usuń te, które nie są stałym obciążeniem.” Pozycji, które już są na liście, nie powiela, a tych, które wcześniej usunięto jako pomyłkę, nie dopisuje ponownie. Gdy nie ma nic nowego, zobaczysz „Program nie znalazł w operacjach nowych stałych obciążeń.”</p>
+        <p>Wykrywanie działa tylko po kliknięciu - program niczego nie dopisuje do listy sam. Gdy po kolejnym imporcie zauważy nowe stałe obciążenie, nad listą pojawi się pasek „W operacjach kont program widzi … stałe obciążenie, którego nie ma na liście.” z przyciskiem <span class="ui">Wykryj</span>, a przy nazwie zakładki - liczba.</p>
+        <p>Żeby lista nie zestarzała się po cichu - korzystają z niej czerwona teczka i Kalendarz - o nowych obciążeniach przypomina też menu boczne: ikona <span class="ui">Wydatki</span> zmienia kolor na bursztynowy, a dymek po najechaniu myszą mówi „Stałe obciążenia spoza listy: 2 - zakładka „Stałe obciążenia”” (liczba to obciążenia, których brakuje). Znacznik znika od razu po kliknięciu <span class="ui">Wykryj</span>; pozycja, którą potem usuniesz jako pomyłkę, już go nie przywraca. Dotyczy tylko listy, którą już prowadzisz: dopóki jej nie zaczniesz, teczka i Kalendarz same pokazują obciążenia znalezione w operacjach. Więcej o znacznikach: <a href="pierwsze-kroki.html#znaczniki-menu">Bursztynowe znaczniki „warto zajrzeć”</a>.</p>
+        <ul>
+            <li><b>Kilka usług u jednego odbiorcy.</b> Każda kwota jest sprawdzana osobno, więc dwa abonamenty z tym samym opisem na wyciągu to dwie pozycje - także w tej samej cenie, gdy schodzą z konta w różne dni miesiąca albo oba tego samego dnia.</li>
+            <li><b>Zmiana ceny.</b> Po podwyżce pozycja zostaje na liście - z Twoją nazwą i notatką - w nowej kwocie. Przy rytmie „co miesiąc” i „co kwartał” nowa kwota może być najwyżej półtora raza większa albo mniejsza od poprzedniej, a opłata „co rok” może się różnić od zeszłorocznej o 20%. Nowa kwota pojawia się, gdy widać już, że w starej cenie nic nie przyszło - zwykle w ciągu kilkunastu dni od pierwszego obciążenia w nowej cenie.</li>
+            <li><b>Zakupy to nie subskrypcja.</b> Zakupy w tym samym sklepie albo na tej samej stacji w różnych kwotach nie trafiają na listę - także wtedy, gdy podobna kwota wraca co kilka miesięcy. Rytm „co kwartał” i „co rok” program odrzuca, jeśli ten sam odbiorca pobiera w tym czasie także inne zbliżone kwoty (różnica do 25%).</li>
+        </ul>
+        <p class="read"><b>Jak czytać:</b> wykrywanie to podpowiedź z wyciągów, a nie wyrok. Bywa, że dwa zakupy u rzadko odwiedzanego sprzedawcy w podobnej kwocie w odstępie roku wyglądają jak opłata „co rok” - taką pozycję usuń koszem. Bywa też odwrotnie: rachunku, którego kwota co miesiąc jest inna, program nie znajdzie - dodaj go ręcznie.</p>
+
+        <h3 id="stale-tabela">Tabela pozycji</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td>ołówek i kosz</td><td>Zmiana pozycji i usunięcie jej z listy.</td></tr>
+                <tr><td><span class="ui">Nazwa</span></td><td>Nazwa pozycji - po wykryciu taka jak na wyciągu, dopóki jej nie zmienisz.</td></tr>
+                <tr><td><span class="ui">Konto</span></td><td>Konto, z którego schodzą pieniądze. Kreska oznacza usługę opłacaną spoza kont w programie.</td></tr>
+                <tr><td><span class="ui">Rytm</span></td><td>Jak często przychodzi obciążenie: „co miesiąc”, „co 2 miesiące”, „co kwartał”, „co pół roku” albo „co rok”.</td></tr>
+                <tr><td><span class="ui">Kwota</span></td><td>Kwota ostatniego obciążenia w walucie konta, a przy pozycji wpisanej ręcznie - kwota z wpisu.</td></tr>
+                <tr><td><span class="ui">Ostatnio</span></td><td>Dzień ostatniego obciążenia znalezionego w operacjach (kreska przy pozycji wpisanej ręcznie).</td></tr>
+                <tr><td><span class="ui">Następne</span></td><td>Przewidywany dzień najbliższego obciążenia, nie wcześniej niż dziś: dzień ostatniego obciążenia przesunięty o rytm (jeśli ten dzień już minął - o kolejny odstęp). Przy pozycji wpisanej ręcznie - podany termin, który po upływie sam przesuwa się o rytm.</td></tr>
+                <tr><td><span class="ui">Miesięcznie</span></td><td>Koszt pozycji w złotych w przeliczeniu na miesiąc. Wiersz <span class="ui">Razem</span> (po użyciu filtrów: <span class="ui">Razem po filtrach</span>) sumuje aktywne pozycje.</td></tr>
+                <tr><td><span class="ui">Skąd</span></td><td>Skąd pozycja bierze kwotę i dni: „wykryte”, „z operacji konta” albo „wpisane ręcznie” - tabela niżej.</td></tr>
+                <tr><td><span class="ui">Stan</span></td><td>„aktywne” albo powód, dla którego pozycja się nie liczy.</td></tr>
+                <tr><td><span class="ui">Notatka</span></td><td>Twoja notatka dla bliskich, np. jak wypowiedzieć usługę. Trafia do czerwonej teczki.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="tbl"><table>
+            <thead><tr><th>Skąd</th><th>Co to za pozycja</th><th>Jak liczy się „Miesięcznie”</th></tr></thead>
+            <tbody>
+                <tr><td>wykryte</td><td>Znaleziona przez program. Kwota, rytm i dni biorą się z operacji; zmieniasz nazwę i notatkę.</td><td>Ostatnia kwota w złotych podzielona przez liczbę miesięcy rytmu.</td></tr>
+                <tr><td>z operacji konta</td><td>Powiązana przez Ciebie z odbiorcą z operacji konta. Liczy wszystkie jego obciążenia na tym koncie, w dowolnych kwotach - dobra dla rachunków za prąd, gaz czy wodę. Rytm wybierasz.</td><td>Suma obciążeń z ostatniego roku rozłożona na miesiące, które obejmują - zimowe i letnie rachunki się wyrównują, a dopłata po rozliczeniu rocznym wchodzi do kwoty. Przykład: sześć rachunków po 300 zł co dwa miesiące i jedna dopłata 600 zł to 2400 zł w roku, czyli 200 zł miesięcznie.</td></tr>
+                <tr><td>wpisane ręcznie</td><td>Usługa, której nie ma w operacjach kont: opłacana kartą innego banku, gotówką albo z konta, którego nie prowadzisz w programie. Kwotę, walutę, rytm i termin wpisujesz.</td><td>Wpisana kwota (w walucie obcej przeliczona po bieżącym kursie) podzielona przez liczbę miesięcy rytmu.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="box example"><p class="box-title">Przykład</p><p>Rachunki za prąd z ostatniego roku to razem 3&nbsp;600&nbsp;zł w dwunastu obciążeniach - zimą po 400&nbsp;zł, latem po 200&nbsp;zł. Pozycja „Prąd” powiązana z odbiorcą, z rytmem „co miesiąc”, pokaże 300&nbsp;zł w kolumnie <span class="ui">Miesięcznie</span>, bez względu na to, czy ostatni rachunek był zimowy, czy letni.</p></div>
+        <div class="ind" id="stale-nieaktywne">
+            <h3>Pozycje nieaktywne</h3>
+            <p class="plain"><b>Prostymi słowami:</b> pozycja, której obciążeń program już nie widzi - pewnie usługa została wypowiedziana.</p>
+            <p>Pozycja nieaktywna zostaje na liście wyszarzona, z powodem w kolumnie <span class="ui">Stan</span>, ale nie liczy się do sum, czerwonej teczki ani Kalendarza:</p>
+            <ul>
+                <li>„Program nie widzi już tego obciążenia w operacjach kont.” - pozycja wykryta, po której ostatnim obciążeniu minął jej zwykły odstęp i jeszcze kilkanaście dni;</li>
+                <li>„Brak obciążeń od …” - pozycja powiązana z odbiorcą, po której ostatnim obciążeniu minął odstęp rytmu i jeszcze półtora miesiąca;</li>
+                <li>„Na koncie nie ma już operacji tego odbiorcy.” - operacje odbiorcy zostały usunięte albo są starsze niż dwa lata.</li>
+            </ul>
+            <p>Gdy obciążenie pojawi się znowu (np. po wczytaniu nowszego wyciągu), pozycja sama wraca do aktywnych. Jeśli usługa naprawdę się skończyła, usuń pozycję koszem.</p>
+            <div class="box tip"><p class="box-title">Wskazówka</p><p>Pozycja wykryta gaśnie także wtedy, gdy po prostu dawno nie wczytano wyciągów. Zanim uznasz, że usługa się skończyła, sprawdź w zakładce <span class="ui">Import</span>, do kiedy masz operacje.</p></div>
+        </div>
+
+        <h3 id="stale-okno">Okno „Nowe stałe obciążenie” - „Dodaj ręcznie” i ołówek</h3>
+        <p>Przycisk <span class="ui">Dodaj ręcznie</span> otwiera okno <span class="ui">Nowe stałe obciążenie</span>. Pierwsze pole decyduje, jaka to będzie pozycja:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Skąd kwota i dni obciążeń</span></td><td>Lista odbiorców z operacji Twoich kont z ostatnich dwóch lat (każdy z co najmniej dwoma obciążeniami), z nazwą konta i liczbą obciążeń; w polu można szukać. Wybierz odbiorcę, gdy to rachunek o zmiennej kwocie - kwota i dni wezmą się z operacji. Zostaw „bez powiązania - wpiszę kwotę i termin ręcznie”, gdy usługi nie ma w operacjach kont.</td></tr>
+                <tr><td><span class="ui">Nazwa</span></td><td>Jak pozycja ma się nazywać na liście, w teczce i w Kalendarzu, np. „Prąd”. Po wybraniu odbiorcy program podpowiada jego nazwę z wyciągu.</td></tr>
+                <tr><td><span class="ui">Kwota jednego obciążenia</span>, <span class="ui">Waluta</span></td><td>Tylko bez powiązania: ile i w jakiej walucie usługa pobiera za jednym razem.</td></tr>
+                <tr><td><span class="ui">Rytm</span></td><td>Co miesiąc, co 2 miesiące, co kwartał, co pół roku albo co rok.</td></tr>
+                <tr><td><span class="ui">Najbliższe obciążenie</span></td><td>Tylko bez powiązania: dzień najbliższej płatności. Od niego program liczy kolejne terminy w wybranym rytmie. Przy zmianie pozycji pole pokazuje najbliższy przewidywany termin - zostaw go, jeśli dzień płatności się nie zmienił.</td></tr>
+                <tr><td><span class="ui">Konto</span></td><td>Tylko bez powiązania i tylko jeśli chcesz: konto z listy kont bankowych, z którego usługa jest opłacana. Puste pole („spoza kont w programie”) oznacza usługę opłacaną kartą innego banku albo gotówką.</td></tr>
+                <tr><td><span class="ui">Notatka dla bliskich</span></td><td>Do 300 znaków, np. jak wypowiedzieć usługę albo na kogo jest umowa. Widać ją w czerwonej teczce.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Po powiązaniu odbiorcy, którego obciążenie program wcześniej wykrył, pozycja wykryta znika z listy - nowa obejmuje wszystkie obciążenia tego odbiorcy, więc te same pieniądze nie liczą się dwa razy. Notatka dla bliskich z pozycji wykrytej przechodzi do nowej, jeśli w oknie nie wpiszesz innej. Jednego odbiorcę na jednym koncie można powiązać raz.</p>
+        <p>Ołówek przy pozycji otwiera to samo okno z tytułem <span class="ui">Stałe obciążenie</span>. Co da się zmienić, zależy od tego, skąd jest pozycja: przy wykrytej - nazwę i notatkę, przy powiązanej z odbiorcą także rytm, a przy wpisanej ręcznie - wszystko.</p>
+        <div class="box example"><p class="box-title">Przykład</p><p>Prenumerata tygodnika kosztuje 360&nbsp;zł raz w roku i jest opłacana kartą banku, którego nie masz w programie. Zostaw „bez powiązania…”, wpisz nazwę, rytm „co rok”, kwotę 360&nbsp;zł i dzień najbliższego odnowienia. Na liście zobaczysz 30&nbsp;zł miesięcznie (360 ÷ 12), a w Kalendarzu - dzień odnowienia.</p></div>
+
+        <h3 id="stale-usuwanie">Usuwanie pozycji i karta „Usunięte z wykrywania”</h3>
+        <p>Kosz pyta <span class="ui">Usunąć z listy?</span> i po potwierdzeniu przyciskiem <span class="ui">Usuń</span> zabiera pozycję z listy, czerwonej teczki i Kalendarza. Operacje konta zostają nietknięte - usuwasz tylko wpis na liście.</p>
+        <p>Usunięcie aktywnej pozycji wykrytej program rozumie jako „to nie jest stałe obciążenie” i zapamiętuje to: następne wykrywanie jej nie dopisze. Takie pozycje zbiera karta <span class="ui">Usunięte z wykrywania</span> pod listą (przycisk <span class="ui">Pokaż</span> z liczbą pozycji) - z nazwą, kontem, rytmem i kwotą. Wpis dotyczy tej jednej usługi: jeśli ten sam odbiorca pobiera kilka opłat (np. sklep z aplikacjami za dwie subskrypcje), pozostałe i nowe program wykrywa dalej. Przycisk <span class="ui">Przywróć</span> oddaje pozycję na listę pod dawną nazwą, jeśli program nadal widzi jej obciążenia; w przeciwnym razie wróci przy wykrywaniu, gdy obciążenie się pojawi.</p>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Terminy w kolumnie <span class="ui">Następne</span> i w Kalendarzu są przewidywane z rytmu, a nie pobrane od usługodawcy. Obciążenie może przyjść dzień albo dwa później (weekend, święto), a jego kwota może być inna. Usunięcie konta bankowego usuwa z listy pozycje wykryte i powiązane z jego operacjami; pozycja wpisana ręcznie zostaje bez konta.</p></div>
+    </section>
+
+    <section id="do-sprawdzenia">
+        <h2>Zakładka Do sprawdzenia</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dom i budżet → Wydatki</span>, zakładka <span class="ui">Do sprawdzenia</span></p>
+        <p>Po każdym imporcie program uruchamia <b>analizator</b> - mechanizm, który szuka przelewów między Twoimi kontami i zwrotów zakupów. To, czego jest pewien, oznacza od razu. Przypadki wątpliwe zostawia Tobie i pokazuje w tej zakładce jako <b>podpowiedzi</b>. Liczba przy nazwie zakładki mówi, ile ich czeka.</p>
+        <p>Dopóki nie podejmiesz decyzji, operacje z podpowiedzi liczą się jak zwykłe wydatki i wpływy. Warto więc tu zajrzeć po każdym imporcie - kilka niesprawdzonych przelewów na konto oszczędnościowe potrafi zawyżyć średnie wydatki o tysiące złotych.</p>
+        <p>Każda podpowiedź to osobna karta. Ma tytuł, jedno zdanie wyjaśnienia (dlaczego program ma wątpliwość), tabelę operacji z kolumnami <span class="ui">Data</span>, <span class="ui">Konto</span>, <span class="ui">Opis</span>, <span class="ui">Kwota</span> i przyciski z możliwymi decyzjami. Tabela pokazuje najwyżej 10 operacji; jeśli jest ich więcej, pod spodem jest dopisek, że decyzja obejmie wszystkie. Po kliknięciu karta znika, a sumy przeliczają się od razu. Gdy nic nie czeka, widać napis <span class="ui">Nic do sprawdzenia</span>.</p>
+        <figure><a href="../img/instrukcja/wydatki-do-sprawdzenia.webp"><img src="../img/instrukcja/wydatki-do-sprawdzenia.webp" width="1600" height="1000" loading="lazy" alt="Wydatki, zakładka Do sprawdzenia: karta „Analizator przelewów własnych” i podpowiedź „Twoje nazwisko jako odbiorca lub nadawca” z jedną operacją oraz przyciskami „Przelew własny”, „To moje konto (zapamiętaj)” i „To nie przelew własny”"></a><figcaption>Podpowiedź analizatora czeka na Twoją decyzję.</figcaption></figure>
+
+        <div class="ind" id="podpowiedz-para">
+            <h3>„Para kwot na Twoich kontach”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> z jednego Twojego konta wyszła kwota, a na inne Twoje konto wpłynęła taka sama - ale nie na tyle szybko albo nie na tyle dokładnie, żeby program był pewien, że to ten sam przelew.</p>
+            <p>Są dwie odmiany. Pierwsza: identyczna kwota w tej samej walucie pojawia się na drugim koncie po 4-7 dniach (przelewy między bankami bywają księgowane z opóźnieniem, np. przez weekend; krótszy odstęp program uznaje sam). Druga: na konto w innej walucie wpływa ta sama wartość, np. wychodzi 4&nbsp;300&nbsp;zł, a wpływa 1&nbsp;000&nbsp;euro - wtedy w wyjaśnieniu jest podana różnica w procentach, która wynika z różnych kursów.</p>
+            <ul>
+                <li><span class="ui">Przelew własny</span> - obie operacje przestają liczyć się do wydatków i wpływów.</li>
+                <li><span class="ui">To nie przelew własny</span> - zostają wydatkiem i wpływem; program więcej o nie nie zapyta.</li>
+            </ul>
+        </div>
+
+        <div class="ind" id="podpowiedz-rachunek">
+            <h3>„Rachunek, na który pieniądze idą i wracają”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> jest rachunek, którego nie masz na liście swoich kont, a pieniądze i na niego wychodzą, i z niego wracają. Tak zachowuje się własne konto w innym banku, którego wyciągów nie wczytujesz - ale może to być też np. rachunek kogoś z rodziny.</p>
+            <p>W nagłówku karty widać numer tego rachunku i najczęstszą nazwę jego właściciela.</p>
+            <ul>
+                <li><span class="ui">To moje konto - przelewy własne</span> - program zapisuje <a href="#reguly-rozpoznawania">regułę</a>: wszystkie przelewy na ten rachunek i z niego są przelewami własnymi, także w przyszłych importach.</li>
+                <li><span class="ui">To nie moje konto</span> - program zapisuje regułę odwrotną: operacje z tym rachunkiem to zwykłe wydatki i wpływy, i więcej o nie nie pyta.</li>
+            </ul>
+        </div>
+
+        <div class="ind" id="podpowiedz-nazwisko">
+            <h3>„Twoje nazwisko jako odbiorca lub nadawca”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> odbiorca albo nadawca operacji nazywa się tak samo jak w przelewach, które program już zna jako Twoje własne. To może być przelew na kolejne Twoje konto.</p>
+            <p>Program zna Twoje imię i nazwisko z konta w programie (pole „Imię i nazwisko” podane przy rejestracji) i uczy się kolejnych nazw z przelewów, które sam uznał za własne po numerze rachunku albo które zostały tak oznaczone przez Ciebie.</p>
+            <ul>
+                <li><span class="ui">Przelew własny</span> - oznacza operacje z tej karty jako przelewy własne.</li>
+                <li><span class="ui">To moje konto (zapamiętaj)</span> - widoczne, gdy znany jest numer rachunku: zapisuje regułę dla tego rachunku, więc kolejne przelewy rozpoznają się same.</li>
+                <li><span class="ui">Zawsze dla tej nazwy</span> - widoczne, gdy numeru rachunku nie ma: zapisuje regułę dla nazwy - każda operacja z tą nazwą będzie przelewem własnym.</li>
+                <li><span class="ui">To nie przelew własny</span> - operacje zostają wydatkami i wpływami.</li>
+            </ul>
+            <div class="box warn"><p class="box-title">Uwaga</p><p>Z przyciskiem <span class="ui">Zawsze dla tej nazwy</span> ostrożnie, jeśli ktoś w rodzinie nosi to samo imię i nazwisko albo gdy nazwa jest wspólna dla Ciebie i innej osoby - reguła obejmie wszystkie operacje z tą nazwą.</p></div>
+        </div>
+
+        <div class="ind" id="podpowiedz-zwrot">
+            <h3>„Zwrot zakupu?”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> na konto wpłynęła dokładnie taka kwota, jaka wcześniej poszła do tego samego sprzedawcy, ale program nie ma pewności, że to zwrot - w opisie nie ma słowa „zwrot” albo zakup był opłacony przelewem, a nie kartą. Program pyta więc, czy to oddane pieniądze za zakup.</p>
+            <p>Karta pokazuje dwie operacje: wpływ i zakup, do którego pasuje.</p>
+            <ul>
+                <li><span class="ui">To zwrot tego zakupu</span> - wpływ staje się zwrotem zakupu, a zakup przestaje liczyć się do wydatków (w swoim miesiącu).</li>
+                <li><span class="ui">To zwykły wpływ</span> - wpływ zostaje wpływem, zakup - wydatkiem.</li>
+            </ul>
+            <p>Taka podpowiedź pojawia się też wtedy, gdy pieniądze oddaje osoba, do której wcześniej poszedł przelew na tę samą kwotę. To może być zwrot, ale równie dobrze spłata pożyczki - dlatego program pyta, zamiast zgadywać.</p>
+        </div>
+
+        <h3 id="cofniecie-decyzji">Jak cofnąć decyzję</h3>
+        <p>Żadna decyzja nie jest ostateczna:</p>
+        <ul>
+            <li>decyzję dotyczącą pojedynczych operacji zmienisz w zakładce <span class="ui">Operacje</span>, wybierając w kolumnie <span class="ui">Rodzaj</span> inny rodzaj albo „Auto: …”,</li>
+            <li>regułę zapisaną przyciskami „To moje konto…”, „To nie moje konto” albo „Zawsze dla tej nazwy” znajdziesz w zakładce <span class="ui">Konta i reguły</span>, w tabeli <span class="ui">Reguły rozpoznawania</span> - możesz ją tam zmienić albo usunąć.</li>
+        </ul>
+    </section>
+
+    <section id="kategorie">
+        <h2>Zakładka Kategorie</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dom i budżet → Wydatki</span>, zakładka <span class="ui">Kategorie</span></p>
+        <p>Zakładka ma dwie karty: listę kategorii (wbudowanych i Twoich własnych) oraz <span class="ui">Reguły kategorii</span>, czyli zapamiętane wskazówki „operacje z takim słowem albo rachunkiem należą do tej kategorii”.</p>
+
+        <h3 id="kategorie-wbudowane">Kategorie wbudowane i grupy</h3>
+        <p>Program ma gotowy zestaw kategorii. Ich układ wzoruje się na klasyfikacji, której używa GUS w badaniach budżetów domowych (COICOP), z tą różnicą, że opłaty za mieszkanie i łączność są rozbite na drobniejsze pozycje - osobno prąd, gaz, woda, internet, telefon. Dzięki temu łatwo zobaczyć i wybrać, co liczy się do wydatków. Kategorii wbudowanych nie można zmienić ani usunąć.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Grupa</th><th>Kategorie</th></tr></thead>
+            <tbody>
+                <tr><td>Żywność</td><td>Artykuły spożywcze; Alkohol i papierosy</td></tr>
+                <tr><td>Odzież i obuwie</td><td>Odzież i obuwie</td></tr>
+                <tr><td>Mieszkanie i media</td><td>Czynsz i najem; Energia elektryczna; Gaz; Ogrzewanie; Woda i ścieki; Wywóz śmieci; Remonty i usługi domowe</td></tr>
+                <tr><td>Wyposażenie domu</td><td>Meble i wyposażenie; Elektronika i AGD; Chemia i drobne artykuły domowe</td></tr>
+                <tr><td>Zdrowie</td><td>Apteka i leki; Lekarze i badania</td></tr>
+                <tr><td>Transport</td><td>Paliwo; Komunikacja publiczna; Taksówki i przejazdy; Parkingi i opłaty drogowe; Serwis i utrzymanie auta</td></tr>
+                <tr><td>Łączność</td><td>Internet; Telefon; Telewizja</td></tr>
+                <tr><td>Rekreacja i kultura</td><td>Subskrypcje i streaming; Kultura i rozrywka; Sport i hobby; Podróże i wakacje</td></tr>
+                <tr><td>Edukacja</td><td>Edukacja i kursy</td></tr>
+                <tr><td>Restauracje i hotele</td><td>Restauracje, kawiarnie, dowóz; Hotele i noclegi</td></tr>
+                <tr><td>Inne towary i usługi</td><td>Zakupy internetowe i różne; Higiena i uroda; Ubezpieczenia; Opłaty bankowe; Raty kredytów i pożyczek; Podatki i opłaty urzędowe; Dzieci; Zwierzęta; Prezenty i darowizny; Wypłaty gotówki; Inne wydatki</td></tr>
+                <tr><td>Własne</td><td>Grupa na Twoje kategorie wydatków, których nie chcesz dopisywać do żadnej z powyższych.</td></tr>
+                <tr><td>Wpływy</td><td>Wynagrodzenie; Działalność gospodarcza; Świadczenia i emerytury; Odsetki; Zwroty; Sprzedaż; Prezenty i przelewy od bliskich; Inne wpływy</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="tabela-kategorii">Tabela kategorii</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td>ikony</td><td>Tylko przy kategoriach własnych: ołówek (<span class="ui">Edytuj</span>) i kosz (<span class="ui">Usuń kategorię</span>).</td></tr>
+                <tr><td><span class="ui">Kategoria</span></td><td>Nazwa. Kategorie są zebrane pod pogrubionymi nazwami grup; własne mają znaczek „własna”.</td></tr>
+                <tr><td><span class="ui">Rodzaj</span></td><td>„wydatki” albo „wpływy” - kierunek, do którego kategoria pasuje.</td></tr>
+                <tr><td><span class="ui">Operacji</span></td><td>Ile operacji ma tę kategorię.</td></tr>
+                <tr><td><span class="ui">Ostatnie 12 mies.</span></td><td>Suma z tej kategorii w ostatnich 12 pełnych miesiącach, liczona tak jak w podsumowaniu.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="wlasne-kategorie">Własne kategorie: dodawanie, zmiana, usuwanie</h3>
+        <ol class="steps">
+            <li>Kliknij <span class="ui">Dodaj kategorię</span>.</li>
+            <li>W polu <span class="ui">Nazwa</span> wpisz nazwę (od 2 do 60 znaków), np. „Opłaty za garaż”.</li>
+            <li>W polu <span class="ui">Rodzaj</span> wybierz kierunek: <span class="ui">Wydatki</span> albo <span class="ui">Wpływy</span>.</li>
+            <li>Przy wydatkach wybierz <span class="ui">Grupa</span> - jedną z grup z tabeli wyżej albo „Własne”. Kategorie wpływów zawsze trafiają do grupy „Wpływy”.</li>
+            <li>Kliknij <span class="ui">Zapisz</span>. Kategoria od razu jest na listach wyboru przy operacjach.</li>
+        </ol>
+        <p><b>Kierunek ma znaczenie.</b> Kategorię wydatków można przypisać tylko operacji, przy której pieniądze wyszły z konta, a kategorię wpływów - tylko takiej, przy której wpłynęły. Dlatego lista kategorii przy operacji jest krótsza niż cała lista w tej zakładce. Dwie kategorie tego samego rodzaju nie mogą mieć tej samej nazwy.</p>
+        <p><b>Zmiana</b> (ołówek) pozwala poprawić nazwę, rodzaj i grupę. <b>Usunięcie</b> (kosz) wymaga potwierdzenia: kategoria znika razem ze swoimi regułami, a jej operacje wracają do kategorii rozpoznawanych automatycznie. Operacji nie tracisz.</p>
+        <div class="box tip"><p class="box-title">Wskazówka</p><p>Własna kategoria nie zapełni się sama - program nie wie, co do niej należy. Po jej dodaniu przypisz ją jednej operacji w zakładce <span class="ui">Operacje</span> (podobne pójdą za nią) albo dodaj regułę kategorii.</p></div>
+
+        <h3 id="reguly-kategorii">Reguły kategorii</h3>
+        <p class="plain"><b>Prostymi słowami:</b> reguła kategorii to zapamiętana wskazówka: „jeśli w opisie operacji jest to słowo (albo operacja dotyczy tego rachunku), nadaj jej tę kategorię”. Działa na operacje już wczytane i na wszystkie przyszłe importy.</p>
+        <p>Większość reguł powstaje sama - za każdym razem, gdy wybierasz kategorię przy operacji. Tutaj możesz je przejrzeć, poprawić, usunąć albo dodać własne przyciskiem <span class="ui">Dodaj regułę</span>.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td>ikony</td><td>Ołówek (<span class="ui">Edytuj</span>) i kosz (<span class="ui">Usuń regułę</span>).</td></tr>
+                <tr><td><span class="ui">Dopasowanie</span></td><td>Po czym reguła poznaje operację: „Słowo w opisie lub kontrahencie” albo „Rachunek kontrahenta”.</td></tr>
+                <tr><td><span class="ui">Wzorzec</span></td><td>Szukane słowo albo numer rachunku.</td></tr>
+                <tr><td><span class="ui">Kategoria</span></td><td>Kategoria, którą reguła nadaje.</td></tr>
+                <tr><td><span class="ui">Operacji</span></td><td>Ile operacji ma kategorię z tej reguły. Zapis „12 z 15” znaczy: 15 operacji pasuje do wzorca, ale 3 z nich mają kategorię z innego źródła (ustawioną ręcznie albo z ważniejszej reguły). Kliknięcie otwiera listę tych operacji.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Okno <span class="ui">Nowa reguła kategorii</span> ma trzy pola:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Dopasowanie</span></td><td><span class="ui">Słowo w opisie lub kontrahencie</span> albo <span class="ui">Rachunek kontrahenta</span>.</td></tr>
+                <tr><td>wzorzec</td><td>Przy słowie: słowo albo fraza, co najmniej 3 litery lub cyfry (np. „allegro”). Przy rachunku: cały numer albo co najmniej 8 ostatnich cyfr.</td></tr>
+                <tr><td><span class="ui">Kategoria</span></td><td>Kategoria, która ma być nadawana.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Pod polami program na bieżąco pisze „Pasuje do … operacji” - dzięki temu przed zapisem widzisz, czy wzorzec nie jest za szeroki albo za wąski.</p>
+        <p><b>Jak działa wzorzec ze słowem:</b></p>
+        <ul>
+            <li>wielkość liter i polskie znaki nie mają znaczenia - „zabka” pasuje do „ŻABKA”,</li>
+            <li>liczą się <b>całe słowa</b>: „allegro” pasuje do „ALLEGRO.PL”, ale nie do „allegrolokalnie”,</li>
+            <li>znak <b>%</b> zastępuje dowolny ciąg znaków: „allegro%” złapie też „allegrolokalnie”, a „spotify%” - „spotifyab”,</li>
+            <li>reguła działa tylko w kierunku swojej kategorii: reguła z kategorią wydatków nie zmieni wpływu, nawet jeśli słowo pasuje.</li>
+        </ul>
+        <p><b>Kolejność.</b> Gdy do operacji pasuje kilka reguł, wygrywa reguła z rachunkiem przed regułą ze słowem, a z dwóch tego samego rodzaju - nowsza. Reguła kategorii jest ważniejsza niż kategoria podana przez bank i niż wbudowana lista znanych sprzedawców, ale nigdy nie zmienia kategorii ustawionej ręcznie przy operacji.</p>
+
+        <div class="ind" id="operacje-reguly">
+            <h3>Okno „Operacje pasujące do reguły”</h3>
+            <p>Otwiera się po kliknięciu liczby w kolumnie <span class="ui">Operacji</span> (tak samo działa to przy regułach rozpoznawania w zakładce <span class="ui">Konta i reguły</span>). Pokazuje wszystkie operacje pasujące do wzorca. W kolumnie <span class="ui">Opis (zaznaczone - dopasowanie)</span> podświetlony jest fragment tekstu, który zadziałał - od razu widać, czy reguła łapie to, co powinna.</p>
+            <p>Kolumna <span class="ui">Skąd wynik</span> mówi, co zdecydowało o operacji: „według tej reguły”, „kategoria ustawiona ręcznie” albo „kategoria z reguły o pierwszeństwie” (przy regułach rozpoznawania - odpowiednio „rodzaj…”). Operacje, o których zdecydowało co innego niż ta reguła, są wyszarzone. Kategorię albo rodzaj można poprawić wprost w tym oknie.</p>
+        </div>
+    </section>
+
+    <section id="konta-i-reguly">
+        <h2>Zakładka Konta i reguły</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dom i budżet → Wydatki</span>, zakładka <span class="ui">Konta i reguły</span></p>
+        <p>Tu są dwie rzeczy: lista Twoich kont bankowych oraz <span class="ui">Reguły rozpoznawania</span>, czyli zapamiętane decyzje o tym, jaki <b>rodzaj</b> mają operacje (przelew własny, pominięta, zwykły wydatek albo wpływ). Reguły, które nadają <b>kategorie</b>, są w zakładce <a href="#reguly-kategorii">Kategorie</a>.</p>
+
+        <h3 id="konta-bankowe">Konta bankowe</h3>
+        <p><a class="term" href="slownik.html#konto-bankowe">Konto bankowe</a> w programie to odpowiednik Twojego rachunku w banku: osobistego, oszczędnościowego, walutowego, karty. Konta zwykle powstają same przy pierwszym imporcie wyciągu. Możesz je też dodać ręcznie przyciskiem <span class="ui">Dodaj konto</span> - np. konto, z którego nie masz wyciągów, albo konto „Gotówka”.</p>
+        <p>To jest <b>jedna lista kont dla całego programu</b>. Z tych samych kont korzysta Majątek (saldo), czerwona teczka (informacje dla bliskich) i strona <span class="ui">Konta i instytucje</span>, do której prowadzi przycisk <span class="ui">Konta i instytucje →</span> nad tabelą.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td>ikony</td><td>Ołówek - okno konta; pudełko - <span class="ui">Przenieś do archiwum (konto zlikwidowane)</span>; kosz - <span class="ui">Usuń konto z operacjami</span>. Przy koncie w archiwum zamiast ołówka i pudełka jest strzałka <span class="ui">Przywróć z archiwum</span>.</td></tr>
+                <tr><td><span class="ui">Nazwa</span></td><td>Nazwa konta; konto w archiwum ma dopisek „(archiwum)” i wyszarzony wiersz.</td></tr>
+                <tr><td><span class="ui">Bank</span></td><td>Bank (instytucja) prowadzący konto.</td></tr>
+                <tr><td><span class="ui">Waluta</span></td><td>Waluta konta, np. PLN albo EUR.</td></tr>
+                <tr><td><span class="ui">Numer rachunku</span></td><td>Numer wpisany ręcznie albo odczytany z wyciągu; „—”, gdy go nie ma.</td></tr>
+                <tr><td><span class="ui">Operacji</span></td><td>Liczba operacji na koncie.</td></tr>
+                <tr><td><span class="ui">Okres</span></td><td>Daty najstarszej i najnowszej operacji - widać, za jaki czas masz wczytane wyciągi i od kiedy trzeba pobrać następny.</td></tr>
+                <tr><td><span class="ui">Lokaty</span></td><td>Suma trwających <a class="term" href="slownik.html#lokata">lokat</a> zapisanych pod kontem (lokata to pieniądze odłożone w banku na umówiony czas i procent).</td></tr>
+                <tr><td><span class="ui">Czerwona teczka</span></td><td>Pole „w teczce”: zaznaczone oznacza, że bliscy dowiedzą się o tym rachunku z <a class="term" href="slownik.html#czerwona-teczka">czerwonej teczki</a> - zestawienia kont, polis i instrukcji przygotowanego dla nich na trudny czas. Przy gotówce i kontach w archiwum jest „—”.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Gdy masz konta w archiwum, nad tabelą jest przycisk <span class="ui">Pokaż archiwalne (…)</span> / <span class="ui">Ukryj archiwalne</span>.</p>
+
+        <div class="ind" id="numer-rachunku">
+            <h3>Po co programowi numer rachunku</h3>
+            <p class="plain"><b>Prostymi słowami:</b> po numerze rachunku program poznaje, że przelew poszedł na Twoje własne konto - i nie liczy go jako wydatku.</p>
+            <p>Wystarczy cały numer albo co najmniej 8 ostatnich cyfr. Jeśli wyciąg zawiera pełny numer rachunku, program wpisze go sam przy imporcie. W pozostałych przypadkach warto uzupełnić numer w oknie konta - po zapisaniu program od razu rozpoznaje operacje od nowa.</p>
+            <p>Masz konto w innym banku, ale nie chcesz wczytywać jego wyciągów ani trzymać go na liście? Dodaj regułę rozpoznawania „Rachunek kontrahenta → Przelew własny” z jego numerem (opis niżej).</p>
+        </div>
+
+        <div class="ind" id="okno-konta">
+            <h3>Okno konta</h3>
+            <p>Ołówek (albo <span class="ui">Dodaj konto</span>) otwiera wspólne okno konta - to samo, które otwiera się z Majątku, czerwonej teczki i strony Konta i instytucje. Podstawowe pola:</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Nazwa konta</span></td><td>Twoja nazwa, np. „Konto osobiste” albo „Oszczędności”.</td></tr>
+                    <tr><td><span class="ui">Bank (instytucja)</span></td><td>Wybierz z podpowiedzi albo wpisz. Bank z listy znanych ma swoją ikonę; wpisanie „Gotówka” robi z konta portfel na operacje ręczne.</td></tr>
+                    <tr><td><span class="ui">Waluta</span></td><td>Waluta konta.</td></tr>
+                    <tr><td><span class="ui">Numer rachunku (opcjonalnie)</span></td><td>Cały numer albo końcówka - do rozpoznawania przelewów własnych.</td></tr>
+                    <tr><td><span class="ui">Strona www banku</span></td><td>Adres strony banku, z której program bierze ikonę.</td></tr>
+                </tbody>
+            </table></div>
+            <p>Niżej w oknie są trzy sekcje: <span class="ui">Stan konta - do majątku</span> (saldo, od którego konto zaczyna liczyć się do majątku), <span class="ui">Dla bliskich - czerwona teczka</span> i <span class="ui">Lokaty pod kontem</span>. Opisuje je dokładnie rozdział <a href="konta.html">Konta i instytucje</a>.</p>
+        </div>
+
+        <div class="ind" id="archiwum-i-usuwanie">
+            <h3>Archiwum czy usunięcie?</h3>
+            <ul>
+                <li><b>Archiwum</b> jest dla konta zamkniętego w banku. Konto znika z list wyboru, z majątku i z czerwonej teczki (jego wpis w teczce jest usuwany), ale <b>operacje zostają</b> w historii i dalej liczą się do średnich z dawnych miesięcy. Konto można w każdej chwili przywrócić.</li>
+                <li><b>Usunięcie</b> kasuje konto <b>razem ze wszystkimi jego operacjami</b>. Zmienią się więc sumy i średnie. Wpis tego rachunku w czerwonej teczce zostaje - to nadal Twój prawdziwy rachunek.</li>
+            </ul>
+            <p>Obie czynności wymagają potwierdzenia. Zaznaczenie albo odznaczenie pola „w teczce” w tabeli dodaje lub usuwa wpis konta w czerwonej teczce; szczegóły dla bliskich (pełnomocnik, dyspozycja na wypadek śmierci) dopisuje się w oknie konta.</p>
+        </div>
+
+        <h3 id="reguly-rozpoznawania">Reguły rozpoznawania</h3>
+        <p class="plain"><b>Prostymi słowami:</b> reguła rozpoznawania to zapamiętana decyzja: „operacje z tym rachunkiem (albo z takim tekstem w opisie) mają zawsze taki rodzaj”. Program stosuje ją do operacji już wczytanych i przy każdym kolejnym imporcie.</p>
+        <p>Reguły powstają na trzy sposoby: z decyzji w zakładce <a href="#do-sprawdzenia">Do sprawdzenia</a>, z ikony ogniwa łańcucha przy operacji albo przyciskiem <span class="ui">Dodaj regułę</span> nad tabelą.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td>ikony</td><td>Ołówek (<span class="ui">Edytuj</span>) i kosz (<span class="ui">Usuń regułę</span>).</td></tr>
+                <tr><td><span class="ui">Dopasowanie</span></td><td>„Rachunek kontrahenta” albo „Opis lub kontrahent zawiera”.</td></tr>
+                <tr><td><span class="ui">Wzorzec</span></td><td>Numer rachunku albo szukany tekst.</td></tr>
+                <tr><td><span class="ui">Rodzaj</span></td><td>Co reguła robi z operacją: „Przelew własny”, „Pominięta” albo „Wydatek albo wpływ”.</td></tr>
+                <tr><td><span class="ui">Opis</span></td><td>Twój dopisek, np. „konto w innym banku”.</td></tr>
+                <tr><td><span class="ui">Operacji</span></td><td>Ile operacji ma rodzaj z tej reguły (zapis „… z …” jak przy regułach kategorii). Kliknięcie otwiera <a href="#operacje-reguly">listę pasujących operacji</a>.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Okno <span class="ui">Nowa reguła</span>:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Dopasowanie</span></td><td><span class="ui">Rachunek kontrahenta</span> - reguła patrzy na numer rachunku drugiej strony; <span class="ui">Opis lub kontrahent zawiera</span> - reguła szuka tekstu w opisie i nazwie kontrahenta.</td></tr>
+                <tr><td>wzorzec</td><td>Przy rachunku: cały numer albo co najmniej 8 ostatnich cyfr. Przy tekście: fragment opisu albo nazwy, co najmniej 3 litery lub cyfry; znak % zastępuje dowolny ciąg znaków.</td></tr>
+                <tr><td><span class="ui">Rodzaj operacji</span></td><td><span class="ui">Wydatek albo wpływ</span> (zwykła operacja - według znaku kwoty), <span class="ui">Przelew własny</span> albo <span class="ui">Pominięta</span>.</td></tr>
+                <tr><td><span class="ui">Opis</span></td><td>Dowolny dopisek dla Ciebie, np. „konto w Revolut”.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Pod polami widać „Pasuje do … operacji”. Po zapisaniu program rozpoznaje wszystkie operacje od nowa. Reguła z tym samym wzorcem nie dubluje się - zapisanie jej drugi raz zmienia istniejącą.</p>
+        <p><b>Do czego służy każdy rodzaj:</b></p>
+        <ul>
+            <li><span class="ui">Przelew własny</span> - Twoje konto w innym banku, którego wyciągów nie wczytujesz; rachunek u brokera, którego program nie rozpoznał.</li>
+            <li><span class="ui">Wydatek albo wpływ</span> - odwrotna poprawka: program uznał coś za przelew własny, a to zwykły wydatek (np. przelew do osoby o tym samym nazwisku).</li>
+            <li><span class="ui">Pominięta</span> - powtarzające się operacje, których nigdy nie chcesz liczyć, np. służbowe wydatki zwracane przez pracodawcę.</li>
+        </ul>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Reguła rozpoznawania z tekstem szuka <b>fragmentu</b>, a nie całego słowa - inaczej niż reguła kategorii. Wzorzec „rev” złapie „Revolut”, ale też każdą inną nazwę z tymi literami w środku, np. zmyślony sklep „Trevia”. Im dłuższy i bardziej charakterystyczny tekst, tym bezpieczniej; zawsze sprawdź licznik „Pasuje do … operacji”.</p></div>
+        <p><b>Kolejność i pierwszeństwo.</b> Reguły z rachunkiem działają przed regułami z tekstem, a nowsza przed starszą. Reguła jest ważniejsza niż rozpoznawanie automatyczne, ale nie zmienia rodzaju ustawionego ręcznie przy samej operacji. Po usunięciu reguły jej operacje są rozpoznawane automatycznie od nowa.</p>
+    </section>
+
+    <section id="import">
+        <h2>Zakładka Import</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dom i budżet → Wydatki</span>, zakładka <span class="ui">Import</span></p>
+        <p>Tu wczytujesz wyciągi z banku. Program czyta plik, pokazuje, co w nim znalazł, i dopiero po Twoim kliknięciu zapisuje operacje. Każdy import można później wycofać w całości. Ta zakładka służy tylko do wyciągów bankowych - pliki od brokerów wczytuje się w menu <span class="ui">Dane → Import</span> (rozdział <a href="import.html">Import, eksport i raporty</a>).</p>
+
+        <h3 id="skad-plik">Jak pobrać wyciąg z banku</h3>
+        <p>W bankowości internetowej albo w aplikacji banku otwórz historię rachunku, ustaw okres i poszukaj funkcji „eksport”, „pobierz” albo „wyciąg” z wyborem formatu pliku. Potrzebny jest plik z danymi (CSV, arkusz XLSX albo MT940), a nie wyciąg w <a class="term" href="slownik.html#pdf">PDF</a> - PDF jest do czytania przez ludzi i program go nie wczyta. Na dole zakładki jest karta <span class="ui">Skąd wziąć plik</span> ze wskazówkami dla banków:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Bank</th><th>Co pobrać (według podpowiedzi w programie)</th><th>Znacznik</th></tr></thead>
+            <tbody>
+                <tr><td>mBank</td><td>Historia → filtr okresu → „Lista operacji” → eksport CSV (wiele rachunków w jednym pliku) albo historia rachunku w CSV.</td><td></td></tr>
+                <tr><td>PKO BP</td><td>Historia rachunku w iPKO, eksport do CSV. Odbiorcę i miejsce płatności kartą program wyjmuje z opisu.</td><td>w próbach</td></tr>
+                <tr><td>ING Bank Śląski</td><td>Moje ING: historia, eksport „Lista transakcji” w CSV (można zaznaczyć kilka rachunków).</td><td>w próbach</td></tr>
+                <tr><td>Erste Bank Polska (dawny Santander)</td><td>Historia rachunku, eksport CSV (separator przecinek albo średnik).</td><td>w próbach</td></tr>
+                <tr><td>Bank Millennium</td><td>Historia transakcji, eksport CSV.</td><td>w próbach</td></tr>
+                <tr><td>BNP Paribas</td><td>GOonline: „Zestawienie operacji” jako arkusz XLSX.</td><td>w próbach</td></tr>
+                <tr><td>Nest Bank</td><td>Historia operacji w CSV albo MT940.</td><td>w próbach (CSV)</td></tr>
+                <tr><td>Revolut</td><td>Aplikacja: wyciąg konta w CSV, osobno dla każdej waluty. Operacje oczekujące są pomijane.</td><td>w próbach</td></tr>
+                <tr><td>Wise</td><td>Wyciąg salda (Statements) w CSV albo MT940, osobno dla każdej waluty.</td><td>w próbach (CSV)</td></tr>
+                <tr><td>Pekao</td><td>Pekao24: Historia → Eksportuj → CSV.</td><td></td></tr>
+                <tr><td>Alior Bank</td><td>Konta → Historia operacji → Eksportuj → CSV (do ok. 3 miesięcy w jednym pliku).</td><td></td></tr>
+                <tr><td>UniCredit</td><td>Historia rachunku → eksport CSV.</td><td></td></tr>
+                <tr><td>ZEN</td><td>Aplikacja: Portfel → wyciąg → format MT940 (albo CSV).</td><td></td></tr>
+                <tr><td>dowolny inny bank</td><td>Wyciąg w formacie MT940 (pliki .sta, .mt940, .txt) albo CSV / arkusz z nagłówkami kolumn.</td><td></td></tr>
+            </tbody>
+        </table></div>
+        <p>Nazwy pozycji w menu banków zmieniają się - traktuj tę listę jako wskazówkę, gdzie szukać.</p>
+
+        <div class="ind" id="w-probach">
+            <h3>Znacznik „w próbach”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ikona kolby przy formacie pliku oznacza, że układ wyciągu tego banku został odtworzony z publicznie dostępnych opisów i nie był jeszcze sprawdzony na prawdziwym pliku.</p>
+            <p>Taki import zwykle działa, ale przed zapisem przejrzyj podgląd uważniej niż zwykle: czy daty i kwoty są na miejscu, czy wydatki mają minus, czy opisy są czytelne. Jeśli coś jest nie tak, nie zapisuj - użyj przycisku <span class="ui">Kolumny</span> i przypisz kolumny ręcznie albo pobierz wyciąg w formacie MT940.</p>
+        </div>
+
+        <div class="ind" id="mt940">
+            <h3>MT940</h3>
+            <p class="plain"><b>Prostymi słowami:</b> <a class="term" href="slownik.html#mt940">MT940</a> to międzynarodowy, wspólny dla banków format wyciągu. Jeśli Twój bank go oferuje (często obok CSV), program go wczyta niezależnie od tego, jaki to bank.</p>
+            <p>Z pliku MT940 program odczytuje numer rachunku, walutę, operacje z datą i kwotą oraz opis, nazwę kontrahenta i jego rachunek. Jeden plik może zawierać wyciągi kilku rachunków - każdy trafi na swoje konto. Układ MT940 jest stały, więc nie ma tu ręcznego przypisywania kolumn. Z samego pliku nie wynika jednak nazwa banku, dlatego przy zakładaniu nowego konta program o nią pyta (pole <span class="ui">Bank nowych kont</span>).</p>
+        </div>
+
+        <h3 id="import-krok-po-kroku">Import krok po kroku</h3>
+        <ol class="steps">
+            <li>Przeciągnij pliki na pole <span class="ui">Wybierz pliki lub przeciągnij je tutaj</span> albo kliknij je i wskaż pliki na dysku. Przyjmowane są pliki .csv, .txt, .sta, .mt940, .xlsx i .xls, do 10&nbsp;MB każdy; w jednym imporcie najwyżej 50 plików i 50&nbsp;MB łącznie. Pliki mogą pochodzić z różnych banków.</li>
+            <li>Sprawdź tabelę plików: czy przy każdym jest rozpoznany bank i format oraz sensowna liczba operacji i okres.</li>
+            <li>Jeśli któryś plik jest podświetlony i ma 0 operacji, przypisz mu kolumny (opis niżej).</li>
+            <li>W tabeli <span class="ui">Konta docelowe</span> sprawdź, na które konto trafi każdy rachunek z pliku.</li>
+            <li>Przejrzyj <span class="ui">Podgląd operacji</span>.</li>
+            <li>Kliknij <span class="ui">Importuj … operacji</span> i przeczytaj komunikat z wynikiem.</li>
+        </ol>
+        <figure><a href="../img/instrukcja/wydatki-import.webp"><img src="../img/instrukcja/wydatki-import.webp" width="1600" height="1000" loading="lazy" alt="Wydatki, zakładka Import po wybraniu dwóch plików: tabela plików z bankiem, formatem, liczbą operacji i okresem, tabela „Konta docelowe” i początek podglądu operacji"></a><figcaption>Dwa wyciągi wybrane naraz; ikona kolby przy formacie oznacza format „w próbach”.</figcaption></figure>
+
+        <h3 id="import-pliki">Tabela wczytanych plików i rozpoznawanie</h3>
+        <p>Nie wybierasz banku ani formatu - program poznaje je po zawartości pliku. Bank rozpoznaje po układzie nagłówków kolumn albo po nazwie banku w pierwszych wierszach pliku. Gdy nie zna banku, ale plik ma zwykłe nagłówki („Data operacji”, „Kwota”, „Opis”, „Nadawca/Odbiorca”…), i tak go odczyta.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Plik</span></td><td>Nazwa pliku.</td></tr>
+                <tr><td><span class="ui">Bank i format</span></td><td>Co program rozpoznał, np. „mBank - lista operacji”, „MT940”, „CSV - kolumny rozpoznane po nagłówkach”, „CSV - kolumny przypisane ręcznie” albo „Nieznany układ kolumn”. Dopisek „kolumny zapisane przy koncie” znaczy, że użyto Twojego wcześniejszego przypisania kolumn. Ikona kolby to format <a href="#w-probach">w próbach</a>.</td></tr>
+                <tr><td><span class="ui">Operacji</span></td><td>Ile operacji program odczytał z pliku.</td></tr>
+                <tr><td><span class="ui">Okres</span></td><td>Daty pierwszej i ostatniej operacji w pliku.</td></tr>
+                <tr><td>przyciski</td><td><span class="ui">Kolumny</span> - ręczne przypisanie kolumn (nie ma go przy MT940); krzyżyk - usuwa plik z listy.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Pod tabelą mogą pojawić się ostrzeżenia, np. że pominięto wiersze bez daty lub kwoty (zwykle wiersz podsumowania) albo operacje niezakończone - oczekujące, odrzucone lub cofnięte. Te ostatnie wejdą przy imporcie późniejszego wyciągu, gdy bank je zaksięguje. Przycisk <span class="ui">Wyczyść listę</span> usuwa wszystkie wybrane pliki bez importowania.</p>
+        <details class="more"><summary>Dla dociekliwych: co program odczytuje sam</summary>
+            <ul>
+                <li>znak oddzielający kolumny (średnik, przecinek albo tabulator), sposób zapisu polskich znaków, zapis liczb i dat - z treści pliku,</li>
+                <li>wiersz nagłówków - pierwszy wiersz, w którym da się znaleźć kolumnę daty i kolumnę kwoty (albo osobne kolumny obciążeń i uznań),</li>
+                <li>kolumny po typowych nazwach używanych przez banki, po polsku i po angielsku: data, kwota, waluta, opis, kontrahent, rachunek kontrahenta, kategoria banku, własny rachunek,</li>
+                <li>w wyciągu Revolut opłata z osobnej kolumny jest odejmowana od kwoty operacji,</li>
+                <li>w wyciągu PKO BP odbiorca, tytuł, miejsce i dzień płatności kartą są wyjmowane z pól opisu,</li>
+                <li>wyciąg Erste Banku (dawnego Santandera) nie ma wiersza nagłówków - program zna stały układ jego kolumn.</li>
+            </ul>
+        </details>
+
+        <h3 id="import-kolumny">Plik nierozpoznany: ręczne przypisanie kolumn</h3>
+        <p>Gdy program nie znajdzie w pliku kolumn daty i kwoty, wiersz pliku jest podświetlony, ma 0 operacji i ostrzeżenie „Nie rozpoznano kolumn daty i kwoty - przypisz je ręcznie”, a pod tabelą od razu otwiera się formularz <span class="ui">Kolumny pliku „…”</span>. Ten sam formularz otwiera przycisk <span class="ui">Kolumny</span> - także wtedy, gdy plik został rozpoznany, ale chcesz poprawić wybór.</p>
+        <p>Pod formularzem widać nagłówki pliku i trzy pierwsze wiersze, żeby było jasne, co jest w której kolumnie. Dla każdej roli wybierasz z listy kolumnę pliku albo „— brak —”:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Rola</th><th>Którą kolumnę wskazać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Data operacji</span></td><td>Kolumna z datą. Obowiązkowa.</td></tr>
+                <tr><td><span class="ui">Kwota (ze znakiem)</span></td><td>Jedna kolumna z kwotą, w której wydatki mają minus.</td></tr>
+                <tr><td><span class="ui">Obciążenia (zamiast kwoty)</span></td><td>Gdy bank podaje wypłaty w osobnej kolumnie.</td></tr>
+                <tr><td><span class="ui">Uznania (zamiast kwoty)</span></td><td>Gdy bank podaje wpłaty w osobnej kolumnie.</td></tr>
+                <tr><td><span class="ui">Waluta</span></td><td>Kolumna z kodem waluty (np. PLN, EUR). Bez niej program przyjmuje złote, chyba że waluta jest dopisana przy kwocie.</td></tr>
+                <tr><td><span class="ui">Opis</span> i <span class="ui">Opis - druga kolumna</span></td><td>Tytuł albo opis operacji; drugą kolumnę program dokleja do pierwszej.</td></tr>
+                <tr><td><span class="ui">Kontrahent</span></td><td>Nazwa odbiorcy albo nadawcy.</td></tr>
+                <tr><td><span class="ui">Kategoria</span></td><td>Kategoria nadana przez bank (jeśli jest) - posłuży jako podpowiedź.</td></tr>
+                <tr><td><span class="ui">Własny rachunek (plik z kilku kont)</span></td><td>Kolumna mówiąca, którego Twojego rachunku dotyczy wiersz - gdy w jednym pliku są operacje kilku kont.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Przycisk <span class="ui">Odczytaj według tych kolumn</span> jest aktywny, gdy wskazana jest data oraz kwota albo przynajmniej jedna z kolumn obciążeń i uznań. Po kliknięciu program czyta plik jeszcze raz. Po udanym imporcie przypisanie <b>zapamiętuje się przy koncie</b> - następny plik w tym samym układzie odczyta się sam.</p>
+
+        <h3 id="import-konta-docelowe">Konta docelowe</h3>
+        <p>Tabela <span class="ui">Konta docelowe</span> ma wiersz dla każdego rachunku znalezionego w plikach: <span class="ui">Rachunek z pliku</span> (oznaczenie z pliku albo nazwa pliku), <span class="ui">Operacji</span> i <span class="ui">Konto w FinTeczce</span> - listę, z której wybierasz, dokąd trafią operacje.</p>
+        <ul>
+            <li>Pozycja „Nowe konto: …” założy nowe konto bankowe. Dostanie ono walutę, która przeważa w jego operacjach, a jeśli plik zawiera pełny numer rachunku - także numer.</li>
+            <li>Pozostałe pozycje to Twoje istniejące konta (bez gotówki i kont w archiwum).</li>
+        </ul>
+        <p>Program podpowiada wybór sam: pamięta, na które konto trafił poprzednio rachunek o tym samym oznaczeniu, a gdy plik nie ma oznaczeń rachunku - wybiera konto, którego zapamiętane kolumny pasowały, albo jedyne Twoje konto w rozpoznanym banku. Kilka plików z tym samym oznaczeniem rachunku (np. miesięczne wyciągi MT940 jednego konta) łączy się w jeden wiersz; plik bez oznaczeń rachunku ma zawsze własny wiersz.</p>
+        <p>Gdy zakładane jest nowe konto, a bank nie wynika z pliku (MT940, plik nierozpoznany), pod tabelą jest lista <span class="ui">Bank nowych kont</span>.</p>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Przy pierwszym imporcie drugiego konta z tego samego banku sprawdź tę tabelę szczególnie uważnie - program może zaproponować istniejące konto zamiast nowego. Operacje wczytane na niewłaściwe konto najprościej naprawić przez wycofanie importu i wczytanie pliku jeszcze raz.</p></div>
+
+        <h3 id="import-podglad">Podgląd operacji</h3>
+        <p>Tabela <span class="ui">Podgląd operacji</span> pokazuje pierwsze 300 operacji ze wszystkich plików, ułożone według daty: <span class="ui">Data</span>, <span class="ui">Rachunek</span>, <span class="ui">Opis</span>, <span class="ui">Kwota</span>. Kategorii i rodzajów tu jeszcze nie ma - program nadaje je po zapisie. Podgląd służy do sprawdzenia, czy plik został dobrze odczytany: daty są datami, wydatki mają minus, kwoty i waluty się zgadzają.</p>
+        <p>Dopiero przycisk <span class="ui">Importuj … operacji</span> zapisuje dane. Do tego momentu nic w programie się nie zmienia.</p>
+
+        <h3 id="import-duplikaty">Duplikaty: ten sam okres można wczytać ponownie</h3>
+        <p class="plain"><b>Prostymi słowami:</b> nie trzeba pilnować, żeby wyciągi się nie nakładały. Operację, którą program już ma, pominie.</p>
+        <p>Możesz więc co miesiąc pobierać np. ostatnie trzy miesiące - wejdą tylko nowe operacje, a w komunikacie zobaczysz „pominięto … już zaimportowanych”. Dwie naprawdę identyczne operacje z tego samego dnia w jednym pliku (np. dwa takie same bilety) są wczytywane obie. Operacji skasowanej ręcznie ponowny import nie przywraca.</p>
+        <details class="more"><summary>Dla dociekliwych: jak program poznaje duplikat</summary>
+            <p>Dla każdej operacji na danym koncie program zapamiętuje jej „odcisk”: datę, kwotę, walutę, opis i kontrahenta, a przy identycznych wierszach w jednym pliku - także kolejny numer wystąpienia. Operacja o znanym odcisku jest pomijana.</p>
+            <p>Gdy odcisk się nie zgadza, program szuka jeszcze na koncie operacji z wcześniejszego importu z tym samym dniem, kwotą i walutą, której nie dopasował żaden inny wiersz pliku - wtedy też ją pomija. Dzięki temu nie dublują się operacje, które nowsza wersja programu czyta z pliku trochę inaczej (np. z kontrahentem z kolumny, której dawniej nie znała). Ręcznie dodanych operacji to nie dotyczy.</p>
+            <p>Wynika z tego jedno ograniczenie: jeśli ten sam okres pobierzesz raz w jednym formacie, a raz w innym (np. CSV i MT940 albo dwa różne rodzaje eksportu z tego samego banku), opisy mogą się różnić - program rozpozna powtórzenia po dniu i kwocie, ale opis zostanie z pierwszego pliku. Dla jednego konta trzymaj się jednego rodzaju pliku.</p>
+        </details>
+
+        <h3 id="import-wynik">Wynik importu</h3>
+        <p>Po zapisie pojawia się komunikat z wynikiem. Mówi on kolejno:</p>
+        <ul>
+            <li>ile operacji dodano, ile pominięto jako już zaimportowane i ile nowych kont powstało,</li>
+            <li>ile operacji jest „bez kursu NBP” (nie liczą się do średnich - patrz <a href="#waluty">niżej</a>),</li>
+            <li>ile przelewów własnych analizator rozpoznał od razu i ile podpowiedzi zostawił do sprawdzenia. Przycisk <span class="ui">Sprawdź</span> prowadzi wprost do zakładki <span class="ui">Do sprawdzenia</span>.</li>
+        </ul>
+
+        <h3 id="historia-importow">Historia importów i wycofanie importu</h3>
+        <p>Karta <span class="ui">Historia importów</span> pokazuje wszystkie importy, od najnowszego. Nad tabelą jest pole <span class="ui">Szukaj (plik, bank, konto)…</span> i licznik importów.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td>przycisk <span class="ui">Wycofaj</span></td><td>Usuwa wszystkie operacje z tego importu.</td></tr>
+                <tr><td><span class="ui">Data</span></td><td>Kiedy import został wykonany.</td></tr>
+                <tr><td><span class="ui">Plik</span></td><td>Nazwy wczytanych plików.</td></tr>
+                <tr><td><span class="ui">Bank i format</span></td><td>Rozpoznany bank i format.</td></tr>
+                <tr><td><span class="ui">Konta</span></td><td>Konta, na które trafiły operacje.</td></tr>
+                <tr><td><span class="ui">Od</span>, <span class="ui">Do</span></td><td>Okres operacji z tego importu.</td></tr>
+                <tr><td><span class="ui">Operacje</span></td><td>Ile operacji z tego importu jest obecnie w programie.</td></tr>
+                <tr><td><span class="ui">Pominięte (już były)</span></td><td>Ile wierszy pominięto jako duplikaty.</td></tr>
+            </tbody>
+        </table></div>
+        <p><b>Wycofanie importu</b> wymaga potwierdzenia w oknie „Wycofać import?”. Znikają operacje z tego importu - razem z poprawkami, które przy nich zrobiono (ręczne kategorie, notatki). Konta bankowe i reguły zostają, a program od nowa rozpoznaje pozostałe operacje, bo np. przelew własny mógł stracić swoją drugą stronę. Po wycofaniu ten sam plik można wczytać jeszcze raz.</p>
+
+        <h3 id="waluty">Operacje w walutach i kurs NBP</h3>
+        <p class="plain"><b>Prostymi słowami:</b> wszystkie sumy w Wydatkach są w złotych. Operację w euro, dolarach czy innej walucie program przelicza na złote w chwili importu.</p>
+        <p>Do przeliczenia służy średni <a class="term" href="slownik.html#kurs-nbp">kurs NBP</a> - oficjalny kurs waluty ogłaszany przez Narodowy Bank Polski - z dnia roboczego poprzedzającego operację. Kwotę w złotych widać w zakładce <span class="ui">Operacje</span> pod kwotą w walucie.</p>
+        <div class="box example"><p class="box-title">Przykład</p><p>Płatność 100&nbsp;euro, kurs NBP z poprzedniego dnia roboczego 4,30&nbsp;zł: do wydatków liczy się 430&nbsp;zł.</p></div>
+        <ul>
+            <li>Bank przelicza waluty po własnym kursie, więc kwota w programie może różnić się od tej, którą faktycznie pobrał bank, o 1-2%. To naturalne i nie jest błędem.</li>
+            <li>Gdy dla waluty nie ma kursu NBP (rzadka waluta), operacja dostaje dopisek „brak kursu” i <b>nie wchodzi do sum</b>.</li>
+            <li>Przeniesienie pieniędzy między kontem złotowym a walutowym oraz wymiana walut w kantorze banku to przelew własny, a nie wydatek. Opłata za wymianę zostaje wydatkiem.</li>
+        </ul>
+    </section>
+
+    <section id="rozpoznawanie">
+        <h2>Jak program sam rozpoznaje operacje</h2>
+        <p>Po każdym imporcie - a także po każdej zmianie kont, reguł i kategorii - program przegląda wszystkie operacje i ustala dla każdej <b>rodzaj</b> i <b>kategorię</b>. Jedna zasada jest zawsze ta sama: <b>to, co ustawiasz ręcznie przy operacji, jest najważniejsze</b> i program tego nie rusza. Niżej jest opis, co dzieje się z całą resztą.</p>
+
+        <h3 id="rozpoznawanie-rodzaju">Rodzaj: wydatek, wpływ czy przelew własny</h3>
+        <p>Kolejność jest taka:</p>
+        <ol>
+            <li><b>Rodzaj ustawiony ręcznie</b> - zostaje.</li>
+            <li><b>Twoje reguły rozpoznawania</b> - najpierw reguły z rachunkiem, potem z tekstem; nowsza przed starszą.</li>
+            <li><b>Rozpoznawanie automatyczne</b> - program szuka oznak przelewu własnego. Gdy ich nie ma, operacja z minusem jest wydatkiem, a z plusem - wpływem.</li>
+        </ol>
+        <p>Za przelew własny program uznaje operację od razu, gdy:</p>
+        <ul>
+            <li>rachunek drugiej strony to numer innego Twojego konta bankowego albo <a class="term" href="slownik.html#rachunek-inwestycyjny">rachunku inwestycyjnego</a> (np. u brokera) zapisanego w programie,</li>
+            <li>ta sama kwota w tej samej walucie wychodzi z jednego Twojego konta i wpływa na inne w ciągu 3 dni,</li>
+            <li>opis albo kategoria banku mówi o przelewie własnym, przelewie między własnymi rachunkami albo o zasileniu własnego konta,</li>
+            <li>to wymiana walut między Twoimi rachunkami (bez opłaty za wymianę),</li>
+            <li>w opisie jest nazwa instytucji inwestycyjnej, np. domu maklerskiego, albo zakup obligacji skarbowych,</li>
+            <li>kwota i data pasują do wpłaty albo wypłaty zapisanej w programie na rachunku inwestycyjnym (ta sama kwota w złotych, do 5 dni różnicy),</li>
+            <li>to wypłata z bankomatu albo wpłata gotówki, która pasuje kwotą i datą (do 3 dni) do przelewu własnego wpisanego ręcznie na koncie Gotówka.</li>
+        </ul>
+        <p>Przypadki mniej pewne trafiają do zakładki <a href="#do-sprawdzenia">Do sprawdzenia</a>.</p>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Wpłata do brokera jest traktowana jak przeniesienie oszczędności, a nie wydatek. Dzięki temu regularne inwestowanie nie zawyża średnich wydatków. Rozpoznawanie działa najlepiej, gdy rachunek inwestycyjny ma w programie wpisany numer albo gdy wpłaty są zapisane w jego operacjach (rozdziały <a href="konta.html">Konta i instytucje</a> oraz <a href="portfel.html">Portfel i transakcje</a>).</p></div>
+
+        <h3 id="rozpoznawanie-zwrotow">Jak program rozpoznaje zwroty</h3>
+        <p>Wpływ staje się <span class="ui">Zwrotem zakupu</span> bez pytania, gdy naraz spełnione są te warunki:</p>
+        <ul>
+            <li>w opisie albo nazwie kontrahenta jest słowo oznaczające zwrot (np. „zwrot”, „reklamacja”, „refund”),</li>
+            <li>na tym samym koncie i w tej samej walucie jest wcześniejszy zakup kartą u tego samego sprzedawcy,</li>
+            <li>zwrot nie jest większy niż niezwrócona jeszcze część tego zakupu,</li>
+            <li>od zakupu minęło nie więcej niż około 2 lata i 2 miesiące (tyle, ile może trwać reklamacja z tytułu rękojmi).</li>
+        </ul>
+        <p>Gdy pasuje kilka zakupów, program wybiera ten o kwocie równej zwrotowi, a potem najpóźniejszy. Jeden zakup może mieć kilka zwrotów częściowych; razem pomniejszają go najwyżej do zera. Wpływ w tej samej kwocie co zakup, ale bez słowa zwrotu albo za zakup opłacony przelewem, trafia do zakładki <span class="ui">Do sprawdzenia</span>. Zwrot wskazany ręcznie ma pierwszeństwo przed rozpoznanym automatycznie.</p>
+
+        <h3 id="rozpoznawanie-kategorii">Kategoria: skąd się bierze</h3>
+        <p>Dla operacji bez kategorii ustawionej ręcznie program próbuje po kolei:</p>
+        <ol>
+            <li><b>Twoje reguły kategorii</b> - z rachunkiem przed słowem, nowsza przed starszą.</li>
+            <li><b>Kategoria nadana przez bank.</b> Niektóre banki (np. mBank) same kategoryzują operacje i zapisują to w wyciągu. Jeśli kategoria banku ma odpowiednik w programie, zostaje użyta.</li>
+            <li><b>Znani sprzedawcy i typowe słowa.</b> Program ma wbudowaną listę nazw popularnych sieci sklepów, stacji paliw, dostawców prądu i internetu, serwisów z subskrypcjami oraz słów takich jak „apteka”, „parking”, „wynagrodzenie” czy „odsetki”.</li>
+            <li><b>Ogólna kategoria banku</b> w rodzaju „Wpływy - inne” - dopiero gdy nic konkretniejszego nie pasuje.</li>
+        </ol>
+        <p>Na każdym kroku kategoria musi pasować do kierunku operacji. Jeśli nic nie pasuje, operacja zostaje „bez kategorii”. Wbudowana lista sprzedawców nie obejmie każdego lokalnego sklepu - dlatego pierwsze porządki po imporcie zwykle wymagają kilkunastu poprawek, a każda z nich tworzy regułę na przyszłość.</p>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Operacje są przeliczane także przy wejściu na stronę <span class="ui">Wydatki</span> po zmianach w portfelu (nowe wpłaty na rachunki inwestycyjne łączą się z przelewami z wyciągów) i po uruchomieniu nowszej wersji programu, która rozpoznaje więcej opisów. Zdarza się więc, że po aktualizacji część operacji sama zmieni rodzaj albo kategorię - nigdy te ustawione ręcznie.</p></div>
+    </section>
+
+    <section id="powiazania">
+        <h2>Powiązania z resztą programu i prywatność</h2>
+        <div class="tbl"><table>
+            <thead><tr><th>Miejsce w programie</th><th>Co łączy je z Wydatkami</th><th>Rozdział</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Majątek</span></td><td>Korzysta z tej samej listy kont. Konto liczy się do <a class="term" href="slownik.html#majatek-netto">majątku netto</a> (wszystko, co masz, minus długi) dopiero po wpisaniu jego stanu w oknie konta. Saldo na kolejne dni program wylicza sam: od wpisanego stanu dodaje i odejmuje operacje konta z Wydatków. Regularny import wyciągów utrzymuje więc saldo w Majątku na bieżąco.</td><td><a href="majatek-i-cele.html">Majątek i cele</a></td></tr>
+                <tr><td><span class="ui">Konta i instytucje</span></td><td>Te same konta bankowe, pogrupowane według banków, razem z lokatami, rachunkami inwestycyjnymi i kredytami. To samo okno konta.</td><td><a href="konta.html">Konta i instytucje</a></td></tr>
+                <tr><td><span class="ui">Czerwona teczka</span></td><td>Konto z zaznaczonym „w teczce” trafia do zestawienia dla bliskich: nazwa, bank, numer i waluta idą za kontem. Operacji i wydatków teczka nie pokazuje.</td><td><a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a></td></tr>
+                <tr><td><span class="ui">Portfel</span> i <span class="ui">Transakcje</span></td><td>Wpłaty i wypłaty na rachunkach inwestycyjnych oraz numery tych rachunków pomagają rozpoznać przelewy własne na wyciągach.</td><td><a href="portfel.html">Portfel i transakcje</a></td></tr>
+                <tr><td><span class="ui">Nieruchomości → Media</span></td><td>Odczyty liczników nakładają się na wydatki z kategorii prądu, gazu, wody i ogrzewania w karcie <a href="#media-a-wydatki">Zużycie mediów a wydatki</a>.</td><td><a href="media.html">Media i fotowoltaika</a></td></tr>
+                <tr><td><span class="ui">Wskaźniki → Zasada 3%</span></td><td>Przycisk <span class="ui">Do zasady 3%</span> przenosi tam średnie miesięczne wydatki.</td><td><a href="wskazniki-struktura.html">Wskaźniki: struktura i dochód</a></td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="prywatnosc">Prywatność</h3>
+        <ul>
+            <li>Wydatki, konta bankowe, reguły i własne kategorie widzi <b>tylko właściciel</b>. <a class="term" href="slownik.html#udostepnianie">Udostępnienie</a> portfela innej osobie ich nie obejmuje. Gdy oglądasz cudzy portfel, strona <span class="ui">Wydatki</span> pokazuje Twoje własne konta i przypomina o tym paskiem z informacją na górze.</li>
+            <li>Kwoty, opisy, kontrahenci, numery rachunków, notatki, reguły i nazwy własnych kategorii są zapisywane w postaci zaszyfrowanej Twoim hasłem. Szczegóły są w rozdziale <a href="bezpieczenstwo.html">Logowanie i ochrona danych</a>.</li>
+            <li>Program nie łączy się z Twoim bankiem - wyciągi wczytujesz samodzielnie. Do przeliczenia operacji walutowych pobiera kursy walut z NBP.</li>
+        </ul>
+    </section>
+
+    <section id="pytania">
+        <h2>Najczęstsze pytania</h2>
+
+        <h3 id="pytanie-zawyzone-srednie">Dlaczego średnie wydatki są dużo wyższe, niż się spodziewam?</h3>
+        <p>Najczęściej dlatego, że do wydatków liczą się przelewy, które wydatkami nie są. Sprawdź po kolei: czy zakładka <span class="ui">Do sprawdzenia</span> jest pusta; czy masz wczytane wyciągi także z kont oszczędnościowych (albo regułę „Rachunek kontrahenta → Przelew własny” dla konta, którego nie wczytujesz); czy konta mają wpisane numery rachunków. Potem w zakładce <span class="ui">Operacje</span> ustaw filtr rodzaju na <span class="ui">Wydatek</span> i posortuj według kwoty - największe pozycje od razu pokażą, co zawyża wynik. Jednorazowy duży wydatek, np. remont, możesz wyłączyć ze średnich, odznaczając jego kategorię w tabeli „Na co wydaję”.</p>
+
+        <h3 id="pytanie-brak-abonamentu">Program nie znalazł mojego abonamentu albo rachunku za prąd. Co zrobić?</h3>
+        <p>Otwórz zakładkę <span class="ui">Stałe obciążenia</span> i kliknij <span class="ui">Dodaj ręcznie</span>. Jeśli obciążenia są w operacjach konta, wybierz odbiorcę w polu <span class="ui">Skąd kwota i dni obciążeń</span> - tak dodaje się rachunki o zmiennej kwocie, których wykrywanie nie znajduje. Jeśli usługa jest opłacana spoza kont w programie, wpisz kwotę i termin ręcznie. Szczegóły: <a href="#stale-okno">okno „Nowe stałe obciążenie”</a>.</p>
+
+        <h3 id="pytanie-ponowny-import">Czy mogę wczytać ten sam wyciąg drugi raz albo wyciągi, które się nakładają?</h3>
+        <p>Tak. Operacje, które program już ma na danym koncie, są pomijane, a komunikat po imporcie podaje ich liczbę. Warunek: pobieraj wyciąg dla danego konta zawsze w tym samym rodzaju pliku - ten sam okres w innym formacie może mieć inne opisy i wtedy powtórzenia nie zostaną rozpoznane.</p>
+
+        <h3 id="pytanie-zla-kategoria">Program przypisał złą kategorię. Jak to poprawić na stałe?</h3>
+        <p>W zakładce <span class="ui">Operacje</span> (albo po rozwinięciu kategorii w podsumowaniu) wybierz właściwą kategorię z listy przy operacji. Program utworzy regułę i przeniesie podobne operacje - także z przyszłych importów. Gdy poprawka ma dotyczyć tylko jednej operacji, zrób ją w oknie otwieranym ołówkiem i odznacz <span class="ui">Także podobne operacje</span>. Regułę, która łapie za dużo, znajdziesz i poprawisz w zakładce <span class="ui">Kategorie</span>.</p>
+
+        <h3 id="pytanie-inwestycje">Czy wpłata na konto oszczędnościowe albo do brokera to wydatek?</h3>
+        <p>Nie. To przelew własny - pieniądze zmieniają miejsce, ale zostają Twoje - i nie liczy się ani do wydatków, ani do wpływów. Program rozpoznaje takie operacje po numerze rachunku, po parze takich samych kwot na dwóch kontach, po opisie albo po wpłacie zapisanej na rachunku inwestycyjnym. Jeśli któraś mimo to jest wydatkiem, zmień jej rodzaj na <span class="ui">Przelew własny</span> albo dodaj regułę rozpoznawania.</p>
+
+        <h3 id="pytanie-gotowka">Jak zapisywać wydatki gotówką?</h3>
+        <p>Przyciskiem <span class="ui">Dodaj operację</span> - program sam założy konto „Gotówka”. Jeśli gotówka pochodzi z bankomatu, a wypłata jest na wyciągu, dodaj też na koncie Gotówka „Przelew własny - wpłata na to konto” z tą samą kwotą i datą. Inaczej te same pieniądze policzą się dwa razy: raz jako wypłata z bankomatu, drugi raz jako wydatki gotówką. Dokładny opis jest w części <a href="#gotowka-i-bankomat">Gotówka z bankomatu</a>.</p>
+
+        <h3 id="pytanie-brak-banku">Mojego banku nie ma na liście. Co mogę zrobić?</h3>
+        <p>Spróbuj mimo to. Program czyta każdy plik CSV albo arkusz, który ma nagłówki kolumn o typowych nazwach, oraz każdy wyciąg w formacie MT940. Jeśli kolumn nie rozpozna, pokaże formularz, w którym wskazujesz, gdzie jest data, kwota i opis - wystarczy to zrobić raz, bo przypisanie zapamiętuje się przy koncie.</p>
+
+        <h3 id="pytanie-zle-konto">Operacje trafiły na niewłaściwe konto albo plik był zły. Jak to cofnąć?</h3>
+        <p>W zakładce <span class="ui">Import</span>, w karcie <span class="ui">Historia importów</span>, kliknij <span class="ui">Wycofaj</span> przy tym imporcie. Znikną wszystkie jego operacje, a konta i reguły zostaną. Potem wczytaj plik ponownie i w tabeli <span class="ui">Konta docelowe</span> wybierz właściwe konto.</p>
+
+        <h3 id="pytanie-prywatnosc">Czy osoba, której udostępniam portfel, zobaczy moje wydatki?</h3>
+        <p>Nie. Udostępnianie dotyczy portfela inwestycyjnego. Wydatki, konta bankowe i operacje widzi wyłącznie właściciel - osoba oglądająca Twój portfel zobaczy na stronie <span class="ui">Wydatki</span> swoje własne dane.</p>
+    </section>
+</main>
+<aside class="m-toc" aria-label="Na tej stronie"></aside>
+</div>
+<footer class="m-foot">
+    <p>FinTeczka nie jest doradztwem inwestycyjnym ani podatkowym - wyliczenia są pomocnicze, a za decyzje i treść zeznań odpowiada użytkownik.</p>
+    <p>Instrukcja, jej rysunki i zrzuty ekranu są chronione prawem autorskim. Wolno je czytać i podawać do nich odnośniki; kopiowanie i publikowanie w innym miejscu wymaga zgody - <a href="./#prawa">zasady korzystania</a>.</p>
+    <p>Ta strona nie używa ciasteczek, statystyk ani zewnętrznych skryptów. © 2026 FinTeczka</p>
+</footer>
+</body>
+</html>

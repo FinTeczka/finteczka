@@ -1,0 +1,81 @@
+@inherits LayoutComponentBase
+<div class="auth-shell">
+    @* Rysunek w tle: mapa kafelków jak w logo (za kartą logowania) i krzywa wartości z prognozą - sam ozdobnik, pod treścią.
+       Krzywa wyłania się dopiero za opisem (maska od lewej), żeby nie przecinała tekstu funkcji. *@
+    <svg class="auth-art" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+        <defs>
+            <linearGradient id="auth-area" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" class="auth-area-top" />
+                <stop offset="1" class="auth-area-bottom" />
+            </linearGradient>
+            <linearGradient id="auth-reveal-fade" x1="0" y1="0" x2="1" y2="0">
+                <stop offset=".45" stop-color="#000" />
+                <stop offset=".57" stop-color="#fff" />
+            </linearGradient>
+            <mask id="auth-reveal" maskUnits="userSpaceOnUse" x="-20" y="0" width="1480" height="900">
+                <rect x="-20" y="0" width="1480" height="900" fill="url(#auth-reveal-fade)" />
+            </mask>
+        </defs>
+        <g class="auth-tiles">
+            <rect x="980" y="-30" width="180" height="110" rx="10" />
+            <rect x="1172" y="-30" width="110" height="110" rx="10" />
+            <rect x="1294" y="-30" width="180" height="232" rx="10" />
+            <rect x="980" y="92" width="110" height="110" rx="10" />
+            <rect class="lit" x="1102" y="92" width="180" height="110" rx="10" />
+            <rect x="1102" y="214" width="110" height="72" rx="10" />
+            <rect x="1224" y="214" width="250" height="72" rx="10" />
+        </g>
+        <g mask="url(#auth-reveal)">
+            <path class="auth-area" d="M-20 862C80 850 140 836 240 846S400 806 470 808S640 768 720 752S800 736 830 726S910 706 960 676S1130 690 1220 596S1330 540 1396 498L1460 452V900H-20Z" />
+            <path class="auth-guides" d="M830 726V900M1396 498V900" />
+            <path class="auth-line" pathLength="1" d="M-20 862C80 850 140 836 240 846S400 806 470 808S640 768 720 752S800 736 830 726S910 706 960 676S1130 690 1220 596S1330 540 1396 498" />
+            <path class="auth-forecast" d="M1396 498L1460 452" />
+            <circle class="auth-node" cx="830" cy="726" r="4" />
+            <circle class="auth-pulse" cx="1396" cy="498" r="5" />
+            <circle class="auth-live" cx="1396" cy="498" r="5" />
+        </g>
+        <path class="auth-marks" d="M700 112v16M692 120h16M1372 772v16M1364 780h16" />
+    </svg>
+
+    <div class="auth-hero">
+        <div class="auth-brand">
+            <img src="img/logo.svg" alt="" width="48" height="48" />
+            <span>Fin<b>Teczka</b></span>
+        </div>
+        <h2>Twoje finanse. <span>Wreszcie czytelnie.</span> <em>Zaszyfrowane dla innych.</em></h2>
+        <p class="auth-lead">Inwestycje, obligacje, wydatki, nieruchomości i podatki w jednym miejscu - z czerwoną teczką dla bliskich.</p>
+        <div class="auth-features">
+            @foreach (var (icon, title, text) in Features)
+            {
+                <div class="auth-feature">
+                    <span class="auth-feature-icon"><Icon Name="@icon" Size="26" Stroke="1.75" /></span>
+                    <div><b>@title</b><span>@text</span></div>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="auth-panel">
+        @* Na wąskim ekranie lewa część jest ukryta - logo nad formularzem, a o szyfrowaniu jedno zdanie pod nim. *@
+        <div class="auth-mobile-brand"><img src="img/logo.svg" alt="" width="36" height="36" /><span>Fin<b>Teczka</b></span></div>
+        @Body
+        <p class="auth-mobile-privacy"><Icon Name="lock" Size="14" Stroke="1.75" /> Twoje dane czytasz tylko Ty - są zaszyfrowane Twoim hasłem.</p>
+    </div>
+</div>
+
+@code {
+    private static readonly (string Icon, string Title, string Text)[] Features =
+    [
+        ("lock", "Twoje dane czytasz tylko Ty", "wrażliwe dane w bazie i kopiach są zaszyfrowane Twoim hasłem - nie odczyta ich nawet administrator"),
+        ("briefcase", "Portfel i notowania", "konta u wielu brokerów, akcje, ETF-y i kryptowaluty, mapa pozycji i składy funduszy"),
+        ("landmark", "Obligacje skarbowe", "wycena z inflacji GUS, odsetki, wykup i zamiana serii"),
+        ("upload", "Import", "pliki kilkudziesięciu biur maklerskich i banków rozpoznawane same, każdy inny format - schematem z pomocą AI"),
+        ("banknote", "Wydatki", "wyciągi z banków, kategorie, zwroty i przelewy własne rozpoznawane same"),
+        ("receipt", "Podatki", "PIT-38 z dywidendami z zagranicy, IKE, IKZE i OKI, symulator podatkowy"),
+        ("activity", "Wskaźniki", "stopy zwrotu, ryzyko, dochód pasywny, zasada 3% i 4%"),
+        ("target", "Majątek i cele", "majątek netto z kontami, lokatami i kredytami, cele z prognozą"),
+        ("building", "Nieruchomości i media", "liczniki, zwrot z fotowoltaiki i magazynu energii, przeglądy, najem"),
+        ("calendar", "Terminy i powiadomienia", "dywidendy, obligacje, podatki i przeglądy - e-mailem i w Pushover"),
+        ("sparkles", "Analiza AI", "analiza waloru przez Claude, OpenAI i Gemini z Twoim kluczem albo przez model lokalny - technika, wycena, ryzyka"),
+        ("shield", "Czerwona teczka", "komplet informacji dla bliskich, z powiadomieniem po dłuższej nieobecności"),
+    ];
+}

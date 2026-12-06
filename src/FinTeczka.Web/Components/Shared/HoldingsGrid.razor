@@ -1,0 +1,239 @@
+@inject UserContext Ctx
+@inject TransactionService TransactionsService
+@inject ToastService Toast
+
+@* Filtry w nagłówkach jak w każdej tabeli (GridFilters). *@
+<AppGrid TItem="HoldingView" Data="@Items" SettingsKey="@SettingsKey" AllowSorting="true" AllowColumnResize="true" AllowFiltering="true">
+    <Template Context="h">
+        @{ var lots = LotRows(h); }
+        <div class="lots">
+            <CurrencySplit Holding="h" ShowRates="true" Class="mb-1" />
+            <div class="muted small mb-1">Partie (FIFO) - @h.Lots.Count</div>
+            @* Sortowanie i filtry w nagłówkach jak w każdej tabeli (GridFilters) - przy regularnych zakupach partii bywa kilkadziesiąt; strony od 20.
+               Konto - tylko w widoku łącznym (partie z kilku kont). Wewnętrzne szablony z własną nazwą kontekstu (row) - „h” to tu pozycja. *@
+            <AppGrid TItem="LotRow" Data="@lots" AllowSorting="true" AllowFiltering="true" AllowPaging="@(lots.Count > LotsPageSize)" PageSize="@LotsPageSize">
+                <Columns>
+                    @if (CanEdit)
+                    {
+                        <AppColumn Title="" Width="@(CanMoveOutside(h) ? "142px" : "112px")" Filter="ColumnFilter.None" Sortable="false">
+                            <Template Context="row">
+                                @{ var lot = row.Lot; }
+                                <EditLock>
+                                    <button class="icon-btn" title="@(lot.IsShort ? "Odkup tę partię (zamknięcie wystawionej opcji)" : "Sprzedaj tę partię")" @onclick="() => dialog!.OpenNewAsync(TransactionType.Sell, lot.BrokerAccountId, lot.InstrumentId, lot)"><Icon Name="@(lot.IsShort ? "trending-up" : "trending-down")" Size="16" /></button>
+                                    <button class="icon-btn" title="Edytuj operację nabycia" @onclick="() => dialog!.OpenEditAsync(lot.OpenTransactionId, lot.BrokerAccountId, lot.InstrumentId)"><Icon Name="edit" Size="16" /></button>
+                                    <button class="icon-btn" title="Usuń operację nabycia" @onclick="() => DeleteAsync(lot, h)"><Icon Name="trash" Size="16" /></button>
+                                    @if (CanMoveOutside(h))
+                                    {
+                                        <button class="icon-btn" title="Poza portfel - np. obligacje dziecka (do wglądu, bez wpływu na wartość i wyniki)"
+                                                @onclick="() => outside!.Open(lot.OpenTransactionId, LotDescription(h, lot), false, null, HolderLabels)"><Icon Name="users" Size="16" /></button>
+                                    }
+                                </EditLock>
+                            </Template>
+                        </AppColumn>
+                    }
+                    <AppColumn Property="@nameof(LotRow.OpenDate)" Title="Data nabycia" Width="130px" FormatString="{0:dd.MM.yyyy}" Filter="ColumnFilter.Condition" />
+                    @if (!PerAccount)
+                    {
+                        <AppColumn Property="@nameof(LotRow.Account)" Title="Konto" Width="180px">
+                            <Template Context="row"><div class="clamp2" title="@(row.Account)">@(row.Account)</div></Template>
+                        </AppColumn>
+                    }
+                    <AppColumn Property="@nameof(LotRow.Quantity)" Title="Ilość" Width="105px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                        <Template Context="row">@Fmt.Qty(row.Quantity)</Template>
+                    </AppColumn>
+                    <AppColumn Property="@nameof(LotRow.UnitPrice)" Title="Cena" Width="130px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                        <Template Context="row">@{ var r = (LotRow)row; }@Fmt.Price(r.UnitPrice) @r.Lot.PriceCurrency</Template>
+                    </AppColumn>
+                    <AppColumn Property="@nameof(LotRow.CostPln)" Title="Koszt (PLN)" Width="140px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                        <Template Context="row">@Fmt.Money(row.CostPln)</Template>
+                    </AppColumn>
+                    <AppColumn Property="@nameof(LotRow.ValuePln)" Title="Wartość (PLN)" Width="145px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                        <Template Context="row">@Fmt.Money(row.ValuePln)</Template>
+                    </AppColumn>
+                    <AppColumn Property="@nameof(LotRow.ResultPln)" Title="Wynik" Width="140px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                        <Template Context="row">@{ var r = (LotRow)row; }<span class="@Fmt.Sign(r.ResultPln)">@Fmt.SignedMoney(r.ResultPln)</span></Template>
+                    </AppColumn>
+                </Columns>
+            </AppGrid>
+            @if (ShowOperations)
+            {
+                <div class="muted small mt-2 mb-1">Operacje na instrumencie@(PerAccount ? " na tym koncie" : "")</div>
+                <TransactionsGrid BrokerAccountId="@(PerAccount ? h.BrokerAccountId : null)" InstrumentId="h.Instrument.Id" ShowAccount="!PerAccount" Compact="true" PageSize="5" />
+            }
+        </div>
+    </Template>
+    <Columns>
+        <AppColumn Property="Symbol" Title="Instrument" Width="230px">
+            <Template Context="h"><InstrumentLabel Instrument="h.Instrument" /></Template>
+        </AppColumn>
+        <AppColumn SortOrder="Radzen.SortOrder.Descending" Property="@nameof(HoldingView.ValuePln)" Filter="ColumnFilter.Condition" Title="Wartość" Width="140px" Align="ColumnAlign.Right">
+            <Template Context="h">
+                <b>@Fmt.Money(h.ValuePln)</b>
+                @if (!Currencies.IsPln(h.Currency))
+                {
+                    <div class="muted small">@Fmt.Money(h.ValueInCurrency, h.Currency)</div>
+                }
+            </Template>
+        </AppColumn>
+        <AppColumn Property="@nameof(HoldingView.UnrealizedPln)" Filter="ColumnFilter.Condition" Title="Wynik" Width="150px" Align="ColumnAlign.Right">
+            <Template Context="h">
+                @* Walor w walucie obcej: podpowiedź z podziałem wyniku na kurs waloru i walutę (szczegóły po rozwinięciu wiersza). *@
+                <div title="@CurrencySplit.Hint(h)">
+                    <div class="@Fmt.Sign(h.UnrealizedPln)">@Fmt.SignedMoney(h.UnrealizedPln)</div>
+                    <div class="small @Fmt.Sign(h.UnrealizedPln)">@Fmt.Pct(h.UnrealizedPercent)</div>
+                </div>
+            </Template>
+        </AppColumn>
+        <AppColumn Property="@nameof(HoldingView.DayChangePln)" Filter="ColumnFilter.Condition" Title="Dziś" Width="120px" Align="ColumnAlign.Right">
+            <Template Context="h">
+                <div class="@Fmt.Sign(h.DayChangePln)">@Fmt.SignedMoney(h.DayChangePln)</div>
+                <div class="small @Fmt.Sign(h.DayChangePln)">@Fmt.Pct(h.DayChangePercent)</div>
+            </Template>
+        </AppColumn>
+        <AppColumn Property="@nameof(HoldingView.Price)" Filter="ColumnFilter.Condition" Title="Kurs" Width="150px" Align="ColumnAlign.Right">
+            <Template Context="h">
+                <span title="@(h.HasLivePrice ? "" : "Brak bieżącego notowania - cena z ostatniej transakcji")">@Fmt.Price(h.Price) <span class="muted small">@h.Currency</span>@(h.HasLivePrice ? "" : " *")</span>
+                @if (h.Instrument.QuoteSource is { } source)
+                {
+                    <span class="chip warn chip-xs" title="Cena ze źródła zapasowego: @source (dostawca podstawowy nie odpowiadał)">zapas</span>
+                }
+                else if (string.IsNullOrWhiteSpace(h.Instrument.QuoteSymbol) && h.Instrument.LastPriceTimeUtc is { } valuedAt)
+                {
+                    <div class="muted small" title="Fundusz bez notowań online - cena z ostatniej wyceny w imporcie stanu rejestrów">wycena @Fmt.Date(DateOnly.FromDateTime(valuedAt))</div>
+                }
+                <ExtendedPriceLine Instrument="h.Instrument" Compact="true" />
+            </Template>
+        </AppColumn>
+        <AppColumn Property="@nameof(HoldingView.Quantity)" Filter="ColumnFilter.Condition" Title="Ilość" Width="100px" Align="ColumnAlign.Right">
+            <Template Context="h">
+                <span title="@Fmt.QtyFullTitle(h.Quantity)">@Fmt.QtyShort(h.Quantity)</span>
+                @if (h.Instrument.Option is { } option)
+                {
+                    @* Opcja: liczba w akcjach, pod nią kontrakty; ujemna - wystawiona (zobowiązanie do zamknięcia). *@
+                    <div class="muted small" title="@(h.Quantity < 0 ? "Wystawiona opcja - zobowiązanie: wartość ujemna, wynik to premia minus koszt odkupu" : "Kupiona opcja")">
+                        @Fmt.Qty(Math.Abs(h.Quantity) / option.Multiplier) kontr.@(h.Quantity < 0 ? " · wyst." : "")</div>
+                }
+            </Template>
+        </AppColumn>
+        <AppColumn Property="@nameof(HoldingView.AveragePrice)" Filter="ColumnFilter.Condition" Title="Śr. cena" Width="110px" Align="ColumnAlign.Right">
+            <Template Context="h">@Fmt.Price(h.AveragePrice)</Template>
+        </AppColumn>
+        <AppColumn Property="@nameof(HoldingView.WeightPercent)" Filter="ColumnFilter.Condition" Title="Udział" Width="100px" Align="ColumnAlign.Right">
+            <Template Context="h">
+                <div>@Fmt.Num(h.WeightPercent, 1)%</div>
+                <div class="progress mt-1"><span style="width:@(Math.Min(100, h.WeightPercent).ToString(CultureInfo.InvariantCulture))%"></span></div>
+            </Template>
+        </AppColumn>
+        @if (ShowAccount)
+        {
+            @* Pozycja z kilku kont: ikony brokerów i liczba kont (pełna lista w podpowiedzi) zamiast uciętej pierwszej nazwy. Filtr konta tylko
+               dla pozycji z jednego konta - w widoku łącznym wiersz może mieć kilka kont. *@
+            <AppColumn Property="@nameof(HoldingView.AccountLabel)" Title="@AccountHeader" Width="170px" Filterable="@PerAccount">
+                <Template Context="h">
+                    @if (h.Accounts.Count > 1)
+                    {
+                        <span class="with-broker" title="@h.BrokerAccountName">
+                            <span class="broker-stack">
+                                @foreach (var broker in h.Accounts.Select(a => a.Broker).Distinct())
+                                {
+                                    <BrokerIcon Broker="broker" Size="20" />
+                                }
+                            </span>
+                            <span class="name">@AccountsLabel(h.Accounts.Count)</span>
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="with-broker wrap2" title="@h.AccountLabel"><BrokerIcon Broker="h.Broker" Size="20" /><span class="name">@h.BrokerAccountName</span>@if (h.Wrapper != AccountWrapper.Standard) { <span class="chip pos chip-xs wrapper-chip">@h.Wrapper.DisplayName()</span> }</span>
+                    }
+                </Template>
+            </AppColumn>
+        }
+    </Columns>
+</AppGrid>
+
+<TransactionDialog @ref="dialog" />
+<ConfirmDialog @ref="confirm" />
+<OutsidePortfolioDialog @ref="outside" />
+
+@code {
+    [Parameter] public IEnumerable<HoldingView> Items { get; set; } = [];
+    [Parameter] public bool ShowAccount { get; set; } = true;
+    [Parameter] public string AccountHeader { get; set; } = "Konto";
+    /// <summary>Pozycje jednego konta (false - zsumowane z kilku kont, operacje bez filtra konta).</summary>
+    [Parameter] public bool PerAccount { get; set; } = true;
+    /// <summary>Lista operacji instrumentu (z edycją i usuwaniem) w rozwinięciu wiersza.</summary>
+    [Parameter] public bool ShowOperations { get; set; } = true;
+    /// <summary>Klucz zapamiętanego wyglądu tabeli pozycji (AppGrid) - osobny dla każdego miejsca, bo kolumny się różnią.</summary>
+    [Parameter] public string? SettingsKey { get; set; }
+    /// <summary>Etykiety partii poza portfelem (np. imiona dzieci) - do wyboru przy przenoszeniu kolejnej partii obligacji poza portfel.</summary>
+    [Parameter] public IReadOnlyList<string> HolderLabels { get; set; } = [];
+
+    private TransactionDialog? dialog;
+    private ConfirmDialog? confirm;
+    private OutsidePortfolioDialog? outside;
+
+    /// <summary>Poza portfel (Opis.txt pkt 37) - tylko obligacje ze zwykłego rachunku (IKE, IKZE i inne to zawsze pieniądze właściciela).</summary>
+    private static bool CanMoveOutside(HoldingView h) =>
+        h.Instrument.Type is InstrumentType.TreasuryBond or InstrumentType.Bond && h.Wrapper == AccountWrapper.Standard;
+
+    public static string LotDescription(HoldingView h, FinTeczka.Domain.Portfolio.Lot lot) =>
+        $"{h.Symbol} · {h.AccountLabel} · zakup {Fmt.Date(lot.OpenDate)} · {Fmt.Qty(lot.Quantity)} szt.";
+
+    private bool CanEdit => Ctx.ShowEditControls;
+
+    private const int LotsPageSize = 20;
+
+    /// <summary>Partia w rozwinięciu pozycji: liczby do sortowania i filtrów; wartość i wynik z bieżącego kursu pozycji (według udziału w ilości).</summary>
+    public sealed record LotRow(FinTeczka.Domain.Portfolio.Lot Lot, DateTime OpenDate, string Account, decimal Quantity, decimal UnitPrice, decimal CostPln,
+        decimal ValuePln, decimal ResultPln);
+
+    private static List<LotRow> LotRows(HoldingView h) => h.Lots.Select(lot =>
+    {
+        var cost = lot.RemainingCostPln ?? 0;
+        var value = h.Quantity == 0 ? 0 : h.ValuePln * lot.Quantity / h.Quantity;
+        var account = h.Accounts.FirstOrDefault(a => a.Id == lot.BrokerAccountId)?.Label ?? h.AccountLabel;
+        return new LotRow(lot, lot.OpenDate.Date, account, lot.Quantity, lot.UnitPrice, cost, value, value - cost);
+    }).ToList();
+
+    private static string AccountsLabel(int count) =>
+        $"{count} {(count % 10 is >= 2 and <= 4 && count % 100 is < 12 or > 14 ? "konta" : "kont")}";
+
+    // Po zapisie i usunięciu strona przelicza pozycje (zdarzenie zmiany portfela).
+    // Usuwana jest cała operacja nabycia, nie tylko partia - potwierdzenie opisuje tę operację i jej skutki. Partii przeniesionej
+    // z innego rachunku albo z zamiany akcji usługa nie pozwala usunąć (wskazuje wtedy operację z innego konta lub waloru).
+    private async Task DeleteAsync(FinTeczka.Domain.Portfolio.Lot lot, HoldingView h)
+    {
+        if (confirm is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var acquisition = await TransactionsService.GetLotAcquisitionAsync(Ctx.UserId, lot);
+            var message = $"Zostanie trwale usunięta operacja: {acquisition.Description}.";
+            if (acquisition.Transaction.Quantity != lot.Quantity)
+            {
+                message += $" Partia {h.Symbol} z tej operacji liczy teraz {Fmt.Qty(lot.Quantity)} szt.";
+            }
+
+            if (acquisition.Effects.Count > 0)
+            {
+                message += " Skutki usunięcia: " + string.Join(" ", acquisition.Effects);
+            }
+
+            if (!await confirm.AskAsync("Usunąć operację nabycia?", message, "Usuń"))
+            {
+                return;
+            }
+
+            await TransactionsService.DeleteLotAcquisitionAsync(Ctx.UserId, lot);
+            Toast.Success("Operacja usunięta.");
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+        {
+            Toast.Error(ex.Message);
+        }
+    }
+}

@@ -1,0 +1,270 @@
+@inherits FinTeczkaComponentBase
+@inject IbkrFlexService Flex
+@inject IFeatureGate Licenses
+@inject IAppClock Clock
+@using FinTeczka.Domain.Licensing
+
+@* Pobieranie raportu Flex Query z Interactive Brokers tokenem (Opis.txt pkt 63): na żądanie do podglądu importu albo samoczynnie raz dziennie. *@
+<div class="card mt-2" id="ibkr-flex">
+    <div class="card-header">
+        <h3><Icon Name="download" Size="18" /> Pobieranie z IBKR tokenem</h3>
+        <span class="chip @ChipClass">@ChipLabel</span>
+    </div>
+    <p class="muted small">Zamiast wgrywać plik, program może sam pobrać raport przez Flex Web Service. W Client Portal (Performance &amp; Reports → Flex Queries)
+        utwórz Activity Flex Query w formacie XML, a w „Flex Web Service Configuration” włącz usługę i wygeneruj token. Token daje dostęp tylko do raportów
+        - nie pozwala zlecać transakcji ani przelewów; jest zaszyfrowany Twoim kluczem danych i nie wraca do przeglądarki.</p>
+    @* Krótka instrukcja (Opis.txt pkt 76) - pełny opis sekcji i ustawień: README, „Interactive Brokers: Flex Query i pobieranie tokenem”. *@
+    <details class="howto">
+        <summary>Jak przygotować zapytanie i token - krok po kroku</summary>
+        <ol>
+            <li>W Client Portal: <b>Performance &amp; Reports → Flex Queries</b>, w ramce <b>Activity Flex Query</b> kliknij <b>+</b> i nadaj nazwę (np. FinTeczka).</li>
+            <li>Zaznacz sekcje - w każdej <b>Select All</b> (wszystkie pola):
+                <ul>
+                    <li><b>Account Information</b> (co najmniej Account ID i Currency),</li>
+                    <li><b>Trades</b> - poziom <b>Execution</b>,</li>
+                    <li><b>Cash Transactions</b> - poziom <b>Detail</b>; typy: Dividends, Payment in Lieu of Dividends, <b>Withholding Tax</b>, Deposits &amp; Withdrawals,
+                        Broker Interest Paid, Broker Interest Received, Other Fees,</li>
+                    <li><b>Corporate Actions</b> - <b>Detail</b>,</li>
+                    <li><b>Transfers</b> - <b>Transfer</b>,</li>
+                    <li><b>Financial Instrument Information</b>,</li>
+                    <li>opcjonalnie <b>Open Positions</b> i <b>Cash Report</b> - tylko stan początkowy konta wczytywanego bez pełnej historii.</li>
+                </ul>
+            </li>
+            <li>W <b>Delivery Configuration</b>: Format <b>XML</b>, Period dowolny (np. Last 365 Calendar Days - program i tak podaje własny okres),
+                Date Format <b>yyyyMMdd</b>, Time Format <b>HHmmss</b>, Date/Time Separator <b>; (średnik)</b>, Include Canceled Trades <b>No</b>,
+                Display Account Alias in Place of Account ID <b>No</b>. Zapisz zapytanie (<b>Continue → Create</b>).</li>
+            <li>Na liście Flex Queries przy zapytaniu jest jego numer - to <b>Query ID</b> do pola obok.</li>
+            <li>Token: na tej samej stronie <b>Flex Web Service Configuration</b> (ikona koła zębatego) → włącz usługę → <b>Generate New Token</b>,
+                wybierz ważność (do roku) i najlepiej ogranicz go do adresu IP serwera FinTeczki. Skopiuj token do pola obok.</li>
+            <li>Kliknij <b>Zapisz</b>, a potem <b>Pobierz raport</b> - pierwszy import konta przejdzie przez zwykły podgląd.@(Licenses.IsPlusInstalled ? " Pobieranie samoczynne włącz, gdy podgląd jest dobry." : "")</li>
+        </ol>
+    </details>
+
+    @if (state is not null)
+    {
+        <div class="grid grid-2 mt-1">
+            <div class="field">
+                <TextField @bind-Value="token" Password="true" Label="@TokenPlaceholder" autocomplete="off" />
+            </div>
+            <div class="field">
+                <TextField @bind-Value="queryId" Label="Numer zapytania (Query ID)" autocomplete="off" />
+            </div>
+        </div>
+        @if (Licenses.IsPlusInstalled)
+        {
+            <div class="mt-1 flex items-center gap-1 flex-wrap">
+                <CheckField @bind-Checked="auto" Disabled="@(!hasPro)" Label="Pobieraj samoczynnie raz dziennie i zapisuj nowe operacje na kontach, które są już w programie" />
+                @if (!hasPro)
+                {
+                    <span class="pro-stamp pro-stamp-sm" title="Samoczynne codzienne pobieranie w tle wymaga planu FinTeczka Plus">PLUS</span>
+                }
+            </div>
+            <div class="mt-1">
+                <CheckField @bind-Checked="autoOwnPeriod" Disabled="@(!hasPro || !auto)"
+                            Label="Okres pobierania samoczynnego ustala program: dni od poprzedniego pobrania, co najmniej ostatnie 30 (bez zaznaczenia - okres zapisany w zapytaniu)" />
+            </div>
+            @if (!hasPro)
+            {
+                <p class="small muted mt-1">
+                    Samoczynne codzienne pobieranie w tle wymaga planu <a href="/settings#finteczka-pro">FinTeczka Plus</a>.
+                    Pobranie ręczne przyciskiem „Pobierz raport” poniżej działa zawsze za darmo.
+                </p>
+            }
+        }
+        <p class="muted small mt-1">Operacje już zapisane są pomijane, więc nakładające się okresy nie szkodzą.@(Licenses.IsPlusInstalled
+            ? " Gdy dane są szyfrowane, pobieranie samoczynne działa w czasie Twojej sesji - najpóźniej kilka minut po zalogowaniu." : "")</p>
+
+        <div class="flex gap-1 flex-wrap mt-1">
+            <button class="btn btn-primary" disabled="@busy" @onclick="SaveAsync">Zapisz</button>
+            @if (state.HasToken)
+            {
+                <button class="btn" disabled="@busy" @onclick="RemoveAsync"><Icon Name="trash" Size="16" /> Usuń token</button>
+            }
+        </div>
+
+        <h4 class="mt-2">Pobranie teraz - do podglądu importu</h4>
+        <div class="flex gap-1 flex-wrap mt-1">
+            <div class="field flex-period">
+                <DateField TValue="DateOnly?" @bind-Value="from" Format="dd.MM.yyyy" Max="@Yesterday.ToDateTime(TimeOnly.MinValue)" Label="Okres od" />
+            </div>
+            <div class="field flex-period">
+                <DateField TValue="DateOnly?" @bind-Value="to" Format="dd.MM.yyyy" Max="@Yesterday.ToDateTime(TimeOnly.MinValue)" Label="Okres do" />
+            </div>
+            <button class="btn btn-sm btn-ghost" disabled="@busy" @onclick="() => SetPeriod(Yesterday.AddDays(-29), Yesterday)">Ostatnie 30 dni</button>
+            <span class="year-step">
+                <button class="btn btn-sm btn-ghost" disabled="@busy" @onclick="() => SetYear(ShownYear - 1)" title="Rok wcześniej"><Icon Name="arrow-left" Size="15" /></button>
+                <button class="btn btn-sm btn-ghost" disabled="@busy" @onclick="() => SetYear(ShownYear)" title="Cały rok kalendarzowy (bieżący - do wczoraj)">Rok @ShownYear</button>
+                <button class="btn btn-sm btn-ghost" disabled="@(busy || ShownYear >= Yesterday.Year)" @onclick="() => SetYear(ShownYear + 1)" title="Rok później"><Icon Name="arrow-right" Size="15" /></button>
+            </span>
+            <button class="btn btn-sm btn-ghost" disabled="@busy" @onclick="() => SetPeriod(null, null)">Okres z zapytania</button>
+        </div>
+        <p class="muted small mt-1">@PeriodHint</p>
+        <div class="flex gap-1 flex-wrap mt-1">
+            <button class="btn" disabled="@(busy || !state.IsConfigured)" @onclick="DownloadAsync" title="Pobiera raport i pokazuje zwykły podgląd importu">
+                <Icon Name="download" Size="16" /> @(Reports > 1 ? $"Pobierz raporty ({Reports})" : "Pobierz raport")
+            </button>
+            @if (busy) { <span><span class="spin"><Icon Name="refresh" /></span> @busyLabel</span> }
+        </div>
+
+        @if (state.LastRunUtc is { } lastRun)
+        {
+            <div class="alert @(state.LastFailed ? "alert-warn" : "alert-info") mt-2">
+                <Icon Name="@(state.LastFailed ? "alert" : "info")" Size="18" />
+                <div>
+                    <b>Ostatnie pobranie: @Fmt.DateTimeShort(Clock.ToLocal(lastRun))</b>
+                    <div>@state.LastResult</div>
+                    @if (state.Suspended)
+                    {
+                        <div>Pobieranie samoczynne jest wstrzymane do zmiany tokenu albo numeru zapytania.</div>
+                    }
+                    @if (state.LastWarnings.Count > 0)
+                    {
+                        <ul>@foreach (var warning in state.LastWarnings) { <li>@warning</li> }</ul>
+                    }
+                </div>
+            </div>
+        }
+        @if (Licenses.IsPlusInstalled && state.NextAutoUtc is { } next)
+        {
+            <p class="muted small mt-1">Następne pobranie samoczynne: @(next <= Clock.UtcNow ? "w ciągu kilku minut" : $"po {Fmt.DateTimeShort(Clock.ToLocal(next))}").</p>
+        }
+    }
+</div>
+
+@code {
+    /// <summary>Raporty pobrane na żądanie (po jednym na okres) - strona Importu pokazuje ich wspólny podgląd jak dla wgranych plików.</summary>
+    [Parameter] public EventCallback<IReadOnlyList<ImportFile>> OnDownloaded { get; set; }
+
+    private IbkrFlexState? state;
+    private string? token;
+    private string? queryId;
+    private bool auto;
+    private bool autoOwnPeriod = true;
+    private DateOnly? from;
+    private DateOnly? to;
+    private bool busy;
+    private string busyLabel = string.Empty;
+
+    /// <summary>Ostatni dzień, który raporty aktywności obejmują.</summary>
+    private DateOnly Yesterday => Clock.Today.AddDays(-1);
+
+    /// <summary>Liczba raportów dla wpisanego okresu (0 - okres niepoprawny, 1 - także okres z zapytania).</summary>
+    private int Reports => from is not { } start ? 1 : (to is { } end && end < Yesterday ? end : Yesterday) is var last && start <= last ? FlexPeriod.Split(start, last).Count : 0;
+
+    private string PeriodHint => (from, Reports) switch
+    {
+        (null, _) => "Bez dat raport obejmuje okres zapisany w zapytaniu. Z datami - dokładnie podane dni (puste „do” oznacza wczoraj, późniejszych dni "
+                     + "raporty nie mają), także sprzed lat: zakres dłuższy niż rok program pobiera w częściach po roku kalendarzowym i pokazuje w jednym podglądzie.",
+        (_, 0) => "Początek okresu musi być nie późniejszy niż jego koniec i wcześniejszy niż dzisiaj.",
+        (_, 1) => "Jeden raport za podany okres - zastępuje okres zapisany w zapytaniu.",
+        (_, > IbkrFlexService.MaxReports) => $"Okres daje {Reports} raportów rocznych, a jedno pobranie mieści {IbkrFlexService.MaxReports} - pobierz historię w dwóch turach.",
+        _ => $"{Fmt.Count(Reports, "raport", "raporty", "raportów")} po roku kalendarzowym - pobierane po kolei (około pół minuty na każdy) i pokazane w jednym podglądzie.",
+    };
+
+    private void SetPeriod(DateOnly? start, DateOnly? end) => (from, to) = (start, end);
+
+    /// <summary>Rok, od którego liczą się strzałki „rok wcześniej / później”: rok początku wpisanego okresu, a bez okresu - bieżący.</summary>
+    private int ShownYear => from?.Year ?? Yesterday.Year;
+
+    /// <summary>Cały rok kalendarzowy; bieżący - do wczoraj.</summary>
+    private void SetYear(int year)
+    {
+        if (year is >= 1990 && year <= Yesterday.Year)
+        {
+            SetPeriod(new DateOnly(year, 1, 1), year == Yesterday.Year ? Yesterday : new DateOnly(year, 12, 31));
+        }
+    }
+
+    protected override bool ReloadOnMarketData => false;
+
+    private string ChipLabel => state switch
+    {
+        null or { IsConfigured: false } => "nieustawione",
+        { Suspended: true } => "wstrzymane",
+        { Auto: true } when Licenses.IsPlusInstalled => "samoczynnie raz dziennie",
+        _ => "na żądanie",
+    };
+
+    private string ChipClass => state switch
+    {
+        { Suspended: true } => "warn",
+        { IsConfigured: true, Auto: true } when Licenses.IsPlusInstalled => "pos",
+        _ => "",
+    };
+
+    private string TokenPlaceholder => state is { HasToken: true } ? "Nowy token (zapisany zostaje, gdy pole jest puste)" : "Token Flex Web Service";
+
+    private bool hasPro = true;
+
+    protected override async Task LoadAsync()
+    {
+        hasPro = await Licenses.HasProAsync(Ctx.UserId, ProFeature.IbkrAutoSync);
+        state = await Flex.GetAsync(Ctx.UserId);
+        (token, queryId, auto, autoOwnPeriod) = (null, state.QueryId, state.Auto, state.AutoOwnPeriod);
+    }
+
+    private async Task SaveAsync()
+    {
+        var effectiveAuto = Licenses.IsPlusInstalled && auto;
+        if (await WorkAsync("Zapisywanie…", () => Flex.SaveAsync(Ctx.UserId, token, queryId, effectiveAuto, autoOwnPeriod), resetForm: true))
+        {
+            Toast.Success(effectiveAuto ? "Zapisano - raport będzie pobierany samoczynnie raz dziennie." : "Zapisano ustawienia pobierania z IBKR.");
+        }
+    }
+
+    private async Task DownloadAsync()
+    {
+        IbkrFlexDownload? download = null;
+        // Generowanie raportu po stronie IBKR trwa zwykle kilkanaście sekund; przy kilku okresach etykieta pokazuje, który jest pobierany.
+        var progress = new Progress<string>(label =>
+        {
+            busyLabel = label;
+            _ = InvokeAsync(StateHasChanged);
+        });
+        if (await WorkAsync("Pobieranie raportu z IBKR…", async () => download = await Flex.DownloadAsync(Ctx.UserId, from, to, progress), resetForm: false)
+            && download is not null)
+        {
+            if (download.Failed.Count > 0)
+            {
+                Toast.Warning($"Nie pobrano {download.Failed.Count} z {download.Failed.Count + download.Files.Count} okresów (lista pod panelem pobierania) - podgląd obejmuje pozostałe.");
+            }
+
+            await OnDownloaded.InvokeAsync(download.Files);
+        }
+    }
+
+    private async Task RemoveAsync()
+    {
+        if (await WorkAsync("Usuwanie…", () => Flex.RemoveAsync(Ctx.UserId), resetForm: true))
+        {
+            Toast.Success("Usunięto token i ustawienia pobierania z IBKR.");
+        }
+    }
+
+    /// <summary>
+    /// Akcja z blokadą przycisków; po niej stan (także wynik nieudanego pobrania) wczytuje się ponownie. Formularz wraca do zapisanych
+    /// wartości tylko po udanym zapisie albo usunięciu - po błędzie (np. zły numer zapytania) wpisane wartości zostają do poprawy.
+    /// </summary>
+    private async Task<bool> WorkAsync(string label, Func<Task> action, bool resetForm)
+    {
+        if (busy)
+        {
+            return false;
+        }
+
+        (busy, busyLabel) = (true, label);
+        StateHasChanged();
+        var ok = await RunAsync(action);
+        if (ok && resetForm)
+        {
+            await LoadSafeAsync();
+        }
+        else
+        {
+            await RunAsync(async () => state = await Flex.GetAsync(Ctx.UserId));
+        }
+
+        busy = false;
+        return ok;
+    }
+}

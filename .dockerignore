@@ -1,0 +1,28 @@
+**/bin/
+**/obj/
+# Katalogi danych programu (baza, klucze) - dokładne ścieżki: ogólny wzorzec **/data/ wycinał też src/FinTeczka.Web/wwwroot/data
+# (mapa świata world-map.json), więc w obrazach Dockera karta mapy kończyła się błędem.
+src/FinTeczka.Web/data/
+plus/src/FinTeczka.Plus.Host/data/
+**/*.db
+**/*.db-shm
+**/*.db-wal
+**/.devdata/
+**/.vs/
+**/.idea/
+**/*.user
+.git/
+.claude/
+tests/
+plus/tests/
+docs/
+tools/
+examples/
+zaciemnione/
+syncfusionessentialblazor/
+deploy/out/
+Opis.txt
+*.md
+!LICENSE
+!LICENSE.md
+!THIRD-PARTY-NOTICES.md

@@ -1,0 +1,692 @@
+@inherits FinTeczkaComponentBase
+@inject CustomQuoteSourceService Sources
+@using System.Globalization
+@using FinTeczka.Application.DataService
+@using FinTeczka.Domain.Market
+
+@* Własne źródła notowań (Opis.txt pkt 86) - adresy plików z kursami dodaje administrator; program nie zna adresów żadnego dostawcy. *@
+<div class="card">
+    <div class="card-header">
+        <h3><Icon Name="link" Size="18" /> Własne źródła notowań</h3>
+        <span class="chip @(views.Any(v => v.Source.Enabled) ? "pos" : "")">@(views.Count == 0 ? "brak" : $"{views.Count(v => v.Source.Enabled)} z {views.Count} włączone")</span>
+    </div>
+    @if (views.Count == 0)
+    {
+        @About
+    }
+    else
+    {
+        <details class="mt-1">
+            <summary class="small">Jak to działa i jak program chroni serwer dostawcy</summary>
+            @About
+        </details>
+    }
+    @* Zwarta lista - po jednym wierszu na źródło; stan, błędy, edycja i usunięcie w oknie źródła (wiele źródeł nie rozpycha kafelka). *@
+    @if (views.Count > 0)
+    {
+        <div class="list mt-1">
+            @foreach (var view in views)
+            {
+                <button type="button" class="list-row row-link source-row" title="Stan i ustawienia źródła" @onclick="() => Edit(view)">
+                    <span class="grow">
+                        <span class="source-name">@view.Source.Name</span>
+                        <span class="source-meta">@Summary(view)</span>
+                    </span>
+                    <span class="chip @StatusClass(view)">@StatusText(view)</span>
+                </button>
+            }
+        </div>
+    }
+    <div class="flex gap-1 flex-wrap mt-1">
+        <button class="btn btn-primary" @onclick="Add" disabled="@(views.Count >= CustomQuoteSourceService.MaxSources)"><Icon Name="plus" Size="16" /> Dodaj źródło</button>
+        <button class="btn" @onclick="OpenDiscover" disabled="@(views.Count >= CustomQuoteSourceService.MaxSources)"><Icon Name="globe" Size="16" /> Wykryj ze strony</button>
+    </div>
+    <p class="muted small mt-1">Awarię źródła widać też w karcie „Źródła danych” (i w powiadomieniach o awariach).</p>
+</div>
+
+<AppDialog @bind-Visible="dialog" Width="640px" IsModal="true" ShowCloseIcon="true">
+    <Header>@(form.Id is null ? "Nowe źródło notowań" : "Źródło notowań")</Header>
+    <Content>
+        @if (error is not null)
+        {
+            <div class="alert alert-error"><Icon Name="alert" Size="18" /><span>@error</span></div>
+        }
+        @if (editing is { } view)
+        {
+            var source = view.Source;
+            var state = view.State;
+            <div class="custom-source mb-2">
+                <div class="stat-line"><span>Stan</span><span class="@StatusClass(view)">@StatusText(view)</span></div>
+                <div class="stat-line">
+                    <span>Ostatnie pobranie</span>
+                    <span>@(state.LastSuccessUtc is { } ok ? $"{Fmt.Ago(ok)} · {state.Format}, {state.Rows.ToString("N0", Fmt.Pl)} wierszy" : "jeszcze nie")</span>
+                </div>
+                <div class="stat-line"><span>Walory z kursem z pliku</span><span>@(view.HasData ? view.Matched.ToString("N0", Fmt.Pl) : "—")</span></div>
+                @if (source.Enabled && state.NextAttemptUtc is { } next)
+                {
+                    <div class="stat-line"><span>Następne pobranie</span><span>@Fmt.DateTimeShort(Clock.ToLocal(next))</span></div>
+                }
+                @if (source.HistoryUrl is { Length: > 0 })
+                {
+                    <div class="stat-line">
+                        <span>Historia (do @source.HistoryDays dni wstecz)</span>
+                        <span>@(state.HistoryLastSuccessUtc is { } h ? $"{state.HistoryDone.Count} dni pobranych, {state.HistoryPoints.ToString("N0", Fmt.Pl)} notowań dopisanych · {Fmt.Ago(h)}" : "jeszcze nie")</span>
+                    </div>
+                }
+                @if (state.Failures > 0)
+                {
+                    <p class="small neg wrap">Błąd (@state.Failures pod rząd): @state.LastError</p>
+                }
+                @if (state.HistoryFailures > 0)
+                {
+                    <p class="small neg wrap">Błąd historii (@state.HistoryFailures pod rząd): @state.HistoryLastError</p>
+                }
+            </div>
+        }
+        <div class="form-grid">
+            <div class="field"><TextField @bind-Value="form.Name" Label="Nazwa (np. Dom maklerski - akcje)" /></div>
+            <div class="field">
+                <label class="small muted">Miejsce w kolejności źródeł</label>
+                <select class="input input-sm" value="@(form.BeforePrimary ? "before" : "backup")" @onchange="OnPlacementChanged">
+                    <option value="before">Przed Yahoo - główne dla walorów z pliku</option>
+                    <option value="backup">Zapas - gdy Yahoo i Eulerpool nie dadzą kursu</option>
+                </select>
+            </div>
+            <div class="field full"><TextField @bind-Value="form.Url" Label="Adres pliku z kursami (https://…)" /></div>
+            <div class="field">
+                <NumberField TValue="int" @bind-Value="form.Interval" Min="CustomQuoteSchedule.MinIntervalMinutes" Max="CustomQuoteSchedule.MaxIntervalMinutes"
+                             Format="n0" Label="@($"Pobieranie co (min, najmniej {CustomQuoteSchedule.MinIntervalMinutes})")" />
+            </div>
+            <div class="field"><CheckField @bind-Checked="form.Enabled" Label="Źródło włączone" /></div>
+            <div class="field full">
+                <CheckField @bind-Checked="form.SessionOnly" Label="Pobieraj tylko w godzinach sesji (dni sesji GPW)" />
+            </div>
+            @if (form.SessionOnly)
+            {
+                <div class="field"><TextField @bind-Value="form.Start" Label="Od (gg:mm)" /></div>
+                <div class="field"><TextField @bind-Value="form.End" Label="Do (gg:mm)" /></div>
+            }
+            <div class="field"><TextField @bind-Value="form.Currency" Label="Waluta kursów, gdy plik jej nie podaje" /></div>
+            <div class="field">
+                <TextField @bind-Value="form.Suffix" Label="Przyrostek symbolu (np. .WA)" />
+                <div class="hint">Symbol z pliku + przyrostek = symbol notowań waloru; puste - symbol taki jak w pliku.</div>
+            </div>
+            <div class="field full">
+                <TextField @bind-Value="form.HistoryUrl" Label="Adres z datą - uzupełnianie historii (opcjonalnie)" />
+                <div class="hint">Ten sam plik na wybrany dzień: w miejscu daty wpisz {data} (zapis rrrr-mm-dd), np. …/akcje?date={data}; inny zapis daty:
+                    {data:dd.MM.yyyy}. Program dopisze brakujące dni sesji w historii walorów, które źródło zna - jeden dzień na odstęp pobierania,
+                    każdy dzień raz, tylko kursy z czasem z tego dnia.</div>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(form.HistoryUrl))
+            {
+                <div class="field">
+                    <NumberField TValue="int" @bind-Value="form.HistoryDays" Min="1" Max="CustomQuoteSchedule.MaxHistoryDays" Format="n0" Label="Uzupełniaj do (dni wstecz)" />
+                </div>
+            }
+            <div class="field full">
+                <TextField @bind-Value="form.IntradayUrl" Label="Adres wykresu z dnia - świece „1D” i „1T” (opcjonalnie)" />
+                <div class="hint">Świece jednego waloru: {symbol} - symbol z pliku źródła, {interwal} - minuty świecy (5 dla „1D”, 30 dla „1T”),
+                    {od} i {do} - zakres (sekundy od 1970), np. …/history?symbol={symbol}&amp;resolution={interwal}&amp;from={od}&amp;to={do}. Wykres pobiera się
+                    dopiero przy oglądaniu waloru i jest pamiętany (w sesji 5 albo 15 minut, po sesji do następnej). „Przed Yahoo” - wykres z tego
+                    źródła, „zapas” - gdy Yahoo go nie ma.</div>
+            </div>
+            <div class="field full">
+                <details>
+                    <summary class="small">Kolumny - tylko gdy rozpoznanie zawiedzie</summary>
+                    <p class="muted small">Nazwa pola w JSON albo nagłówka kolumny dokładnie jak w pliku (wielkość liter i znaki diakrytyczne bez znaczenia).
+                        Puste - rozpoznanie samoczynne.</p>
+                    <div class="form-grid">
+                        <div class="field"><TextField @bind-Value="form.Ticker" Label="Symbol" /></div>
+                        <div class="field"><TextField @bind-Value="form.Isin" Label="ISIN" /></div>
+                        <div class="field"><TextField @bind-Value="form.Price" Label="Kurs" /></div>
+                        <div class="field"><TextField @bind-Value="form.PreviousClose" Label="Poprzednie zamknięcie" /></div>
+                        <div class="field"><TextField @bind-Value="form.CurrencyColumn" Label="Waluta" /></div>
+                        <div class="field"><TextField @bind-Value="form.Time" Label="Czas" /></div>
+                    </div>
+                </details>
+            </div>
+        </div>
+        @if (check is { } c)
+        {
+            var table = c.Response.Table;
+            <div class="alert @(c.Response.Status == CustomFeedStatus.Ok ? "alert-info" : "alert-warn") mt-2">
+                <Icon Name="@(c.Response.Status == CustomFeedStatus.Ok ? "check" : "alert")" Size="18" />
+                <div class="wrap">
+                    @if (table is not null)
+                    {
+                        <b>@table.Format · wierszy z kursem: @table.Rows.Count.ToString("N0", Fmt.Pl) · walory programu z kursem: @c.Matched.ToString("N0", Fmt.Pl)</b>
+                        @if (table.Columns.Count > 0)
+                        {
+                            <div class="small">Kolumny: @string.Join(" · ", table.Columns.Select(col => $"{FieldName(col.Key)} = „{col.Value}”"))</div>
+                        }
+                        @foreach (var problem in table.Problems)
+                        {
+                            <div class="small">@problem</div>
+                        }
+                        @if (table.Problems.Count > 0 && table.Headers.Count > 0)
+                        {
+                            <div class="small muted">Nagłówki w pliku: @string.Join(" · ", table.Headers.Where(h => h.Length > 0).Take(40))</div>
+                        }
+                    }
+                    @if (c.Response.Error is { } failure)
+                    {
+                        <div class="small">@failure</div>
+                    }
+                    @if (c.Samples.Count > 0)
+                    {
+                        <div class="small mt-1">Przykłady: @string.Join(" · ", c.Samples.Select(s => $"{s.Symbol} {Fmt.Num(s.Price, 4)} {s.Currency}"))</div>
+                    }
+                    @if (c.Intraday is { } chart)
+                    {
+                        <div class="small mt-1">
+                            <b>Wykres z dnia (@chart.Symbol):</b>
+                            @(chart.Error is { } chartError && chart.Candles == 0 ? chartError
+                                : $"{chart.Candles.ToString("N0", Fmt.Pl)} świec z sesji {Fmt.Date(chart.Session)}.")
+                        </div>
+                    }
+                    @if (c.History is { } h)
+                    {
+                        <div class="small mt-1">
+                            <b>Adres z datą (@Fmt.Date(h.Day)):</b>
+                            @(h.Response.Table is null ? h.Response.Error
+                                : !h.Response.Table.Columns.ContainsKey(CustomQuoteField.Time) ? "plik nie ma kolumny czasu - nie da się sprawdzić, że kursy są z tego dnia, więc historia nie będzie uzupełniana."
+                                : h.DayRows == 0 ? "w pliku nie ma kursów z tego dnia - adres pomija datę albo zapis daty jest inny."
+                                : $"{h.DayRows.ToString("N0", Fmt.Pl)} wierszy z tego dnia, walory programu z kursem: {h.Matched.ToString("N0", Fmt.Pl)}.")
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </Content>
+    <FooterTemplate>
+        @if (editing is { } removable)
+        {
+            <button class="btn btn-ghost" style="margin-right: auto" @onclick="() => DeleteAsync(removable.Source)"><Icon Name="trash" Size="16" /> Usuń</button>
+        }
+        <button class="btn" @onclick="() => dialog = false">Anuluj</button>
+        <button class="btn" @onclick="CheckAsync" disabled="@busy"><Icon Name="check" Size="16" /> @(busy ? "Sprawdzam…" : "Sprawdź")</button>
+        <button class="btn btn-primary" @onclick="SaveAsync" disabled="@busy">Zapisz</button>
+    </FooterTemplate>
+</AppDialog>
+<AppDialog Visible="discoverDialog" VisibleChanged="OnDiscoverDialogChanged" Width="720px" IsModal="true" ShowCloseIcon="true">
+    <Header>Wykryj źródła notowań ze strony</Header>
+    <Content>
+        <p class="muted small">
+            Wpisz adres serwisu z notowaniami (np. dom maklerski albo giełda). Program jednorazowo przejrzy jego podstrony w obrębie tej samej domeny,
+            sprawdzi znalezione pliki i tabele kursów (oraz wykresy z dnia) i pokaże tylko te, które udało się odczytać.
+        </p>
+        @if (discoverError is not null)
+        {
+            <div class="alert alert-error mt-1"><Icon Name="alert" Size="18" /><span>@discoverError</span></div>
+        }
+        <div class="form-grid mt-1">
+            <div class="field full"><TextField @bind-Value="discoverUrl" Label="Adres strony (np. https://…)" /></div>
+            <div class="field"><TextField @bind-Value="discoverCurrency" Label="Domyślna waluta" /></div>
+            <div class="field"><TextField @bind-Value="discoverSuffix" Label="Przyrostek symbolu (np. .WA)" /></div>
+        </div>
+        <div class="flex gap-1 flex-wrap mt-1">
+            <button class="btn btn-primary" @onclick="RunDiscoverAsync" disabled="@discoverBusy">
+                <Icon Name="globe" Size="16" /> @(discoverBusy ? "Szukam źródeł…" : "Szukaj źródeł")
+            </button>
+            @if (discoverBusy && discoverCts is not null)
+            {
+                <button type="button" class="btn" @onclick="CancelDiscover">Przerwij</button>
+            }
+        </div>
+        @if (discovery is { } result)
+        {
+            <p class="small muted mt-2">
+                Sprawdzono stron: @result.PagesChecked · znaleziono źródeł: @result.Sources.Count
+            </p>
+            @if (result.Error is not null)
+            {
+                <div class="alert alert-warn mt-1"><Icon Name="alert" Size="18" /><span>@result.Error</span></div>
+            }
+            @if (discoverItems.Count > 0)
+            {
+                <div class="list mt-1">
+                    @foreach (var item in discoverItems)
+                    {
+                        <div class="list-row" style="align-items: flex-start; gap: 10px;">
+                            <input type="checkbox" checked="@item.Selected" disabled="@item.Saved"
+                                   @onchange="e => item.Selected = e.Value is true" style="margin-top: 6px;" />
+                            <div class="grow" style="min-width: 0;">
+                                <div class="flex gap-1 flex-wrap" style="align-items: center;">
+                                    <input class="input input-sm" style="max-width: 280px;" @bind="item.Name" disabled="@item.Saved" />
+                                    <span class="chip">@item.Source.Format</span>
+                                    <span class="small muted">@item.Source.Rows.ToString("N0", Fmt.Pl) wierszy · walory: @item.Source.Matched.ToString("N0", Fmt.Pl)</span>
+                                    @if (item.Source.HistoryUrl is not null)
+                                    {
+                                        <span class="chip pos">historia z datą</span>
+                                    }
+                                    @if (item.Source.IntradayUrl is not null)
+                                    {
+                                        <span class="chip pos">wykres z dnia</span>
+                                    }
+                                    @if (item.Saved)
+                                    {
+                                        <span class="chip">już dodane</span>
+                                    }
+                                </div>
+                                <div class="small muted" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="@item.Source.Url">@item.Source.Url</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            @if (result.RelatedSites.Count > 0)
+            {
+                <div class="mt-2">
+                    <div class="small muted">Powiązane strony z notowaniami (inna domena - kliknij, żeby przeskanować osobno):</div>
+                    <div class="flex gap-1 flex-wrap mt-1">
+                        @foreach (var related in result.RelatedSites)
+                        {
+                            <button type="button" class="btn btn-sm" disabled="@discoverBusy" @onclick="() => DiscoverRelatedAsync(related)">@related</button>
+                        }
+                    </div>
+                </div>
+            }
+        }
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="CloseDiscover">Zamknij</button>
+        @if (discoverItems.Any(i => i.Selected && !i.Saved))
+        {
+            var count = discoverItems.Count(i => i.Selected && !i.Saved);
+            <button class="btn btn-primary" @onclick="AddDiscoveredAsync" disabled="@discoverBusy">
+                <Icon Name="plus" Size="16" /> Dodaj zaznaczone (@count)
+            </button>
+        }
+    </FooterTemplate>
+</AppDialog>
+<ConfirmDialog @ref="confirm" />
+
+@code {
+    [Inject] private IAppClock Clock { get; set; } = default!;
+
+    /// <summary>Opis źródeł - pełny przed dodaniem pierwszego, potem zwinięty (lista źródeł nie rośnie o stały tekst).</summary>
+    private RenderFragment About => @<div>
+    <p class="muted small">
+        Plik z kursami wielu walorów naraz pod stałym adresem - np. notowania rynku z serwisu domu maklerskiego albo giełdy, do użytku prywatnego
+        (JSON, tabela HTML, arkusz XLS/XLSX, CSV). Kolumny (symbol albo ISIN, kurs, poprzednie zamknięcie, czas) program rozpoznaje sam, a walory
+        dopasowuje po ISIN albo po symbolu z przyrostkiem (np. PKN + .WA), zawsze w walucie waloru. Adres podajesz Ty - gdy dostawca go zmieni,
+        poprawisz go tutaj.
+    </p>
+    <p class="muted small">
+        Publiczne źródła notowań działają bez opłat dzięki uprzejmości ich dostawców - korzystaj z nich wyłącznie na własny użytek w swojej
+        instalacji i nie skracaj odstępów ponad potrzebę. Program sam pilnuje oszczędnego pobierania: jedno zapytanie na cały plik, nie częściej
+        niż co @CustomQuoteSchedule.MinIntervalMinutes minut i z losowym opóźnieniem do @(CustomQuoteSchedule.MaxJitterSeconds / 60) minut,
+        domyślnie tylko w godzinach sesji (dni sesji GPW), po błędzie coraz rzadziej, a plik, którego serwer nie zmienił, nie jest przesyłany ponownie.
+    </p>
+    </div>;
+
+
+    /// <summary>Pola okna źródła (godziny jako tekst gg:mm).</summary>
+    private sealed class SourceForm
+    {
+        public Guid? Id { get; set; }
+        public string? Name { get; set; }
+        public string? Url { get; set; }
+        public bool BeforePrimary { get; set; } = true;
+        public int Interval { get; set; } = CustomQuoteSchedule.MinIntervalMinutes;
+        public bool Enabled { get; set; } = true;
+        public bool SessionOnly { get; set; } = true;
+        public string? Start { get; set; } = "09:00";
+        public string? End { get; set; } = "17:30";
+        public string? Currency { get; set; } = "PLN";
+        public string? Suffix { get; set; } = ".WA";
+        public string? Ticker { get; set; }
+        public string? Isin { get; set; }
+        public string? Price { get; set; }
+        public string? PreviousClose { get; set; }
+        public string? CurrencyColumn { get; set; }
+        public string? Time { get; set; }
+        public string? HistoryUrl { get; set; }
+        public int HistoryDays { get; set; } = CustomQuoteSchedule.DefaultHistoryDays;
+        public string? IntradayUrl { get; set; }
+    }
+
+    private IReadOnlyList<CustomQuoteSourceView> views = [];
+    private SourceForm form = new();
+    private bool dialog, busy;
+    private string? error;
+    private CustomQuoteCheck? check;
+    private ConfirmDialog? confirm;
+
+    private sealed class DiscoveredItem(DiscoveredQuoteSource source)
+    {
+        public DiscoveredQuoteSource Source { get; } = source;
+        public string Name { get; set; } = source.Name;
+        public bool Saved { get; set; } = source.AlreadySaved;
+        public bool Selected { get; set; } = !source.AlreadySaved;
+    }
+
+    private bool discoverDialog, discoverBusy;
+    private string? discoverUrl, discoverError;
+    private string discoverCurrency = "PLN";
+    private string discoverSuffix = ".WA";
+    private CustomQuoteDiscoveryResult? discovery;
+    private List<DiscoveredItem> discoverItems = [];
+    private CancellationTokenSource? discoverCts;
+    /// <summary>Waluta i przyrostek, z którymi sprawdzono pokazane źródła - z nimi są dodawane (pola mogły się potem zmienić).</summary>
+    private string discoveredCurrency = "PLN", discoveredSuffix = ".WA";
+    /// <summary>Rośnie przy każdym otwarciu okna - wynik szukania przerwanego zamknięciem nie trafia do okna otwartego ponownie.</summary>
+    private int discoverSession;
+
+    private void OpenDiscover()
+    {
+        discoverSession++;
+        (discoverError, discovery, discoverItems, discoverDialog) = (null, null, [], true);
+    }
+
+    private void CloseDiscover()
+    {
+        CancelDiscover();
+        discoverDialog = false;
+    }
+
+    private void OnDiscoverDialogChanged(bool visible)
+    {
+        if (!visible)
+        {
+            CancelDiscover();
+        }
+
+        discoverDialog = visible;
+    }
+
+    private void CancelDiscover()
+    {
+        try
+        {
+            discoverCts?.Cancel();
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            CancelDiscover();
+            discoverCts?.Dispose();
+            discoverCts = null;
+        }
+    }
+
+    private async Task RunDiscoverAsync()
+    {
+        CancelDiscover();
+        discoverCts?.Dispose();
+        var cts = new CancellationTokenSource();
+        discoverCts = cts;
+        var session = discoverSession;
+        var (currency, suffix) = (discoverCurrency, discoverSuffix);
+        discoverError = null;
+        discoverBusy = true;
+        discovery = null;
+        discoverItems = [];
+        try
+        {
+            var result = await Sources.DiscoverAsync(Ctx.UserId, discoverUrl ?? string.Empty, currency, suffix, cts.Token);
+            if (session == discoverSession)
+            {
+                // Przerwane między zapytaniami zwraca to, co zdążyło sprawdzić - lista zostaje, z informacją, że jest niepełna
+                // (bez „nie znaleziono”, bo szukanie nie doszło do końca).
+                discovery = cts.IsCancellationRequested ? result with { Error = null } : result;
+                discoverItems = result.Sources.Select(s => new DiscoveredItem(s)).ToList();
+                (discoveredCurrency, discoveredSuffix) = (currency, suffix);
+                if (cts.IsCancellationRequested)
+                {
+                    discoverError = "Przerwano wyszukiwanie źródeł - lista może być niepełna.";
+                }
+            }
+        }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
+        {
+            ShowDiscoverError(session, "Przerwano wyszukiwanie źródeł.");
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+        {
+            ShowDiscoverError(session, ex.Message);
+        }
+        catch (Exception ex)
+        {
+            // Obsługa kliknięcia nie idzie przez RunAsync (komunikat ma zostać w oknie) - nieobsłużony wyjątek zerwałby połączenie strony.
+            Logger.LogError(ex, "Błąd wykrywania źródeł notowań");
+            ShowDiscoverError(session, "Nie udało się przeszukać strony: " + ex.Message);
+        }
+        finally
+        {
+            if (ReferenceEquals(discoverCts, cts))
+            {
+                discoverCts = null;
+                discoverBusy = false;
+            }
+
+            cts.Dispose();
+        }
+    }
+
+    private void ShowDiscoverError(int session, string message)
+    {
+        if (session == discoverSession)
+        {
+            discoverError = message;
+        }
+    }
+
+    private async Task DiscoverRelatedAsync(string url)
+    {
+        discoverUrl = url;
+        await RunDiscoverAsync();
+    }
+
+    private async Task AddDiscoveredAsync()
+    {
+        discoverError = null;
+        var selected = discoverItems.Where(i => i.Selected && !i.Saved).ToList();
+        if (selected.Count == 0)
+        {
+            return;
+        }
+
+        var remaining = CustomQuoteSourceService.MaxSources - views.Count;
+        if (selected.Count > remaining)
+        {
+            discoverError = $"Można dodać jeszcze najwyżej {remaining} źródeł (limit to {CustomQuoteSourceService.MaxSources}). Odznacz część pozycji.";
+            return;
+        }
+
+        discoverBusy = true;
+        var added = 0;
+        try
+        {
+            foreach (var item in selected)
+            {
+                await Sources.SaveAsync(Ctx.UserId, new CustomQuoteSource
+                {
+                    Name = string.IsNullOrWhiteSpace(item.Name) ? item.Source.Name : item.Name.Trim(),
+                    Url = item.Source.Url,
+                    Currency = discoveredCurrency,
+                    SymbolSuffix = discoveredSuffix,
+                    HistoryUrl = item.Source.HistoryUrl,
+                    IntradayUrl = item.Source.IntradayUrl,
+                    Placement = CustomQuotePlacement.BeforePrimary,
+                    Enabled = true,
+                });
+                item.Saved = true;
+                item.Selected = false;
+                added++;
+            }
+
+            discoverDialog = false;
+            Toast.Success(added == 1 ? "Dodano 1 źródło notowań." : $"Dodano {added} źródeł notowań - pierwsze pobranie w ciągu kilku minut.");
+            await LoadAsync();
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+        {
+            discoverError = ex.Message;
+            if (added > 0)
+            {
+                await LoadAsync();
+            }
+        }
+        finally
+        {
+            discoverBusy = false;
+        }
+    }
+
+    protected override async Task LoadAsync() => views = await Sources.GetViewsAsync(Ctx.UserId);
+
+    /// <summary>Źródło otwarte w oknie (stan pobierania nad polami); null - nowe źródło.</summary>
+    private CustomQuoteSourceView? editing;
+
+    private void Add()
+    {
+        editing = null;
+        Open(new SourceForm());
+    }
+
+    private void Edit(CustomQuoteSourceView view)
+    {
+        editing = view;
+        Open(Form(view.Source));
+    }
+
+    private static SourceForm Form(CustomQuoteSource s) => new()
+    {
+        Id = s.Id, Name = s.Name, Url = s.Url, BeforePrimary = s.Placement == CustomQuotePlacement.BeforePrimary, Interval = s.IntervalMinutes,
+        Enabled = s.Enabled, SessionOnly = s.SessionOnly, Start = s.SessionStart.ToString("HH:mm", CultureInfo.InvariantCulture),
+        End = s.SessionEnd.ToString("HH:mm", CultureInfo.InvariantCulture), Currency = s.Currency, Suffix = s.SymbolSuffix,
+        Ticker = s.Columns.Ticker, Isin = s.Columns.Isin, Price = s.Columns.Price, PreviousClose = s.Columns.PreviousClose,
+        CurrencyColumn = s.Columns.Currency, Time = s.Columns.Time, HistoryUrl = s.HistoryUrl, HistoryDays = s.HistoryDays,
+        IntradayUrl = s.IntradayUrl,
+    };
+
+    private void Open(SourceForm value) => (form, check, error, dialog) = (value, null, null, true);
+
+    private void OnPlacementChanged(ChangeEventArgs e) => form.BeforePrimary = e.Value as string == "before";
+
+    /// <summary>Źródło z pól okna; błędna godzina - komunikat w oknie (null).</summary>
+    private CustomQuoteSource? FromForm()
+    {
+        if (!TryTime(form.Start, out var start) || !TryTime(form.End, out var end))
+        {
+            error = "Godziny pobierania wpisz jako gg:mm, np. 09:00 i 17:30.";
+            return null;
+        }
+
+        return new CustomQuoteSource
+        {
+            Id = form.Id ?? Guid.Empty, Name = form.Name ?? string.Empty, Url = form.Url ?? string.Empty,
+            Placement = form.BeforePrimary ? CustomQuotePlacement.BeforePrimary : CustomQuotePlacement.Backup, IntervalMinutes = form.Interval,
+            Enabled = form.Enabled, SessionOnly = form.SessionOnly, SessionStart = start, SessionEnd = end, Currency = form.Currency ?? string.Empty,
+            SymbolSuffix = form.Suffix ?? string.Empty, HistoryUrl = form.HistoryUrl, HistoryDays = form.HistoryDays,
+            IntradayUrl = form.IntradayUrl,
+            Columns = new CustomQuoteColumns
+            {
+                Ticker = form.Ticker, Isin = form.Isin, Price = form.Price, PreviousClose = form.PreviousClose, Currency = form.CurrencyColumn, Time = form.Time,
+            },
+        };
+
+        static bool TryTime(string? text, out TimeOnly time) =>
+            TimeOnly.TryParseExact(text?.Trim(), ["HH:mm", "H:mm"], CultureInfo.InvariantCulture, DateTimeStyles.None, out time);
+    }
+
+    private async Task SaveAsync()
+    {
+        error = null;
+        if (FromForm() is not { } source)
+        {
+            return;
+        }
+
+        try
+        {
+            var saved = await Sources.SaveAsync(Ctx.UserId, source);
+            form.Id = saved.Id;
+            dialog = false;
+            Toast.Success("Zapisano źródło - pierwsze pobranie w ciągu kilku minut (w godzinach pobierania).");
+            await LoadAsync();
+        }
+        catch (DomainException ex)
+        {
+            error = ex.Message;
+        }
+    }
+
+    private async Task CheckAsync()
+    {
+        error = null;
+        if (FromForm() is not { } source)
+        {
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            check = await Sources.CheckAsync(Ctx.UserId, source);
+            await LoadAsync();
+            editing = editing is null ? null : views.FirstOrDefault(v => v.Source.Id == editing.Source.Id) ?? editing; // stan po pobraniu
+        }
+        catch (DomainException ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task DeleteAsync(CustomQuoteSource source)
+    {
+        if (confirm is not null && await confirm.AskAsync("Usunąć źródło?", $"Źródło „{source.Name}” przestanie dawać kursy - walory wrócą do pozostałych źródeł.", "Usuń"))
+        {
+            if (await RunAsync(() => Sources.DeleteAsync(Ctx.UserId, source.Id), "Usunięto źródło."))
+            {
+                dialog = false;
+            }
+
+            await LoadAsync();
+        }
+    }
+
+    /// <summary>Jedna linia pod nazwą: miejsce, odstęp, walory z kursem i ostatnie pobranie (albo błąd).</summary>
+    private static string Summary(CustomQuoteSourceView v) => string.Join(" · ", new[]
+    {
+        v.Source.Placement == CustomQuotePlacement.BeforePrimary ? "przed Yahoo" : "zapas",
+        $"co {CustomQuoteSchedule.Interval(v.Source)} min" + (v.Source.SessionOnly ? " w sesji" : ""),
+        v.HasData ? $"walory: {v.Matched.ToString("N0", Fmt.Pl)}" : null,
+        v.Source.HistoryUrl is { Length: > 0 } ? $"historia: {v.State.HistoryDone.Count} dni" : null,
+        v.Source.IntradayUrl is { Length: > 0 } ? "wykres z dnia" : null,
+        v.State.Failures > 0 || v.State.HistoryFailures > 0 ? "zobacz błąd"
+            : v.State.LastSuccessUtc is { } ok ? Fmt.Ago(ok) : null,
+    }.OfType<string>());
+
+    private static string StatusText(CustomQuoteSourceView v) =>
+        !v.Source.Enabled ? "wyłączone" : v.State.Failures > 0 ? "błąd" : v.Fresh ? "aktualne" : v.HasData ? "nieaktualne" : "czeka na pobranie";
+
+    private static string StatusClass(CustomQuoteSourceView v) =>
+        !v.Source.Enabled ? "" : v.State.Failures > 0 ? "neg" : v.Fresh ? "pos" : "";
+
+    private static string FieldName(CustomQuoteField field) => field switch
+    {
+        CustomQuoteField.Ticker => "symbol",
+        CustomQuoteField.Isin => "ISIN",
+        CustomQuoteField.Price => "kurs",
+        CustomQuoteField.PreviousClose => "poprz. zamknięcie",
+        CustomQuoteField.Open => "otwarcie",
+        CustomQuoteField.High => "maks.",
+        CustomQuoteField.Low => "min.",
+        CustomQuoteField.Volume => "wolumen",
+        CustomQuoteField.Time => "czas",
+        CustomQuoteField.Currency => "waluta",
+        _ => "nazwa",
+    };
+}

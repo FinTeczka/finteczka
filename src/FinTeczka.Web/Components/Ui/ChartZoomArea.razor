@@ -1,0 +1,189 @@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+@* Obszar wykresu czasowego z przybliżaniem jak na mapie świata (finteczka.chartZoom w app.js): kółko myszy przybliża i oddala wokół kursora - po
+   kliknięciu wykresu albo po chwili z kursorem nad nim (wcześniej przewija stronę), przeciągnięcie przesuwa w czasie, dwa palce przybliżają na
+   telefonie, dwuklik wraca do całości albo do okresu wybranego przyciskiem. Kółko w dół przy całym zakresie przewija stronę jak zwykle.
+   Dwa tryby: okno trzyma strona (Zoom i ZoomChanged - np. walor z nawigatorem pod wykresem) albo sam komponent - wtedy wykres bierze punkty
+   okna przez Slice z kontekstu (<ChartZoomArea Context="zoom"> … Data="@zoom.Slice(punkty, p => p.Date)").
+   Klasa obszaru jest stała: skrypt dokłada do niej is-armed i is-panning, a zmieniony atrybut class Blazor zapisuje od nowa (przybliżenie
+   kasowałoby uzbrojenie kółka i następny obrót przewijał stronę) - stan przybliżenia idzie w osobnym atrybucie data-zoomed. *@
+<div @ref="area" class="fm-zoom-area" data-zoomed="@(Current.IsZoomed ? "1" : null)"
+     title="Kółko - przybliżanie (po kliknięciu wykresu albo chwili z kursorem nad nim), przeciągnięcie - przesuwanie, dwuklik - cały okres">
+    @{
+        // Bez przybliżenia wspólny zakres dat liczy się od nowa z serii tego renderu (nowe dane); przy przybliżeniu zostaje ten, od którego
+        // zaczęto przybliżać - okno to ułamki właśnie tego zakresu.
+        if (!Current.IsZoomed)
+        {
+            range = null;
+        }
+    }
+    @ChildContent?.Invoke(this)
+</div>
+
+@code {
+    /// <summary>Widoczne okno osi czasu, gdy trzyma je strona (razem z <see cref="ZoomChanged"/>).</summary>
+    [Parameter] public ChartZoom? Zoom { get; set; }
+    /// <summary>Nowe okno po kółku, przeciągnięciu albo dwóch palcach - strona trzyma okno sama.</summary>
+    [Parameter] public EventCallback<ChartZoom> ZoomChanged { get; set; }
+    /// <summary>Dwuklik - powrót do okresu wybranego przyciskiem; bez tego - cały zakres.</summary>
+    [Parameter] public EventCallback Reset { get; set; }
+    /// <summary>Najwęższe okno jako ułamek całego zakresu (np. 10 dni notowań).</summary>
+    [Parameter] public double MinSpan { get; set; } = 0.03;
+    /// <summary>Zmiana danych wykresu, po której okno wraca do całości (np. okres z przycisku albo inna seria) - w trybie samodzielnym.</summary>
+    [Parameter] public object? Key { get; set; }
+    [Parameter] public RenderFragment<ChartZoomArea>? ChildContent { get; set; }
+
+    private const int MaxCachedSlices = 32;
+    private ElementReference area;
+    private DotNetObjectReference<ChartZoomArea>? self;
+    private ChartZoom own = ChartZoom.Full;
+    private object? key;
+    /// <summary>Najwcześniejsza i najpóźniejsza data serii wykresu - wspólna oś dla wszystkich serii (np. partie obligacji o różnych okresach).</summary>
+    private (DateTime From, DateTime To)? range;
+    private readonly Dictionary<object, (ChartZoom Zoom, (DateTime, DateTime) Range, object Result)> slices = new(ReferenceEqualityComparer.Instance);
+    /// <summary>Całe serie po ograniczeniu liczby punktów (bez przybliżenia) - ta sama lista przy każdym renderze.</summary>
+    private readonly Dictionary<object, object> reduced = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>Obowiązujące okno - strony albo własne.</summary>
+    public ChartZoom Current => ZoomChanged.HasDelegate ? Zoom ?? ChartZoom.Full : own;
+
+    protected override void OnParametersSet()
+    {
+        if (!Equals(Key, key))
+        {
+            (key, own, range) = (Key, ChartZoom.Full, null);
+            slices.Clear();
+            reduced.Clear();
+        }
+    }
+
+    /// <summary>
+    /// Punkty serii w oknie (w trybie samodzielnym): ta sama lista do zmiany okna (seria Radzen porównuje dane referencją), cała seria bez
+    /// przybliżenia; co najmniej dwa punkty - przy bardzo wąskim oknie dwa ostatnie przed jego końcem.
+    /// </summary>
+    /// <param name="value">Wartość punktu - podana ogranicza liczbę punktów do tego, co widać na ekranie (<see cref="ChartPoints.Reduce"/>:
+    /// szczyty i dołki zostają, po przybliżeniu wracają wszystkie punkty). Dla linii i pól rysowanych osobno; serie układane jedna na
+    /// drugiej muszą mieć te same daty, więc ich się nie ogranicza.</param>
+    public IReadOnlyList<T> Slice<T>(IReadOnlyList<T> source, Func<T, DateTime> date, Func<T, double>? value = null)
+    {
+        if (source.Count == 0)
+        {
+            return source;
+        }
+
+        var zoom = Current;
+        if (!zoom.IsZoomed)
+        {
+            // Serie wykresu są w kolejności dat (jak oś czasu) - zakres z pierwszego i ostatniego punktu, bez przechodzenia całej serii przy każdym renderze.
+            var (a, b) = (date(source[0]), date(source[^1]));
+            var (first, last) = a <= b ? (a, b) : (b, a);
+            range = range is { } known ? (Min(known.From, first), Max(known.To, last)) : (first, last);
+            if (value is null || source.Count <= ChartPoints.Max)
+            {
+                return source;
+            }
+
+            if (!reduced.TryGetValue(source, out var whole))
+            {
+                if (reduced.Count >= MaxCachedSlices)
+                {
+                    reduced.Clear();
+                }
+
+                reduced[source] = whole = ChartPoints.Reduce(source, value);
+            }
+
+            return (IReadOnlyList<T>)whole;
+        }
+
+        if (source.Count < 2 || range is null)
+        {
+            return source;
+        }
+
+        var all = range.Value;
+        if (slices.TryGetValue(source, out var cached) && cached.Zoom == zoom && cached.Range == all)
+        {
+            return (IReadOnlyList<T>)cached.Result;
+        }
+
+        var span = all.To - all.From;
+        var (from, to) = (all.From + span * zoom.Start, all.From + span * zoom.End);
+        var rows = source.Where(p => date(p) >= from && date(p) <= to).ToList();
+        if (rows.Count < 2 && source.Any(p => date(p) <= to))
+        {
+            rows = [.. source.Where(p => date(p) <= to).OrderBy(date).TakeLast(2)];
+        }
+
+        if (slices.Count >= MaxCachedSlices)
+        {
+            slices.Clear();
+        }
+
+        var window = value is null ? rows : ChartPoints.Reduce(rows, value);
+        slices[source] = (zoom, all, window);
+        return window;
+    }
+
+    private static DateTime Min(DateTime a, DateTime b) => a < b ? a : b;
+
+    private static DateTime Max(DateTime a, DateTime b) => a > b ? a : b;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            self = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("finteczka.chartZoom.init", area, self);
+        }
+    }
+
+    /// <summary>Kółko albo dwa palce: <paramref name="at"/> - ułamek szerokości obszaru wykresu pod kursorem, <paramref name="factor"/> &gt; 1 - przybliżenie.</summary>
+    [JSInvokable]
+    public Task ZoomAt(double at, double factor) => ApplyAsync(Current.ZoomAt(at, factor, MinSpan));
+
+    /// <summary>Przeciągnięcie o <paramref name="delta"/> szerokości obszaru wykresu (w prawo - dodatnie, czyli wcześniejsze daty).</summary>
+    [JSInvokable]
+    public Task PanBy(double delta) => ApplyAsync(Current.Pan(-delta));
+
+    [JSInvokable]
+    public Task ResetZoom() => Reset.HasDelegate ? Reset.InvokeAsync() : ApplyAsync(ChartZoom.Full);
+
+    private async Task ApplyAsync(ChartZoom next)
+    {
+        if (next == Current)
+        {
+            return;
+        }
+
+        if (ZoomChanged.HasDelegate)
+        {
+            await ZoomChanged.InvokeAsync(next);
+        }
+        else
+        {
+            own = next;
+            StateHasChanged();
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (self is null)
+        {
+            return; // bez pierwszego renderu w przeglądarce (np. strona renderowana wstępnie na serwerze) - skrypt nic nie podpiął
+        }
+
+        try
+        {
+            await JS.InvokeVoidAsync("finteczka.chartZoom.dispose", area);
+        }
+        catch (JSDisconnectedException)
+        {
+            // Obwód zamknięty - przeglądarka i tak usunęła element.
+        }
+
+        self?.Dispose();
+    }
+}

@@ -1,0 +1,36 @@
+@page "/przywracanie"
+@attribute [AllowAnonymous]
+@layout AuthLayout
+@inject BackupService Backups
+
+<PageTitle>Przywracanie kopii · FinTeczka</PageTitle>
+
+<div class="auth-card wide">
+    <h1>Przywracanie kopii</h1>
+    @if (empty is null)
+    {
+        <div class="page-loading"><div class="loader"></div></div>
+    }
+    else if (empty == false)
+    {
+        <p class="muted">Bez logowania kopię można przywrócić tylko w pustej instalacji, zanim powstanie pierwsze konto.</p>
+        <p class="muted">Zaloguj się jako administrator i przywróć kopię w <b>Ustawienia → Kopia zapasowa</b>.</p>
+        <p class="auth-switch"><a href="login">Przejdź do logowania</a></p>
+    }
+    else
+    {
+        <p class="muted">Nowa instalacja po awarii? Przywróć dane z pliku kopii utworzonego wcześniej w Ustawieniach.</p>
+        <BackupPanel FirstRun="true" OnRestored="() => restored = true" />
+        @if (!restored)
+        {
+            <p class="auth-switch"><a href="register">Zamiast tego załóż nowe konto</a></p>
+        }
+    }
+</div>
+
+@code {
+    private bool? empty;
+    private bool restored;
+
+    protected override async Task OnInitializedAsync() => empty = await Backups.IsEmptyInstallationAsync();
+}

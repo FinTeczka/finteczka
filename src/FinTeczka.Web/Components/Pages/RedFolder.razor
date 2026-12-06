@@ -1,0 +1,411 @@
+@page "/red-folder"
+@inherits FinTeczkaComponentBase
+@inject RedFolderService RedFolderService
+@inject BankService Bank
+@using FinTeczka.Domain.RedFolder
+
+<PageTitle>Czerwona teczka · FinTeczka</PageTitle>
+
+<PageHeader Title="Czerwona teczka" Subtitle="Wszystko, czego bliscy będą potrzebować w trudnej chwili - w jednym miejscu" IconName="shield" HelpHref="dla-bliskich.html">
+    <Actions>
+        @if (report is not null)
+        {
+            <a class="btn" href="@($"export/red-folder.pdf?owner={Ctx.OwnerId}")" target="_blank"><Icon Name="download" Size="18" /> Pobierz PDF</a>
+        }
+        @if (Ctx.ShowEditControls)
+        {
+            <a class="btn" href="red-folder/alert"><Icon Name="users" Size="18" /> Powiadomienie bliskich</a>
+            <EditLock>
+                <button class="btn" @onclick="() => accountWindow!.OpenAsync(null, folder: true)"><Icon Name="landmark" Size="18" /> Dodaj rachunek bankowy</button>
+                <button class="btn btn-primary" @onclick="() => OpenEntry(null, RedFolderCategory.Investment)"><Icon Name="plus" Size="18" /> Dodaj wpis</button>
+            </EditLock>
+        }
+    </Actions>
+</PageHeader>
+
+@if (report is null)
+{
+    @if (Loading) { <div class="page-loading"><div class="loader"></div></div> }
+}
+else
+{
+    <div class="grid grid-main">
+        @* Kafelek jak „Majątek netto” na stronie Majątek: czerwień teczki zostaje przy wpisach, bo przy kwocie czyta się jak strata. *@
+        <div class="card kpi hero">
+            <div class="kpi-icon"><Icon Name="coins" /></div>
+            <div class="kpi-label"><span>Majątek netto</span><HelpTip Href="dla-bliskich.html#kafelek-majatek-netto" Text="Zestawienie aktywów z FinTeczki i Twoich wpisów pomniejszone o zobowiązania" /></div>
+            <div class="kpi-value">@Fmt.Money(report.NetWorthPln)</div>
+            <div class="grid grid-3 mt-2">
+                <div><div class="muted small">Inwestycje (FinTeczka)</div><b>@Fmt.Money(report.InvestmentsPln)</b></div>
+                <div><div class="muted small">Pozostałe aktywa</div><b>@Fmt.Money(report.OtherAssetsPln)</b></div>
+                <div><div class="muted small">Zobowiązania</div><b>@Fmt.Money(report.LiabilitiesPln)</b></div>
+            </div>
+            <p class="muted small mt-2">Zestawienie aktualizuje się samo - konta, papiery i obligacje pochodzą z FinTeczki, salda kont bankowych liczonych do majątku i lokaty pod kontami
+                z listy kont, nieruchomości (z księgami wieczystymi, działkami i polisami) z Nieruchomości, a kredyty (z kapitałem do spłaty) i ruchomości (kruszce, biżuteria, pojazdy) z Majątku;
+                pozostałe informacje z Twoich wpisów (kwoty w walutach po bieżącym kursie NBP).</p>
+            @if (report.AmountsWithoutRate.Count > 0)
+            {
+                <p class="warn small">Bez kursu waluty - pominięto w sumach: @string.Join(", ", report.AmountsWithoutRate).</p>
+            }
+        </div>
+        <div class="card">
+            <div class="card-header"><h3><Icon Name="check" Size="18" /> Kompletność teczki <HelpTip Href="dla-bliskich.html#kompletnosc" Text="Lista najważniejszych obszarów, które warto uzupełnić dla bliskich" /></h3><span class="card-sub">@Done / @report.Checklist.Count</span></div>
+            <div class="progress mb-2"><span style="width:@((report.Checklist.Count == 0 ? 0 : Done * 100 / report.Checklist.Count).ToString(CultureInfo.InvariantCulture))%"></span></div>
+            @foreach (var c in report.Checklist)
+            {
+                <div class="checklist-row @(c.Done ? "done" : "")" title="@c.Hint">
+                    <Icon Name="@(c.Done ? "check" : "circle")" Size="16" /> @c.Category.DisplayName()
+                    @if (!c.Done && Ctx.ShowEditControls) { <EditLock><button class="link-btn small" @onclick="() => OpenEntry(null, c.Category)">uzupełnij</button></EditLock> }
+                </div>
+            }
+        </div>
+    </div>
+
+    @if (report.Institutions.Count > 0)
+    {
+        @* Instytucje (B6): kontakt raz, pod nim konta, rachunki i kredyty z teczki; dane instytucji zmienia się w Konta i instytucje. *@
+        <h2 class="section-title">Instytucje (automatycznie)</h2>
+        <div class="grid grid-3">
+            @foreach (var institution in report.Institutions)
+            {
+                <div class="card rf-entry">
+                    <div class="card-header mb-0"><h3>@institution.Name</h3><span class="chip">@institution.Kind</span></div>
+                    @if (institution.Contact is not null) { <div class="muted small mt-1"><Icon Name="info" Size="14" /> @institution.Contact</div> }
+                    @if (institution.Website is not null) { <div class="muted small">@institution.Website</div> }
+                    @if (institution.Note is not null) { <div class="small mt-1">@institution.Note</div> }
+                    <ul class="small mt-1" style="margin-left:18px">@foreach (var item in institution.Items) { <li>@item</li> }</ul>
+                </div>
+            }
+        </div>
+        <p class="muted small mt-1">Kontakt i informacje dla bliskich wpisujesz raz przy instytucji - w <a href="accounts">Konta i instytucje</a>.</p>
+    }
+
+    <h2 class="section-title">Konta inwestycyjne (automatycznie)</h2>
+    <div class="grid grid-3">
+        @foreach (var a in report.Accounts)
+        {
+            <div class="card">
+                <div class="card-header mb-0"><h3>@a.Name</h3><span class="chip">@a.Wrapper</span></div>
+                <div class="card-sub">@a.Broker @(a.AccountNumber is null ? "" : $"· {a.AccountNumber}")</div>
+                <div class="kpi-value sm mt-1">@Fmt.Money(a.TotalPln)</div>
+                @if (a.Contact is not null) { <div class="muted small mt-1"><Icon Name="info" Size="14" /> @a.Contact</div> }
+                @if (a.Beneficiaries is not null) { <div class="stat-line stack mt-1"><span>Osoby uprawnione</span><span class="wrap">@a.Beneficiaries</span></div> }
+                <div class="muted small mt-1">@Fmt.Count(a.Holdings.Count, "pozycja", "pozycje", "pozycji") · gotówka: @string.Join(", ", a.Cash.Select(c => Fmt.Money(c.Balance, c.Currency)))</div>
+            </div>
+        }
+    </div>
+    @if (Ctx.ShowEditControls && report.Accounts.Count > 0)
+    {
+        <p class="muted small mt-1">Osoby uprawnione na wypadek śmierci (IKE, IKZE, PPK, PPE i inne rachunki) wpisujesz w oknie rachunku - w <a href="accounts">Konta i instytucje</a>.</p>
+    }
+
+    @if (Ctx.ShowEditControls && BankAccountsOutside.Count > 0)
+    {
+        <div class="alert alert-info mt-2">
+            <Icon Name="landmark" Size="18" />
+            <div>
+                Konta z listy kont bankowych, których nie ma w teczce - dodaj je, żeby bliscy wiedzieli o wszystkich rachunkach:
+                <div class="flex gap-1 flex-wrap mt-1">
+                    @foreach (var account in BankAccountsOutside)
+                    {
+                        <EditLock><button class="btn btn-sm" @onclick="() => AddBankAccountAsync(account)"><Icon Name="plus" Size="14" /> @account.Name</button></EditLock>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (Ctx.ShowEditControls && entries.Any(e => e.LoanId is not null) && entries.Any(e => e is { Category: RedFolderCategory.Liability, LoanId: null }))
+    {
+        <div class="alert alert-info mt-2">
+            <Icon Name="info" Size="18" />
+            <span>Kredyty z Majątku są w teczce samoczynnie. Masz też zobowiązania dodane ręcznie - jeśli dotyczą tych samych kredytów, usuń je,
+                żeby nie liczyły się do zobowiązań dwa razy (numer umowy i informacje dla bliskich dopiszesz we wpisie kredytu).</span>
+        </div>
+    }
+
+    @if (Ctx.ShowEditControls && entries.Any(e => e.MovableId is not null)
+         && entries.Any(e => e is { Category: RedFolderCategory.Valuables or RedFolderCategory.Vehicle, MovableId: null }))
+    {
+        <div class="alert alert-info mt-2">
+            <Icon Name="info" Size="18" />
+            <span>Ruchomości z Majątku (kruszce, biżuteria, pojazdy) są w teczce samoczynnie. Masz też kosztowności albo pojazdy dodane ręcznie - jeśli dotyczą
+                tych samych rzeczy, usuń je, żeby nie liczyły się do majątku dwa razy.</span>
+        </div>
+    }
+
+    @if (Ctx.ShowEditControls && entries.Any(e => e.EstateId is not null) && entries.Any(e => e is { Category: RedFolderCategory.RealEstate, EstateId: null }))
+    {
+        <div class="alert alert-info mt-2">
+            <Icon Name="info" Size="18" />
+            <span>Nieruchomości z programu są w teczce samoczynnie. Masz też wpisy nieruchomości dodane ręcznie - jeśli dotyczą tych samych, usuń je,
+                żeby nie liczyły się do majątku dwa razy.</span>
+        </div>
+    }
+
+    @foreach (var category in RedFolderCategoryExtensions.Ordered)
+    {
+        var items = entries.Where(e => e.Category == category).ToList();
+        if (items.Count == 0)
+        {
+            continue;
+        }
+
+        <h2 class="section-title">@category.DisplayName()</h2>
+        <div class="grid grid-3">
+            @foreach (var e in items)
+            {
+                <div class="card rf-entry">
+                    <div class="card-header mb-0">
+                        <h3>@e.Title</h3>
+                        @if (Ctx.ShowEditControls)
+                        {
+                            <EditLock>
+                                <div>
+                                    @if (e is { Category: RedFolderCategory.BankAccount, BankAccountId: null })
+                                    {
+                                        <button class="icon-btn" title="Przenieś do listy kont bankowych - konto będzie wspólne dla Wydatków, Majątku i teczki" @onclick="() => AdoptAsync(e)"><Icon Name="landmark" Size="15" /></button>
+                                    }
+                                    <button class="icon-btn" title="@(e.IsSynced ? "Dopisz informacje dla bliskich" : "Edytuj")" @onclick="() => OpenEntry(e)"><Icon Name="edit" Size="15" /></button>
+                                    @if (!e.IsSynced)
+                                    {
+                                        <button class="icon-btn" title="Usuń z teczki" @onclick="() => DeleteAsync(e)"><Icon Name="trash" Size="15" /></button>
+                                    }
+                                </div>
+                            </EditLock>
+                        }
+                    </div>
+                    @if (e.BankAccountId is not null) { <div class="card-sub" title="Nazwa, bank, numer i waluta idą za kontem z listy kont bankowych (Wydatki → Konta i reguły)">konto z listy kont</div> }
+                    else if (e.Category == RedFolderCategory.BankAccount && Ctx.ShowEditControls) { <div class="card-sub" title="Przycisk z ikoną banku przenosi rachunek na wspólną listę kont">wpisany ręcznie - poza listą kont</div> }
+                    @if (e.EstateId is not null) { <div class="card-sub" title="Nazwa, wartość, adres, księga wieczysta, działka i polisy idą za nieruchomością z programu (Nieruchomości)">z Nieruchomości - aktualizuje się samo</div> }
+                    @if (e.LoanId is not null) { <div class="card-sub" title="Nazwa, kredytodawca, kapitał do spłaty, oprocentowanie i raty idą za kredytem z Majątku">kredyt z Majątku - aktualizuje się sam</div> }
+                    @if (e.MovableId is not null) { <div class="card-sub" title="Nazwa, wartość i szczegóły idą za ruchomością z Majątku (kruszce z notowań)">z Majątku - aktualizuje się samo</div> }
+                    @* Wartości wpisu zawijane (wiersze kart domyślnie nie łamią wartości) - długi numer rachunku czy e-mail nie wychodzi poza kartę. *@
+                    @if (e.Amount is { } amount)
+                    {
+                        <div class="kpi-value sm">@Fmt.Money(amount, e.Currency ?? "PLN")</div>
+                        @if (e.AmountDate is { } balanceDate)
+                        {
+                            <div class="muted small">@(e.LoanId is null ? "saldo konta z Majątku na" : "kapitał do spłaty po racie z") @Fmt.Date(balanceDate) - aktualizuje się @(e.LoanId is null ? "samo" : "sam")</div>
+                        }
+                    }
+                    @if (e.Institution is not null) { <div class="stat-line"><span>Instytucja</span><span class="wrap">@e.Institution</span></div> }
+                    @if (e.Identifier is not null) { <div class="stat-line stack"><span>Numer</span><span class="wrap">@e.Identifier</span></div> }
+                    @foreach (var fact in e.FactList)
+                    {
+                        <div class="stat-line stack"><span>@fact.Label</span><span class="wrap">@fact.Value</span></div>
+                    }
+                    @if (e.ContactPerson is not null) { <div class="stat-line"><span>Osoba</span><span class="wrap">@e.ContactPerson</span></div> }
+                    @if (e.Phone is not null) { <div class="stat-line"><span>Telefon</span><span class="wrap">@e.Phone</span></div> }
+                    @if (e.Email is not null) { <div class="stat-line"><span>E-mail</span><span class="wrap">@e.Email</span></div> }
+                    @if (e.Beneficiaries is not null) { <div class="stat-line"><span>Uposażeni</span><span class="wrap">@e.Beneficiaries</span></div> }
+                    @if (e.Location is not null) { <div class="stat-line"><span>Dokumenty</span><span class="wrap">@e.Location</span></div> }
+                    @foreach (var deposit in e.DepositList)
+                    {
+                        <div class="stat-line stack"><span>Lokata pod kontem</span><span class="wrap">@deposit.Describe(e.Currency ?? "PLN")</span></div>
+                        @if (deposit.IsExpiredOn(report.Today)) { <p class="warn small">@RedFolderDeposit.ExpiredNote</p> }
+                    }
+                    @if (e.Notes is not null) { <p class="muted small">@e.Notes</p> }
+                </div>
+            }
+        </div>
+    }
+
+    @if (report.RecurringCharges.Count > 0)
+    {
+        <h2 class="section-title">Subskrypcje i stałe obciążenia (automatycznie) <HelpTip Href="dla-bliskich.html#subskrypcje" Text="Stałe obciążenia z listy w Wydatkach - bliscy będą wiedzieć, co wypowiedzieć" /></h2>
+        <div class="card flush">
+            <div class="table-wrap">
+                <table class="simple fixed-cols" style="min-width:940px">
+                    <colgroup><col style="width:220px" /><col style="width:160px" /><col style="width:120px" /><col style="width:150px" /><col style="width:120px" /><col style="width:220px" /></colgroup>
+                    <thead><tr><th>Odbiorca</th><th>Konto</th><th>Rytm</th><th>Ostatnio</th><th class="num">Miesięcznie</th><th>Notatka</th></tr></thead>
+                    <tbody>
+                        @foreach (var charge in report.RecurringCharges)
+                        {
+                            <tr>
+                                <td><div class="clamp2">@charge.Name</div></td>
+                                <td class="small"><div class="clamp2">@charge.Account</div></td>
+                                <td class="small">@charge.Cadence</td>
+                                <td class="small">@(charge.LastDate is { } last ? $"{Fmt.Date(last)}, " : null)@Fmt.Money(charge.LastAmount, charge.Currency)</td>
+                                <td class="num">@(charge.MonthlyPln is { } monthly ? Fmt.Money(monthly) : "—")</td>
+                                <td class="small"><div class="clamp2">@charge.Note</div></td>
+                            </tr>
+                        }
+                        @if (report.RecurringMonthlyPln is { } recurringTotal)
+                        {
+                            <tr class="row-total"><td colspan="4">@report.RecurringTotalLabel</td><td class="num">@Fmt.Money(recurringTotal)</td><td></td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <p class="muted small mt-1">To Twoja lista z zakładki <a href="expenses?tab=stale">Stałe obciążenia</a> w Wydatkach - tam wykryjesz nowe pozycje, poprawisz je i dopiszesz własne. Dopóki jej nie prowadzisz, program pokazuje obciążenia, które sam znalazł w operacjach kont. Lista trafia do PDF dla bliskich.</p>
+    }
+
+    <h2 class="section-title">Gdzie zgłosić zgon <HelpTip Href="dla-bliskich.html#gdzie-zglosic-zgon" Text="Urzędy i instytucje, w których bliscy zgłaszają zgon, z terminami z przepisów" /></h2>
+    <div class="card">
+        @foreach (var notice in report.Notices)
+        {
+            <div class="stat-line stack"><span>@notice.Where</span><span class="wrap">@notice.What</span></div>
+        }
+        <p class="muted small mt-1">Ta sama lista jest w PDF dla bliskich, zaraz po pierwszych krokach. Terminy pochodzą z przepisów - przed działaniem warto je potwierdzić w urzędzie.</p>
+    </div>
+}
+
+<AppDialog @bind-Visible="entryVisible" Width="640px" IsModal="true" ShowCloseIcon="true">
+    <Header>Wpis w czerwonej teczce</Header>
+    <Content>
+        <div class="form-grid">
+            @if (entry.EstateId is not null)
+            {
+                <div class="field full"><div class="alert alert-info small mb-0"><Icon Name="info" Size="16" /><span>Nieruchomość z programu: nazwa, wartość, adres, księga wieczysta, działka i polisy idą za nią (Nieruchomości) i aktualizują się same. Tu dopisz informacje dla bliskich - np. gdzie jest akt notarialny, kto ma klucze, z kim się skontaktować.</span></div></div>
+            }
+            @if (entry.LoanId is not null)
+            {
+                <div class="field full"><div class="alert alert-info small mb-0"><Icon Name="info" Size="16" /><span>Kredyt z Majątku: nazwa, kredytodawca, kapitał do spłaty, oprocentowanie i raty idą za nim i aktualizują się same. Tu dopiszesz numer umowy i informacje dla bliskich: kontakt, gdzie są dokumenty, ubezpieczenie kredytu.</span></div></div>
+            }
+            @if (entry.MovableId is not null)
+            {
+                <div class="field full"><div class="alert alert-info small mb-0"><Icon Name="info" Size="16" /><span>Ruchomość z Majątku: nazwa, wartość, numer rejestracyjny i szczegóły idą za nią (Majątek → Ruchomości) i aktualizują się same. Tu dopisz informacje dla bliskich - np. gdzie są kluczyki, dowód rejestracyjny albo certyfikaty, z kim się skontaktować.</span></div></div>
+            }
+            @if (entry.BankAccountId is not null)
+            {
+                <div class="field full"><div class="alert alert-info small mb-0"><Icon Name="landmark" Size="16" /><span>Konto z listy kont bankowych: nazwa, bank, numer rachunku i waluta idą za kontem (Wydatki → Konta i reguły). Tu zmienisz informacje dla bliskich.</span></div></div>
+            }
+            <div class="field full">
+                <SelectField TValue="RedFolderCategory" TItem="CatOption" DataSource="@CategoryOptions" @bind-Value="entry.Category" Enabled="@(entry.BankAccountId is null && !entry.IsSynced)" Label="Kategoria" Text="Label" ValueField="Value" />
+                <div class="hint">@entry.Category.Hint()</div>
+            </div>
+            <div class="field full"><TextField @bind-Value="entry.Title" Enabled="@(!entry.IsSynced)" Label="Tytuł" /></div>
+            <div class="field"><TextField @bind-Value="entry.Institution" Enabled="@(entry.LoanId is null)" Label="Instytucja" /></div>
+            <div class="field"><TextField @bind-Value="entry.Identifier" Enabled="@(entry.BankAccountId is null && entry.EstateId is null && entry.MovableId is null)" Label="Numer rachunku / polisy / umowy" /></div>
+            <div class="field"><NumberField TValue="decimal?" @bind-Value="entry.Amount" Enabled="@(!entry.IsSynced)" Label="Kwota / wartość" ShowSpinButton="false" /></div>
+            <div class="field"><SelectField TValue="string" TItem="string" DataSource="@Currencies.Common" @bind-Value="entry.Currency" Enabled="@(entry.BankAccountId is null && !entry.IsSynced)" Label="Waluta" /></div>
+            <div class="field"><TextField @bind-Value="entry.ContactPerson" Label="Osoba kontaktowa" /></div>
+            <div class="field"><TextField @bind-Value="entry.Phone" Label="Telefon" /></div>
+            <div class="field"><TextField @bind-Value="entry.Email" Label="E-mail" /></div>
+            <div class="field"><TextField @bind-Value="entry.Website" Label="Strona www" /></div>
+            <div class="field full"><TextField @bind-Value="entry.Beneficiaries" Label="Uposażeni / pełnomocnicy" /></div>
+            <div class="field full"><TextField @bind-Value="entry.Location" Label="Gdzie są dokumenty / dostęp" /></div>
+            <div class="field full"><TextField @bind-Value="entry.Notes" Multiline="true" Label="Notatki i instrukcje" FloatAuto="true" /></div>
+        </div>
+        <div class="alert alert-warn mt-2 small"><Icon Name="lock" Size="16" /><span>Nie wpisuj haseł, PIN-ów ani fraz odzyskiwania portfeli - wskaż tylko, gdzie bliscy je znajdą.</span></div>
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => entryVisible = false">Anuluj</button>
+        <button class="btn btn-primary" @onclick="SaveAsync" disabled="@saving">Zapisz</button>
+    </FooterTemplate>
+</AppDialog>
+<BankAccountDialog @ref="accountWindow" OnSaved="_ => LoadSafeAsync()" OnChanged="LoadSafeAsync" />
+<ConfirmDialog @ref="confirm" />
+
+@code {
+    private RedFolderReport? report;
+    private List<RedFolderEntry> entries = [];
+    private bool entryVisible;
+    private RedFolderEntry entry = new();
+    private ConfirmDialog? confirm;
+    private BankAccountDialog? accountWindow;
+    private bool newEntry;
+    private List<Domain.Budget.BankAccount> bankAccounts = [];
+
+    /// <summary>Aktywne konta z listy kont bankowych bez wpisu w teczce (bez gotówki - to nie rachunek).</summary>
+    private List<Domain.Budget.BankAccount> BankAccountsOutside =>
+        bankAccounts.Where(a => !a.IsArchived && a.Bank != Domain.Budget.BankKind.Cash && entries.All(e => e.BankAccountId != a.Id)).ToList();
+
+    public sealed record CatOption(RedFolderCategory Value, string Label);
+    private static readonly List<CatOption> Categories = RedFolderCategoryExtensions.Ordered.Select(c => new CatOption(c, c.DisplayName())).ToList();
+
+    /// <summary>Nowy rachunek bankowy zakłada się oknem konta (wspólna lista kont) - w zwykłym wpisie tej kategorii nie ma.</summary>
+    private List<CatOption> CategoryOptions => newEntry ? Categories.Where(c => c.Value != RedFolderCategory.BankAccount).ToList() : Categories;
+    private int Done => report?.Checklist.Count(c => c.Done) ?? 0;
+
+    protected override async Task LoadAsync()
+    {
+        report = await RedFolderService.BuildReportAsync(Ctx.UserId, Ctx.OwnerId);
+        entries = (await RedFolderService.GetEntriesAsync(Ctx.UserId, Ctx.OwnerId)).ToList();
+        // Konta bankowe są prywatne - podpowiedź tylko we własnej teczce.
+        bankAccounts = Ctx.ShowEditControls ? (await Bank.GetAccountsAsync(Ctx.UserId)).ToList() : [];
+    }
+
+    private async Task AddBankAccountAsync(Domain.Budget.BankAccount account)
+    {
+        if (await RunAsync(() => RedFolderService.AddBankAccountAsync(Ctx.UserId, account.Id),
+                $"Dodano „{account.Name}” - pełnomocnika i dyspozycję na wypadek śmierci dopiszesz ołówkiem przy wpisie."))
+        {
+            await LoadSafeAsync();
+        }
+    }
+
+    private async Task AdoptAsync(RedFolderEntry e)
+    {
+        if (await confirm!.AskAsync("Przenieść na listę kont?",
+                $"Z wpisu „{e.Title}” powstanie konto na liście kont bankowych (nazwa, bank, numer i waluta), wspólne dla Wydatków, Majątku i teczki. Informacje dla bliskich zostają we wpisie.",
+                "Przenieś")
+            && await RunAsync(() => Bank.AdoptFolderEntryAsync(Ctx.UserId, e.Id), "Rachunek jest na liście kont bankowych."))
+        {
+            await LoadSafeAsync();
+        }
+    }
+
+    /// <summary>Rachunek bankowy otwiera wspólne okno konta (nowy albo powiązany z kontem z listy), pozostałe wpisy - okno wpisu.</summary>
+    private Task OpenEntry(RedFolderEntry? e, RedFolderCategory category = RedFolderCategory.Investment)
+    {
+        if (e is null && category == RedFolderCategory.BankAccount)
+        {
+            return accountWindow!.OpenAsync(null, folder: true);
+        }
+
+        if (e?.BankAccountId is { } accountId && bankAccounts.FirstOrDefault(a => a.Id == accountId) is { } account)
+        {
+            return accountWindow!.OpenAsync(account);
+        }
+
+        newEntry = e is null;
+        entry = e is null
+            ? new RedFolderEntry { Category = category, Currency = "PLN" }
+            : new RedFolderEntry
+            {
+                Id = e.Id, Category = e.Category, Title = e.Title, Institution = e.Institution, Identifier = e.Identifier, Amount = e.Amount,
+                Currency = e.Currency, ContactPerson = e.ContactPerson, Phone = e.Phone, Email = e.Email, Website = e.Website,
+                Location = e.Location, Beneficiaries = e.Beneficiaries, Notes = e.Notes, SortOrder = e.SortOrder, BankAccountId = e.BankAccountId,
+                Deposits = e.Deposits, AmountAsOf = e.AmountAsOf, EstateId = e.EstateId, LoanId = e.LoanId, MovableId = e.MovableId, Facts = e.Facts,
+            };
+        entryVisible = true;
+        return Task.CompletedTask;
+    }
+
+    private bool saving;
+
+    private async Task SaveAsync()
+    {
+        if (saving)
+        {
+            return;
+        }
+
+        saving = true;
+        try
+        {
+            if (await RunAsync(() => RedFolderService.SaveAsync(Ctx.UserId, entry), "Zapisano wpis."))
+            {
+                entryVisible = false;
+                await LoadSafeAsync();
+            }
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private async Task DeleteAsync(RedFolderEntry e)
+    {
+        var note = e.BankAccountId is null ? "" : " Konto na liście kont zostaje - możesz je dodać do teczki ponownie.";
+        if (await confirm!.AskAsync("Usunąć wpis?", $"„{e.Title}” zostanie usunięty z czerwonej teczki.{note}", "Usuń")
+            && await RunAsync(() => RedFolderService.DeleteAsync(Ctx.UserId, e.Id)))
+        {
+            await LoadSafeAsync();
+        }
+    }
+}

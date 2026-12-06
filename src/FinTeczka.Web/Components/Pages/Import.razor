@@ -1,0 +1,933 @@
+@page "/import"
+@inherits FinTeczkaComponentBase
+@inject ImportService ImportService
+@inject AccessService Access
+
+<PageTitle>Import · FinTeczka</PageTitle>
+
+<PageHeader Title="Import danych" Subtitle="Przeciągnij plik - źródło rozpozna się samo: Portfolio Performance, uniwersalny CSV, XTB, Interactive Brokers, Trade Republic, Trading 212, Revolut, Schwab, Freetrade, Lightyear, Scalable Capital, mBank (eMakler i mInwestor), BOSSA, PKO supermakler, BM Pekao, obligacje skarbowe, PPE w Generali, a inni brokerzy - przez schemat importu od AI" IconName="upload" HelpHref="import.html" />
+
+@if (Ctx.IsViewingShared)
+{
+    <div class="card"><EmptyState IconName="lock" Title="Import dostępny tylko dla własnego portfela" /></div>
+}
+else
+{
+    <EditLock>
+    <div class="steps">
+        <span class="step @(step >= 1 ? "on" : "")">1. Plik lub źródło</span>
+        <span class="step @(step >= 2 ? "on" : "")">2. Plik źródła</span>
+        <span class="step @(step >= 3 ? "on" : "")">3. Podgląd i konta</span>
+        <span class="step @(step >= 4 ? "on" : "")">4. Gotowe</span>
+    </div>
+
+    @if (step == 1)
+    {
+        <div class="card">
+            <div class="card-header"><h3><Icon Name="upload" Size="18" /> Plik do importu</h3><span class="card-sub">źródło rozpozna się po zawartości pliku</span></div>
+            <label class="dropzone">
+                <Icon Name="upload" Size="32" />
+                <div><b>Wybierz pliki</b> lub przeciągnij je tutaj</div>
+                <div class="muted small">@string.Join(", ", AllExtensions) · max 50 MB · kilka plików jednego źródła naraz (np. raporty walutowe XTB albo roczne IBKR)</div>
+                <InputFile OnChange="RecognizeFilesAsync" accept="@string.Join(",", AllExtensions)" multiple />
+            </label>
+            @if (busy)
+            {
+                <div class="mt-2"><span class="spin"><Icon Name="refresh" /></span> Rozpoznaję plik…</div>
+            }
+            else if (recognition is { Candidates.Count: > 1 } several)
+            {
+                <div class="alert alert-info mt-2"><Icon Name="info" Size="18" /><span><b>@fileName</b> pasuje do kilku formatów (ten sam układ pliku u różnych dostawców) - wybierz właściwy.</span></div>
+                @foreach (var c in several.Candidates)
+                {
+                    var candidate = c;
+                    <div class="list-row">
+                        <div class="grow">
+                            <b>@candidate.Importer.DisplayName</b>@Unverified(candidate.Importer) <span class="chip @KindChip(candidate.Importer)">@KindOf(candidate.Importer)</span>
+                            <div class="muted small">@CandidateSummary(candidate.Parsed)</div>
+                        </div>
+                        <button class="btn btn-sm btn-primary" @onclick="() => UseCandidateAsync(candidate)">Importuj jako to źródło</button>
+                    </div>
+                }
+            }
+            else if (recognition is { Candidates.Count: 0 } none)
+            {
+                <div class="alert alert-warn mt-2"><Icon Name="alert" Size="18" />
+                    <div>
+                        <b>Nie rozpoznano: @fileName.</b> Wybierz źródło z listy poniżej albo dodaj dla tego pliku schemat importu (instrukcja dla AI - na dole strony).
+                        @if (none.Rejections.Count > 0)
+                        {
+                            <details class="mt-1"><summary>Dlaczego formaty z tym rozszerzeniem go nie przyjęły</summary>
+                                <ul class="small">@foreach (var reason in none.Rejections) { <li>@reason</li> }</ul></details>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="card mt-2">
+            <div class="card-header"><h3><Icon Name="list" Size="18" /> Albo wybierz źródło</h3><span class="card-sub">gdy plik się nie rozpoznał albo źródło pobiera raport samo (Flex Query z IBKR)</span></div>
+            <div class="grid-toolbar">
+                <TextField Placeholder="Szukaj źródła (nazwa, opis, plik)…" @bind-Value="importerSearch" ShowClearButton="true" Width="280px" />
+                <span class="spacer"></span>
+                <span class="muted small">@Fmt.Count(ImporterRows.Count, "źródło", "źródła", "źródeł")</span>
+            </div>
+            <AppGrid TItem="ImporterRow" Data="@ImporterRows" SettingsKey="Import.Zrodla" AllowPaging="true" AllowSorting="true" AllowFiltering="true" PageSize="10">
+                <Columns>
+                    <AppColumn Property="@nameof(ImporterRow.Name)" Title="Źródło" Width="240px" Filter="ColumnFilter.Text">
+                        <Template Context="row"><button class="link-btn" title="Importuj plik z tego źródła" @onclick="() => Choose(row.Importer)"><b class="clamp2">@row.Name</b></button>@Unverified(row.Importer)</Template>
+                    </AppColumn>
+                    <AppColumn Property="@nameof(ImporterRow.Kind)" Title="Rodzaj" Width="110px">
+                        <Template Context="row"><span class="chip @KindChip(row.Importer)">@row.Kind</span></Template>
+                    </AppColumn>
+                    <AppColumn Property="@nameof(ImporterRow.Files)" Title="Pliki" Width="150px" />
+                    <AppColumn Property="@nameof(ImporterRow.Description)" Title="Opis" Width="460px" Filter="ColumnFilter.Text">
+                        <Template Context="row"><div class="clamp2 muted small" title="@row.Description">@row.Description</div></Template>
+                    </AppColumn>
+                </Columns>
+            </AppGrid>
+        </div>
+        <ImportSchemasPanel OnUse="UseSchema" OnChanged="ReloadImportersAsync" />
+    }
+    else if (step == 2 && importer is not null)
+    {
+        <div class="card">
+            <div class="card-header"><h3>@importer.DisplayName</h3><button class="btn btn-sm btn-ghost" @onclick="() => step = 1"><Icon Name="arrow-left" Size="15" /> Zmień źródło</button></div>
+            <p class="muted">@importer.Description</p>
+            @if (importer.IsMock)
+            {
+                <div class="alert alert-info"><Icon Name="info" Size="18" /><span>Ten importer działa w trybie demonstracyjnym - wygeneruje przykładowe operacje typowe dla brokera. Gdy dostarczysz przykładowy plik eksportu, zostanie zastąpiony prawdziwym parserem.</span></div>
+                <button class="btn btn-primary" @onclick="ParseMockAsync" disabled="@busy"><Icon Name="sparkles" Size="18" /> Wygeneruj dane przykładowe</button>
+            }
+            else
+            {
+                <label class="dropzone">
+                    <Icon Name="upload" Size="32" />
+                    <div><b>@(importer.SupportsMultipleFiles ? "Wybierz pliki" : "Wybierz plik")</b> lub przeciągnij @(importer.SupportsMultipleFiles ? "je" : "go") tutaj</div>
+                    <div class="muted small">@string.Join(", ", importer.FileExtensions) · max 50 MB@(importer.SupportsMultipleFiles ? " · można zaznaczyć kilka plików" : "")</div>
+                    <InputFile OnChange="ParseFileAsync" accept="@string.Join(",", importer.FileExtensions)" multiple="@importer.SupportsMultipleFiles" />
+                </label>
+                @if (importer.Key == "csv")
+                {
+                    <p class="muted small mt-2">Format: <code>@FinTeczka.Infrastructure.Import.Brokers.GenericCsvImporter.Header</code></p>
+                }
+            }
+            @if (busy) { <div class="mt-2"><span class="spin"><Icon Name="refresh" /></span> Przetwarzanie…</div> }
+        </div>
+        @if (importer.Key == IbkrFlexService.ImporterKey)
+        {
+            <IbkrFlexPanel OnDownloaded="ParseDownloadedAsync" />
+        }
+        @if (HasRules)
+        {
+            <ImportRulesPanel Importer="importer" UserId="Ctx.UserId" />
+        }
+    }
+    else if (step == 3 && parsed is not null)
+    {
+        <div class="grid grid-4 mb-2">
+            <KpiCard Label="Konta w pliku" Value="@parsed.Accounts.Count.ToString()" IconName="wallet" />
+            <KpiCard Label="Instrumenty" Value="@parsed.Instruments.Count.ToString()" IconName="briefcase" />
+            <KpiCard Label="@(HoldingsOnly ? "Rejestry" : "Operacje")" Value="@((HoldingsOnly ? parsed.Holdings.Count : VisibleTotalCount).ToString())" IconName="list"
+                     SubText="@OperationsSubText" />
+            <KpiCard Label="Ostrzeżenia" Value="@parsed.Warnings.Count.ToString()" IconName="alert" />
+        </div>
+
+        @if (importer!.IsUnverified)
+        {
+            <div class="alert alert-warn mb-2"><Icon Name="flask" Size="18" /><span><b>Format w próbach.</b> @UnverifiedText Przejrzyj podgląd operacji przed zapisem.</span></div>
+        }
+        <p class="muted small mb-1"><Icon Name="file" Size="14" /> Źródło: <b>@importer.DisplayName</b>@(autoRecognized ? " - rozpoznane po zawartości pliku" : "")
+            @if (recognition is { Candidates.Count: > 1 })
+            {
+                <span> · </span><button class="link-btn" @onclick="() => step = 1">inny pasujący format</button>
+            }
+        </p>
+        @if (parsed.PeriodFrom is not null || parsed.PeriodTo is not null)
+        {
+            <p class="muted small mb-2"><Icon Name="calendar" Size="14" /> @fileName · okres raportu: @(parsed.PeriodFrom is { } pf ? Fmt.Date(pf) : "?") - @(parsed.PeriodTo is { } pt ? Fmt.Date(pt) : "?")</p>
+        }
+        else if (parsed.HoldingsDate is { } valuedAt)
+        {
+            <p class="muted small mb-2"><Icon Name="calendar" Size="14" /> @fileName · stan rejestrów na @Fmt.Date(valuedAt)</p>
+        }
+
+        <div class="card">
+            <div class="card-header"><h3><Icon Name="link" Size="18" /> Przypisanie kont</h3><span class="card-sub">wybierz istniejące konto albo utwórz nowe</span></div>
+            @foreach (var a in parsed.Accounts)
+            {
+                <div class="list-row">
+                    <div class="grow">
+                        <b>@a.Name</b>
+                        <div class="muted small">@a.Broker.DisplayName() · rachunki: @string.Join(", ", a.CashAccounts.Select(c => c.Currency)) @(a.SecuritiesAccounts.Count > 0 ? "· papiery" : "")</div>
+                    </div>
+                    <div class="flex gap-1 flex-wrap">
+                        @if (mapping.GetValueOrDefault(a.Key) is null)
+                        {
+                            <SelectField TValue="AccountWrapper" TItem="WrapperOption" DataSource="@WrapperOptions" Value="@wrappers.GetValueOrDefault(a.Key)" ValueChanged="v => wrappers[a.Key] = v" Width="170px" Placeholder="Typ konta" Text="Label" ValueField="Value" />
+                        }
+                        <SelectField TValue="Guid?" TItem="TargetOption" DataSource="@targets" Value="@mapping.GetValueOrDefault(a.Key)" ValueChanged="v => OnMappingChangedAsync(a.Key, v)" Width="320px"
+                                     Placeholder="➕ Utwórz nowe konto" Text="Label" ValueField="Id" />
+                    </div>
+                </div>
+            }
+            <div class="flex gap-2 mt-2 flex-wrap">
+                <CheckField @bind-Checked="skipDuplicates" Label="Pomiń operacje już zaimportowane (po identyfikatorze)" />
+                @if (!HoldingsOnly)
+                {
+                    <CheckField @bind-Checked="importPrices" Label="Importuj historię cen instrumentów bez notowań online" />
+                    <CheckField @bind-Checked="resolveOnline" Label="Rozpoznaj instrumenty online (ISIN / nazwa → notowania Yahoo)" />
+                }
+                @if (parsed.OpeningBalanceCount > 0)
+                {
+                    <CheckField @bind-Checked="includeOpening" Label="@($"Dodaj stan początkowy z raportu ({parsed.OpeningBalanceCount} poz.) - przy pierwszym imporcie konta; na koncie z wcześniejszym importem zdublowałby saldo i pozycje")" />
+                }
+            </div>
+        </div>
+
+        @if (parsed.Warnings.Count > 0)
+        {
+            <div class="alert alert-warn mt-2"><Icon Name="alert" Size="18" /><div><b>Ostrzeżenia</b><ul>@foreach (var w in parsed.Warnings.Take(20)) { <li>@w</li> }</ul></div></div>
+        }
+
+        @if (Labels.Count > 0)
+        {
+            <div class="card mt-2">
+                <div class="card-header">
+                    <h3><Icon Name="list" Size="18" /> Operacje gotówkowe w pliku: co na co się importuje</h3>
+                    <span class="card-sub">pole „@importer!.RuleFieldName” → rodzaj operacji w FinTeczce</span>
+                </div>
+                @if (UnclassifiedCount > 0)
+                {
+                    <div class="alert alert-warn"><Icon Name="alert" Size="18" /><span>Operacje nierozpoznane nie zostaną zaimportowane. Kliknij „Reguła”, wybierz rodzaj operacji i zapisz - podgląd przeliczy się od razu.</span></div>
+                }
+                <div class="table-wrap">
+                    <table class="simple labels-table">
+                        <thead><tr><th>Opis w pliku</th><th class="num">Liczba</th><th class="num">Kwota</th><th>Importowane jako</th><th>Według reguły</th><th></th></tr></thead>
+                        <tbody>
+                            @foreach (var l in Labels.Take(showAllLabels ? int.MaxValue : 25))
+                            {
+                                <tr class="@(l.Unclassified ? "row-warn" : l.Skipped ? "muted" : "")">
+                                    <td>
+                                        <b>@l.Label</b>
+                                        @if (l.OtherLabels.Count > 0)
+                                        {
+                                            <div class="muted small" title="@string.Join("\n", l.OtherLabels)">@string.Join(" · ", l.OtherLabels.Take(2))@(l.OtherLabels.Count > 2 ? $" … (+{l.OtherLabels.Count - 2} innych opisów)" : "")</div>
+                                        }
+                                    </td>
+                                    <td class="num">@l.Count</td>
+                                    <td class="num nowrap @(l.Amount < 0 ? "neg" : "")">@Fmt.Money(l.Amount, l.Currency)</td>
+                                    <td>
+                                        @if (l.Unclassified) { <span class="chip warn">nierozpoznana - bez importu</span> }
+                                        else if (l.Skipped) { <span class="chip">pomijana</span> }
+                                        else { <span class="chip">@l.Type.DisplayName()</span> }
+                                    </td>
+                                    <td class="muted small">@l.Rule</td>
+                                    <td class="right"><button class="btn btn-sm" title="Dodaj regułę dla tego opisu" @onclick="() => AddRuleFor(l)"><Icon Name="plus" Size="14" /> Reguła</button></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                @if (Labels.Count > 25 && !showAllLabels)
+                {
+                    <button class="btn btn-sm btn-ghost mt-1" @onclick="() => showAllLabels = true">Pokaż wszystkie (@Labels.Count)</button>
+                }
+            </div>
+        }
+
+        @if (HasRules)
+        {
+            <ImportRulesPanel @ref="rulesPanel" Importer="importer" UserId="Ctx.UserId" CanReparse="@(loadedFiles.Count > 0)" OnSaved="ReparseAsync" />
+        }
+
+        @if (parsed.Holdings.Count > 0)
+        {
+            <div class="card flush mt-2">
+                <div class="card-header"><h3><Icon Name="briefcase" Size="18" /> Stan rejestrów</h3><span class="card-sub">na @Fmt.Date(parsed.HoldingsDate ?? default) · wpłaty netto = wartość - zysk</span></div>
+                <div class="alert alert-info" style="margin: 0 16px 12px"><Icon Name="info" Size="18" /><span>Plik ma tylko stan rejestrów na dzień wyceny, bez historii wpłat.
+                    Pierwszy import doda jednostki funduszy z kosztem równym wpłatom netto; kolejne dopiszą składki i zmiany jednostek od poprzedniej wyceny - wszystko
+                    z datą wyceny. Wczytuj wyceny od najstarszej. Między importami fundusze mają cenę z ostatniej wyceny.</span></div>
+                <AppGrid TItem="HoldingRow" Data="@holdingRows" AllowSorting="true">
+                    <Columns>
+                        <AppColumn Property="@nameof(HoldingRow.Register)" Title="Rejestr" Width="130px" />
+                        <AppColumn Property="@nameof(HoldingRow.Fund)" Title="Fundusz" Width="280px">
+                            <Template Context="h"><div class="clamp2" title="@h.Fund"><b>@h.Symbol</b> @h.Fund</div></Template>
+                        </AppColumn>
+                        <AppColumn Property="@nameof(HoldingRow.Account)" Title="Rachunek" Width="170px" />
+                        <AppColumn Property="@nameof(HoldingRow.Quantity)" Title="Jednostki" Width="120px" Align="ColumnAlign.Right" FormatString="{0:#,0.0000}" />
+                        <AppColumn Property="@nameof(HoldingRow.Price)" Title="Cena" Width="110px" Align="ColumnAlign.Right" FormatString="{0:N2}" />
+                        <AppColumn Property="@nameof(HoldingRow.Value)" Title="Wartość" Width="130px" Align="ColumnAlign.Right" FormatString="{0:N2}" />
+                        <AppColumn Property="@nameof(HoldingRow.Cost)" Title="Wpłaty netto" Width="140px" Align="ColumnAlign.Right" FormatString="{0:N2}" />
+                        <AppColumn Property="@nameof(HoldingRow.Profit)" Title="Zysk" Width="120px" Align="ColumnAlign.Right">
+                            <Template Context="h"><span class="@Fmt.Sign(h.Profit)">@Fmt.SignedMoney(h.Profit)</span></Template>
+                        </AppColumn>
+                    </Columns>
+                </AppGrid>
+            </div>
+        }
+
+        @if (!HoldingsOnly)
+        {
+        <div class="card flush mt-2">
+            <div class="card-header">
+                <h3>Podgląd operacji</h3>
+                <div class="flex gap-1 items-center flex-wrap">
+                    @if (DuplicateCount > 0)
+                    {
+                        <div class="tabs-bar mb-0">
+                            <button class="tab-btn @(showOnlyNew ? "active" : "")" @onclick="() => showOnlyNew = true">Tylko nowe (@NewToImportCount)</button>
+                            <button class="tab-btn @(!showOnlyNew ? "active" : "")" @onclick="() => showOnlyNew = false">Wszystkie (@VisibleTotalCount)</button>
+                        </div>
+                    }
+                    <span class="card-sub">pierwsze 300 · nierozpoznane i duplikaty oznaczone</span>
+                </div>
+            </div>
+            @if (DuplicateCount > 0 && skipDuplicates)
+            {
+                <div class="alert alert-info" style="margin: 0 16px 12px">
+                    <Icon Name="info" Size="18" />
+                    <span>
+                        @if (NewToImportCount == 0)
+                        {
+                            <span>Wszystkie operacje z tego pliku (<b>@DuplicateCount</b>) są już zapisane w bazie - przy zaznaczonym pomijaniu duplikatów nic nowego nie zostanie dodane.</span>
+                        }
+                        else
+                        {
+                            <span>Z <b>@VisibleTotalCount</b> operacji w pliku <b>@DuplicateCount</b> jest już w bazie (zostaną pominięte), a <b>@NewToImportCount</b> zostanie dodane jako nowe.</span>
+                        }
+                    </span>
+                </div>
+            }
+            @* Filtry w nagłówkach jak w każdej tabeli (GridFilters). *@
+            <AppGrid TItem="PreviewRow" Data="@Preview" AllowPaging="true" AllowSorting="true" AllowFiltering="true" PageSize="15">
+                <Columns>
+                    <AppColumn Property="Date" Title="Data" FormatString="{0:dd.MM.yyyy}" Width="110px" Filter="ColumnFilter.Condition" />
+                    <AppColumn Property="Type" Title="Operacja" Width="190px">
+                        <Template Context="row">
+                            <div class="flex gap-1 items-center flex-wrap">
+                                @if (row.Unclassified) { <span class="chip warn">@row.Type</span> } else { <span class="@(row.IsDuplicate && skipDuplicates ? "muted" : "")">@row.Type</span> }
+                                @if (row.IsDuplicate)
+                                {
+                                    <span class="chip @(skipDuplicates ? "" : "warn")" title="@(skipDuplicates ? "Ta operacja jest już w bazie i zostanie pominięta" : "Ta operacja jest już w bazie, ale pomijanie duplikatów jest wyłączone")">@(skipDuplicates ? "już w bazie" : "duplikat")</span>
+                                }
+                            </div>
+                        </Template>
+                    </AppColumn>
+                    <AppColumn Property="SourceLabel" Title="Opis w pliku" Width="170px" Filter="ColumnFilter.Text" />
+                    <AppColumn Property="Instrument" Title="Instrument" Width="140px" />
+                    <AppColumn Property="Quantity" Title="Ilość" Width="100px" Align="ColumnAlign.Right" FormatString="{0:#,0.####}" Filter="ColumnFilter.Condition" />
+                    <AppColumn Property="Amount" Title="Kwota" Width="125px" Align="ColumnAlign.Right" FormatString="{0:N2}" Filter="ColumnFilter.Condition" />
+                    <AppColumn Property="Currency" Title="Waluta" Width="100px" />
+                    <AppColumn Property="Account" Title="Rachunek" Width="160px" />
+                    <AppColumn Property="Note" Title="Uwagi" Width="200px" Filter="ColumnFilter.Text" />
+                    <AppColumn Property="Rule" Title="Reguła" Width="220px" />
+                </Columns>
+            </AppGrid>
+        </div>
+        }
+
+        <div class="flex gap-1 mt-2">
+            <button class="btn" @onclick="() => step = autoRecognized ? 1 : 2">Wstecz</button>
+            <button class="btn btn-primary" @onclick="CommitAsync" disabled="@busy"><Icon Name="check" Size="18" />
+                @(HoldingsOnly ? "Importuj stan rejestrów" : ImportButtonLabel)</button>
+        </div>
+    }
+    else if (step == 4 && result is not null)
+    {
+        <div class="card">
+            <EmptyState IconName="check" Title="Import zakończony" Text="@($"Zaimportowano {Fmt.Count(result.Imported, "operację", "operacje", "operacji")}, pominięto duplikatów: {result.SkippedDuplicates}. Nowe konta: {result.CreatedAccounts}, nowe instrumenty: {result.CreatedInstruments}.")">
+                <div class="flex gap-1">
+                    <a class="btn btn-primary" href="">Pulpit</a>
+                    <a class="btn" href="transactions">Transakcje</a>
+                    <button class="btn" @onclick="Reset">Kolejny import</button>
+                </div>
+            </EmptyState>
+            @if (result.Summary.Count > 0)
+            {
+                <div class="alert alert-info"><Icon Name="info" Size="18" /><div><ul>@foreach (var line in result.Summary) { <li>@line</li> }</ul></div></div>
+            }
+            @if (result.Warnings.Count > 0)
+            {
+                <div class="alert alert-warn"><Icon Name="alert" Size="18" /><div><ul>@foreach (var w in result.Warnings.Take(30)) { <li>@w</li> }</ul></div></div>
+            }
+        </div>
+    }
+
+    <div class="card mt-2">
+        <div class="card-header"><h3><Icon Name="calendar" Size="18" /> Historia importów</h3></div>
+        @if (historyRows.Count == 0)
+        {
+            <p class="muted">Brak importów.</p>
+        }
+        else
+        {
+            <div class="grid-toolbar">
+                <TextField Placeholder="Szukaj (źródło, rachunek, plik)…" @bind-Value="historySearch" ShowClearButton="true" Width="280px" />
+                <span class="spacer"></span>
+                <span class="muted small">@Fmt.Count(HistoryRows.Count, "import", "importy", "importów")</span>
+            </div>
+            <AppGrid TItem="HistoryRow" Data="@HistoryRows" SettingsKey="Import.Historia" AllowPaging="true" AllowSorting="true" AllowFiltering="true" PageSize="10" WrapHeaders="true">
+                <Columns>
+                    <AppColumn Title="" Width="110px" Sortable="false" Filter="ColumnFilter.None">
+                        <Template Context="row"><button class="btn btn-sm btn-danger" @onclick="() => UndoAsync(row.Batch)"><Icon Name="trash" Size="15" /> Wycofaj</button></Template>
+                    </AppColumn>
+                    <AppColumn Property="@nameof(HistoryRow.ImportedAt)" Title="Data" Width="140px" FormatString="{0:dd.MM.yyyy HH:mm}" Filter="ColumnFilter.Condition" />
+                    <AppColumn Property="@nameof(HistoryRow.Source)" Title="Źródło" Width="180px">
+                        <Template Context="row"><div class="clamp2" title="@row.Source">@row.Source</div></Template>
+                    </AppColumn>
+                    <AppColumn Property="@nameof(HistoryRow.Account)" Title="Rachunek" Width="180px">
+                        <Template Context="row"><div class="clamp2" title="@row.Account">@row.Account</div></Template>
+                    </AppColumn>
+                    <AppColumn Property="@nameof(HistoryRow.FileName)" Title="Plik" Width="260px" Filter="ColumnFilter.Text">
+                        <Template Context="row"><div class="clamp2" title="@row.FileName">@row.FileName</div></Template>
+                    </AppColumn>
+                    <AppColumn Property="@nameof(HistoryRow.Operations)" Title="Operacje" Width="100px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition" />
+                    <AppColumn Property="@nameof(HistoryRow.Replaced)" Title="Zmienione z wcześniejszych" Width="130px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition" />
+                </Columns>
+            </AppGrid>
+        }
+    </div>
+    </EditLock>
+}
+<ConfirmDialog @ref="confirm" />
+
+@code {
+    private const int MaxFiles = 500;
+    private const long MaxFileBytes = 50 * 1024 * 1024;
+    /// <summary>Pliki zostają w pamięci obwodu do ponownego parsowania po zmianie reguł - łączny limit chroni proces wspólny dla wszystkich.</summary>
+    private const long MaxTotalBytes = 200 * 1024 * 1024;
+    private int step = 1;
+    private IReadOnlyList<ITransactionImporter> importers = [];
+    private ITransactionImporter? importer;
+    private ImportParseResult? parsed;
+    private ImportCommitResult? result;
+    private string fileName = "";
+    private bool busy;
+    private bool skipDuplicates = true;
+    private bool importPrices = true;
+    private bool resolveOnline = true;
+    // Stan początkowy domyślnie dla nowych kont (pierwszy import) - bez niego saldo i pozycje sprzed okresu raportu wychodzą ujemne.
+    private bool? includeOpeningChoice;
+    private bool includeOpening
+    {
+        get => includeOpeningChoice ?? (parsed is not null && parsed.Accounts.All(a => mapping.GetValueOrDefault(a.Key) is null));
+        set => includeOpeningChoice = value;
+    }
+    private Dictionary<string, Guid?> mapping = [];
+    private Dictionary<string, AccountWrapper> wrappers = [];
+    private List<BrokerAccount> accounts = [];
+    private ConfirmDialog? confirm;
+    private ImportRulesPanel? rulesPanel;
+    // Wczytane pliki - do ponownego parsowania po zmianie reguł importu.
+    private List<ImportFile> loadedFiles = [];
+    private bool showAllLabels;
+    private HashSet<int> duplicateIndexes = [];
+    private bool showOnlyNew;
+    /// <summary>Wynik rozpoznania przeciągniętych plików: pasujące formaty (kilka - wybór użytkownika) albo powody odrzucenia.</summary>
+    private ImportRecognition? recognition;
+    /// <summary>Źródło podglądu rozpoznane po zawartości pliku, a nie wybrane z listy - „Wstecz” wraca do pliku.</summary>
+    private bool autoRecognized;
+    private string? importerSearch;
+    private string? historySearch;
+    private List<HistoryRow> historyRows = [];
+
+    /// <summary>Źródło importu w tabeli wyboru (zamiast kafelków - przy wielu schematach importu).</summary>
+    public sealed record ImporterRow(ITransactionImporter Importer, string Name, string Kind, string Files, string Description);
+    /// <summary>Import w historii z nazwą rachunku i liczbą operacji wcześniejszych importów, które zmienił.</summary>
+    public sealed record HistoryRow(FinTeczka.Domain.Transactions.ImportBatch Batch, DateTime ImportedAt, string Source, string Account, string FileName, int Operations,
+        int Replaced);
+
+    private IEnumerable<ITransactionImporter> RealImporters => importers.Where(i => !i.IsMock);
+
+    /// <summary>Rozszerzenia plików wszystkich formatów - podpowiedź okna wyboru (przeciągnięty plik z innym i tak przejdzie rozpoznanie).</summary>
+    private List<string> AllExtensions => RealImporters.SelectMany(i => i.FileExtensions).Select(e => e.ToLowerInvariant()).Distinct().Order().ToList();
+
+    private List<ImporterRow> ImporterRows => importers
+        .Select(i => new ImporterRow(i, i.DisplayName, KindOf(i), string.Join(", ", i.FileExtensions), i.Description))
+        .Where(r => Matches(importerSearch, r.Name, r.Description, r.Files))
+        .ToList();
+
+    private List<HistoryRow> HistoryRows => historyRows.Where(r => Matches(historySearch, r.Source, r.Account, r.FileName)).ToList();
+
+    private static bool Matches(string? search, params string[] fields) =>
+        string.IsNullOrWhiteSpace(search) || fields.Any(f => f.Contains(search.Trim(), StringComparison.CurrentCultureIgnoreCase));
+
+    /// <summary>Opis formatu z publicznych źródeł - w dymku ikony i w ostrzeżeniu nad podglądem.</summary>
+    private const string UnverifiedText =
+        "Układ pliku z publicznych źródeł (otwarty kod, dokumentacja, próbki z forów), bez sprawdzenia na prawdziwym pliku - import może wymagać dopracowania.";
+
+    /// <summary>Ikona „w próbach” przy nazwie formatu niesprawdzonego na prawdziwym pliku.</summary>
+    private static RenderFragment Unverified(ITransactionImporter i) => __builder =>
+    {
+        if (i.IsUnverified)
+        {
+            <span class="unverified" title="@UnverifiedText"><Icon Name="flask" Size="14" /></span>
+        }
+    };
+
+    private static string KindOf(ITransactionImporter i) =>
+        i.IsMock ? "demo" : ImportSchemaService.SchemaId(i.Key) is not null ? "schemat" : i.IsUnverified ? "w próbach" : "gotowy";
+
+    private static string KindChip(ITransactionImporter i) =>
+        i.IsMock || i.IsUnverified ? "warn" : ImportSchemaService.SchemaId(i.Key) is not null ? "accent" : "pos";
+
+    private static string CandidateSummary(ImportParseResult p)
+    {
+        var parts = new List<string>
+        {
+            p.Holdings.Count > 0 && p.Transactions.Count == 0
+                ? Fmt.Count(p.Holdings.Count, "rejestr", "rejestry", "rejestrów")
+                : Fmt.Count(p.Transactions.Count, "operacja", "operacje", "operacji"),
+            "konta: " + string.Join(", ", p.Accounts.Select(a => a.Name)),
+        };
+        if (p.Transactions.Count(t => t.IsUnclassified) is > 0 and var unclassified)
+        {
+            parts.Add($"nierozpoznane: {unclassified}");
+        }
+
+        if (p.Warnings.Count > 0)
+        {
+            parts.Add($"ostrzeżenia: {p.Warnings.Count}");
+        }
+
+        return string.Join(" · ", parts);
+    }
+
+    public sealed record TargetOption(Guid? Id, string Label);
+    public sealed record PreviewRow(DateTime Date, string Type, string? Instrument, decimal Quantity, decimal Amount, string Currency, string? Account, string? Note,
+        string? SourceLabel, string? Rule, bool Unclassified, bool IsDuplicate);
+    /// <summary>Opis z pliku i rodzaj operacji, na który jest importowany (z sumą kwot ze znakiem).</summary>
+    /// <summary>Operacje gotówkowe jednego rodzaju z tej samej reguły (nierozpoznane - osobno dla każdego opisu).</summary>
+    public sealed record LabelRow(string Label, IReadOnlyList<string> OtherLabels, TransactionType Type, bool Unclassified, bool Skipped, int Count, decimal Amount,
+        string Currency, string? Rule);
+    public sealed record WrapperOption(AccountWrapper Value, string Label);
+    /// <summary>Rejestr ze stanu na dzień wyceny (PPE) - podgląd przed importem.</summary>
+    public sealed record HoldingRow(string Register, string Symbol, string Fund, string Account, decimal Quantity, decimal Price, decimal Value, decimal Cost, decimal Profit);
+
+    private List<HoldingRow> holdingRows = [];
+
+    /// <summary>Plik ze stanem rejestrów bez operacji (PPE) - operacje powstaną dopiero przy zapisie, ze stanu konta na dzień wyceny.</summary>
+    private bool HoldingsOnly => parsed is { Holdings.Count: > 0, Transactions.Count: 0 };
+
+    private static readonly List<WrapperOption> WrapperOptions = Enum.GetValues<AccountWrapper>().Select(w => new WrapperOption(w, w.DisplayName())).ToList();
+
+    private int VisibleTotalCount => parsed is null ? 0 : parsed.Transactions.Count(t => includeOpening || !t.IsOpeningBalance);
+
+    private int DuplicateCount => Counts.Duplicates;
+
+    private int NewToImportCount => Counts.New;
+
+    /// <summary>
+    /// Operacje do zapisu podzielone na już zapisane i nowe. Liczone raz dla danego pliku, zbioru duplikatów i opcji stanu początkowego -
+    /// ekran pyta o nie wiele razy w jednym renderze, a przy dużym pliku liczenie od nowa przy każdym pytaniu zacinało stronę.
+    /// </summary>
+    private (int Duplicates, int New) Counts
+    {
+        get
+        {
+            if (!ReferenceEquals(countsFor.Parsed, parsed) || !ReferenceEquals(countsFor.Duplicates, duplicateIndexes) || countsFor.Opening != includeOpening)
+            {
+                var (duplicates, fresh) = (0, 0);
+                for (var i = 0; i < (parsed?.Transactions.Count ?? 0); i++)
+                {
+                    var t = parsed!.Transactions[i];
+                    if ((includeOpening || !t.IsOpeningBalance) && !t.IsUnclassified)
+                    {
+                        _ = duplicateIndexes.Contains(i) ? duplicates++ : fresh++;
+                    }
+                }
+
+                (counts, countsFor) = ((duplicates, fresh), (parsed, duplicateIndexes, includeOpening));
+            }
+
+            return counts;
+        }
+    }
+
+    private (int Duplicates, int New) counts;
+    private (ImportParseResult? Parsed, HashSet<int>? Duplicates, bool Opening) countsFor;
+
+    private int ToImportCount => skipDuplicates ? NewToImportCount : NewToImportCount + DuplicateCount;
+
+    private string ImportButtonLabel => DuplicateCount > 0 && skipDuplicates
+        ? (NewToImportCount > 0 ? $"Importuj {Fmt.Count(NewToImportCount, "nową operację", "nowe operacje", "nowych operacji")}" : "Importuj (0 nowych - same duplikaty)")
+        : $"Importuj {Fmt.Count(ToImportCount, "operację", "operacje", "operacji")}";
+
+    private string? OperationsSubText
+    {
+        get
+        {
+            if (HoldingsOnly)
+            {
+                return null;
+            }
+
+            var parts = new List<string>();
+            if (DuplicateCount > 0)
+            {
+                parts.Add(skipDuplicates ? $"{NewToImportCount} nowych · {DuplicateCount} już w bazie" : $"{NewToImportCount} nowych · {DuplicateCount} duplikatów");
+            }
+
+            if (UnclassifiedCount > 0)
+            {
+                parts.Add($"{UnclassifiedCount} nierozpoznanych");
+            }
+
+            return parts.Count > 0 ? string.Join(" · ", parts) : null;
+        }
+    }
+
+    // Reguły dotyczą formatów z opisami operacji (brokerzy) - CSV i Portfolio Performance mają jawne typy operacji.
+    private bool HasRules => importer is { IsMock: false } && importer.DefaultRules.Count > 0;
+
+    private int UnclassifiedCount => parsed?.Transactions.Count(t => t.IsUnclassified) ?? 0;
+
+    private List<LabelRow> Labels => parsed is null ? [] : parsed.Transactions.Where(ImportRules.IsRuleTarget).Select(t => (Tx: t, Skipped: false))
+        .Concat(parsed.Skipped.Select(t => (Tx: t, Skipped: true)))
+        .GroupBy(x => (Key: x.Tx.IsUnclassified ? x.Tx.SourceLabel!.Trim() : x.Tx.RuleApplied ?? "", Type: x.Skipped ? default : x.Tx.Type, x.Tx.IsUnclassified, x.Skipped, x.Tx.Currency))
+        .Select(g =>
+        {
+            var labels = g.Select(x => x.Tx.SourceLabel!.Trim()).GroupBy(l => l).OrderByDescending(l => l.Count()).Select(l => l.Key).ToList();
+            return new LabelRow(labels[0], labels.Skip(1).ToList(), g.Key.Type, g.Key.IsUnclassified, g.Key.Skipped, g.Count(), g.Sum(x => ImportRules.SignedAmount(x.Tx)),
+                g.Key.Currency, g.First().Tx.RuleApplied);
+        })
+        .OrderByDescending(l => l.Unclassified).ThenBy(l => l.Skipped).ThenByDescending(l => l.Count).ThenBy(l => l.Label).ToList();
+
+    private List<TargetOption> targets = [new TargetOption(null, "➕ Utwórz nowe konto")];
+
+    private List<PreviewRow> Preview
+    {
+        get
+        {
+            if (parsed is null)
+            {
+                return [];
+            }
+
+            var onlyNew = showOnlyNew && DuplicateCount > 0;
+            return parsed.Transactions
+                .Select((t, i) => (Tx: t, IsDuplicate: duplicateIndexes.Contains(i)))
+                .Where(x => (includeOpening || !x.Tx.IsOpeningBalance) && (!onlyNew || !x.IsDuplicate))
+                .OrderByDescending(x => !x.IsDuplicate)
+                .ThenBy(x => x.Tx.Date)
+                .Take(300)
+                .Select(x =>
+                {
+                    var t = x.Tx;
+                    return new PreviewRow(
+                        t.Date, t.IsUnclassified ? "Nierozpoznana" : t.Type.DisplayName(), parsed.Instruments.FirstOrDefault(i => i.Key == t.InstrumentKey)?.Symbol, t.Quantity, t.GrossAmount, t.Currency,
+                        parsed.Accounts.SelectMany(a => a.CashAccounts).FirstOrDefault(c => c.Key == t.CashKey)?.Name
+                        ?? parsed.Accounts.SelectMany(a => a.SecuritiesAccounts).FirstOrDefault(s => s.Key == t.SecuritiesKey)?.Name,
+                        t.IsOpeningBalance ? "Stan początkowy" : t.Note, t.SourceLabel, t.IsUnclassified ? "brak - operacja pominięta" : t.RuleApplied, t.IsUnclassified, x.IsDuplicate);
+                }).ToList();
+        }
+    }
+
+    protected override bool ReloadOnMarketData => false;
+
+    protected override async Task LoadAsync()
+    {
+        if (Ctx.IsViewingShared)
+        {
+            return;
+        }
+
+        var own = await Access.GetOwnAccountsAsync(Ctx.UserId);
+        accounts = own.Where(a => !a.IsArchived).ToList();
+        // Etykiety liczone raz ze wszystkich kont (także z archiwum): końcówka numeru albo „(2)” zależy od zbioru, a to samo konto ma się
+        // nazywać tak samo na liście wyboru i w historii importów.
+        var names = AccountLabels.For(own, includeStandardWrapper: true);
+        targets = [new TargetOption(null, "➕ Utwórz nowe konto"), .. accounts.Select(a => new TargetOption(a.Id, names.GetValueOrDefault(a.Id, a.Name)))];
+        historyRows = (await ImportService.GetBatchesAsync(Ctx.UserId))
+            .Select(b => new HistoryRow(b, b.ImportedAtUtc.ToLocalTime(), b.Source, names.GetValueOrDefault(b.BrokerAccountId) ?? "", b.FileName, b.TransactionCount,
+                ImportBatchSnapshot.Read(b).Count))
+            .ToList();
+        importers = await ImportService.GetImportersAsync(Ctx.UserId);
+    }
+
+    /// <summary>Formaty z zapisanych schematów importu - po zapisie albo usunięciu schematu.</summary>
+    private async Task ReloadImportersAsync() => importers = await ImportService.GetImportersAsync(Ctx.UserId);
+
+    private void UseSchema(Guid schemaId)
+    {
+        if (importers.FirstOrDefault(i => i.Key == ImportSchemaService.ImporterKey(schemaId)) is { } schemaImporter)
+        {
+            Choose(schemaImporter);
+        }
+    }
+
+    private void Choose(ITransactionImporter i)
+    {
+        importer = i;
+        parsed = null; // wynik innego formatu nie może trafić do podglądu nowego źródła
+        (recognition, autoRecognized) = (null, false);
+        step = 2;
+    }
+
+    /// <summary>
+    /// Przeciągnięte pliki bez wybranego źródła: rozpoznanie po zawartości (ImportService.RecognizeAsync). Jeden pasujący format - od razu podgląd,
+    /// kilka - wybór z podpowiedzi, żaden - powody i ręczny wybór źródła z tabeli.
+    /// </summary>
+    private async Task RecognizeFilesAsync(InputFileChangeEventArgs e)
+    {
+        busy = true;
+        (parsed, recognition, autoRecognized) = (null, null, false);
+        var ok = await RunAsync(async () =>
+        {
+            var files = await ReadFilesAsync(e, MaxFiles);
+            fileName = string.Join(", ", files.Select(f => f.FileName));
+            loadedFiles = files;
+            recognition = await ImportService.RecognizeAsync(files, Ctx.UserId);
+        });
+        busy = false;
+        if (!ok)
+        {
+            (recognition, loadedFiles) = (null, []);
+        }
+        else if (recognition is { Candidates: [var single] })
+        {
+            await UseCandidateAsync(single);
+        }
+    }
+
+    private async Task UseCandidateAsync(ImportCandidate candidate)
+    {
+        (importer, parsed, autoRecognized) = (candidate.Importer, candidate.Parsed, true);
+        await AfterParseAsync();
+    }
+
+    /// <summary>Pliki z okna wyboru do pamięci - z limitami liczby, rozmiaru pliku i łącznego rozmiaru.</summary>
+    private static async Task<List<ImportFile>> ReadFilesAsync(InputFileChangeEventArgs e, int maxFiles)
+    {
+        // Raporty roczne z wielu lat - limit z zapasem (przekroczenie rzuca wyjątek, który zawiesiłby stronę).
+        var selected = e.GetMultipleFiles(maxFiles);
+        if (selected.Sum(f => f.Size) > MaxTotalBytes)
+        {
+            throw new DomainException($"Wybrane pliki mają razem {selected.Sum(f => f.Size) / (1024 * 1024)} MB, a limit jednego importu to "
+                                      + $"{MaxTotalBytes / (1024 * 1024)} MB - wczytaj je w mniejszych partiach.");
+        }
+
+        var files = new List<ImportFile>();
+        foreach (var file in selected)
+        {
+            if (file.Size > MaxFileBytes)
+            {
+                throw new DomainException($"Plik {file.Name} jest za duży (limit {MaxFileBytes / (1024 * 1024)} MB).");
+            }
+
+            // Od razu do tablicy o rozmiarze pliku - bez drugiej kopii w MemoryStream.
+            var content = new byte[file.Size];
+            await using var stream = file.OpenReadStream(MaxFileBytes);
+            await stream.ReadExactlyAsync(content);
+            files.Add(new ImportFile(file.Name, content));
+        }
+
+        return files;
+    }
+
+    private async Task ParseMockAsync()
+    {
+        busy = true;
+        parsed = null;
+        var name = importer!.DisplayName + " (demo)";
+        var ok = await RunAsync(async () => parsed = await ImportService.ParseAsync(importer.Key, Stream.Null, name));
+        if (ok)
+        {
+            fileName = name;
+            loadedFiles = [];
+        }
+
+        await AfterParseAsync();
+    }
+
+    private async Task ParseFileAsync(InputFileChangeEventArgs e)
+    {
+        busy = true;
+        // Nieudane parsowanie nie może zostawić wyniku poprzedniego pliku podpisanego nazwą nowego.
+        parsed = null;
+        var ok = await RunAsync(async () =>
+        {
+            var files = await ReadFilesAsync(e, importer!.SupportsMultipleFiles ? MaxFiles : 1);
+            parsed = await ImportService.ParseAsync(importer.Key, files, Ctx.UserId);
+            fileName = string.Join(", ", files.Select(f => f.FileName));
+            loadedFiles = files;
+        });
+        if (!ok)
+        {
+            parsed = null;
+        }
+
+        await AfterParseAsync();
+    }
+
+    /// <summary>Raporty pobrane z IBKR tokenem - dalej jak pliki wybrane z dysku (wspólny podgląd, konta, zapis).</summary>
+    private async Task ParseDownloadedAsync(IReadOnlyList<ImportFile> files)
+    {
+        busy = true;
+        parsed = null;
+        var ok = await RunAsync(async () =>
+        {
+            parsed = await ImportService.ParseAsync(importer!.Key, files, Ctx.UserId);
+            fileName = string.Join(", ", files.Select(f => f.FileName));
+            loadedFiles = files.ToList();
+        });
+        if (!ok)
+        {
+            parsed = null;
+        }
+
+        await AfterParseAsync();
+    }
+
+    /// <summary>Ponowne parsowanie tych samych plików po zmianie reguł - przypisanie kont i opcje zostają.</summary>
+    private async Task ReparseAsync()
+    {
+        if (loadedFiles.Count == 0 || importer is null)
+        {
+            return;
+        }
+
+        busy = true;
+        await RunAsync(async () => parsed = await ImportService.ParseAsync(importer.Key, loadedFiles, Ctx.UserId));
+        await RefreshDuplicatesAsync(newFile: false);
+        busy = false;
+    }
+
+    /// <summary>Szablon reguły dla opisu z pliku - użytkownik wybiera rodzaj operacji i zapisuje.</summary>
+    private void AddRuleFor(LabelRow l)
+    {
+        var sign = l.Amount > 0 ? ImportRuleSign.Positive : l.Amount < 0 ? ImportRuleSign.Negative : ImportRuleSign.Any;
+        rulesPanel?.Add(new ImportRule
+        {
+            Pattern = l.Label,
+            Match = ImportRuleMatch.Equals,
+            Sign = sign,
+            Action = l.Unclassified || l.Skipped
+                ? ImportRuleAction.DepositOrWithdrawal
+                : l.Type switch
+                {
+                    TransactionType.Dividend => ImportRuleAction.Dividend,
+                    TransactionType.CashInLieu => ImportRuleAction.CashInLieu,
+                    TransactionType.Deposit => ImportRuleAction.Deposit,
+                    TransactionType.Withdrawal => ImportRuleAction.Withdrawal,
+                    TransactionType.Fee => ImportRuleAction.Fee,
+                    TransactionType.FeeRefund => ImportRuleAction.FeeRefund,
+                    TransactionType.Tax => ImportRuleAction.Tax,
+                    TransactionType.TaxRefund => ImportRuleAction.TaxRefund,
+                    TransactionType.Interest => ImportRuleAction.Interest,
+                    _ => ImportRuleAction.DepositOrWithdrawal,
+                },
+        });
+        Toast.Info($"Dodano regułę dla „{l.Label}” - wybierz rodzaj operacji i kliknij „Zapisz i przelicz podgląd”.");
+    }
+
+    private async Task AfterParseAsync()
+    {
+        busy = false;
+        if (parsed is null)
+        {
+            duplicateIndexes = [];
+            return;
+        }
+
+        showAllLabels = false;
+        holdingRows = parsed.Holdings.Select(h => new HoldingRow(h.Register ?? "", parsed.Instruments.FirstOrDefault(i => i.Key == h.InstrumentKey)?.Symbol ?? "",
+            parsed.Instruments.FirstOrDefault(i => i.Key == h.InstrumentKey)?.Name ?? h.InstrumentKey,
+            parsed.Accounts.SelectMany(a => a.SecuritiesAccounts).FirstOrDefault(s => s.Key == h.SecuritiesKey)?.Name ?? "", h.Quantity, h.Price, h.Value, h.Cost,
+            h.Value - h.Cost)).ToList();
+        mapping = parsed.Accounts.ToDictionary(a => a.Key, a => ImportService.FindExistingAccount(accounts, a)?.Id);
+        wrappers = parsed.Accounts.ToDictionary(a => a.Key, a => a.Wrapper);
+        includeOpeningChoice = null;
+        await RefreshDuplicatesAsync(newFile: true);
+        step = 3;
+    }
+
+    private async Task OnMappingChangedAsync(string accountKey, Guid? targetId)
+    {
+        mapping[accountKey] = targetId;
+        await RefreshDuplicatesAsync(newFile: false);
+    }
+
+    /// <summary>
+    /// Oznacza operacje zapisane wcześniej. To pomoc do podglądu: jej błąd nie zatrzymuje importu (duplikaty i tak odsiewa zapis).
+    /// Widok „Tylko nowe” jest domyślny dla nowo wczytanego pliku; po zmianie konta albo reguł zostaje wybór użytkownika.
+    /// </summary>
+    private async Task RefreshDuplicatesAsync(bool newFile)
+    {
+        if (parsed is null || HoldingsOnly)
+        {
+            duplicateIndexes = [];
+            showOnlyNew = false;
+            return;
+        }
+
+        try
+        {
+            duplicateIndexes = await ImportService.FindDuplicatesAsync(Ctx.UserId, parsed, mapping);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            Logger.LogError(ex, "Nie udało się sprawdzić duplikatów w podglądzie importu");
+            duplicateIndexes = [];
+            Toast.Warning("Nie udało się sprawdzić, które operacje są już zapisane - podgląd pokazuje wszystkie, a duplikaty odsieje zapis.");
+        }
+
+        if (newFile)
+        {
+            showOnlyNew = DuplicateCount > 0 && NewToImportCount > 0;
+        }
+    }
+
+    private async Task CommitAsync()
+    {
+        // Drugie kliknięcie przed renderem z wyłączonym przyciskiem trafia do kolejki obwodu - nie może uruchomić drugiego zapisu.
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        if (await RunAsync(async () => result = await ImportService.CommitAsync(new ImportCommitRequest
+            {
+                OwnerUserId = Ctx.UserId,
+                FileName = fileName,
+                Parsed = parsed!,
+                AccountMapping = mapping,
+                SkipDuplicates = skipDuplicates,
+                ImportPriceHistory = importPrices,
+                IncludeOpeningBalances = includeOpening,
+                ResolveInstrumentsOnline = resolveOnline,
+                NewAccountWrappers = wrappers,
+            })))
+        {
+            step = 4;
+            loadedFiles = []; // zapisane - ponowne parsowanie już niepotrzebne, pliki nie zajmują pamięci obwodu
+            await LoadAsync();
+        }
+
+        busy = false;
+    }
+
+    private void Reset()
+    {
+        (step, importer, parsed, result) = (1, null, null, null);
+        (recognition, autoRecognized) = (null, false);
+        loadedFiles = [];
+    }
+
+    private async Task UndoAsync(FinTeczka.Domain.Transactions.ImportBatch b)
+    {
+        var replaced = ImportBatchSnapshot.Read(b).Count;
+        var restore = replaced > 0 ? $" Operacje z wcześniejszych importów, które ten import połączył, zastąpił lub uzupełnił, wrócą do stanu sprzed niego (liczba: {replaced})." : "";
+        if (await confirm!.AskAsync("Wycofać import?", $"Operacje z importu „{b.FileName}” zostaną usunięte (liczba: {b.TransactionCount}).{restore} Konta i instrumenty pozostaną.", "Wycofaj"))
+        {
+            var removed = 0;
+            if (await RunAsync(async () => removed = await ImportService.UndoAsync(Ctx.UserId, b.Id)))
+            {
+                Toast.Success($"Usunięto {removed} operacji.");
+                await LoadAsync();
+            }
+        }
+    }
+}

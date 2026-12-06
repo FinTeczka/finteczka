@@ -1,0 +1,944 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Import, eksport i raporty - Instrukcja FinTeczki</title>
+<meta name="description" content="Jak wczytać operacje z plików brokerów, ustawić reguły i schematy importu, pobierać raporty z Interactive Brokers oraz jakie raporty można pobrać.">
+<link rel="canonical" href="https://finteczka.pl/instrukcja/import.html">
+<link rel="license" href="./#prawa">
+<meta name="color-scheme" content="dark light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="icon" href="../img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/manual.css">
+<script src="../js/manual.js" defer></script>
+</head>
+<body data-chapter="import">
+<a class="skip" href="#tresc">Przejdź do treści</a>
+<header class="m-top">
+    <a class="m-brand" href="../" aria-label="FinTeczka - strona programu"><img src="../img/logo.svg" width="30" height="30" alt=""><span>Fin<b>Teczka</b></span></a>
+    <a class="m-title" href="./">Instrukcja</a>
+    <div class="m-tools"><a class="m-btn" href="../">Strona programu</a></div>
+</header>
+<div class="m-layout">
+<nav class="m-side" aria-label="Rozdziały"><a href="./">Początek</a><div class="g">Na start</div><a href="pierwsze-kroki.html">Pierwsze kroki</a><a href="bezpieczenstwo.html">Logowanie i ochrona danych</a><div class="g">Przegląd</div><a href="pulpit.html">Pulpit i kalendarz</a><a href="konta.html">Konta i instytucje</a><a href="majatek-i-cele.html">Majątek i cele</a><div class="g">Inwestycje</div><a href="portfel.html">Portfel i transakcje</a><a href="obligacje.html">Obligacje skarbowe</a><div class="g">Rynek</div><a href="rynek.html">Notowania i instrumenty</a><div class="g">Analiza</div><a href="wskazniki.html">Wskaźniki: wyniki i ryzyko</a><a href="wskazniki-struktura.html">Wskaźniki: struktura i dochód</a><a href="podatki.html">Podatki i symulator podatkowy</a><div class="g">Dom i budżet</div><a href="wydatki.html">Wydatki</a><a href="nieruchomosci.html">Nieruchomości</a><a href="media.html">Media i fotowoltaika</a><div class="g">Dla bliskich</div><a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a><div class="g">Dane</div><a href="import.html" aria-current="page">Import, eksport i raporty</a><a href="ustawienia.html">Ustawienia</a><a href="administracja.html">Instalacja i administracja</a><div class="g">Na koniec</div><a href="slownik.html">Słownik pojęć</a></nav>
+<main class="m-doc" id="tresc">
+    <p class="m-crumb">Instrukcja · Dane</p>
+    <h1>Import, eksport i raporty</h1>
+    <p class="lead">Import wczytuje do FinTeczki operacje z pliku pobranego od brokera - nie musisz przepisywać ich ręcznie. Eksport działa w drugą stronę: pobierasz z programu swoje operacje, pozycje i gotowe raporty. Ten rozdział opisuje strony <span class="ui">Import</span> oraz <span class="ui">Eksport i raporty</span> z grupy <span class="ui">Dane</span> w menu.</p>
+
+    <section id="po-co">
+        <h2>Po co import i kilka pojęć na start</h2>
+        <p>FinTeczka liczy wszystko - wartość portfela, zyski, podatki - z listy Twoich operacji: wpłat, zakupów, sprzedaży, dywidend. Operacje można wpisywać ręcznie (opisuje to rozdział <a href="portfel.html">Portfel i transakcje</a>), ale przy kilkuset pozycjach to dużo pracy i łatwo o pomyłkę. Import robi to za Ciebie: bierze plik z historią rachunku pobrany od brokera i zamienia jego wiersze na operacje w programie.</p>
+        <p>Słowa, które będą się powtarzać w tym rozdziale:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pojęcie</th><th>Co znaczy</th></tr></thead>
+            <tbody>
+                <tr><td><a class="term" href="slownik.html#broker">Broker</a></td><td>Firma, która prowadzi Twój <a class="term" href="slownik.html#rachunek-maklerski">rachunek maklerski</a>, czyli konto, na którym leżą Twoje akcje, fundusze i pieniądze na ich zakup (np. XTB, mBank, Interactive Brokers).</td></tr>
+                <tr><td>Eksport z serwisu brokera</td><td>Plik z historią rachunku, który pobierasz w serwisie albo w aplikacji brokera - zwykle przyciskiem „Eksport”, „Pobierz” albo „Historia”. Dla FinTeczki to plik do importu.</td></tr>
+                <tr><td>Format pliku</td><td>Sposób zapisu danych w pliku. Poznasz go po końcówce nazwy: <a class="term" href="slownik.html#csv">CSV</a> to zwykły tekst, w którym kolumny oddziela średnik albo przecinek; <a class="term" href="slownik.html#xlsx">XLSX</a> to arkusz Excela; <a class="term" href="slownik.html#xml">XML</a> to tekst, w którym każda wartość jest opisana znacznikiem. Zdarzają się też pliki JSON, HTML i TXT. Formatu nie trzeba rozumieć - wystarczy pobrać od brokera ten, który wskazuje tabela źródeł niżej.</td></tr>
+                <tr><td>Źródło importu</td><td>Jeden rodzaj pliku, który program umie czytać, np. „XTB” albo „mBank eMakler”. Każde źródło ma swój wiersz na liście źródeł.</td></tr>
+                <tr><td>Podgląd</td><td>Ekran, na którym program pokazuje, co odczytał z pliku, zanim cokolwiek zapisze. Dopóki nie klikniesz przycisku importu, w Twoich danych nic się nie zmienia.</td></tr>
+                <tr><td><a class="term" href="slownik.html#paczka-importu">Paczka importu</a></td><td>Wszystkie operacje zapisane jednym importem. Program pamięta, które to były, więc cały import da się jednym kliknięciem wycofać.</td></tr>
+                <tr><td><a class="term" href="slownik.html#duplikat">Duplikat</a></td><td>Operacja z pliku, która już jest w programie (np. z wcześniejszego importu tego samego okresu). Program ją rozpoznaje i pomija, żeby nie policzyć jej dwa razy.</td></tr>
+                <tr><td><a class="term" href="slownik.html#regula-importu">Reguła importu</a></td><td>Zasada „jeśli opis operacji w pliku wygląda tak, to jest to taka operacja”, np. „opis zawiera słowo przelew → wpłata albo wypłata”. Reguły są potrzebne, bo wielu brokerów opisuje operacje pieniężne tylko tekstem.</td></tr>
+                <tr><td><a class="term" href="slownik.html#schemat-importu">Schemat importu</a></td><td>Przepis na czytanie pliku brokera, którego program nie zna: które kolumny to data, kwota, nazwa papieru. Schemat przygotowuje dla Ciebie zewnętrzny asystent AI.</td></tr>
+            </tbody>
+        </table></div>
+        <figure><svg viewBox="0 0 720 170" role="img" aria-label="Droga pliku przez import: plik od brokera, rozpoznanie źródła, podgląd i przypisanie kont, zapis jako paczka importu, którą można wycofać w historii importów">
+            <g fill="none" stroke="var(--line-2)" stroke-width="1.5">
+                <rect x="8" y="24" width="150" height="64"/>
+                <rect x="194" y="24" width="150" height="64"/>
+                <rect x="380" y="24" width="150" height="64"/>
+            </g>
+            <rect x="566" y="24" width="146" height="64" fill="none" stroke="var(--accent)" stroke-width="2"/>
+            <g fill="none" stroke="var(--mut)" stroke-width="1.5">
+                <path d="M160 56H190M184 50l6 6-6 6"/>
+                <path d="M346 56H376M370 50l6 6-6 6"/>
+                <path d="M532 56H562M556 50l6 6-6 6"/>
+                <path d="M639 90V128M633 122l6 6 6-6" stroke-dasharray="4 4"/>
+            </g>
+            <g fill="currentColor" font-size="15" text-anchor="middle">
+                <text x="83" y="52">Plik</text><text x="83" y="72">od brokera</text>
+                <text x="269" y="52">Rozpoznanie</text><text x="269" y="72">źródła</text>
+                <text x="455" y="52">Podgląd</text><text x="455" y="72">i konta</text>
+                <text x="639" y="52">Zapis:</text><text x="639" y="72">paczka importu</text>
+            </g>
+            <text x="712" y="152" fill="currentColor" font-size="14" text-anchor="end">„Wycofaj” w historii importów usuwa całą paczkę</text>
+        </svg><figcaption>Droga pliku przez import. Do kroku „Zapis” nic nie trafia do Twoich danych, a zapisaną paczkę można wycofać.</figcaption></figure>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Ten rozdział dotyczy operacji na rachunkach inwestycyjnych. Wyciągi z konta bankowego wczytuje się w Wydatkach - opisuje to rozdział <a href="wydatki.html">Wydatki</a>. Odczyty liczników importuje się przy mediach - rozdział <a href="media.html">Media i fotowoltaika</a>. Kopię całej instalacji programu (wszystkich danych naraz) opisuje rozdział <a href="administracja.html">Instalacja i administracja</a>.</p></div>
+    </section>
+
+    <section id="strona-import">
+        <h2>Strona „Import” - co na niej jest</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dane → Import</span>; także przycisk <span class="ui">Import</span> na stronie <span class="ui">Transakcje</span></p>
+        <p>Strona ma nagłówek <span class="ui">Import danych</span> i prowadzi przez cztery kroki. Pasek pod nagłówkiem pokazuje, na którym jesteś:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Krok</th><th>Co się w nim dzieje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">1. Plik lub źródło</span></td><td>Przeciągasz plik (program rozpozna źródło po zawartości) albo wybierasz źródło z listy.</td></tr>
+                <tr><td><span class="ui">2. Plik źródła</span></td><td>Tylko po ręcznym wyborze źródła: wskazujesz plik tego źródła. Tu są też reguły importu i - dla Interactive Brokers - pobieranie raportu tokenem.</td></tr>
+                <tr><td><span class="ui">3. Podgląd i konta</span></td><td>Oglądasz, co program odczytał, przypisujesz konta z pliku do kont w programie, czytasz ostrzeżenia.</td></tr>
+                <tr><td><span class="ui">4. Gotowe</span></td><td>Podsumowanie zapisanego importu.</td></tr>
+            </tbody>
+        </table></div>
+        <p>W pierwszym kroku strona składa się z czterech kart, jedna pod drugą:</p>
+        <ul>
+            <li><span class="ui">Plik do importu</span> - pole, na które przeciągasz plik. Opis: <a href="#rozpoznawanie">Import bez wybierania źródła</a>.</li>
+            <li><span class="ui">Albo wybierz źródło</span> - tabela wszystkich źródeł. Opis: <a href="#zrodla">Obsługiwane źródła</a>.</li>
+            <li><span class="ui">Schematy importu - pliki innych brokerów</span> - dla plików, których program nie zna. Opis: <a href="#schematy">Schematy importu</a>.</li>
+            <li><span class="ui">Historia importów</span> - lista zapisanych paczek z przyciskiem <span class="ui">Wycofaj</span>. Ta karta jest widoczna na dole strony w każdym kroku. Opis: <a href="#historia">Historia importów</a>.</li>
+        </ul>
+        <figure><a href="../img/instrukcja/import.webp"><img src="../img/instrukcja/import.webp" width="1600" height="1000" loading="lazy" alt="Strona Import: pole na plik do importu i tabela źródeł z kolumnami Źródło, Rodzaj, Pliki, Opis"></a><figcaption>Strona „Import”: pole na plik i lista źródeł.</figcaption></figure>
+        <h3 id="ograniczenia-strony">Kiedy import jest niedostępny i jakie są limity</h3>
+        <ul>
+            <li><b>Tylko własny portfel.</b> Gdy oglądasz portfel udostępniony przez kogoś innego, strona pokazuje komunikat <span class="ui">Import dostępny tylko dla własnego portfela</span>. O udostępnianiu: <a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a>.</li>
+            <li><b><a class="term" href="slownik.html#konto-demonstracyjne">Konto demonstracyjne</a></b> (konto pokazowe z fikcyjnymi danymi, tylko do oglądania) pokazuje stronę importu, ale jej pola i przyciski są wyłączone.</li>
+            <li><b>Rozmiar plików.</b> Jeden plik może mieć najwyżej 50&nbsp;MB, a wszystkie pliki jednego importu razem - 200&nbsp;MB. Przy większej liczbie raportów wczytaj je w kilku partiach.</li>
+            <li><b>Kilka plików naraz</b> wolno wskazać tylko wtedy, gdy pochodzą z jednego źródła - np. raporty rachunków walutowych XTB albo roczne raporty Interactive Brokers.</li>
+        </ul>
+    </section>
+
+    <section id="rozpoznawanie">
+        <h2>Import bez wybierania źródła</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dane → Import</span>, karta <span class="ui">Plik do importu</span></p>
+        <p>To najprostsza droga: nie trzeba wiedzieć, jak nazywa się format pliku. Program sam sprawdza, które źródło potrafi go odczytać.</p>
+        <ol class="steps">
+            <li>Pobierz plik z historią rachunku w serwisie brokera. Który plik i gdzie go szukać - podaje <a href="#lista-zrodel">tabela źródeł</a>.</li>
+            <li>Otwórz <span class="ui">Import</span>.</li>
+            <li>Przeciągnij plik na pole <span class="ui">Wybierz pliki lub przeciągnij je tutaj</span> albo kliknij to pole i wskaż plik na dysku. Jeśli broker daje kilka plików jednego rachunku (np. osobny dla każdej waluty), zaznacz wszystkie naraz.</li>
+            <li>Poczekaj, aż zniknie napis <span class="ui">Rozpoznaję plik…</span>.</li>
+            <li>Dalej zależy od wyniku rozpoznania - opisują to trzy przypadki poniżej.</li>
+        </ol>
+        <h3 id="jeden-format">Pasuje jedno źródło</h3>
+        <p>Program od razu pokazuje krok <span class="ui">3. Podgląd i konta</span>. Nad podglądem widać, co rozpoznał: <span class="ui">Źródło: … - rozpoznane po zawartości pliku</span>. Przycisk <span class="ui">Wstecz</span> wraca wtedy do pola pliku.</p>
+        <h3 id="kilka-formatow">Pasuje kilka źródeł</h3>
+        <p>Zdarza się, że dwóch dostawców ma taki sam układ pliku. Program pokazuje wtedy komunikat, że plik <span class="ui">pasuje do kilku formatów (ten sam układ pliku u różnych dostawców) - wybierz właściwy</span>, a pod nim listę pasujących źródeł. Przy każdym widać nazwę, rodzaj (gotowy, w próbach, schemat) i krótkie podsumowanie tego, co to źródło odczytało: liczbę operacji, nazwy kont, a jeśli są - liczbę operacji nierozpoznanych i ostrzeżeń. Lista jest ułożona od najlepiej pasującego. Kliknij <span class="ui">Importuj jako to źródło</span> przy właściwym.</p>
+        <p>Jeśli wybór okaże się nietrafiony, w podglądzie obok nazwy źródła jest odnośnik <span class="ui">inny pasujący format</span> - wraca do tej listy.</p>
+        <h3 id="zaden-format">Nie pasuje żadne źródło</h3>
+        <p>Zobaczysz komunikat <span class="ui">Nie rozpoznano: …</span> z nazwą pliku i podpowiedzią, żeby wybrać źródło z listy albo dodać dla tego pliku schemat importu. Rozwijany wiersz <span class="ui">Dlaczego formaty z tym rozszerzeniem go nie przyjęły</span> pokazuje, co odpowiedziało każde źródło czytające pliki z taką końcówką nazwy - np. że w pliku brakuje oczekiwanych kolumn. To dobra wskazówka, czy od brokera został pobrany właściwy raport.</p>
+        <p>Co wtedy zrobić:</p>
+        <ul>
+            <li>sprawdź w <a href="#lista-zrodel">tabeli źródeł</a>, czy pobrany plik to ten raport, którego program oczekuje (np. z mBanku potrzebne są dwa pliki naraz);</li>
+            <li>jeśli brokera nie ma na liście - przygotuj <a href="#schematy">schemat importu</a> albo własny plik w formacie <a href="#uniwersalny-csv">Uniwersalny CSV</a>.</li>
+        </ul>
+        <details class="more"><summary>Dla dociekliwych: jak program rozpoznaje plik</summary>
+            <p>Plik próbują odczytać po kolei wszystkie źródła - wbudowane i Twoje schematy importu. Najpierw te, które czytają pliki z taką końcówką nazwy (np. <code>.csv</code>); dopiero gdy żadne z nich nie pasuje, próbują pozostałe (przydaje się to np. przy pliku CSV zapisanym jako <code>.txt</code>).</p>
+            <p>Źródło „pasuje”, gdy odczytało plik bez błędu i znalazło w nim operacje albo stan rejestrów funduszy. Gdy pasuje kilka, pierwsze na liście jest to, które ma najmniej ostrzeżeń i operacji nierozpoznanych, a przy remisie - to, które odczytało najwięcej operacji.</p>
+            <p>Przy kilku plikach naraz biorą udział tylko źródła, które przyjmują wiele plików. Jeden plik naraz przyjmują: Portfolio Performance, Uniwersalny CSV i Generali PPE.</p>
+            <p>Rozpoznanie stosuje od razu Twoje reguły importu, więc podgląd pokazuje operacje tak, jak zostaną zapisane.</p>
+        </details>
+    </section>
+
+    <section id="zrodla">
+        <h2>Obsługiwane źródła</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dane → Import</span>, karta <span class="ui">Albo wybierz źródło</span></p>
+        <p>Karta <span class="ui">Albo wybierz źródło</span> to tabela wszystkich źródeł, z których program umie czytać pliki. Przydaje się, gdy plik nie rozpoznał się sam, albo gdy źródło pobiera raport bez pliku (Flex Query z Interactive Brokers). Nad tabelą jest pole <span class="ui">Szukaj źródła (nazwa, opis, plik)…</span> i licznik źródeł.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Źródło</span></td><td>Nazwa źródła. Kliknięcie nazwy wybiera źródło i przechodzi do kroku <span class="ui">2. Plik źródła</span>. Mała ikona kolby obok nazwy oznacza format „w próbach”.</td></tr>
+                <tr><td><span class="ui">Rodzaj</span></td><td><span class="ui">gotowy</span> - format sprawdzony na prawdziwych plikach; <span class="ui">w próbach</span> - format przygotowany z publicznych opisów, jeszcze niesprawdzony na prawdziwym pliku; <span class="ui">schemat</span> - Twój własny schemat importu.</td></tr>
+                <tr><td><span class="ui">Pliki</span></td><td>Końcówki nazw plików, które źródło przyjmuje, np. <code>.csv</code> albo <code>.xlsx</code>.</td></tr>
+                <tr><td><span class="ui">Opis</span></td><td>Skąd wziąć plik w serwisie brokera i co warto wiedzieć.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="lista-zrodel">Lista źródeł</h3>
+        <p>Nazwy w pierwszej kolumnie są takie same jak w programie. Ścieżki w drugiej kolumnie to miejsca w serwisie albo aplikacji brokera, w których pobiera się plik - tak, jak podaje je program.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Źródło</th><th>Jaki plik</th><th>Uwagi</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">XTB</span></td><td>Raport z xStation: Historia konta → Eksport → XLSX. Arkusz Excela (<code>.xlsx</code>).</td><td>XTB daje osobny plik dla każdego rachunku walutowego (PLN, EUR, USD) - zaznacz od razu wszystkie, trafią do jednego konta z osobnym rachunkiem na każdą walutę. Walutę rachunku program rozpoznaje między innymi po początku nazwy pliku (np. <code>USD_…</code>), więc najlepiej nie zmieniać nazw plików; gdy waluty nie rozpozna, przyjmie PLN i ostrzeże. Raporty importuj od najstarszego. Ma reguły importu. Opcje z raportu (kategoria OPTION) trafiają do portfela jako walor rodzaju Opcja: zakup, sprzedaż przed terminem i wygaśnięcie; ta część jest „w próbach”, więc porównaj te operacje z raportem brokera. Opis kontraktu (cena wykonania, termin) XTB podaje tylko przy operacji otwarcia - gdy opcja wygasa w okresie następnego raportu, program bierze walor z otwarcia tej pozycji zapisanego wcześniej, dlatego raport z okresem otwarcia trzeba zaimportować najpierw.</td></tr>
+                <tr><td><span class="ui">Interactive Brokers</span></td><td>Raport Activity Statement w formacie CSV: Performance &amp; Reports → Statements → Activity → CSV.</td><td>Można wczytać kilka kolejnych raportów naraz. Ma reguły importu i opcję stanu początkowego. Szczegóły: <a href="#ibkr">Interactive Brokers</a>.</td></tr>
+                <tr><td><span class="ui">Interactive Brokers - Flex Query</span></td><td>Raport Activity Flex Query w formacie XML: Performance &amp; Reports → Flex Queries.</td><td>Plik można wgrać albo pozwolić programowi pobierać go tokenem, także samoczynnie raz dziennie. Uzupełnia historię z raportów CSV bez dublowania operacji. Szczegóły: <a href="#ibkr">Interactive Brokers</a>.</td></tr>
+                <tr><td><span class="ui">mBank eMakler</span></td><td>Dwa pliki CSV: eMakler → Historia → „Historia transakcji” oraz „Historia finansowa”.</td><td>Zaznacz oba pliki naraz: pierwszy ma kupna i sprzedaże, drugi - dywidendy, wpłaty, wypłaty i opłaty. Rodzaj nowego konta (zwykłe, IKE, IKZE…) wybierasz w podglądzie. Ma reguły importu.</td></tr>
+                <tr><td><span class="ui">mBank mInwestor</span></td><td>Historia transakcji z mInwestora: Historia → Transakcje → pobierz CSV.</td><td><b>W próbach.</b> Najwyżej 365 dni w pliku - można wczytać kilka. Plik ma tylko kupna i sprzedaże: wpłaty i dywidendy trzeba dopisać ręcznie. Rachunek eMakler ma osobne źródło.</td></tr>
+                <tr><td><span class="ui">BOSSA (DM BOŚ)</span></td><td>Dwa pliki CSV z historii w serwisie BOSSA: „Historia transakcji” rachunku papierów oraz „Historia finansowa”.</td><td>Zaznacz oba pliki naraz. Konto i jego rodzaj (np. IKE) program bierze z kolumny „Rachunek”. Bez historii transakcji zakupy i sprzedaże są odtwarzane z rozliczeń w historii finansowej. Ma reguły importu.</td></tr>
+                <tr><td><span class="ui">PKO BP - supermakler</span></td><td>Historia transakcji: Historia → Historia transakcji → Historyczne → eksport CSV.</td><td><b>W próbach.</b> Najwyżej rok w pliku - można wczytać kilka. Tylko kupna i sprzedaże: wpłaty i dywidendy trzeba dopisać ręcznie.</td></tr>
+                <tr><td><span class="ui">BM Pekao</span></td><td>Historia transakcji z Biura Maklerskiego Pekao - plik tekstowy z kolumnami rozdzielonymi tabulatorem (<code>.txt</code> albo <code>.csv</code>).</td><td><b>W próbach.</b> Tylko kupna i sprzedaże: wpłaty i dywidendy trzeba dopisać ręcznie.</td></tr>
+                <tr><td><span class="ui">Trade Republic</span></td><td>Eksport transakcji z aplikacji: Profil → Transakcje → Eksportuj (CSV).</td><td>Można wczytać kilka plików - operacje są rozpoznawane po identyfikatorze. Odsetki importują się z podatkiem, bonusy jako wpłaty, płatności kartą jako wypłaty. Ma reguły importu.</td></tr>
+                <tr><td><span class="ui">Trading 212</span></td><td>Historia z aplikacji: Historia → Eksportuj → CSV.</td><td><b>W próbach.</b> Najwyżej rok w pliku - można wczytać kilka. Podziały akcji, przeniesienia i wydzielenia są pomijane z ostrzeżeniem - trzeba je dopisać ręcznie.</td></tr>
+                <tr><td><span class="ui">Revolut - akcje</span></td><td>Wyciąg z inwestycji w akcje: Invest → Documents → Stocks → Account statement, CSV, okres „All time”.</td><td><b>W próbach.</b> Dywidendy są w tym pliku już po potrąceniu podatku - podatek pobrany za granicą trzeba dopisać z rocznego zestawienia Revolut.</td></tr>
+                <tr><td><span class="ui">Charles Schwab</span></td><td>Historia rachunku: History → Export (CSV).</td><td><b>W próbach.</b> Kwoty w dolarach; podatek pobierany od osób spoza USA program bierze z osobnych wierszy pliku.</td></tr>
+                <tr><td><span class="ui">Freetrade</span></td><td>Historia z aplikacji: Activity → All Activity → eksport CSV.</td><td><b>W próbach.</b></td></tr>
+                <tr><td><span class="ui">Lightyear</span></td><td>Raport transakcji: Account → Statements → Transaction report (CSV).</td><td><b>W próbach.</b></td></tr>
+                <tr><td><span class="ui">Scalable Capital</span></td><td>Transakcje: Broker → Transaktionen → eksport CSV.</td><td><b>W próbach.</b> Importowane są tylko operacje wykonane; kwota dywidendy jest przyjmowana jako kwota po podatku.</td></tr>
+                <tr><td><span class="ui">Obligacje skarbowe (PKO BP)</span></td><td>„Historia dyspozycji” z serwisu obligacji skarbowych, wyeksportowana do pliku (<code>.xls</code>, <code>.xlsx</code> albo <code>.csv</code>).</td><td>Zakupy, wykupy (także przedterminowe), zamiany i odsetki są zapisywane razem z podatkiem i opłatą. Można wczytać kilka plików. Sam temat obligacji opisuje rozdział <a href="obligacje.html">Obligacje skarbowe</a>.</td></tr>
+                <tr><td><span class="ui">Generali PPE</span></td><td>Serwis transakcyjny Generali Investments TFI → Moje inwestycje → drukuj; stronę zapisz jako HTML (<code>.html</code>).</td><td>Plik nie ma historii operacji, tylko stan na dzień wyceny - import działa inaczej niż zwykle. Opis: <a href="#ppe-stan-rejestrow">PPE w Generali</a>. Jeden plik naraz.</td></tr>
+                <tr><td><span class="ui">Portfolio Performance</span></td><td>Plik danych programu Portfolio Performance zapisany jako XML: Plik → Zapisz jako → XML (także spakowany).</td><td>Dla osób, które prowadziły portfel w tym programie. Pliki zaszyfrowane hasłem i binarne nie są obsługiwane - program podpowie, żeby zapisać je jako zwykły XML. Jeden plik naraz.</td></tr>
+                <tr><td><span class="ui">Uniwersalny CSV (FinTeczka)</span></td><td>Własny plik CSV z ustalonymi kolumnami (<code>.csv</code> albo <code>.txt</code>).</td><td>Gdy nie ma pliku od brokera albo chcesz przenieść dane z własnego arkusza. Opis: <a href="#uniwersalny-csv">Uniwersalny CSV</a>. Jeden plik naraz.</td></tr>
+                <tr><td>Twoje schematy importu</td><td>Plik CSV, arkusz Excela, XML albo JSON brokera spoza tej listy.</td><td>Każdy zapisany schemat jest osobnym źródłem z rodzajem <span class="ui">schemat</span>. Opis: <a href="#schematy">Schematy importu</a>.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Opcje importują się z raportów Interactive Brokers i XTB jako pozycje w portfelu (obie części są „w próbach”). Pozostałe instrumenty pochodne nie są importowane jako pozycje: z kontraktów CFD z XTB i kontraktów terminowych z mBanku eMakler program zapisuje sam wynik (zysk albo stratę). Żadne źródło nie czyta plików PDF.</p></div>
+
+        <h3 id="w-probach">Znacznik „w próbach”</h3>
+        <p>Część formatów powstała na podstawie publicznie dostępnych opisów i próbek, bez sprawdzenia na prawdziwym pliku od brokera. Program oznacza je wyraźnie: ikoną kolby przy nazwie, rodzajem <span class="ui">w próbach</span> w tabeli i ostrzeżeniem nad podglądem: <span class="ui">Format w próbach.</span> … <span class="ui">Przejrzyj podgląd operacji przed zapisem.</span></p>
+        <p>Taki import zwykle działa, ale może wymagać dopracowania. Dlatego przy tych źródłach przejrzyj podgląd dokładniej niż zwykle: czy daty, liczby sztuk i kwoty zgadzają się z tym, co pokazuje broker. Jeśli coś zapisało się źle, import można <a href="#historia">wycofać</a>.</p>
+
+        <h3 id="wybor-zrodla">Ręczny wybór źródła - krok „Plik źródła”</h3>
+        <ol class="steps">
+            <li>W tabeli <span class="ui">Albo wybierz źródło</span> kliknij nazwę źródła.</li>
+            <li>Program pokaże kartę z nazwą źródła i jego opisem (skąd wziąć plik). Przycisk <span class="ui">Zmień źródło</span> wraca do listy.</li>
+            <li>Przeciągnij plik na pole <span class="ui">Wybierz plik</span> (albo <span class="ui">Wybierz pliki</span>) lub kliknij je i wskaż plik. Pod polem widać, jakie końcówki plików źródło przyjmuje, limit 50&nbsp;MB i - jeśli źródło na to pozwala - dopisek <span class="ui">można zaznaczyć kilka plików</span>.</li>
+            <li>Gdy zniknie napis <span class="ui">Przetwarzanie…</span>, zobaczysz krok <span class="ui">3. Podgląd i konta</span>. Jeśli plik nie pasuje do wybranego źródła, program pokaże komunikat z przyczyną i zostanie w tym kroku.</li>
+        </ol>
+        <p>W tym kroku pod polem pliku mogą być jeszcze dwa panele: <span class="ui">Reguły importu: co na co się importuje</span> (dla źródeł, które mają reguły - opis w sekcji <a href="#reguly">Reguły importu</a>) oraz <span class="ui">Pobieranie z IBKR tokenem</span> (tylko dla źródła <span class="ui">Interactive Brokers - Flex Query</span>).</p>
+
+        <h3 id="uniwersalny-csv">Uniwersalny CSV - własny plik</h3>
+        <p>To format samej FinTeczki, przydatny, gdy broker nie daje żadnego pliku albo gdy dotąd operacje były spisywane we własnym arkuszu. Plik przygotowujesz w Excelu albo innym arkuszu i zapisujesz jako CSV. Pierwszy wiersz to nagłówek:</p>
+        <pre><code>Data;Typ;Symbol;Ilość;Cena;Waluta;Kwota;Prowizja;Podatek;Opis;Id</code></pre>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Data</span></td><td>Dzień operacji, np. <code>2026-01-05</code> albo <code>05.01.2026</code>; można dodać godzinę (<code>2026-01-05 10:15</code>).</td></tr>
+                <tr><td><span class="ui">Typ</span></td><td>Jedno ze słów: Wpłata, Wypłata, Kupno, Sprzedaż, Dywidenda, Odsetki, Opłata, Podatek, Zwrot podatku. Wielkość liter nie ma znaczenia.</td></tr>
+                <tr><td><span class="ui">Symbol</span></td><td>Symbol papieru - tylko przy operacjach dotyczących papieru (kupno, sprzedaż, dywidenda). Najlepiej w zapisie serwisu Yahoo Finance, z końcówką giełdy (np. <code>.WA</code> dla giełdy w Warszawie) - wtedy kurs i logo pobiorą się automatycznie.</td></tr>
+                <tr><td><span class="ui">Ilość</span></td><td>Liczba sztuk (kupno, sprzedaż).</td></tr>
+                <tr><td><span class="ui">Cena</span></td><td>Cena za sztukę.</td></tr>
+                <tr><td><span class="ui">Waluta</span></td><td>Trzyliterowy kod waluty, np. <code>PLN</code>, <code>EUR</code>, <code>USD</code>. Kolumna wymagana.</td></tr>
+                <tr><td><span class="ui">Kwota</span></td><td>Kwota operacji. Przy kupnie i sprzedaży można ją zostawić pustą - program policzy ilość × cena. Znak (plus, minus) nie ma znaczenia: kierunek wynika z typu.</td></tr>
+                <tr><td><span class="ui">Prowizja</span></td><td>Opłata pobrana przez brokera za transakcję.</td></tr>
+                <tr><td><span class="ui">Podatek</span></td><td>Podatek potrącony od operacji, np. od dywidendy.</td></tr>
+                <tr><td><span class="ui">Opis</span></td><td>Dowolna notatka - trafi do opisu operacji.</td></tr>
+                <tr><td><span class="ui">Id</span></td><td>Numer operacji, np. kolejne liczby 1, 2, 3. Kolumna nieobowiązkowa: bez niej program sam oznacza każdy wiersz na podstawie jego treści, żeby ponowny import pliku nie zdublował operacji.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="box example"><p class="box-title">Przykład</p><p>Wpłata 5&nbsp;000&nbsp;zł, zakup 10 akcji „Spółki A” po 100&nbsp;zł z prowizją 3&nbsp;zł i dywidenda 50&nbsp;zł, od której potrącono 9,50&nbsp;zł podatku (symbol jest zmyślony):</p>
+<pre><code>Data;Typ;Symbol;Ilość;Cena;Waluta;Kwota;Prowizja;Podatek;Opis;Id
+2026-01-05;Wpłata;;;;PLN;5000;;;Przelew z banku;1
+2026-01-07;Kupno;XYZ.WA;10;100;PLN;1000;3;;Zakup Spółki A;2
+2026-06-15;Dywidenda;XYZ.WA;;;PLN;50;;9,50;Dywidenda Spółki A;3</code></pre></div>
+        <p>Dobrze wiedzieć:</p>
+        <ul>
+            <li>Kolumny może rozdzielać średnik albo przecinek, a ułamki można pisać z przecinkiem albo z kropką. Plik zapisany w polskim Excelu jako „CSV (rozdzielany średnikami)” jest w porządku.</li>
+            <li>Wiersz zaczynający się od znaku <code>#</code> jest pomijany - można tak wstawiać własne komentarze.</li>
+            <li>Wiersz z błędem (np. nieznany typ operacji, zła data, zła waluta) nie przerywa importu: trafia do ostrzeżeń w podglądzie jako <span class="ui">Wiersz …: …</span> z numerem wiersza i przyczyną, a pozostałe wiersze importują się normalnie.</li>
+            <li>Konto w podglądzie dostaje nazwę pliku. Dla każdej waluty z pliku powstaje osobny rachunek pieniężny.</li>
+            <li>Ten format obsługuje tylko dziewięć typów operacji z tabeli. Wymianę walut, przeniesienia papierów czy podziały akcji dopisuje się ręcznie w <span class="ui">Transakcjach</span>.</li>
+        </ul>
+
+        <h3 id="ppe-stan-rejestrow">PPE w Generali - import stanu rejestrów</h3>
+        <p><a class="term" href="slownik.html#ppe">PPE</a>, czyli Pracowniczy Program Emerytalny, to oszczędzanie na emeryturę, w którym składki wpłaca głównie pracodawca, a pieniądze są ulokowane w funduszach. Serwis Generali nie daje pliku z historią wpłat. Daje tylko stan na konkretny dzień (dzień wyceny): ile jednostek każdego funduszu masz, ile kosztuje jednostka, ile to jest warte i jaki jest zysk. Zapis jednego funduszu w ramach umowy nazywa się rejestrem.</p>
+        <p>Dlatego ten import nie przepisuje operacji, tylko porównuje stan z pliku ze stanem w programie:</p>
+        <ul>
+            <li><b>Pierwszy import</b> dodaje jednostki funduszy z kosztem równym wpłatom netto, czyli wartości pomniejszonej o zysk.</li>
+            <li><b>Każdy kolejny</b> (np. co kilka miesięcy) dopisuje składki i zmiany liczby jednostek od poprzedniej wyceny - wszystko z datą wyceny.</li>
+            <li>Między importami fundusze mają w programie cenę z ostatniej wyceny, więc wartość PPE zmienia się skokowo - w dniu kolejnego importu.</li>
+        </ul>
+        <p>W podglądzie zamiast kafelka <span class="ui">Operacje</span> jest kafelek <span class="ui">Rejestry</span>, a zamiast listy operacji - karta <span class="ui">Stan rejestrów</span>:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Rejestr</span></td><td>Numer rejestru w funduszu.</td></tr>
+                <tr><td><span class="ui">Fundusz</span></td><td>Skrót i nazwa funduszu.</td></tr>
+                <tr><td><span class="ui">Rachunek</span></td><td>Rodzaj składki, np. podstawowa albo dodatkowa - każdy ma w programie osobny rachunek.</td></tr>
+                <tr><td><span class="ui">Jednostki</span></td><td>Liczba jednostek funduszu na dzień wyceny.</td></tr>
+                <tr><td><span class="ui">Cena</span></td><td>Cena jednej jednostki w dniu wyceny.</td></tr>
+                <tr><td><span class="ui">Wartość</span></td><td>Ile warte są jednostki.</td></tr>
+                <tr><td><span class="ui">Wpłaty netto</span></td><td>Wartość minus zysk, czyli to, co faktycznie zostało wpłacone.</td></tr>
+                <tr><td><span class="ui">Zysk</span></td><td>Zysk podany w pliku.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Import zatwierdza przycisk <span class="ui">Importuj stan rejestrów</span>. Po zapisie program pokazuje krótkie podsumowanie, np. ile wyniosły składki od poprzedniej wyceny.</p>
+        <div class="box example"><p class="box-title">Przykład</p><p>Pierwszy plik: 100 jednostek funduszu po 12&nbsp;zł, czyli wartość 1&nbsp;200&nbsp;zł, zysk 200&nbsp;zł. Program zapisuje przyjęcie 100 jednostek z kosztem 1&nbsp;000&nbsp;zł (wpłaty netto). Kolejny plik, kilka miesięcy później: 110 jednostek po 13&nbsp;zł, wartość 1&nbsp;430&nbsp;zł, zysk 310&nbsp;zł - wpłaty netto wynoszą więc 1&nbsp;120&nbsp;zł, o 120&nbsp;zł więcej. Program dopisuje składki 120&nbsp;zł i nabycie 10 jednostek za te 120&nbsp;zł.</p></div>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Pliki z wycenami wczytuj od najstarszego. Kolejny import liczy zmiany od poprzedniego, więc plik starszy niż operacje już zapisane na koncie zostanie odrzucony z komunikatem, że <span class="ui">Wyceny trzeba wczytywać od najstarszej</span>. Żeby dodać starszą wycenę, wycofaj nowsze importy i wczytaj pliki po kolei.</p></div>
+        <p>Import obejmuje rejestry rachunków emerytalnych (PPE, PPK, IKE, IKZE). Zwykłe rejestry funduszy są pomijane z ostrzeżeniem, bo bez dat i kosztów zakupu nie da się policzyć podatku od ich sprzedaży.</p>
+        <details class="more"><summary>Dla dociekliwych: jak program liczy zmiany między wycenami</summary>
+            <p>Dla każdego funduszu program porównuje liczbę jednostek w pliku z liczbą w programie na dzień wyceny.</p>
+            <ul>
+                <li>Jednostek przybyło: to nabycie. Jego kosztem jest przyrost wpłat netto w pliku - wychodzi z tego średnia cena składek z całego okresu. Jeśli wpłaty w pliku nie wzrosły, nabycie jest liczone po cenie z wyceny.</li>
+                <li>Jednostek ubyło albo funduszu nie ma już w pliku: to umorzenie (zamiana na inny fundusz albo wypłata) po cenie z dnia wyceny.</li>
+                <li>Różnica między nabyciami a umorzeniami to składki (zapisywane jako wpłata) albo wypłata środków.</li>
+                <li>Gdy umorzenie jednego funduszu i nabycie drugiego mają zbliżoną wartość (różnica do jednej dziesiątej), program traktuje to jako zamianę funduszy, a nie jako wypłatę i nową wpłatę.</li>
+            </ul>
+            <p>Program ostrzega też, gdy dane w pliku są niespójne: rejestry mają różne dni wyceny (przyjmuje najnowszy), wartość nie zgadza się z jednostkami × ceną (przyjmuje jednostki i cenę) albo zysk jest większy niż wartość rejestru.</p>
+        </details>
+    </section>
+
+    <section id="podglad">
+        <h2>Podgląd i konta - krok trzeci</h2>
+        <p>Podgląd to najważniejszy ekran importu. Program pokazuje na nim wszystko, co odczytał z pliku, i pyta, do których kont to zapisać. Na tym etapie nic jeszcze nie jest zapisane - można spokojnie wszystko obejrzeć, poprawić reguły albo wrócić przyciskiem <span class="ui">Wstecz</span>.</p>
+        <figure><a href="../img/instrukcja/import-podglad.webp"><img src="../img/instrukcja/import-podglad.webp" width="1600" height="1000" loading="lazy" alt="Import, krok „3. Podgląd i konta”: kafelki z liczbą kont, instrumentów, operacji i ostrzeżeń, karta „Przypisanie kont” z trzema opcjami i tabela „Podgląd operacji”"></a><figcaption>Krok „3. Podgląd i konta” po wczytaniu pliku (dane zmyślone).</figcaption></figure>
+
+        <h3 id="podglad-kafelki">Kafelki i wiersze nad podglądem</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Element</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Konta w pliku</span></td><td>Ile kont (rachunków u brokera) program znalazł w pliku.</td></tr>
+                <tr><td><span class="ui">Instrumenty</span></td><td>Ile różnych papierów (akcji, funduszy, obligacji) występuje w pliku.</td></tr>
+                <tr><td><span class="ui">Operacje</span></td><td>Ile operacji program odczytał. Dopisek <span class="ui">… nierozpoznanych - pominięte bez reguły</span> mówi, ilu z nich program nie umie nazwać - te nie zostaną zapisane, dopóki nie dostaną reguły. Przy imporcie PPE kafelek nazywa się <span class="ui">Rejestry</span>.</td></tr>
+                <tr><td><span class="ui">Ostrzeżenia</span></td><td>Liczba uwag do pliku. Ich treść jest niżej, w ramce <span class="ui">Ostrzeżenia</span> (pierwsze 20).</td></tr>
+                <tr><td><span class="ui">Źródło: …</span></td><td>Nazwa źródła, którym plik został odczytany; z dopiskiem <span class="ui">rozpoznane po zawartości pliku</span>, gdy program wybrał je sam.</td></tr>
+                <tr><td><span class="ui">okres raportu: … - …</span></td><td>Nazwa pliku i okres, którego dotyczy raport - jeśli plik go podaje. Sprawdź, czy to okres, o który chodziło. Przy PPE zamiast okresu jest <span class="ui">stan rejestrów na …</span>.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="przypisanie-kont">Karta „Przypisanie kont”</h3>
+        <p>Plik brokera opisuje konto u brokera, a operacje muszą trafić na konto w FinTeczce - <a class="term" href="slownik.html#rachunek-inwestycyjny">rachunek inwestycyjny</a>, czyli odpowiednik rachunku u brokera w programie (opisuje je rozdział <a href="konta.html">Konta i instytucje</a>). W tej karcie każde konto z pliku ma swój wiersz: nazwę, nazwę brokera, waluty rachunków pieniężnych z pliku (np. <span class="ui">rachunki: PLN, EUR</span>) i dopisek <span class="ui">papiery</span>, gdy plik zawiera papiery wartościowe.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wybrać</th></tr></thead>
+            <tbody>
+                <tr><td>Lista kont (domyślnie <span class="ui">➕ Utwórz nowe konto</span>)</td><td>Konto w programie, na które mają trafić operacje. Jeśli w programie jest już konto tego brokera z tym samym numerem rachunku albo konto o tej samej nazwie, program podpowie je sam. Zostaw <span class="ui">➕ Utwórz nowe konto</span>, gdy to pierwszy import tego rachunku - program założy konto przy zapisie. Konta na liście mają w nazwie typ konta (np. „XTB · Zwykły”, „XTB · IKE”), a gdy dwa konta nazywają się tak samo - także końcówkę numeru rachunku; tak samo są nazwane w karcie <span class="ui">Historia importów</span>. Na liście nie ma kont przeniesionych do archiwum.</td></tr>
+                <tr><td><span class="ui">Typ konta</span></td><td>Widoczne tylko przy tworzeniu nowego konta: <span class="ui">Zwykły</span>, <span class="ui">IKE</span>, <span class="ui">IKZE</span>, <span class="ui">PPK</span>, <span class="ui">OKI</span> albo <span class="ui">PPE</span>. To ważny wybór, bo od rodzaju konta zależy, czy zyski z niego wchodzą do rocznego zeznania podatkowego. Program podpowiada typ, jeśli da się go odczytać z pliku. Czym różnią się te konta, wyjaśnia rozdział <a href="konta.html">Konta i instytucje</a>.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Jeśli wybrane konto nie ma jeszcze rachunku w którejś walucie z pliku, program dołoży go przy zapisie.</p>
+        <p>Pod listą kont są opcje importu:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Opcja</th><th>Co robi</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Pomiń operacje już zaimportowane (po identyfikatorze)</span></td><td>Domyślnie zaznaczona. Operacje, które już są w programie, nie zapiszą się drugi raz. Zostaw ją zaznaczoną - opis w sekcji <a href="#duplikaty">Duplikaty i ponowny import</a>.</td></tr>
+                <tr><td><span class="ui">Importuj historię cen instrumentów bez notowań online</span></td><td>Domyślnie zaznaczona. Jeśli plik zawiera dawne ceny papieru, dla którego program nie ma źródła kursów w internecie, zapisze te ceny - dzięki temu wykresy i wycena z przeszłości mają dane.</td></tr>
+                <tr><td><span class="ui">Rozpoznaj instrumenty online (ISIN / nazwa → notowania Yahoo)</span></td><td>Domyślnie zaznaczona. Papier, którego nie ma jeszcze w programie, jest wyszukiwany w serwisie Yahoo Finance po kodzie ISIN albo nazwie - dzięki temu od razu ma bieżące kursy. Opis: <a href="#walory">Dopasowanie walorów</a>.</td></tr>
+                <tr><td><span class="ui">Dodaj stan początkowy z raportu (… poz.)</span></td><td>Widoczna tylko wtedy, gdy raport zawiera stan z początku okresu. Zaznaczona domyślnie, gdy wszystkie konta z pliku są nowe. Opis: <a href="#stan-poczatkowy">Stan początkowy</a>.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="operacje-gotowkowe">Karta „Operacje gotówkowe w pliku: co na co się importuje”</h3>
+        <p>Ta karta pojawia się przy źródłach, które mają <a href="#reguly">reguły importu</a>. Zbiera operacje pieniężne z pliku (wpłaty, opłaty, odsetki, podatki…) w grupy i pokazuje, jako co każda grupa zostanie zapisana. W podtytule karty jest nazwa pola pliku, które sprawdzają reguły.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Opis w pliku</span></td><td>Opis operacji przepisany z pliku. Jeśli ta sama reguła objęła kilka różnych opisów, pod spodem drobnym pismem są kolejne.</td></tr>
+                <tr><td><span class="ui">Liczba</span></td><td>Ile operacji jest w tej grupie.</td></tr>
+                <tr><td><span class="ui">Kwota</span></td><td>Suma kwot tych operacji. Minus oznacza pieniądze, które zeszły z rachunku.</td></tr>
+                <tr><td><span class="ui">Importowane jako</span></td><td>Rodzaj operacji w FinTeczce (np. Wpłata, Opłata, Odsetki) albo jedno z oznaczeń: <span class="ui">nierozpoznana - bez importu</span> (żadna reguła nie pasuje, operacja nie zostanie zapisana) lub <span class="ui">pomijana</span> (reguła celowo ją pomija, np. blokadę środków pod zlecenie).</td></tr>
+                <tr><td><span class="ui">Według reguły</span></td><td>Która reguła o tym zdecydowała.</td></tr>
+                <tr><td>Przycisk <span class="ui">Reguła</span></td><td>Dodaje regułę dla tego opisu - opis w sekcji <a href="#regula-dla-nierozpoznanej">Jak dodać regułę dla nierozpoznanej operacji</a>.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Wiersze nierozpoznane są na górze listy i są wyróżnione. Karta pokazuje pierwsze 25 grup; resztę odsłania przycisk <span class="ui">Pokaż wszystkie (…)</span>.</p>
+
+        <h3 id="podglad-operacji">Tabela „Podgląd operacji”</h3>
+        <p>Lista operacji - pierwsze 300 wierszy, po 15 na stronie (nowe operacje wyświetlane są przed duplikatami). Gdy w pliku są operacje już zapisane w bazie, nad tabelą pojawia się przełącznik <span class="ui">Tylko nowe</span> / <span class="ui">Wszystkie</span>, a kafelek <span class="ui">Operacje</span> i przycisk importu od razu pokazują, ile pozycji jest nowych, a ile zostanie pominiętych. Kolumny można sortować i filtrować jak w innych tabelach programu (opis w rozdziale <a href="pierwsze-kroki.html">Pierwsze kroki</a>).</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Data</span></td><td>Dzień operacji.</td></tr>
+                <tr><td><span class="ui">Operacja</span></td><td>Rodzaj operacji, jaki zostanie zapisany: Kupno, Sprzedaż, Wpłata, Dywidenda i tak dalej (rodzaje operacji opisuje rozdział <a href="portfel.html">Portfel i transakcje</a>). Wyróżnione oznaczenie <span class="ui">Nierozpoznana</span> to operacja bez pasującej reguły, a <span class="ui">już w bazie</span> (albo <span class="ui">duplikat</span> przy wyłączonym pomijaniu) oznacza operację zapisaną w poprzednim imporcie.</td></tr>
+                <tr><td><span class="ui">Opis w pliku</span></td><td>Oryginalny opis operacji pieniężnej z pliku - to jego sprawdzają reguły.</td></tr>
+                <tr><td><span class="ui">Instrument</span></td><td>Symbol papieru, którego dotyczy operacja. Puste przy operacjach czysto pieniężnych.</td></tr>
+                <tr><td><span class="ui">Ilość</span></td><td>Liczba sztuk.</td></tr>
+                <tr><td><span class="ui">Kwota</span></td><td>Kwota operacji.</td></tr>
+                <tr><td><span class="ui">Waluta</span></td><td>Waluta kwoty.</td></tr>
+                <tr><td><span class="ui">Rachunek</span></td><td>Rachunek z pliku, którego dotyczy operacja (np. rachunek w danej walucie).</td></tr>
+                <tr><td><span class="ui">Uwagi</span></td><td>Notatka do operacji. <span class="ui">Stan początkowy</span> oznacza pozycję albo saldo sprzed okresu raportu.</td></tr>
+                <tr><td><span class="ui">Reguła</span></td><td>Reguła, która ustaliła rodzaj operacji. Przy nierozpoznanej: <span class="ui">brak - operacja pominięta</span>.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Pod tabelą są dwa przyciski: <span class="ui">Wstecz</span> i <span class="ui">Importuj …</span>. Przy zaznaczonym pomijaniu duplikatów przycisk podaje liczbę nowych operacji do zapisania (bez nierozpoznanych, bez duplikatów i bez stanu początkowego, jeśli ta opcja nie jest zaznaczona). To szacunek z podglądu: przy zapisie program sprawdza każdą operację jeszcze raz, więc w rzadkich przypadkach zapisze ich mniej albo zastąpi zapisaną operację pełniejszą wersją - dokładny wynik podaje podsumowanie po imporcie.</p>
+        <div class="box tip"><p class="box-title">Wskazówka</p><p>Zanim klikniesz przycisk importu, sprawdź trzy rzeczy: czy okres raportu jest właściwy, czy konto trafia tam, gdzie trzeba (nowe czy istniejące), i czy nie ma operacji nierozpoznanych. Reszta jest do naprawienia później - cały import można wycofać.</p></div>
+    </section>
+
+    <section id="walory">
+        <h2>Dopasowanie walorów</h2>
+        <p><a class="term" href="slownik.html#walor">Walor</a> to jeden konkretny papier wartościowy - akcje danej spółki, dany fundusz, dana seria obligacji. Program trzyma walory we wspólnym katalogu (strona <span class="ui">Instrumenty</span>, rozdział <a href="rynek.html">Notowania i instrumenty</a>). Przy imporcie każdy papier z pliku musi zostać połączony z walorem z katalogu albo założony jako nowy. Dzieje się to automatycznie, przy zapisie.</p>
+        <p>Dwa pojęcia, po których program rozpoznaje papier:</p>
+        <ul>
+            <li><a class="term" href="slownik.html#symbol">Symbol</a> - krótki skrót, pod którym papier jest notowany na giełdzie. Ten sam skrót może na różnych giełdach oznaczać różne spółki.</li>
+            <li><a class="term" href="slownik.html#isin">ISIN</a> - dwunastoznakowy kod, który jednoznacznie identyfikuje papier na całym świecie, trochę jak PESEL. Zaczyna się od dwóch liter kraju. Jeśli plik brokera podaje ISIN, dopasowanie jest najpewniejsze.</li>
+        </ul>
+        <h3 id="kolejnosc-dopasowania">W jakiej kolejności program szuka waloru</h3>
+        <ol class="steps">
+            <li>Po symbolu notowań z pliku, jeśli plik go podaje.</li>
+            <li>Po kodzie ISIN. Gdy ten sam papier jest w katalogu notowany na kilku giełdach, program wybiera notowanie z giełdy podanej w pliku, a potem w walucie z pliku.</li>
+            <li>Po samym symbolu - ale tylko wtedy, gdy nie przeczy temu kod ISIN: różne kody to różne papiery, nawet przy tym samym skrócie.</li>
+            <li>Jeśli zaznaczona jest opcja <span class="ui">Rozpoznaj instrumenty online</span> - w wyszukiwarce notowań, kolejno po ISIN, nazwie i symbolu. Znaleziony papier jest dodawany do katalogu razem z kursami i logo.</li>
+            <li>Gdy nic nie pasuje, program zakłada nowy walor z danych z pliku (symbol, nazwa, waluta, ISIN).</li>
+        </ol>
+        <p>Liczbę nowo dodanych walorów pokazuje podsumowanie po imporcie (<span class="ui">nowe instrumenty: …</span>).</p>
+        <h3 id="walory-pulapki">Na co uważać</h3>
+        <ul>
+            <li><b>Walor bez notowań.</b> Papier założony tylko z danych pliku, bez symbolu notowań, jest Twoim prywatnym walorem i nie ma bieżących kursów z internetu. Jak nadać mu źródło notowań albo wpisać kurs ręcznie, opisuje rozdział <a href="rynek.html">Notowania i instrumenty</a>.</li>
+            <li><b>Wspólny katalog.</b> Katalog walorów i historia ich cen są wspólne dla wszystkich użytkowników tej instalacji programu. Dlatego import zwykłego użytkownika nie zmienia walorów, które już były w katalogu: nie dopisuje im kodu ISIN i nie nadpisuje zapisanych kursów (dopisuje tylko brakujące dni). Program informuje o tym ostrzeżeniami <span class="ui">Nie uzupełniono ISIN-u instrumentów z katalogu…</span> oraz <span class="ui">Pominięto … notowań z pliku innych niż zapisane już w katalogu…</span>. Takie zmiany może zrobić <a class="term" href="slownik.html#administrator">administrator</a>, czyli osoba zarządzająca instalacją.</li>
+            <li><b>Obligacje skarbowe</b> nie są szukane w wyszukiwarce notowań. Program bierze serię ze swojego katalogu obligacji, a brakującą dociąga z serwisu obligacji skarbowych.</li>
+            <li><b>Kontrakty CFD</b> też nie są szukane w wyszukiwarce giełdowej, żeby symbol kontraktu nie połączył się przypadkiem z akcją albo funduszem o takim samym skrócie.</li>
+            <li><b>Fundusze PPE</b> nie mają notowań w internecie - ich ceną jest wycena z pliku.</li>
+        </ul>
+        <details class="more"><summary>Dla dociekliwych: giełdy, waluty i ceny</summary>
+            <p>Kod ISIN identyfikuje papier, ale nie giełdę. Ten sam fundusz <a class="term" href="slownik.html#etf">ETF</a> (fundusz notowany na giełdzie jak akcja) bywa notowany w kilku krajach i walutach. Gdy plik nie mówi, na której giełdzie był zakup (np. broker sam przeliczył cenę na złote), program wybiera notowanie z dużych rynków europejskich przed mniejszymi parkietami regionalnymi. Gdy giełda jest znana, program nie zgaduje z innych rynków.</p>
+            <p>Wynik wyszukiwania po samym symbolu jest przyjmowany tylko wtedy, gdy jego nazwa ma wspólne słowo z nazwą z pliku - sam skrót bywa mylący.</p>
+            <p>Część brokerów podaje cenę papieru w walucie rachunku, a nie w walucie, w której papier jest notowany (np. akcje amerykańskie wycenione w złotych). Program przelicza wtedy cenę na walutę waloru <a class="term" href="slownik.html#kurs-nbp">średnim kursem NBP</a> (oficjalnym kursem waluty ogłaszanym przez Narodowy Bank Polski) z dnia transakcji. Koszt zakupu i przychód ze sprzedaży są liczone z dokładnej kwoty z pliku, więc to przeliczenie ich nie zmienia.</p>
+        </details>
+    </section>
+
+    <section id="duplikaty">
+        <h2>Duplikaty i ponowny import</h2>
+        <p>Historię rachunku pobiera się zwykle co jakiś czas, a okresy kolejnych plików często na siebie zachodzą. To nie szkodzi: program rozpoznaje operacje, które już ma, i ich nie dubluje. Ten sam plik można wczytać drugi raz - dopisze się tylko to, czego brakowało.</p>
+        <div class="ind" id="duplikat">
+            <h3>Jak program rozpoznaje duplikat</h3>
+            <p class="plain"><b>Prostymi słowami:</b> każda operacja z pliku dostaje stały identyfikator - jak numer paragonu. Jeśli operacja z takim numerem już jest w programie, nie zapisze się po raz drugi.</p>
+            <p>Identyfikator pochodzi od brokera (numer transakcji, numer zlecenia), a gdy plik go nie ma - program wylicza go z treści operacji: daty, rodzaju, papieru, liczby i kwot. Ta sama operacja z dwóch plików dostaje więc ten sam identyfikator.</p>
+            <p class="read"><b>Jak czytać:</b> po imporcie komunikat <span class="ui">pominięto duplikatów: …</span> mówi, ile operacji z pliku program już znał. Duża liczba przy ponownym imporcie tego samego okresu to dobry znak, a nie błąd.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>W styczniu wczytujesz raport za cały poprzedni rok: 120 operacji. W kwietniu pobierasz raport „od początku zeszłego roku do dziś” - ma 150 operacji, w tym tamte 120. Program zapisze 30 nowych i pokaże <span class="ui">pominięto duplikatów: 120</span>.</p></div>
+            <details class="more"><summary>Dla dociekliwych: gdzie program szuka duplikatów</summary>
+                <p>Zwykle we wszystkich Twoich kontach naraz - dzięki temu ponowny import pliku na nowo założone konto też zostanie rozpoznany. Wyjątkiem są źródła, w których numer operacji jest niepowtarzalny tylko w obrębie jednego konta: Uniwersalny CSV (numeracja wierszy 1, 2, 3…), schematy importu i obligacje skarbowe. Tam duplikaty są szukane tylko na koncie docelowym. Jeśli taki plik trafi po raz drugi na inne konto, program go zapisze i ostrzeże, że <span class="ui">… operacji ma identyfikatory występujące już w innym koncie</span> - wtedy wystarczy wycofać ten import.</p>
+                <p>Kilka plików wczytanych naraz też jest porównywanych między sobą: operacja powtórzona w dwóch raportach zapisze się raz.</p>
+                <p>Importy jednego użytkownika są wykonywane po kolei, nawet gdy zostały uruchomione w dwóch kartach przeglądarki.</p>
+            </details>
+        </div>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Opcja <span class="ui">Pomiń operacje już zaimportowane (po identyfikatorze)</span> w podglądzie włącza całe to sprawdzanie. Bez niej operacje znane programowi zapisałyby się po raz drugi i portfel pokazałby dwa razy więcej papierów i pieniędzy. Zostaw ją zaznaczoną.</p></div>
+
+        <h3 id="lepsze-wersje">Gdy nowy plik wie więcej niż poprzedni</h3>
+        <p>Czasem ta sama operacja wygląda w nowszym pliku inaczej niż w starszym - broker dopisał korektę, drugi raport zawiera więcej szczegółów albo dopiero drugi plik pokazuje drugą stronę przelewu. Program stara się wtedy nie tyle pominąć operację, co ją uzupełnić. O każdym takim przypadku informuje po imporcie:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Komunikat zaczyna się od…</th><th>Co się stało</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Pominięto … operacji zapisanych już wcześniej z innego raportu tego konta</span></td><td>Operacje były już zapisane z innego rodzaju raportu tego samego brokera (np. raport CSV i Flex Query z Interactive Brokers opisują wpłaty i dywidendy innymi słowami). Program rozpoznał je po treści: ten sam dzień, rodzaj, papier i kwota.</td></tr>
+                <tr><td><span class="ui">… z nich ma w tym pliku inny podatek albo prowizję niż zapisana operacja</span></td><td>Dotyczy operacji z wiersza wyżej. Program zostawił wartości zapisane wcześniej i wypisał różnice - sprawdź je, bo mogą oznaczać, że jeden z raportów jest niepełny.</td></tr>
+                <tr><td><span class="ui">Nowszy raport uzupełnił … operacji zapisanych wcześniej</span></td><td>Broker dopisał coś do operacji z wcześniejszego raportu (korektę dywidendy albo podatku, koszty pozycji CFD). Program zastąpił je pełniejszą wersją.</td></tr>
+                <tr><td><span class="ui">Usunięto … operacji zapisanych z wcześniejszego raportu, które broker anulował korektą</span></td><td>Broker wycofał operację. Zostaje po niej ślad, który nie zmienia salda.</td></tr>
+                <tr><td><span class="ui">Połączono … przeniesień z operacjami z wcześniejszego importu</span></td><td>Papiery albo pieniądze przeszły między dwoma Twoimi kontami, a program miał dotąd tylko jedną stronę tej operacji. Teraz połączył obie w jedno przeniesienie - papiery zachowują pierwotny koszt i daty zakupu.</td></tr>
+                <tr><td><span class="ui">… pozycji przyjętych przeniesieniem z innego konta nie ma jeszcze drugiej strony</span></td><td>Na koncie pojawiły się papiery przeniesione z innego rachunku, którego historii program jeszcze nie zna. Do czasu importu tamtego rachunku kosztem zakupu jest wartość z dnia przeniesienia. Analogiczny komunikat dotyczy papierów wydanych na inne konto.</td></tr>
+                <tr><td><span class="ui">… przeniesień w obrębie jednego konta</span></td><td>Broker zmienił np. numer konta. Papiery i pieniądze zostają na miejscu.</td></tr>
+                <tr><td><span class="ui">Import starszej historii przeliczył … operacji stanu początkowego</span></td><td>Wcześniej został dodany <a href="#stan-poczatkowy">stan początkowy</a>, a teraz wczytana starsza historia pokazuje, skąd się wziął. Program zmniejszył albo usunął operacje stanu początkowego, żeby pozycje i pieniądze nie liczyły się dwa razy.</td></tr>
+                <tr><td><span class="ui">Zakupy ze starszego raportu zastąpiły … partii odtworzonych wcześniej bez historii zakupu</span></td><td>Program miał papiery wpisane „z niczego” (bo raport ich zakupu nie obejmował), a starszy raport przyniósł prawdziwe zakupy. Liczba papierów się nie zmienia, przybywa dokładna historia.</td></tr>
+                <tr><td><span class="ui">Uzupełniono oznaczenia partii … w … operacjach zapisanych wcześniej</span></td><td>Program dopisał do starych operacji, którą <a class="term" href="slownik.html#partia">partię</a> (papiery z jednego konkretnego zakupu) broker wskazał przy sprzedaży albo wykupie. Ma to znaczenie dla podatku - patrz rozdział <a href="podatki.html">Podatki i symulator podatkowy</a>.</td></tr>
+                <tr><td><span class="ui">Zmieniono na wypłatę za akcje operacje zapisane wcześniej jako dywidenda</span></td><td>Wypłata gotówki za wydzieloną spółkę była kiedyś zapisana jako dywidenda; teraz jest rozliczana tak, jak wykazuje ją broker w informacji podatkowej <a class="term" href="slownik.html#pit-8c">PIT-8C</a> (formularzu, który broker przysyła co roku).</td></tr>
+                <tr><td><span class="ui">Pominięto … wykupów obligacji wpisanych wcześniej ręcznie</span></td><td>Wykup obligacji był wpisany ręcznie, zanim przyszedł plik. Zostaje wpis ręczny; jeśli kwota albo podatek w pliku są inne, program je wypisze do sprawdzenia.</td></tr>
+                <tr><td><span class="ui">… transakcji zapisanych wcześniej z innego pliku brokera … zastąpiono dokładniejszymi</span></td><td>Dotyczy BOSSY: transakcje odtworzone wcześniej z samej historii finansowej zostały zastąpione dokładniejszymi z historii transakcji (z dniem zlecenia i prowizją).</td></tr>
+            </tbody>
+        </table></div>
+
+        <div class="ind" id="stan-poczatkowy">
+            <h3>Stan początkowy</h3>
+            <p class="plain"><b>Prostymi słowami:</b> to, co było na rachunku w pierwszym dniu raportu - pieniądze i papiery kupione wcześniej, których zakupu raport już nie pokazuje.</p>
+            <p>Jeśli raport obejmuje tylko część historii konta (np. ostatni rok), brakuje w nim wcześniejszych wpłat i zakupów. Bez nich program widziałby sprzedaż papierów, których „nigdy nie było”, i ujemne saldo pieniędzy. Niektóre raporty (np. z Interactive Brokers) podają stan z początku okresu: saldo pieniędzy i listę pozycji ze średnią ceną zakupu. Opcja <span class="ui">Dodaj stan początkowy z raportu</span> zamienia ten stan na operacje otwierające - wpłatę pieniędzy i przyjęcie papierów - z datą początku raportu.</p>
+            <p class="read"><b>Jak czytać:</b> liczba w nawiasie przy opcji (np. <span class="ui">5 poz.</span>) to liczba takich operacji otwierających. W tabeli podglądu mają w kolumnie <span class="ui">Uwagi</span> dopisek <span class="ui">Stan początkowy</span>.</p>
+            <ul>
+                <li><b>Zaznacz</b> przy pierwszym imporcie konta, gdy raport nie sięga początku jego historii.</li>
+                <li><b>Nie zaznaczaj</b>, gdy konto ma już w programie wcześniejszy import - stan początkowy zdublowałby saldo i pozycje. Program sam odznacza tę opcję, gdy choć jedno konto z pliku trafia na istniejące konto.</li>
+            </ul>
+            <div class="box example"><p class="box-title">Przykład</p><p>Rachunek działa od trzech lat, a pobrany raport obejmuje tylko ostatni rok. Pierwszego dnia raportu było na nim 2&nbsp;000 dolarów i 10 akcji „Spółki A”. Ze stanem początkowym program zapisze wpłatę 2&nbsp;000 dolarów i przyjęcie 10 akcji, a potem operacje z raportu - i saldo na koniec zgodzi się z brokerem. Bez niego saldo byłoby zaniżone o 2&nbsp;000 dolarów, a sprzedaż tych akcji nie miałaby czego sprzedać.</p></div>
+            <details class="more"><summary>Dla dociekliwych: kilka raportów i luki między nimi</summary>
+                <p>Gdy wczytujesz naraz kilka raportów jednego konta, stan początkowy jest brany tylko z najwcześniejszego - stany kolejnych wynikają już z operacji. Jeśli między raportami jest luka (brak raportu za jakiś okres), program dodaje operacje uzgadniające saldo i pozycje do stanu z raportu po luce i ostrzega: <span class="ui">brak wyciągu za okres …</span>. Operacji z brakującego okresu ani cen papierów w nim kupionych program nie zna - po dograniu brakującego raportu uzgodnienia przestają być potrzebne.</p>
+                <p>Stan początkowy ma swoją cenę: papiery z niego mają jeden, średni koszt zakupu i datę początku raportu zamiast prawdziwych dat zakupów. Dla podatku od późniejszej sprzedaży dokładniejsza jest pełna historia. Jeśli później wczytasz starsze raporty, program sam przeliczy stan początkowy (komunikat <span class="ui">Import starszej historii przeliczył…</span>).</p>
+            </details>
+        </div>
+    </section>
+
+    <section id="zapis">
+        <h2>Zapis i podsumowanie importu</h2>
+        <p>Przycisk <span class="ui">Importuj … operacji</span> zapisuje import. Program kolejno: zakłada brakujące konta i rachunki walutowe, dopasowuje walory, odsiewa duplikaty i zapisuje operacje jako jedną paczkę. Zapis operacji działa na zasadzie „wszystko albo nic” - jeśli coś się nie powiedzie, żadna operacja z pliku nie zostaje zapisana, a konta założone na potrzeby tego importu są usuwane.</p>
+        <p>Po zapisie widać krok <span class="ui">4. Gotowe</span> z napisem <span class="ui">Import zakończony</span> i jednym zdaniem podsumowania:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Fragment</th><th>Co znaczy</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Zaimportowano … operacji</span></td><td>Ile nowych operacji trafiło do programu.</td></tr>
+                <tr><td><span class="ui">pominięto duplikatów: …</span></td><td>Ile operacji z pliku program już miał.</td></tr>
+                <tr><td><span class="ui">Nowe konta: …</span></td><td>Ile kont zostało założonych.</td></tr>
+                <tr><td><span class="ui">nowe instrumenty: …</span></td><td>Ile walorów doszło do katalogu.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Pod spodem są przyciski <span class="ui">Pulpit</span>, <span class="ui">Transakcje</span> i <span class="ui">Kolejny import</span>, a niżej - jeśli jest o czym powiedzieć - dwie ramki: informacyjna (np. podsumowanie importu PPE) i z ostrzeżeniami (pierwsze 30). Ostrzeżenia warto przeczytać: to w nich program mówi, co pominął i dlaczego.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Ostrzeżenie zaczyna się od…</th><th>Co znaczy i co zrobić</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Pominięto nierozpoznane operacje (…)</span></td><td>Operacje pieniężne bez pasującej reguły nie zostały zapisane. Dodaj regułę i wczytaj ten sam plik jeszcze raz - dopiszą się tylko one.</td></tr>
+                <tr><td><span class="ui">Pominięto … pozycji stanu początkowego</span></td><td>Raport miał stan początkowy, ale opcja nie była zaznaczona. Jeśli to pierwszy import konta bez pełnej historii, wczytaj plik ponownie z zaznaczoną opcją.</td></tr>
+                <tr><td><span class="ui">Pominięto … zamknięć pozycji, których otwarcia nie ma w programie</span></td><td>Raport XTB pokazuje zamknięcie albo wygaśnięcie opcji, ale nie mówi, której - opis kontraktu jest tylko w raporcie z okresu jej otwarcia. Zaimportuj najpierw tamten raport, potem ten jeszcze raz.</td></tr>
+                <tr><td><span class="ui">Usunięto … operacji zapisanych drugi raz pod dawnym identyfikatorem</span></td><td>Starsza wersja programu czytała numer pozycji z raportu XTB inaczej i przy kolejnym raporcie dodawała te same papiery drugi raz. Ponowny import raportu usuwa takie powtórzenia; wycofanie tego importu je przywróci.</td></tr>
+                <tr><td><span class="ui">… : brak rachunku - pominięto</span></td><td>Operacja w pliku nie wskazuje żadnego rachunku. Dopisz ją ręcznie, jeśli jest potrzebna.</td></tr>
+                <tr><td><span class="ui">… - pominięto</span> (z datą, rodzajem operacji i symbolem)</td><td>Operacja ma dane, których program nie przyjął - powód jest w treści komunikatu. Reszta pliku zapisała się normalnie.</td></tr>
+                <tr><td><span class="ui">… : wiersz Total arkusza Cash Operations to …, a operacje w arkuszu sumują się do …</span></td><td>Suma w pliku raportu XTB obejmuje operacje, których nie ma w jego arkuszu (np. plik został przycięty do jednego roku), i nie ma ich też w pozostałych wczytanych raportach. Program zaimportował to, co jest w arkuszu; brakujące operacje wczytaj z pełnego raportu za ten okres. Gdy brakujące operacje są w drugim wczytanym razem pliku, tego ostrzeżenia nie ma, a gdy jest w nim tylko część - ostrzeżenie podaje, ile nadal brakuje.</td></tr>
+                <tr><td><span class="ui">… : w arkuszu Cash Operations są wiersze bez czytelnej daty, kwoty albo typu operacji</span></td><td>Tych wierszy raportu XTB program nie umiał odczytać (np. kwota wpisana tekstem albo wiersz bez daty), więc nie trafiły do importu - ostrzeżenie podaje ich liczbę i rodzaje operacji. Sprawdź je w pliku i dopisz ręcznie. Gdy przez taki wiersz nie da się sprawdzić sumy arkusza, ostrzeżenie podaje też sumę z pliku i sumę wierszy, które dało się odczytać.</td></tr>
+                <tr><td><span class="ui">… : identyfikator … mają dwie różne operacje</span> albo <span class="ui">… jest w arkuszu Cash Operations dwa razy</span></td><td>W raporcie XTB ten sam wiersz jest wpisany dwa razy albo dwie różne operacje mają ten sam identyfikator. Wiersz wpisany dwa razy program liczy raz. Operacje program rozpoznaje po identyfikatorze, więc z dwóch osobnych operacji zapisze tylko pierwszą; wynik i koszty jednej pozycji <a class="term" href="slownik.html#cfd">CFD</a> łączy w jedną operację, więc tam są obie kwoty. Po imporcie sprawdź, czy obie operacje są na liście, i brakującą dopisz ręcznie.</td></tr>
+                <tr><td>Komunikaty z nazwą brokera, np. <span class="ui">XTB PLN: suma operacji gotówkowych w raporcie …, po imporcie …</span></td><td>Niektóre źródła same sprawdzają, czy suma operacji i liczba papierów po imporcie zgadzają się z podsumowaniem w pliku. Różnica oznacza zwykle pominięte operacje albo brak części historii.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Gdy w pliku nie było nic nowego (same duplikaty), program pokaże <span class="ui">Zaimportowano 0 operacji</span> i nie utworzy paczki w historii importów.</p>
+        <p>Po udanym imporcie program od razu zleca odświeżenie notowań, więc nowe walory po chwili mają bieżące kursy.</p>
+    </section>
+
+    <section id="historia">
+        <h2>Historia importów i wycofanie paczki</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dane → Import</span>, karta <span class="ui">Historia importów</span> na dole strony</p>
+        <p>Każdy zapisany import zostaje w historii jako paczka. Nad tabelą jest pole <span class="ui">Szukaj (źródło, rachunek, plik)…</span> i licznik importów. Dopóki nie ma żadnego importu, karta pokazuje <span class="ui">Brak importów.</span></p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td>Przycisk <span class="ui">Wycofaj</span></td><td>Usuwa całą paczkę - opis niżej.</td></tr>
+                <tr><td><span class="ui">Data</span></td><td>Dzień i godzina importu.</td></tr>
+                <tr><td><span class="ui">Źródło</span></td><td>Źródło, którym plik został odczytany.</td></tr>
+                <tr><td><span class="ui">Rachunek</span></td><td>Konto w programie, na które trafiły operacje.</td></tr>
+                <tr><td><span class="ui">Plik</span></td><td>Nazwa pliku (albo plików). Importy pobrane samoczynnie z Interactive Brokers mają tu dopisek <span class="ui">(samoczynnie)</span>.</td></tr>
+                <tr><td><span class="ui">Operacje</span></td><td>Ile operacji dodała paczka.</td></tr>
+                <tr><td><span class="ui">Zmienione z wcześniejszych</span></td><td>Ile operacji z wcześniejszych importów ta paczka połączyła, zastąpiła albo uzupełniła (patrz <a href="#lepsze-wersje">Gdy nowy plik wie więcej niż poprzedni</a>).</td></tr>
+            </tbody>
+        </table></div>
+        <h3 id="wycofanie">Jak wycofać import</h3>
+        <ol class="steps">
+            <li>W karcie <span class="ui">Historia importów</span> znajdź paczkę i kliknij <span class="ui">Wycofaj</span>.</li>
+            <li>Program zapyta <span class="ui">Wycofać import?</span> i poda, ile operacji zniknie. Jeśli paczka zmieniła operacje z wcześniejszych importów, dopisze, że wrócą one do stanu sprzed tego importu.</li>
+            <li>Potwierdź przyciskiem <span class="ui">Wycofaj</span>. Program pokaże <span class="ui">Usunięto … operacji.</span></li>
+        </ol>
+        <p>Wycofanie usuwa operacje, ale <b>konta i instrumenty pozostają</b>. Kontem, które zostało puste, zajmiesz się na stronie <span class="ui">Konta i instytucje</span> (rozdział <a href="konta.html">Konta i instytucje</a>).</p>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Paczki, które na sobie „budują”, trzeba wycofywać od najnowszej. Jeśli późniejszy import połączył się z operacjami wcześniejszego albo je zastąpił, program odmówi i napisze: <span class="ui">Najpierw wycofaj późniejszy import „…”</span>. To samo dotyczy wycen PPE: <span class="ui">Najpierw wycofaj nowsze wyceny rejestrów tego konta</span>.</p></div>
+        <p>Typowe powody wycofania: plik trafił na złe konto, został wybrany zły typ konta (np. zwykłe zamiast IKE), format „w próbach” źle odczytał kwoty albo reguły zaklasyfikowały operacje nie tak, jak trzeba. Po poprawce wczytaj plik ponownie.</p>
+        <details class="more"><summary>Dla dociekliwych: co dokładnie wraca po wycofaniu</summary>
+            <p>Paczka pamięta stan operacji z wcześniejszych importów, które zmieniła albo usunęła. Przy wycofaniu operacje zmienione wracają do dawnej postaci, a usunięte są zapisywane z powrotem. Nie wraca to, czego przywrócić się nie da: operacja usunięta w międzyczasie ręcznie, operacja z konta, które zostało usunięte, albo operacja na walorze, którego już nie ma w katalogu.</p>
+        </details>
+    </section>
+
+    <section id="po-imporcie">
+        <h2>Co sprawdzić po imporcie</h2>
+        <p>Import jest tak dobry, jak plik, z którego pochodzi. Najprostszy sprawdzian to porównanie stanu w programie ze stanem u brokera - na dziś:</p>
+        <ol class="steps">
+            <li>Otwórz <span class="ui">Inwestycje → Portfel</span> i porównaj <b>liczbę sztuk</b> każdego papieru z tym, co pokazuje broker.</li>
+            <li>Porównaj <b>saldo pieniędzy</b> w każdej walucie.</li>
+            <li>Przejrzyj <span class="ui">Inwestycje → Transakcje</span>: czy są wpłaty, dywidendy i opłaty, a nie tylko kupna i sprzedaże.</li>
+            <li>Sprawdź, czy nowe papiery mają kursy (strona <span class="ui">Rynek → Instrumenty</span>).</li>
+        </ol>
+        <p>Jeśli coś się nie zgadza, przyczyna jest zwykle jedna z poniższych:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Objaw</th><th>Częsta przyczyna</th><th>Co zrobić</th></tr></thead>
+            <tbody>
+                <tr><td>Za mało pieniędzy albo ujemne saldo</td><td>Raport nie obejmuje całej historii konta - brakuje wcześniejszych wpłat. XTB ostrzega o tym wprost: <span class="ui">Raport nie obejmuje całej historii konta…</span></td><td>Wczytaj starsze raporty (od najstarszego). Gdy ich nie ma - dodaj brakujące saldo operacją Wpłata albo użyj <a href="#stan-poczatkowy">stanu początkowego</a>, jeśli raport go podaje.</td></tr>
+                <tr><td>Brakuje wpłat, dywidend, podatków</td><td>Źródło zawiera tylko kupna i sprzedaże (PKO supermakler, BM Pekao, mBank mInwestor).</td><td>Dopisz je ręcznie w <span class="ui">Transakcjach</span>.</td></tr>
+                <tr><td>Saldo różni się o kilka operacji</td><td>Operacje nierozpoznane zostały pominięte.</td><td>Dodaj <a href="#reguly">regułę</a> i wczytaj plik ponownie.</td></tr>
+                <tr><td>Inna liczba akcji po podziale akcji albo przeniesieniu</td><td>Źródło pomija takie operacje (np. Trading 212 - z ostrzeżeniem).</td><td>Dopisz operację ręcznie.</td></tr>
+                <tr><td>Dywidendy bez podatku</td><td>Plik podaje dywidendy już po potrąceniu podatku (Revolut) albo raport nie zawiera wierszy podatku (Flex Query bez typu „Withholding Tax”).</td><td>Uzupełnij podatek w operacjach albo popraw ustawienia raportu i wczytaj go ponownie.</td></tr>
+                <tr><td>Papiery policzone dwa razy</td><td>Ten sam plik trafił na dwa różne konta albo stan początkowy został dodany do konta z wcześniejszą historią.</td><td><a href="#wycofanie">Wycofaj</a> zbędny import.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="box tip"><p class="box-title">Wskazówka</p><p>Przy pierwszym imporcie konta najlepiej pobrać od brokera historię od samego początku rachunku, w jednym albo kilku plikach, i wczytać ją od najstarszego. Wtedy program zna każdy zakup z datą i ceną, a późniejsze wyliczenia - w tym podatkowe - mają pełne dane.</p></div>
+    </section>
+
+    <section id="reguly">
+        <h2>Reguły importu</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dane → Import</span>, po wybraniu źródła: panel <span class="ui">Reguły importu: co na co się importuje</span> (w kroku 2 pod polem pliku i w kroku 3 pod kartą operacji gotówkowych)</p>
+        <p>Kupno i sprzedaż program rozpoznaje w pliku bez trudu - mają papier, liczbę sztuk i cenę. Inaczej jest z operacjami pieniężnymi. W wielu plikach wpłata, opłata za rachunek, odsetki i podatek wyglądają tak samo: data, kwota i kawałek tekstu. O tym, czym jest dana operacja, decyduje wtedy <a class="term" href="slownik.html#regula-importu">reguła importu</a>: „jeśli tekst wygląda tak, zapisz operację jako to”.</p>
+        <p>Reguły mają te źródła, których pliki opisują operacje pieniężne tekstem: <span class="ui">XTB</span>, <span class="ui">Interactive Brokers</span> (oba formaty mają jeden wspólny zestaw), <span class="ui">mBank eMakler</span>, <span class="ui">Trade Republic</span> i <span class="ui">BOSSA (DM BOŚ)</span>. Pozostałe źródła mają w pliku jawny rodzaj każdej operacji i panelu reguł nie pokazują.</p>
+        <div class="box example"><p class="box-title">Przykład</p><p>W pliku jest wiersz z opisem „Opłata za prowadzenie rachunku” i kwotą -10&nbsp;zł. Reguła „opis zawiera opłata albo prowizja → Opłata / zwrot opłaty (wg znaku kwoty)” zapisze go jako opłatę 10&nbsp;zł. Gdyby kwota była dodatnia, ta sama reguła zapisałaby zwrot opłaty.</p></div>
+
+        <h3 id="panel-regul">Panel reguł - każde pole</h3>
+        <p>Panel jest domyślnie zwinięty. W nagłówku ma oznaczenie <span class="ui">reguły domyślne</span> (działa zestaw wbudowany w program) albo <span class="ui">Twój zestaw reguł</span> (zapisane zostały własne zmiany) oraz przycisk <span class="ui">Pokaż (…)</span> z liczbą reguł; po rozwinięciu przycisk zmienia się w <span class="ui">Zwiń</span>.</p>
+        <p>Każdy wiersz tabeli to jedna reguła:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co ustawić</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">#</span></td><td>Kolejność reguły. Reguły są sprawdzane od góry i wygrywa pierwsza, która pasuje.</td></tr>
+                <tr><td><span class="ui">Wł.</span></td><td>Pole wyboru: reguła włączona albo wyłączona. Wyłączona zostaje na liście, ale nie działa.</td></tr>
+                <tr><td><span class="ui">Warunek</span></td><td>Jak porównywać tekst: <span class="ui">zawiera</span>, <span class="ui">zaczyna się od</span>, <span class="ui">jest równy</span>, <span class="ui">pasuje do wyrażenia</span> (wyrażenie regularne - zapis wzorców tekstu dla zaawansowanych) albo <span class="ui">dowolny opis</span> (reguła „w pozostałych przypadkach”).</td></tr>
+                <tr><td><span class="ui">Tekst w polu „…”</span></td><td>Szukany tekst. Nagłówek kolumny podaje nazwę pola pliku, które reguły sprawdzają. Kilka wariantów oddziel pionową kreską, np. <code>PRZELEW|ZASILENIE</code> - wystarczy, że pasuje jeden. Wielkość liter nie ma znaczenia. Przy warunku <span class="ui">dowolny opis</span> pole jest wyłączone.</td></tr>
+                <tr><td><span class="ui">Kwota</span></td><td>Dodatkowy warunek na znak kwoty: <span class="ui">dowolna</span>, <span class="ui">dodatnia (wpływ)</span> albo <span class="ui">ujemna (obciążenie)</span>.</td></tr>
+                <tr><td><span class="ui">Importuj jako</span></td><td>Rodzaj operacji, który ma powstać - lista w tabeli niżej.</td></tr>
+                <tr><td>Strzałki <span class="ui">↑</span> <span class="ui">↓</span></td><td>Przesuwają regułę wyżej (sprawdzana wcześniej) albo niżej (sprawdzana później).</td></tr>
+                <tr><td>Ikona kosza</td><td>Usuwa regułę.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Pod tabelą:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Przycisk</th><th>Co robi</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Dodaj regułę (na początku)</span></td><td>Wstawia pustą regułę na górę listy, czyli przed wszystkimi innymi.</td></tr>
+                <tr><td><span class="ui">Zapisz reguły</span> / <span class="ui">Zapisz i przelicz podgląd</span></td><td>Zapisuje zmiany. W kroku podglądu od razu przelicza podgląd z wczytanych plików - nie trzeba wskazywać ich ponownie, a przypisanie kont i opcje zostają. Dopóki zmiany nie są zapisane, obok widać oznaczenie <span class="ui">niezapisane zmiany</span>.</td></tr>
+                <tr><td><span class="ui">Przywróć domyślne</span></td><td>Po potwierdzeniu (<span class="ui">Przywrócić reguły domyślne?</span>) usuwa Twoje zmiany dla tego formatu - wracają reguły wbudowane.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Na dole panelu bywa jeszcze tabela <span class="ui">Stałe zasady importera (bez edycji)</span> z kolumnami <span class="ui">Warunek</span> i <span class="ui">Importowane jako</span>. Pokazuje to, co źródło robi zawsze, niezależnie od reguł - np. że wiersze z historii transakcji stają się kupnem i sprzedażą, a dywidenda jest łączona z wierszem podatku od niej.</p>
+
+        <h3 id="rodzaje-w-regulach">Co można wybrać w „Importuj jako”</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Pozycja listy</th><th>Co powstanie</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Wpłata / wypłata (wg znaku kwoty)</span></td><td>Wpłata, gdy kwota jest dodatnia; wypłata, gdy ujemna.</td></tr>
+                <tr><td><span class="ui">Wpłata</span>, <span class="ui">Wypłata</span></td><td>Zawsze wpłata albo zawsze wypłata pieniędzy na rachunek.</td></tr>
+                <tr><td><span class="ui">Opłata</span>, <span class="ui">Zwrot opłaty</span></td><td>Koszt pobrany przez brokera albo jego zwrot.</td></tr>
+                <tr><td><span class="ui">Opłata / zwrot opłaty (wg znaku kwoty)</span></td><td>Opłata przy kwocie ujemnej, zwrot opłaty przy dodatniej.</td></tr>
+                <tr><td><span class="ui">Podatek</span>, <span class="ui">Zwrot podatku</span></td><td>Podatek pobrany przez brokera albo jego zwrot.</td></tr>
+                <tr><td><span class="ui">Podatek / zwrot podatku (wg znaku kwoty)</span></td><td>Podatek przy kwocie ujemnej, zwrot przy dodatniej.</td></tr>
+                <tr><td><span class="ui">Odsetki</span></td><td><a class="term" href="slownik.html#odsetki">Odsetki</a>, czyli pieniądze dopisane przez brokera za trzymanie u niego gotówki.</td></tr>
+                <tr><td><span class="ui">Odsetki / opłata (wg znaku kwoty)</span></td><td>Odsetki przy kwocie dodatniej; przy ujemnej - opłata (odsetki, które to Ty płacisz brokerowi, np. za debet).</td></tr>
+                <tr><td><span class="ui">Dywidenda (spółka z opisu; ujemna - podatek)</span></td><td><a class="term" href="slownik.html#dywidenda">Dywidenda</a>, czyli część zysku spółki wypłacona posiadaczom jej akcji. Spółkę program odczytuje z opisu. Kwota ujemna w takim wierszu to podatek od dywidendy albo jej korekta.</td></tr>
+                <tr><td><span class="ui">Koszt zakupu zagranicznego (do prowizji)</span></td><td>Podatek albo opłata od zakupu akcji za granicą (np. brytyjska opłata skarbowa). Program dolicza ją do <a class="term" href="slownik.html#prowizja">prowizji</a> zakupu z tego dnia, bo jest częścią kosztu kupna.</td></tr>
+                <tr><td><span class="ui">Wypłata za akcje - wydzielenie, ułamki (spółka z opisu; przychód jak w PIT-8C)</span></td><td>Gotówka wypłacona zamiast akcji - np. gdy ze spółki wydzielono nową firmę, a broker rozliczył to pieniędzmi, albo za ułamek akcji. Podatkowo to sprzedaż papierów, nie dywidenda - szerzej w rozdziale <a href="podatki.html">Podatki i symulator podatkowy</a>.</td></tr>
+                <tr><td><span class="ui">Pomiń</span></td><td>Operacja nie jest importowana. Służy do wierszy, które nie są prawdziwym ruchem pieniędzy, np. blokad środków pod zlecenie.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="reguly-domyslne">Reguły domyślne</h3>
+        <p>Każde z pięciu źródeł ma gotowy zestaw reguł, dopasowany do słów, których używa dany broker. Dopóki niczego nie zmienisz, działa ten zestaw. Pełną listę zobaczysz po rozwinięciu panelu; poniżej jej sens.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Źródło</th><th>Pole, które sprawdzają reguły</th><th>Co robią reguły domyślne</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">XTB</span></td><td><span class="ui">Typ operacji (arkusz Cash Operations)</span></td><td>Wpłaty i wypłaty; opłata skarbowa od zakupu („stamp duty”) jako koszt zakupu zagranicznego; wydzielenie spółki rozliczone gotówką („spinoff”) jako wypłata za akcje; prowizje i opłaty; korekty jako wpłata albo wypłata.</td></tr>
+                <tr><td><span class="ui">Interactive Brokers</span> (oba formaty)</td><td><span class="ui">Sekcja i opis (np. „Fees: Other Fees: …”)</span></td><td>Trzy reguły według sekcji raportu: wpłaty i wypłaty, opłaty, odsetki.</td></tr>
+                <tr><td><span class="ui">mBank eMakler</span></td><td><span class="ui">Opis (historia finansowa)</span></td><td>Pomijane są blokady i odblokowania środków, rozliczenia transakcji i dopłaty do depozytu kontraktów; dalej dywidendy i podatek od nich, podatek transakcyjny jako koszt zakupu zagranicznego, inne podatki, odsetki, opłaty i prowizje, wpłaty i wypłaty. Ostatnia reguła: każdy inny opis z kwotą dodatnią to wpłata - bo tytuł przelewu wpisuje klient i może być dowolny.</td></tr>
+                <tr><td><span class="ui">Trade Republic</span></td><td><span class="ui">Typ operacji (np. „INTEREST_PAYMENT”, „CARD_TRANSACTION”)</span></td><td>Odsetki, dywidendy, bonusy od brokera jako wpłaty, podatki, opłaty, a przelewy i płatności kartą jako wpłaty albo wypłaty.</td></tr>
+                <tr><td><span class="ui">BOSSA (DM BOŚ)</span></td><td><span class="ui">Tytuł operacji (historia finansowa)</span></td><td>Podatki, dywidendy, odsetki, opłaty i prowizje, a przelewy, wpłaty, wypłaty i zwroty środków jako wpłata albo wypłata.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Kolejność ma znaczenie. W zestawie mBanku reguła dla tekstu „podatek transakcyjny” stoi przed ogólną regułą dla słowa „podatek”. Gdyby było odwrotnie, ogólna reguła złapałaby ten wiersz pierwsza i szczegółowa nigdy by nie zadziałała. Dlatego reguły szczegółowe ustawia się wyżej, a ogólne niżej.</p></div>
+
+        <h3 id="regula-dla-nierozpoznanej">Jak dodać regułę dla nierozpoznanej operacji</h3>
+        <ol class="steps">
+            <li>W podglądzie, w karcie <span class="ui">Operacje gotówkowe w pliku: co na co się importuje</span>, znajdź wiersz z oznaczeniem <span class="ui">nierozpoznana - bez importu</span>.</li>
+            <li>Kliknij <span class="ui">Reguła</span> w tym wierszu. Program rozwinie panel reguł i wstawi na górę nową regułę: warunek <span class="ui">jest równy</span>, tekst przepisany z pliku i znak kwoty zgodny z kwotą wiersza.</li>
+            <li>W polu <span class="ui">Importuj jako</span> wybierz właściwy rodzaj operacji.</li>
+            <li>Jeśli podobnych opisów jest więcej (np. różnią się numerem albo datą), zmień warunek na <span class="ui">zawiera</span> i zostaw w polu tekstu tylko część wspólną.</li>
+            <li>Kliknij <span class="ui">Zapisz i przelicz podgląd</span>. Wiersz powinien zmienić oznaczenie na wybrany rodzaj operacji, a liczba nierozpoznanych - spaść.</li>
+        </ol>
+        <p>Przycisk <span class="ui">Reguła</span> działa także przy operacjach rozpoznanych i pomijanych - gdy chcesz, żeby dany opis był importowany inaczej niż dotąd.</p>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Reguły działają przy czytaniu pliku. Zmiana reguł nie zmienia operacji, które już są zapisane, a ponowny import tego samego pliku uzna je za duplikaty. Żeby zapisane operacje dostały nowy rodzaj, <a href="#wycofanie">wycofaj</a> paczkę i wczytaj plik jeszcze raz - albo popraw je ręcznie w <span class="ui">Transakcjach</span>.</p></div>
+        <details class="more"><summary>Dla dociekliwych: jak dokładnie działają reguły</summary>
+            <ul>
+                <li>Dla każdej operacji pieniężnej z opisem program idzie po liście od góry i bierze pierwszą włączoną regułę, której pasuje i tekst, i znak kwoty. Operacja bez pasującej reguły jest nierozpoznana i nie zostanie zapisana.</li>
+                <li>Reguły zapisują się dla Ciebie, osobno dla każdego formatu. Pierwszy zapis zastępuje zestaw domyślny w całości Twoją wersją listy. Inni użytkownicy mają własne reguły.</li>
+                <li>Reguły <span class="ui">Dywidenda</span> i <span class="ui">Wypłata za akcje</span> potrzebują spółki rozpoznanej w opisie. Gdy program jej tam nie znajdzie, operacja zostaje nierozpoznana z dopiskiem <span class="ui">brak spółki w opisie</span>.</li>
+                <li>Jeśli opis dywidendy podaje kwotę przed potrąceniem podatku, a na rachunek wpłynęło mniej, program zapisuje dywidendę w pełnej kwocie, a różnicę jako podatek.</li>
+                <li><span class="ui">Koszt zakupu zagranicznego</span> trafia do prowizji zakupu z tego samego dnia i rachunku: zakupu spółki wskazanej w opisie (gdy takich zakupów było kilka, dzieli się między nie według wartości) albo jedynego zakupu w obcej walucie. Gdy takiego zakupu nie ma, zostaje zwykłą opłatą.</li>
+                <li>Każda reguła musi mieć tekst warunku albo warunek <span class="ui">dowolny opis</span>; program sprawdza też poprawność wyrażeń regularnych przy zapisie. Wyrażenie, które liczy się zbyt długo, jest pomijane z ostrzeżeniem w podglądzie.</li>
+            </ul>
+        </details>
+    </section>
+
+    <section id="schematy">
+        <h2>Schematy importu - pliki innych brokerów</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dane → Import</span>, karta <span class="ui">Schematy importu - pliki innych brokerów</span></p>
+        <p>Brokerów jest więcej, niż program ma gotowych formatów. Zamiast czekać na nowy format, możesz nauczyć program czytać plik swojego brokera. Służy do tego <a class="term" href="slownik.html#schemat-importu">schemat importu</a> - krótki opis pliku: w której kolumnie jest data, w której kwota, po czym poznać kupno, a po czym dywidendę. Schemat jest zapisany jako <a class="term" href="slownik.html#json">JSON</a>, czyli tekst o ścisłej budowie z nawiasami klamrowymi, który łatwo czytają programy.</p>
+        <p>Nie trzeba pisać go ręcznie. Pomysł jest taki: program daje gotową instrukcję, a schemat pisze na jej podstawie dowolny asystent AI (program do rozmowy ze sztuczną inteligencją), któremu pokazujesz fragment pliku. Schemat zawiera wyłącznie opis - nazwy kolumn, wzorce tekstu i formaty. Nie ma w nim żadnego programu do wykonania ani danych z Twojego pliku.</p>
+
+        <h3 id="schemat-krok-po-kroku">Krok po kroku</h3>
+        <ol class="steps">
+            <li>W karcie schematów kliknij <span class="ui">Instrukcja dla AI</span>. Przeglądarka pobierze plik tekstowy z instrukcją.</li>
+            <li>Przygotuj próbkę pliku od brokera. Wystarczy początek pliku z kilkunastoma operacjami każdego rodzaju; numery rachunków i nazwisko możesz wcześniej usunąć.</li>
+            <li>Otwórz wybranego asystenta AI, dołącz instrukcję i próbkę pliku i poproś o schemat importu.</li>
+            <li>Skopiuj odpowiedź i wklej ją w pole tekstowe w karcie schematów. Jeśli odpowiedź została zapisana do pliku, użyj przycisku <span class="ui">Wczytaj plik .json</span>. Nie trzeba niczego wycinać - program bierze z wklejonego tekstu sam schemat, od pierwszego do ostatniego nawiasu klamrowego.</li>
+            <li>Kliknij <span class="ui">Zapisz schemat</span>.</li>
+            <li>Jeśli pojawi się ramka <span class="ui">Schemat wymaga poprawek</span> z listą uwag, przekaż tę listę asystentowi, poproś o poprawioną wersję i wklej ją ponownie.</li>
+            <li>Po udanym zapisie schemat pojawia się w tabeli pod polem i na liście źródeł importu (rodzaj <span class="ui">schemat</span>). Kliknij przy nim <span class="ui">Użyj</span>.</li>
+            <li>Wskaż pełny plik od brokera i przejrzyj <a href="#podglad">podgląd</a> - przy schemacie szczególnie uważnie: daty, kwoty, rodzaje operacji, papiery.</li>
+            <li>Jeśli w ostrzeżeniach są wiersze, których schemat nie rozpoznał (<span class="ui">Nie rozpoznano rodzaju operacji „…”</span>), wróć do asystenta z tym komunikatem, popraw schemat przyciskiem <span class="ui">Edytuj</span> i wczytaj plik jeszcze raz.</li>
+            <li>Gdy podgląd jest dobry, zapisz import jak każdy inny.</li>
+        </ol>
+        <figure><a href="../img/instrukcja/import-schematy.webp"><img src="../img/instrukcja/import-schematy.webp" width="1600" height="1000" loading="lazy" alt="Strona Import: koniec listy obsługiwanych źródeł, a pod nią karta „Schematy importu - pliki innych brokerów” z trzema krokami, polem na schemat oraz przyciskami „Zapisz schemat” i „Wczytaj plik .json”"></a><figcaption>Karta „Schematy importu - pliki innych brokerów”; nad nią koniec listy obsługiwanych źródeł.</figcaption></figure>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>FinTeczka nie wysyła Twojego pliku do żadnego asystenta AI. Instrukcję i próbkę pliku przekazujesz samodzielnie, w usłudze, którą wybierzesz - dlatego to Ty decydujesz, co w próbce zostaje. Do przygotowania schematu wystarczy nagłówek i kilkanaście przykładowych wierszy.</p></div>
+
+        <h3 id="karta-schematow">Karta schematów - każdy element</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Element</th><th>Do czego służy</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Instrukcja dla AI</span></td><td>Pobiera instrukcję dla asystenta AI. Zawiera opis budowy schematu i trzy przykłady (CSV, XML, JSON).</td></tr>
+                <tr><td>Pole tekstowe</td><td>Miejsce na schemat od AI.</td></tr>
+                <tr><td><span class="ui">Zapisz schemat</span> / <span class="ui">Zapisz zmiany</span></td><td>Sprawdza i zapisuje schemat - nowy albo właśnie edytowany.</td></tr>
+                <tr><td><span class="ui">Wczytaj plik .json</span></td><td>Wstawia do pola zawartość pliku ze schematem.</td></tr>
+                <tr><td><span class="ui">Anuluj</span></td><td>Czyści pole i kończy edycję bez zapisu.</td></tr>
+                <tr><td><span class="ui">Schemat wymaga poprawek</span></td><td>Lista błędów znalezionych w schemacie - np. brak kolumny z datą albo nieznany rodzaj operacji.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Zapisane schematy są w tabeli:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td>Przyciski</td><td><span class="ui">Użyj</span> - przejście do importu pliku według schematu (wyłączony, gdy schemat ma błędy); ikona pobierania (<span class="ui">Pobierz schemat (.json)</span>) - zapisuje schemat do pliku; ikona edycji (<span class="ui">Edytuj</span>) - wstawia schemat do pola do poprawienia; ikona kosza (<span class="ui">Usuń</span>).</td></tr>
+                <tr><td><span class="ui">Schemat</span></td><td>Nazwa schematu i - jeśli jest - jego opis.</td></tr>
+                <tr><td><span class="ui">Plik</span></td><td>Rodzaj pliku, który schemat czyta: <span class="ui">CSV</span>, <span class="ui">arkusz</span>, <span class="ui">XML</span> albo <span class="ui">JSON</span>.</td></tr>
+                <tr><td><span class="ui">Instytucja</span></td><td>Nazwa brokera wpisana w schemacie.</td></tr>
+                <tr><td><span class="ui">Reguł rodzaju</span></td><td>Ile zasad rozpoznawania rodzaju operacji zawiera schemat.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Usunięcie schematu (po potwierdzeniu <span class="ui">Usunąć schemat?</span>) zdejmuje go z listy źródeł. Operacje zaimportowane wcześniej według tego schematu zostają.</p>
+
+        <h3 id="co-potrafi-schemat">Co potrafi schemat, a czego nie</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Sprawa</th><th>Jak jest</th></tr></thead>
+            <tbody>
+                <tr><td>Rodzaje plików</td><td>CSV (także <code>.txt</code>), arkusz Excela (<code>.xlsx</code>, <code>.xls</code>), XML i JSON. Można wczytać kilka plików naraz.</td></tr>
+                <tr><td>Rodzaje operacji</td><td>Kupno, sprzedaż, wpłata, wypłata, dywidenda, odsetki, opłata, podatek, zwrot podatku oraz pomijanie zbędnych wierszy (sald, podsumowań, blokad).</td></tr>
+                <tr><td>Czego schemat nie zapisze</td><td>Wymiany walut, przeniesień papierów, podziałów akcji i innych operacji spoza listy wyżej. Takie wiersze oznacza się w schemacie jako pomijane, a operacje dopisuje się ręcznie w <span class="ui">Transakcjach</span>.</td></tr>
+                <tr><td>Duplikaty</td><td>Jeśli schemat wskazuje kolumnę z numerem operacji, program rozpoznaje operacje po tym numerze. Bez niej oznacza wiersze na podstawie ich treści - ponowny import też nie dubluje operacji.</td></tr>
+                <tr><td>Wiersze z błędem</td><td>Wiersz, którego nie da się odczytać albo który nie pasuje do żadnej zasady schematu, trafia do ostrzeżeń podglądu i nie jest zapisywany.</td></tr>
+                <tr><td>Automatyczne rozpoznawanie</td><td>Zapisane schematy biorą udział w <a href="#rozpoznawanie">imporcie bez wybierania źródła</a> - kolejny plik tego brokera wystarczy przeciągnąć.</td></tr>
+                <tr><td>Limity</td><td>Najwyżej 50 schematów; nazwa schematu ma od 2 do 80 znaków i nie może się powtarzać; tekst schematu ma najwyżej 64 tysiące znaków.</td></tr>
+                <tr><td>Reguły importu</td><td>Schemat ma własne zasady rozpoznawania operacji zapisane w środku. Panel <span class="ui">Reguły importu</span> przy źródłach ze schematu się nie pojawia - zasady zmienia się, poprawiając schemat.</td></tr>
+            </tbody>
+        </table></div>
+        <details class="more"><summary>Dla dociekliwych: co jest zapisane w schemacie</summary>
+            <p>Schemat opisuje: rodzaj pliku i sposób jego czytania (separator kolumn, arkusz, wiersz nagłówka, zapis liczb i dat, wiersze do pominięcia), przypisanie kolumn pliku do pól operacji (data, godzina, rodzaj, symbol, ISIN, nazwa papieru, liczba sztuk, cena, waluta, kwota, prowizja, podatek, numer operacji, opis), listę zasad „taki tekst w kolumnie → taki rodzaj operacji” sprawdzanych po kolei, nazwę i walutę konta oraz wskazówki do rozpoznawania papierów (giełda, kraj, rodzaj, końcówka symbolu do notowań).</p>
+            <p>W plikach XML i JSON zamiast kolumn podaje się ścieżki do pól, a operacje mogą leżeć w kilku miejscach pliku. Daty zapisane ze strefą czasową program zamienia na czas polski. Schemat może też zaznaczyć, że kwota dywidendy w pliku jest już po podatku - program doliczy wtedy podatek, żeby dostać kwotę pełną.</p>
+            <p>Plik CSV z kilkoma osobnymi częściami (np. transakcje i operacje pieniężne w różnych układach) opisuje się dwoma schematami - po jednym na część.</p>
+        </details>
+    </section>
+
+    <section id="ibkr">
+        <h2>Interactive Brokers</h2>
+        <p>Dla brokera Interactive Brokers (w skrócie IBKR albo IB) program ma dwa źródła. Oba prowadzą to samo konto, mają wspólne reguły importu i można je dowolnie mieszać - operacje się nie dublują.</p>
+        <div class="tbl"><table>
+            <thead><tr><th></th><th><span class="ui">Interactive Brokers</span></th><th><span class="ui">Interactive Brokers - Flex Query</span></th></tr></thead>
+            <tbody>
+                <tr><td>Rodzaj raportu</td><td><a class="term" href="slownik.html#activity-statement">Activity Statement</a> - gotowy raport aktywności konta, w formacie CSV.</td><td><a class="term" href="slownik.html#flex-query">Flex Query</a> - raport, którego zawartość ustala się raz, tworząc tak zwane zapytanie; w formacie XML.</td></tr>
+                <tr><td>Skąd go wziąć</td><td>Performance &amp; Reports → Statements → Activity → CSV.</td><td>Performance &amp; Reports → Flex Queries.</td></tr>
+                <tr><td>Przygotowanie</td><td>Żadne - pobierasz raport za wybrany okres.</td><td>Raz trzeba zbudować zapytanie (instrukcja niżej).</td></tr>
+                <tr><td>Jak trafia do programu</td><td>Plik wskazany ręcznie; można kilka kolejnych raportów naraz.</td><td>Plik wskazany ręcznie albo pobrany przez program tokenem - na żądanie lub samoczynnie raz dziennie.</td></tr>
+                <tr><td>Czego nie zawiera</td><td>-</td><td>Akcji przyznanych przez IB (sekcja Grant Activity) - te są tylko w raporcie CSV.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Z obu raportów program zapisuje: kupna i sprzedaże akcji i funduszy ETF, <a class="term" href="slownik.html#wymiana-walut">wymiany walut</a> (zamianę jednej waluty na drugą na rachunku), dywidendy razem z <a class="term" href="slownik.html#podatek-u-zrodla">podatkiem u źródła</a> (podatkiem potrąconym za granicą, zanim dywidenda trafiła na rachunek), wpłaty i wypłaty, opłaty, odsetki, podziały akcji i wydzielenia spółek oraz przeniesienia papierów i pieniędzy między kontami. Transakcje anulowane przez brokera są pomijane.</p>
+        <p>Raporty Interactive Brokers podają też stan konta z początku okresu, dlatego w podglądzie pojawia się opcja <a href="#stan-poczatkowy">stanu początkowego</a>. Używa się jej tylko przy pierwszym imporcie konta, gdy raport nie obejmuje całej historii.</p>
+
+        <div class="ind" id="ibkr-opcje">
+            <h3>Opcje i rzadsze sekcje raportu</h3>
+            <p class="plain"><b>Prostymi słowami:</b> z raportu IB wczytają się też <a class="term" href="slownik.html#opcja">opcje</a>, połączenia spółek, prawa poboru, obligacje i fundusze, a po imporcie program sprawdzi, czy saldo zgadza się z raportem.</p>
+            <p>Opcje zapisują się jako kupno albo sprzedaż. Liczba to akcje objęte opcją (kontrakty razy mnożnik, zwykle 100), a cena - <a class="term" href="slownik.html#premia-opcyjna">premia</a> za jedną akcję, tak jak w raporcie. Z oznaczeń w raporcie program bierze <span class="ui">Pozycję w opcji</span>: otwarcie, zamknięcie, wygaśnięcie, wykonanie albo przydzielenie. Gdy opcja zostanie przydzielona albo wykonana, raport ma obok osobną transakcję akcjami po cenie wykonania - ona też się wczytuje.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Wiersz raportu „sprzedaż 1 kontraktu po 1,20” zapisuje się jako sprzedaż 100 akcji opcji po 1,20 - czyli 120 dolarów premii. To <a class="term" href="slownik.html#wystawienie-opcji">wystawienie opcji</a>: w portfelu pozycja ma minus 100 akcji i ujemną wartość, dopóki jej nie odkupisz albo nie wygaśnie.</p></div>
+            <p>Odczyt opcji jest <b>w próbach</b>: zrobiono go z przykładów udostępnionych przez IB, bez prawdziwego raportu z opcjami. Import pokazuje o tym ostrzeżenie - przed zapisem sprawdź w podglądzie liczby, kwoty i zamknięcia pozycji.</p>
+            <div class="tbl"><table>
+                <thead><tr><th>W raporcie</th><th>Co zapisuje program</th></tr></thead>
+                <tbody>
+                    <tr><td>Połączenie spółek: akcje za akcje</td><td><span class="ui">Zamiana akcji</span> - koszt i daty zakupu przechodzą na akcje spółki przejmującej.</td></tr>
+                    <tr><td>Przejęcie spółki za gotówkę</td><td><span class="ui">Sprzedaż</span> akcji po cenie z przejęcia.</td></tr>
+                    <tr><td>Prawa poboru</td><td><span class="ui">Przyjęcie papierów</span> z kosztem 0.</td></tr>
+                    <tr><td>Obligacje</td><td>Kupno i sprzedaż - liczba to kwota nominału, a cena to procent nominału podzielony przez 100. Odsetki narosłe zapłacone przy zakupie dolicza się do kosztu zakupu z tego dnia, kupony zapisują się jako odsetki, a wykup w terminie - jako <span class="ui">Wykup</span>.</td></tr>
+                    <tr><td>Fundusze inwestycyjne</td><td>Kupno i sprzedaż funduszu.</td></tr>
+                    <tr><td>Ujemna płatność zastępcza dywidendy</td><td><span class="ui">Opłata</span> - równowartość dywidendy, którą płaci posiadacz pozycji pożyczonej albo krótkiej.</td></tr>
+                </tbody>
+            </table></div>
+            <p>Po zapisie program porównuje saldo rachunku z saldem końcowym w raporcie (sekcja Cash Report, „Ending Cash”). Gdy się różnią, ostrzeżenie podaje obie kwoty i różnicę - najczęściej brakuje wcześniejszych raportów albo <a href="#stan-poczatkowy">stanu początkowego</a>. Raport obejmujący kilka kont naraz jest odrzucany: pobierz w IB osobny raport dla każdego konta.</p>
+        </div>
+
+        <h3 id="flex-przygotowanie">Przygotowanie Flex Query i tokenu</h3>
+        <p>Robi się to raz, w serwisie brokera (Client Portal). Skrót tej instrukcji jest też w programie - w panelu pobierania, pod rozwijanym wierszem <span class="ui">Jak przygotować zapytanie i token - krok po kroku</span>.</p>
+        <ol class="steps">
+            <li>W Client Portal otwórz Performance &amp; Reports → Flex Queries. W ramce Activity Flex Query kliknij „+” i nadaj zapytaniu nazwę (np. FinTeczka).</li>
+            <li>Zaznacz sekcje z tabeli poniżej - w każdej wybierz Select All, czyli wszystkie pola.</li>
+            <li>W części Delivery Configuration ustaw: Format - XML; Period - dowolny (np. Last 365 Calendar Days; program i tak może podać własny okres); Date Format - yyyyMMdd; Time Format - HHmmss; Date/Time Separator - średnik; Include Canceled Trades - No; Display Account Alias in Place of Account ID - No. Zapisz zapytanie (Continue → Create).</li>
+            <li>Na liście Flex Queries przy zapytaniu widać jego numer. To Query ID, które wpiszesz w programie.</li>
+            <li>Na tej samej stronie otwórz Flex Web Service Configuration (ikona koła zębatego), włącz usługę i kliknij Generate New Token. Wybierz ważność tokenu (do roku) i - najlepiej - ogranicz go do adresu IP serwera, na którym działa FinTeczka. Skopiuj token.</li>
+        </ol>
+        <div class="tbl"><table>
+            <thead><tr><th>Sekcja zapytania</th><th>Co zaznaczyć</th><th>Do czego służy</th></tr></thead>
+            <tbody>
+                <tr><td>Account Information</td><td>Co najmniej Account ID i Currency.</td><td>Numer konta i jego waluta podstawowa.</td></tr>
+                <tr><td>Trades</td><td>Poziom Execution.</td><td>Kupna, sprzedaże i wymiany walut z prowizją, także opcji, obligacji i funduszy.</td></tr>
+                <tr><td>Cash Transactions</td><td>Poziom Detail; typy: Dividends, Payment in Lieu of Dividends, <b>Withholding Tax</b>, Deposits &amp; Withdrawals, Broker Interest Paid, Broker Interest Received, Other Fees.</td><td>Dywidendy z podatkiem u źródła, wpłaty i wypłaty, opłaty, odsetki.</td></tr>
+                <tr><td>Corporate Actions</td><td>Poziom Detail.</td><td>Podziały akcji i wydzielenia spółek.</td></tr>
+                <tr><td>Transfers</td><td>Poziom Transfer.</td><td>Przeniesienia papierów i pieniędzy między kontami.</td></tr>
+                <tr><td>Financial Instrument Information</td><td>Wszystkie pola.</td><td>Nazwa, kod ISIN, giełda i rodzaj papieru.</td></tr>
+                <tr><td>Open Positions, Cash Report</td><td>Zalecane.</td><td>Stan początkowy konta wczytywanego bez pełnej historii, kurs opcji z końca okresu i sprawdzenie salda po imporcie.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="ind" id="token">
+            <h3>Token</h3>
+            <p class="plain"><b>Prostymi słowami:</b> <a class="term" href="slownik.html#token">token</a> to długi ciąg liter i cyfr, który działa jak przepustka: kto go zna, może pobrać Twoje raporty z IBKR bez logowania.</p>
+            <p>Token Flex Web Service daje dostęp wyłącznie do raportów. Nie pozwala składać zleceń ani robić przelewów. W FinTeczce jest przechowywany w postaci zaszyfrowanej Twoim kluczem danych i po zapisaniu nie jest już pokazywany w przeglądarce - pole zostaje puste.</p>
+            <p class="read"><b>Jak czytać:</b> token ma termin ważności. Gdy wygaśnie, pobieranie przestanie działać, a program napisze, że trzeba wygenerować nowy.</p>
+        </div>
+
+        <h3 id="flex-panel">Panel „Pobieranie z IBKR tokenem”</h3>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dane → Import</span>, w tabeli źródeł kliknij <span class="ui">Interactive Brokers - Flex Query</span>; panel jest pod polem pliku</p>
+        <figure><a href="../img/instrukcja/import-ibkr.webp"><img src="../img/instrukcja/import-ibkr.webp" width="1600" height="1000" loading="lazy" alt="Import po wybraniu źródła „Interactive Brokers - Flex Query”: pole na pliki, a pod nim panel „Pobieranie z IBKR tokenem” z polami tokenu i numeru zapytania, opcją pobierania raz dziennie i wyborem okresu"></a><figcaption>Panel „Pobieranie z IBKR tokenem” przed wpisaniem tokenu.</figcaption></figure>
+        <div class="tbl"><table>
+            <thead><tr><th>Element</th><th>Co pokazuje / co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td>Oznaczenie w nagłówku</td><td>Stan pobierania: <span class="ui">nieustawione</span> (brak tokenu albo numeru zapytania), <span class="ui">na żądanie</span> (ustawione, pobierasz przyciskiem), <span class="ui">samoczynnie raz dziennie</span> albo <span class="ui">wstrzymane</span> (program czeka na poprawienie ustawień).</td></tr>
+                <tr><td><span class="ui">Token Flex Web Service</span></td><td>Token skopiowany z Client Portal - same litery i cyfry. Gdy token jest już zapisany, pole nazywa się <span class="ui">Nowy token (zapisany zostaje, gdy pole jest puste)</span>: zostaw je puste, żeby nic nie zmieniać, albo wpisz nowy.</td></tr>
+                <tr><td><span class="ui">Numer zapytania (Query ID)</span></td><td>Liczba widoczna przy zapytaniu na liście Flex Queries.</td></tr>
+                <tr><td><span class="ui">Pobieraj samoczynnie raz dziennie i zapisuj nowe operacje na kontach, które są już w programie</span></td><td>Włącza pobieranie bez Twojego udziału - opis niżej.</td></tr>
+                <tr><td><span class="ui">Okres pobierania samoczynnego ustala program: dni od poprzedniego pobrania, co najmniej ostatnie 30 (bez zaznaczenia - okres zapisany w zapytaniu)</span></td><td>Domyślnie zaznaczone; dostępne tylko przy włączonym pobieraniu samoczynnym. Zostaw zaznaczone, chyba że okres ma pochodzić z ustawień zapytania u brokera.</td></tr>
+                <tr><td><span class="ui">Zapisz</span></td><td>Zapisuje token, numer zapytania i oba przełączniki.</td></tr>
+                <tr><td><span class="ui">Usuń token</span></td><td>Widoczny, gdy token jest zapisany. Usuwa token, numer zapytania i zapisany wynik pobrań.</td></tr>
+                <tr><td><span class="ui">Okres od</span>, <span class="ui">Okres do</span></td><td>Zakres dni raportu pobieranego teraz. Najpóźniejszy możliwy dzień to wczoraj - dzisiejszych danych raporty jeszcze nie mają.</td></tr>
+                <tr><td><span class="ui">Ostatnie 30 dni</span></td><td>Wstawia okres 30 dni kończący się wczoraj.</td></tr>
+                <tr><td>Strzałki i <span class="ui">Rok …</span></td><td>Wstawiają cały rok kalendarzowy (bieżący - do wczoraj); strzałki przechodzą rok wcześniej i rok później.</td></tr>
+                <tr><td><span class="ui">Okres z zapytania</span></td><td>Czyści daty - raport obejmie okres zapisany w zapytaniu u brokera.</td></tr>
+                <tr><td>Podpowiedź pod datami</td><td>Mówi, co program pobierze przy wpisanym okresie: jeden raport czy kilka rocznych.</td></tr>
+                <tr><td><span class="ui">Pobierz raport</span> / <span class="ui">Pobierz raporty (…)</span></td><td>Pobiera raport teraz i pokazuje zwykły podgląd importu. Liczba w nawiasie to liczba raportów rocznych.</td></tr>
+                <tr><td><span class="ui">Ostatnie pobranie: …</span></td><td>Data, wynik i ostrzeżenia ostatniego pobrania - także samoczynnego.</td></tr>
+                <tr><td><span class="ui">Następne pobranie samoczynne: …</span></td><td>Kiedy najwcześniej program pobierze raport ponownie: <span class="ui">w ciągu kilku minut</span> albo po podanej dacie i godzinie.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="flex-na-zadanie">Pobranie na żądanie</h3>
+        <ol class="steps">
+            <li>Wpisz token i numer zapytania, kliknij <span class="ui">Zapisz</span>.</li>
+            <li>Ustaw okres albo zostaw daty puste (wtedy liczy się okres z zapytania).</li>
+            <li>Kliknij <span class="ui">Pobierz raport</span>. Przygotowanie raportu po stronie brokera trwa - jeden raport do półtorej minuty.</li>
+            <li>Program pokaże zwykły <a href="#podglad">podgląd importu</a>: przypisz konto, sprawdź reguły i ostrzeżenia, zapisz.</li>
+        </ol>
+        <p>Tak robi się pierwszy import konta. Tą drogą można też wczytać całą historię bez raportów CSV: usługa brokera wydaje najwyżej 365 dni w jednym raporcie, więc dłuższy okres program pobiera w częściach po roku kalendarzowym, po kolei (około pół minuty na każdy rok), i pokazuje wszystko w jednym podglądzie. Jedno pobranie mieści najwyżej 12 raportów - dłuższą historię pobiera się w dwóch turach. Jeśli któregoś okresu nie uda się pobrać (np. sprzed otwarcia konta), program wypisze go w wyniku pobrania, a podgląd obejmie pozostałe.</p>
+
+        <h3 id="flex-samoczynnie">Pobieranie samoczynne raz dziennie</h3>
+        <p>Po zaznaczeniu pierwszego przełącznika i zapisaniu program sam pobiera raport raz dziennie i dopisuje nowe operacje - bez podglądu. Włącz je dopiero wtedy, gdy pobranie na żądanie dało dobry podgląd.</p>
+        <ul>
+            <li><b>Kiedy.</b> Dane z danego dnia pojawiają się w raportach IBKR następnego dnia rano. Po udanym pobraniu kolejne nastąpi więc nie wcześniej niż następnego dnia o 7:00.</li>
+            <li><b>Za jaki okres.</b> Od poprzedniego udanego pobrania, z tygodniowym zapasem wstecz (broker księguje korekty z datą wsteczną), nie mniej niż ostatnie 30 dni i nie więcej niż 365. Nakładanie się okresów nie szkodzi - operacje już zapisane są pomijane.</li>
+            <li><b>Na jakie konta.</b> Tylko na konta, które już są w programie. Pobieranie samoczynne nie zakłada kont i nie dodaje stanu początkowego. Jeśli raport dotyczy konta, którego program nie zna, zobaczysz komunikat, żeby pierwszy import zrobić przyciskiem <span class="ui">Pobierz raport</span>.</li>
+            <li><b>Co po nim zostaje.</b> Każde pobranie z nowymi operacjami tworzy osobną paczkę w <a href="#historia">historii importów</a>, z nazwą pliku zakończoną dopiskiem <span class="ui">(samoczynnie)</span>. Można ją wycofać jak każdą inną. Wynik widać w panelu, np. <span class="ui">Zapisano nowe operacje: …</span> albo <span class="ui">Brak nowych operacji w raporcie.</span></li>
+        </ul>
+
+        <h3 id="flex-nie-dziala">Kiedy pobieranie samoczynne nie działa</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Sytuacja</th><th>Co się dzieje</th><th>Co zrobić</th></tr></thead>
+            <tbody>
+                <tr><td>Dane są zaszyfrowane, a Ty nie jesteś w programie</td><td>Twoje dane są zaszyfrowane Twoim hasłem i program może je odczytać i uzupełnić tylko w czasie Twojej sesji - gdy klucze danych są otwarte. Poza sesją pobieranie czeka.</td><td>Nic. Po zalogowaniu program pobierze raport najpóźniej w ciągu kilku minut i obejmie nim dni od poprzedniego pobrania. O szyfrowaniu: <a href="bezpieczenstwo.html">Logowanie i ochrona danych</a>.</td></tr>
+                <tr><td>Stan <span class="ui">wstrzymane</span></td><td>Wystąpił błąd, którego samo ponawianie nie naprawi: token wygasł albo jest błędny, numer zapytania jest zły, token jest ograniczony do innego adresu IP albo usługa została wyłączona u brokera. Program pisze: <span class="ui">Pobieranie samoczynne jest wstrzymane do zmiany tokenu albo numeru zapytania.</span></td><td>Popraw przyczynę u brokera, wpisz nowy token albo numer zapytania i kliknij <span class="ui">Zapisz</span> - pobieranie ruszy ponownie.</td></tr>
+                <tr><td>Chwilowy błąd usługi brokera</td><td>Wynik ostatniego pobrania pokazuje komunikat; program ponawia próbę po dwóch godzinach.</td><td>Zwykle nic.</td></tr>
+                <tr><td>Raport pobrany, ale import się nie powiódł</td><td>Komunikat w wyniku ostatniego pobrania; kolejna próba następnego dnia.</td><td>Pobierz raport przyciskiem <span class="ui">Pobierz raport</span> i obejrzyj podgląd - tam widać przyczynę.</td></tr>
+                <tr><td>Zadania w tle są wyłączone na serwerze</td><td>Samoczynne pobieranie nie działa u nikogo.</td><td>To ustawienie administratora - rozdział <a href="administracja.html">Instalacja i administracja</a>.</td></tr>
+                <tr><td>Konto demonstracyjne</td><td>Nie zapisuje ustawień i niczego nie pobiera.</td><td>-</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="flex-ostrzezenia">Ostrzeżenia przy raportach Flex</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Komunikat zaczyna się od…</th><th>Co zrobić</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Raport ma dywidendy, ale żadnego wiersza podatku u źródła</span></td><td>W zapytaniu, w sekcji Cash Transactions, brakuje typu Withholding Tax. Bez niego dywidendy zapisałyby się bez podatku, co zaniża podatek do odliczenia w rozliczeniu rocznym. Popraw zapytanie i pobierz raport ponownie.</td></tr>
+                <tr><td><span class="ui">… wierszy raportu ma datę w nieobsługiwanym zapisie i zostało pominiętych</span></td><td>W ustawieniach zapytania wybierz Date Format: yyyyMMdd i Time Format: HHmmss.</td></tr>
+                <tr><td><span class="ui">Przeniesień gotówki między kontami w sekcji Transfers bez kwoty, waluty albo dnia</span></td><td>Te przelewy zostały pominięte - sprawdź, czy są wśród wpłat i wypłat raportu, i w razie potrzeby dopisz je ręcznie.</td></tr>
+                <tr><td><span class="ui">… to raport Trade Confirmation Flex Query</span></td><td>Do importu potrzebny jest drugi rodzaj zapytania: Activity Flex Query.</td></tr>
+                <tr><td><span class="ui">… to nie jest raport Flex Query w formacie XML</span></td><td>W ustawieniach zapytania wybierz Format: XML.</td></tr>
+                <tr><td><span class="ui">Za dużo żądań z tego tokenu</span>, <span class="ui">IBKR nie przygotował raportu na czas</span></td><td>Odczekaj kilka minut i spróbuj ponownie.</td></tr>
+            </tbody>
+        </table></div>
+        <details class="more"><summary>Dla dociekliwych: jak oba formaty się nie dublują</summary>
+            <p>Transakcje, wymiany walut, podziały akcji i wydzielenia mają w obu formatach ten sam identyfikator, więc duplikaty wychodzą od razu. Dywidendy, wpłaty, opłaty i odsetki są w obu raportach opisane innymi słowami i ich identyfikatory się różnią. Dlatego operacji nieznanej z identyfikatora program szuka jeszcze po treści: ten sam dzień, rodzaj, papier, waluta, liczba i kwota na tym samym koncie oznaczają operację już zapisaną. Jedna zapisana operacja „pokrywa” jedną z pliku - druga taka sama (np. dwie jednakowe wpłaty jednego dnia) zostanie dopisana jako nowa.</p>
+            <p>Działa to w obie strony: plik Flex po raporcie CSV i raport CSV po miesiącach pobierania tokenem. Gdy zapisana operacja ma inny podatek albo prowizję niż ta z pliku, zostaje wersja zapisana, a program wypisuje różnicę.</p>
+            <p>Pieniądze przeniesione między dwoma własnymi kontami w IB program zapisuje jako przelew między kontami i łączy z drugą stroną, gdy oba konta są w programie.</p>
+            <p>Wymiany walut i saldo początkowe z IB zapisują się z dokładnością raportu, bez zaokrąglania do groszy - broker księguje wymiany z ułamkami grosza. Dzięki temu suma operacji zgadza się z raportem gotówki brokera; program pokazuje saldo zaokrąglone do groszy.</p>
+        </details>
+    </section>
+
+    <section id="eksport">
+        <h2>Eksport i raporty</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dane → Eksport i raporty</span></p>
+        <figure><a href="../img/instrukcja/raporty.webp"><img src="../img/instrukcja/raporty.webp" width="1600" height="1000" loading="lazy" alt="Strona Eksport i raporty: karty raportu rocznego, zestawienia dla księgowego, rozliczenia PIT-38 oraz eksportu operacji i pozycji"></a><figcaption>Strona „Eksport i raporty”.</figcaption></figure>
+        <p>Ta strona zbiera w jednym miejscu wszystkie pliki, które można pobrać z danych portfela: listy do arkusza kalkulacyjnego i gotowe raporty. Każdy plik powstaje w chwili kliknięcia, z aktualnych danych. Pliki mają trzy formaty: <a class="term" href="slownik.html#csv">CSV</a> i <a class="term" href="slownik.html#xlsx">XLSX</a> (przyciski <span class="ui">Excel</span>) otwierasz w arkuszu kalkulacyjnym, a <a class="term" href="slownik.html#pdf">PDF</a> to dokument do czytania i druku, który na każdym urządzeniu wygląda tak samo.</p>
+        <h3 id="eksport-rok">Wybór roku</h3>
+        <p>W prawym górnym rogu strony jest lista <span class="ui">Rok</span>. Zawiera lata od pierwszej operacji w portfelu do bieżącego, od najnowszego; na początku wybrany jest rok bieżący. Wybrany rok widać w tytułach kart i na przyciskach. Dotyczy raportu rocznego, zestawienia dla księgowego, rozliczenia PIT-38 i przycisków operacji z rokiem. Nie dotyczy pozycji na dziś ani przycisków <span class="ui">- wszystko</span>.</p>
+        <p>Dla roku, który jeszcze trwa, raporty obejmują okres od 1 stycznia do dnia pobrania.</p>
+
+        <h3 id="raport-roczny">Raport roczny</h3>
+        <p>Karta <span class="ui">Raport roczny …</span>, przycisk <span class="ui">PDF</span>. Kilkustronicowe podsumowanie roku - dla Ciebie, do przeczytania i odłożenia do domowego archiwum. Zawiera:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Część raportu</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Wynik roku</span></td><td>Wartość portfela na początku i na końcu okresu, wpłaty minus wypłaty, wynik (czyli zmiana wartości po odjęciu wpłat i wypłat), dwie stopy zwrotu i największe obsunięcie w okresie.</td></tr>
+                <tr><td><span class="ui">Stopy zwrotu w miesiącach</span></td><td>O ile procent portfel zyskał albo stracił w każdym miesiącu.</td></tr>
+                <tr><td><span class="ui">Dochód z dywidend i odsetek</span></td><td>Dywidendy i odsetki przed podatkiem, podatek pobrany u źródła, kwoty po podatku oraz tabela <span class="ui">Największe źródła dochodu</span> - do dziesięciu papierów, które wypłaciły najwięcej.</td></tr>
+                <tr><td><span class="ui">Podatki - PIT-38 za …</span></td><td>Skrót rocznego rozliczenia: przychód, koszty, dochód albo strata, podatek do zapłaty. Jeśli rozliczenie ma uwagi albo jest niekompletne, raport to zaznacza i odsyła do strony <span class="ui">Podatki</span>.</td></tr>
+                <tr><td><span class="ui">Pozycje na …</span></td><td>Tylko w raporcie za rok bieżący: podział portfela na rodzaje aktywów i lista posiadanych papierów (konto, ilość, wartość, wynik, udział) oraz gotówka na kontach.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Dwie stopy zwrotu z raportu odpowiadają na różne pytania. <a class="term" href="slownik.html#twr">TWR</a> (stopa ważona czasem) mówi, jak radziły sobie same inwestycje, niezależnie od tego, kiedy i ile było wpłat. <a class="term" href="slownik.html#mwr">XIRR</a> (stopa ważona pieniądzem) uwzględnia terminy i wielkość wpłat - mówi, ile w skali roku zarabiały Twoje pieniądze. Oba wskaźniki oraz obsunięcie tłumaczy rozdział <a href="wskazniki.html">Wskaźniki: wyniki i ryzyko</a>.</p>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Raport za rok zakończony nie ma listy pozycji. Program nie przechowuje składu portfela z przeszłości - wartość na koniec dawnego roku wylicza z historii operacji i notowań. Lista pozycji jest tylko w raporcie za rok bieżący, według stanu z dnia pobrania.</p></div>
+
+        <h3 id="zestawienie-ksiegowego">Zestawienie dla księgowego</h3>
+        <p>Karta <span class="ui">Zestawienie dla księgowego …</span>, przycisk <span class="ui">Excel</span>. Jeden plik Excela dla osoby, która wypełnia Twoje zeznanie albo je sprawdza - księgowej albo księgowego. Ma komplet danych do roku w osobnych arkuszach:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Arkusz</th><th>Co zawiera</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">PIT-38</span></td><td>Rozpiskę kwot do zeznania, z informacją, na jaki dzień jest stan i czy dane są kompletne.</td></tr>
+                <tr><td><span class="ui">Sprzedaż (FIFO)</span></td><td>Każdą rozliczoną sprzedaż: papier, konto, ilość, daty i ceny zakupu i sprzedaży, kursy NBP z datami, koszt, przychód i wynik w złotych.</td></tr>
+                <tr><td><span class="ui">Dywidendy i odsetki</span></td><td>Każdą wypłatę: kwotę przed podatkiem, podatek u źródła, kurs NBP, kwoty w złotych i podatek możliwy do odliczenia.</td></tr>
+                <tr><td><span class="ui">Wg kont</span></td><td>Te same sumy w podziale na konta - do porównania z informacjami PIT-8C od brokerów.</td></tr>
+                <tr><td><span class="ui">PIT-ZG</span></td><td>Dochody ze sprzedaży papierów w podziale na kraje - dane do załącznika o dochodach z zagranicy.</td></tr>
+                <tr><td><span class="ui">Uwagi</span></td><td>Listę spraw do weryfikacji i zasady, według których program liczył.</td></tr>
+                <tr><td><span class="ui">Operacje …</span></td><td>Wszystkie operacje wybranego roku.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="rozliczenie-pit38">Rozliczenie PIT-38</h3>
+        <p>Karta <span class="ui">Rozliczenie PIT-38 za …</span>, przyciski <span class="ui">PDF</span> i <span class="ui">Excel</span>. <a class="term" href="slownik.html#pit-38">PIT-38</a> to roczne zeznanie, w którym rozlicza się zyski ze sprzedaży papierów wartościowych. Program nie wypełnia formularza, tylko daje rozpiskę kwot do przepisania i pełne tabele wyliczeń - do własnego sprawdzenia albo do przedstawienia w urzędzie skarbowym.</p>
+        <ul>
+            <li><b>PDF</b> (strony poziome) zawiera kolejno: <span class="ui">Rozpiska do zeznania PIT-38</span>, <span class="ui">PIT/ZG - dochody ze zbycia papierów według kraju emitenta</span>, <span class="ui">Podsumowanie według kont</span>, <span class="ui">Rozliczenie sprzedaży (FIFO)</span>, <span class="ui">Dywidendy i odsetki</span>, <span class="ui">Do weryfikacji</span> i <span class="ui">Zasady obliczeń</span>. W nagłówku jest informacja, czy rok jest zamknięty i czy dane są kompletne.</li>
+            <li><b>Excel</b> ma te same dane w arkuszach - tych samych, co zestawienie dla księgowego, bez arkusza operacji.</li>
+        </ul>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Wyliczenia podatkowe są pomocnicze - za treść zeznania odpowiada osoba, która je składa. Część <span class="ui">Do weryfikacji</span> wymienia sprawy, które trzeba sprawdzić, zanim kwoty trafią do zeznania. Arkusz i sekcja sprzedaży mają w nazwie „FIFO”, ale program rozlicza sprzedaż metodą <a class="term" href="slownik.html#fifo">FIFO</a> (najpierw najstarsze zakupy) albo ze <a class="term" href="slownik.html#wskazana-partia">wskazanej partii</a> (np. zamykana pozycja w XTB). Zasady opisuje rozdział <a href="podatki.html">Podatki i symulator podatkowy</a>.</p></div>
+
+        <h3 id="eksport-operacji">Operacje</h3>
+        <p>Karta <span class="ui">Operacje</span> ma cztery przyciski: <span class="ui">CSV …</span> i <span class="ui">Excel …</span> z wybranym rokiem oraz <span class="ui">CSV - wszystko</span> i <span class="ui">Excel - wszystko</span> z całą historią. Plik zawiera wpłaty, wypłaty, kupna, sprzedaże, dywidendy i pozostałe operacje, od najstarszej. Przydaje się do własnych analiz w arkuszu i jako archiwum.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co zawiera</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Data</span></td><td>Dzień i godzina operacji.</td></tr>
+                <tr><td><span class="ui">Rodzaj</span></td><td>Rodzaj operacji, np. Kupno, Dywidenda, Wpłata.</td></tr>
+                <tr><td><span class="ui">Konto</span></td><td>Nazwa rachunku inwestycyjnego.</td></tr>
+                <tr><td><span class="ui">Symbol</span>, <span class="ui">Nazwa</span></td><td>Papier, którego dotyczy operacja.</td></tr>
+                <tr><td><span class="ui">Ilość</span>, <span class="ui">Cena</span></td><td>Liczba sztuk i cena za sztukę.</td></tr>
+                <tr><td><span class="ui">Waluta</span>, <span class="ui">Kwota</span></td><td>Waluta i kwota operacji.</td></tr>
+                <tr><td><span class="ui">Prowizja</span>, <span class="ui">Podatek</span></td><td>Koszty transakcji i podatek potrącony przy operacji.</td></tr>
+                <tr><td><span class="ui">Wpływ na gotówkę</span></td><td>O ile operacja zmieniła saldo pieniędzy na rachunku: plus to wpływ, minus to wydatek.</td></tr>
+                <tr><td><span class="ui">Opis</span></td><td>Notatka do operacji.</td></tr>
+                <tr><td><span class="ui">Id</span></td><td>Numer operacji w programie.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="eksport-pozycji">Pozycje na dziś</h3>
+        <p>Karta <span class="ui">Pozycje na dziś</span>, przyciski <span class="ui">CSV</span> i <span class="ui">Excel</span>. Stan portfela w chwili pobrania - rok nie ma tu znaczenia. Każdy posiadany papier na każdym koncie to jeden wiersz, a po papierach idą wiersze z gotówką na rachunkach.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co zawiera</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Konto</span></td><td>Rachunek, na którym leży papier.</td></tr>
+                <tr><td><span class="ui">Symbol</span>, <span class="ui">Nazwa</span>, <span class="ui">Rodzaj</span></td><td>Papier i jego rodzaj (akcja, ETF, obligacja…); przy pieniądzach - <span class="ui">Gotówka</span>.</td></tr>
+                <tr><td><span class="ui">Waluta</span></td><td>Waluta, w której papier jest notowany.</td></tr>
+                <tr><td><span class="ui">Ilość</span></td><td>Liczba posiadanych sztuk.</td></tr>
+                <tr><td><span class="ui">Średnia cena zakupu</span></td><td>Ile średnio kosztowała jedna sztuka.</td></tr>
+                <tr><td><span class="ui">Kurs</span></td><td>Ostatni znany kurs.</td></tr>
+                <tr><td><span class="ui">Wartość w walucie</span>, <span class="ui">Wartość PLN</span></td><td>Obecna wartość pozycji w walucie papieru i w złotych.</td></tr>
+                <tr><td><span class="ui">Koszt PLN</span></td><td>Ile ta pozycja kosztowała w złotych.</td></tr>
+                <tr><td><span class="ui">Wynik PLN</span>, <span class="ui">Wynik %</span></td><td>Różnica między wartością a kosztem - zysk albo strata „na papierze”, dopóki papier nie został sprzedany.</td></tr>
+                <tr><td><span class="ui">Udział %</span></td><td>Jaką częścią portfela jest pozycja.</td></tr>
+                <tr><td><span class="ui">Pierwszy zakup</span></td><td>Data najstarszego zakupu w tej pozycji.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Plik Excela kończy wiersz <span class="ui">Razem</span> z sumą wartości, kosztu i wyniku w złotych. Znaczenie tych liczb tłumaczy rozdział <a href="portfel.html">Portfel i transakcje</a>.</p>
+
+        <h3 id="eksport-pozostale">Pozostałe pliki i przyciski w innych miejscach</h3>
+        <p>Karta <span class="ui">Pozostałe</span> nie pobiera plików, tylko prowadzi do stron, na których są inne eksporty:</p>
+        <ul>
+            <li><span class="ui">Nieruchomości</span> - zużycie mediów do Excela (rozdział <a href="media.html">Media i fotowoltaika</a>);</li>
+            <li><span class="ui">Czerwona teczka</span> - teczka w PDF (rozdział <a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a>);</li>
+            <li><span class="ui">Ustawienia</span> - <a class="term" href="slownik.html#kopia-zapasowa">kopia zapasowa</a> całej instalacji, czyli jeden plik ze wszystkimi danymi programu na wypadek awarii (rozdziały <a href="ustawienia.html">Ustawienia</a> oraz <a href="administracja.html">Instalacja i administracja</a>).</li>
+        </ul>
+        <p>Te same pliki pobierzesz też tam, gdzie pracujesz z danymi: strona <span class="ui">Transakcje</span> ma przyciski <span class="ui">CSV</span> i <span class="ui">Excel</span> (wszystkie operacje), strona <span class="ui">Portfel</span> - przycisk <span class="ui">Excel</span> (pozycje i gotówka), a strona <span class="ui">Podatki</span> w zakładce <span class="ui">PIT-38</span> - przyciski <span class="ui">PDF</span>, <span class="ui">Excel</span> i <span class="ui">Dla księgowego</span> dla wybranego tam roku.</p>
+
+        <h3 id="eksport-pulapki">O czym pamiętać</h3>
+        <ul>
+            <li><b>CSV otwiera się wprost w Excelu.</b> Kolumny rozdziela średnik, a ułamki są zapisane z przecinkiem, jak w polskich ustawieniach arkusza.</li>
+            <li><b>Eksport operacji to nie plik do importu.</b> Ma inne kolumny niż <a href="#uniwersalny-csv">Uniwersalny CSV</a> (dodatkowo konto, nazwę papieru i wpływ na gotówkę), więc nie wczytasz go z powrotem bez przerobienia.</li>
+            <li><b>Portfel udostępniony.</b> Gdy oglądasz portfel udostępniony przez kogoś innego, strona pokazuje informację <span class="ui">Pliki dotyczą oglądanego, udostępnionego portfela.</span> - pobierasz dane tamtego portfela, nie własne.</li>
+            <li><b>Pobrany plik to zwykły plik na dysku.</b> Zawiera Twoje dane finansowe i nie jest chroniony hasłem - zdecyduj, gdzie go trzymasz i komu wysyłasz.</li>
+            <li><b>Kopia zapasowa to co innego.</b> Pliki z tej strony służą do czytania i analiz. Do odtworzenia danych programu po awarii służy wyłącznie kopia zapasowa z Ustawień.</li>
+        </ul>
+    </section>
+
+    <section id="pytania">
+        <h2>Najczęstsze pytania</h2>
+        <h3 id="pytanie-ten-sam-plik">Czy można wczytać ten sam plik drugi raz?</h3>
+        <p>Tak. Program rozpoznaje operacje, które już ma, i je pomija - w podsumowaniu zobaczysz <span class="ui">pominięto duplikatów: …</span>. Dotyczy to także plików z okresami, które na siebie zachodzą. Warunek: opcja <span class="ui">Pomiń operacje już zaimportowane (po identyfikatorze)</span> zostaje zaznaczona. Szczegóły: <a href="#duplikaty">Duplikaty i ponowny import</a>.</p>
+
+        <h3 id="pytanie-brak-brokera">Mojego brokera nie ma na liście źródeł. Co można zrobić?</h3>
+        <p>Są trzy drogi. Pierwsza: <a href="#schematy">schemat importu</a> - pobierasz instrukcję, dowolny asystent AI przygotowuje na jej podstawie opis pliku Twojego brokera, a program zaczyna ten plik czytać. Druga: własny plik w formacie <a href="#uniwersalny-csv">Uniwersalny CSV</a>. Trzecia: wpisanie operacji ręcznie na stronie <span class="ui">Transakcje</span>.</p>
+
+        <h3 id="pytanie-saldo">Po imporcie saldo pieniędzy nie zgadza się z brokerem. Dlaczego?</h3>
+        <p>Najczęściej dlatego, że plik nie obejmuje całej historii konta i brakuje wcześniejszych wpłat. Inne przyczyny: źródło zawiera tylko kupna i sprzedaże, część operacji została pominięta jako nierozpoznana albo plik pomija niektóre rodzaje operacji. Przeczytaj ostrzeżenia z importu i zajrzyj do tabeli w sekcji <a href="#po-imporcie">Co sprawdzić po imporcie</a>.</p>
+
+        <h3 id="pytanie-cofniecie">Jak cofnąć import, który poszedł źle?</h3>
+        <p>Na stronie <span class="ui">Import</span>, w karcie <span class="ui">Historia importów</span>, kliknij <span class="ui">Wycofaj</span> przy właściwej paczce i potwierdź. Znikną wszystkie operacje z tego importu, a operacje wcześniejszych importów, które zostały przez niego zmienione, wrócą do poprzedniego stanu. Konta i instrumenty zostają. Jeśli program każe najpierw wycofać późniejszy import, zacznij od niego.</p>
+
+        <h3 id="pytanie-kolba">Co oznacza ikona kolby i napis „w próbach”?</h3>
+        <p>Że format tego źródła powstał z publicznie dostępnych opisów i nie był jeszcze sprawdzony na prawdziwym pliku od brokera. Import zwykle działa, ale przed zapisem przejrzyj podgląd dokładniej niż zwykle. Lista takich źródeł jest w <a href="#lista-zrodel">tabeli źródeł</a>.</p>
+
+        <h3 id="pytanie-nierozpoznane">Dlaczego część operacji jest „nierozpoznana”?</h3>
+        <p>Bo żadna reguła importu nie pasuje do ich opisu w pliku, więc program nie wie, czy to wpłata, opłata, czy coś innego. Takie operacje nie są zapisywane. Wystarczy w podglądzie kliknąć <span class="ui">Reguła</span> przy takim wierszu, wybrać rodzaj operacji i zapisać - podgląd przeliczy się od razu. Opis: <a href="#regula-dla-nierozpoznanej">Jak dodać regułę dla nierozpoznanej operacji</a>.</p>
+
+        <h3 id="pytanie-ibkr-samoczynnie">Pobieranie samoczynne z Interactive Brokers nic nie pobrało. Co sprawdzić?</h3>
+        <p>Zajrzyj do panelu <span class="ui">Pobieranie z IBKR tokenem</span>. Wynik <span class="ui">Brak nowych operacji w raporcie.</span> oznacza, że wszystko działa, tylko nie było nic nowego. Stan <span class="ui">wstrzymane</span> oznacza problem z tokenem albo numerem zapytania - trzeba je poprawić i zapisać. Jeśli Twoje dane są zaszyfrowane, pobieranie działa tylko w czasie, gdy jesteś w programie: po zalogowaniu poczekaj kilka minut. Pełna lista przyczyn: <a href="#flex-nie-dziala">Kiedy pobieranie samoczynne nie działa</a>.</p>
+
+        <h3 id="pytanie-eksport-import">Czy plik z eksportu operacji można wczytać z powrotem do programu?</h3>
+        <p>Nie wprost. Plik ze strony <span class="ui">Eksport i raporty</span> ma inne kolumny niż format <span class="ui">Uniwersalny CSV (FinTeczka)</span> i służy do czytania oraz analiz w arkuszu. Do przenoszenia i odtwarzania wszystkich danych programu służy kopia zapasowa - opisuje ją rozdział <a href="administracja.html">Instalacja i administracja</a>.</p>
+    </section>
+</main>
+<aside class="m-toc" aria-label="Na tej stronie"></aside>
+</div>
+<footer class="m-foot">
+    <p>FinTeczka nie jest doradztwem inwestycyjnym ani podatkowym - wyliczenia są pomocnicze, a za decyzje i treść zeznań odpowiada użytkownik.</p>
+    <p>Instrukcja, jej rysunki i zrzuty ekranu są chronione prawem autorskim. Wolno je czytać i podawać do nich odnośniki; kopiowanie i publikowanie w innym miejscu wymaga zgody - <a href="./#prawa">zasady korzystania</a>.</p>
+    <p>Ta strona nie używa ciasteczek, statystyk ani zewnętrznych skryptów. © 2026 FinTeczka</p>
+</footer>
+</body>
+</html>

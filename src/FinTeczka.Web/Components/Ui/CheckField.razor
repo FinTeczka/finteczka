@@ -1,0 +1,26 @@
+@* Pole wyboru z podpisem (zamiennik SfCheckBox): @bind-Checked jak w Syncfusion; podpis zawija się w wąskiej kolumnie, kliknięcie w podpis
+   przełącza pole. *@
+<div class="fm-check @(Disabled ? "fm-disabled" : null) @CssClass">
+    <RadzenCheckBox TValue="bool" Name="@id" Value="@Checked" ValueChanged="OnChangedAsync" Disabled="@Disabled" @attributes="Attributes" />
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <RadzenLabel Component="@id" Text="@Label" />
+    }
+</div>
+
+@code {
+    private readonly string id = $"chk-{Guid.NewGuid():N}";
+
+    [Parameter] public bool Checked { get; set; }
+    [Parameter] public EventCallback<bool> CheckedChanged { get; set; }
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public string? CssClass { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private async Task OnChangedAsync(bool value)
+    {
+        Checked = value;
+        await CheckedChanged.InvokeAsync(value);
+    }
+}

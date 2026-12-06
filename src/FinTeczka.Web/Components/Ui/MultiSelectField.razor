@@ -1,0 +1,48 @@
+@typeparam TItem
+@typeparam TValue
+@* Lista wielokrotnego wyboru z etykietą nad polem (zamiennik SfMultiSelect): w trybie Box wybrane jako „chipy”, w trybie pól wyboru
+   (CheckBoxMode, jak VisualMode.CheckBox) - nazwy po przecinku, a przy wielu „N wybranych”; ShowSelectAll - „Zaznacz wszystko” na liście;
+   Closed - po zamknięciu listy (OnClose w Syncfusion). Wartość jako List<TValue>; po odznaczeniu wszystkiego - pusta lista. *@
+<div class="fm-field fm-multi @(FloatAuto ? "fm-float-auto" : null) @(Enabled ? null : "fm-disabled") @CssClass" style="@(Width is null ? null : $"width:{Width}")">
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <label class="fm-field-label" id="@($"{id}-label")" for="@id">@Label</label>
+    }
+    <div class="fm-field-box @(Value is not { Count: > 0 } ? "fm-empty" : null)">
+        <RadzenDropDown TValue="IEnumerable<TValue>" Name="@id" Data="@DataSource" TextProperty="@Text" ValueProperty="@ValueField" Value="@Value"
+                        ValueChanged="OnChangedAsync" Multiple="true" Chips="@(!CheckBoxMode)" MaxSelectedLabels="@(CheckBoxMode ? 2 : 100)" AllowClear="@ShowClearButton"
+                        AllowSelectAll="@ShowSelectAll" SelectAllText="Zaznacz wszystko" SelectedItemsText="wybrano" Close="Closed"
+                        AllowFiltering="@AllowFiltering" FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive" FilterOperator="StringFilterOperator.Contains"
+                        Disabled="@(!Enabled)" Placeholder="@Placeholder" @attributes="Attributes" />
+    </div>
+</div>
+
+@code {
+    private readonly string id = $"msel-{Guid.NewGuid():N}";
+
+    [Parameter] public IEnumerable<TItem>? DataSource { get; set; }
+    [Parameter] public List<TValue>? Value { get; set; }
+    [Parameter] public EventCallback<List<TValue>?> ValueChanged { get; set; }
+    [Parameter] public string? Text { get; set; }
+    [Parameter] public string? ValueField { get; set; }
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public bool FloatAuto { get; set; }
+    [Parameter] public string? Placeholder { get; set; }
+    [Parameter] public bool ShowClearButton { get; set; }
+    /// <summary>Wybrane jako tekst (nazwy po przecinku, przy wielu „N wybrano”) zamiast „chipów” - jak VisualMode.CheckBox.</summary>
+    [Parameter] public bool CheckBoxMode { get; set; }
+    [Parameter] public bool ShowSelectAll { get; set; }
+    /// <summary>Lista zamknięta - np. przeładowanie danych po wyborze kilku pozycji naraz.</summary>
+    [Parameter] public EventCallback Closed { get; set; }
+    [Parameter] public bool AllowFiltering { get; set; }
+    [Parameter] public bool Enabled { get; set; } = true;
+    [Parameter] public string? Width { get; set; }
+    [Parameter] public string? CssClass { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private async Task OnChangedAsync(IEnumerable<TValue>? value)
+    {
+        Value = value?.ToList() ?? [];
+        await ValueChanged.InvokeAsync(Value);
+    }
+}

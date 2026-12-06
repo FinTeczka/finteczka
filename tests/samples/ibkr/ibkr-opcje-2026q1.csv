@@ -1,0 +1,26 @@
+Statement,Header,Field Name,Field Value
+Statement,Data,BrokerName,Interactive Brokers LLC
+Statement,Data,Title,Activity Statement
+Statement,Data,Period,"January 1, 2026 - March 31, 2026"
+Account Information,Header,Field Name,Field Value
+Account Information,Data,Name,Konto Testowe
+Account Information,Data,Account,U7654321
+Account Information,Data,Base Currency,USD
+Cash Report,Header,Currency Summary,Currency,Total,Securities,Futures,Month to Date,Year to Date,
+Cash Report,Data,Starting Cash,USD,13337.15,13337.15,0,,,
+Cash Report,Data,Ending Cash,USD,13546.1,13546.1,0,,,
+Mark-to-Market Performance Summary,Header,Asset Category,Symbol,Prior Quantity,Current Quantity,Prior Price,Current Price
+Mark-to-Market Performance Summary,Data,Stocks,TSTX,200,200,45,44
+Mark-to-Market Performance Summary,Data,Equity and Index Options,TSTX 16JAN26 45 C,-1,0,0.8,0
+Mark-to-Market Performance Summary,Data,Equity and Index Options,TSTX 15JAN27 35 P,0,-1,0,1.6
+Open Positions,Header,DataDiscriminator,Asset Category,Currency,Symbol,Quantity,Mult,Cost Price,Cost Basis,Close Price,Value,Unrealized P/L,Code
+Open Positions,Data,Summary,Stocks,USD,TSTX,200,1,39.0025,7800.50,44,8800,999.50,
+Open Positions,Data,Summary,Equity and Index Options,USD,TSTX 15JAN27 35 P,-1,100,2.0895,-208.95,1.6,-160,48.95,
+Trades,Header,DataDiscriminator,Asset Category,Currency,Symbol,Date/Time,Quantity,T. Price,C. Price,Proceeds,Comm/Fee,Basis,Realized P/L,MTM P/L,Code
+Trades,Data,Order,Equity and Index Options,USD,TSTX 16JAN26 45 C,"2026-01-16, 16:20:00",1,0,,0,0,118.95,118.95,0,C;Ep
+Trades,Data,Order,Equity and Index Options,USD,TSTX 15JAN27 35 P,"2026-02-02, 10:00:00",-1,2.1,,210,-1.05,-208.95,0,0,O
+Financial Instrument Information,Header,Asset Category,Symbol,Description,Conid,Security ID,Listing Exch,Multiplier,Type,Code
+Financial Instrument Information,Data,Stocks,TSTX,TESTOWA SPOLKA X,700001,,NASDAQ,1,COMMON,
+Financial Instrument Information,Header,Asset Category,Symbol,Description,Conid,Underlying,Listing Exch,Multiplier,Expiry,Delivery Month,Type,Strike,Code
+Financial Instrument Information,Data,Equity and Index Options,TSTX  260116C00045000,TSTX 16JAN26 45 C,700105,TSTX,CBOE,100,2026-01-16,2026-01,C,45,
+Financial Instrument Information,Data,Equity and Index Options,TSTX  270115P00035000,TSTX 15JAN27 35 P,700106,TSTX,CBOE,100,2027-01-15,2027-01,P,35,

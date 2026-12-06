@@ -1,0 +1,219 @@
+@page "/accounts"
+@inherits FinTeczkaComponentBase
+@inject InstitutionOverviewService Overview
+@inject BankService Bank
+@using FinTeczka.Domain.Budget
+
+<PageTitle>Konta i instytucje · FinTeczka</PageTitle>
+
+@* Konta i instytucje (B6 w Opis.txt): każda instytucja to karta z jej kontami bankowymi i lokatami, rachunkami inwestycyjnymi i kredytami.
+   Konta bankowe i kredyty są prywatne - oglądający udostępniony portfel widzi tylko rachunki inwestycyjne. *@
+<PageHeader Title="Konta i instytucje" Subtitle="Banki, domy maklerskie i giełdy - konta bankowe, lokaty, rachunki inwestycyjne i kredyty w jednym miejscu" IconName="wallet" HelpHref="konta.html">
+    <Actions>
+        <label class="check-inline"><CheckField @bind-Checked="showArchived" @bind-Checked:after="LoadSafeAsync" Label="Pokaż archiwalne" /></label>
+        @* Na górze tylko nowa instytucja - konta, lokaty i rachunki dodaje się z karty instytucji (bank, broker i ikona od razu wpisane). *@
+        @if (Ctx.ShowEditControls && overview?.IsOwner == true)
+        {
+            <EditLock>
+                <button class="btn btn-primary" @onclick="() => institutionDialog!.Open(null)"><Icon Name="plus" Size="18" /> Instytucja</button>
+            </EditLock>
+        }
+    </Actions>
+</PageHeader>
+
+@if (overview is not null)
+{
+    <div class="grid grid-4 mb-2">
+        <KpiCard Label="Rachunki inwestycyjne" Value="@Fmt.Money(overview.InvestmentPln, decimals: 0)" IconName="briefcase" />
+        @if (overview.IsOwner)
+        {
+            <KpiCard Label="Konta bankowe i lokaty" Value="@Fmt.Money(overview.BankPln, decimals: 0)" IconName="landmark" SubText="konta z wpisanym stanem (jak w Majątku)" />
+            <KpiCard Label="Kredyty" Value="@Fmt.Money(overview.LoansPln, decimals: 0)" IconName="receipt" SubText="kapitał do spłaty" />
+        }
+        <KpiCard Label="Instytucje" Value="@overview.InstitutionCount.ToString(Fmt.Pl)" IconName="list" />
+    </div>
+    @if (overview.IsOwner)
+    {
+        <div class="tabs-bar">
+            @foreach (var f in Filters)
+            {
+                <button class="tab-btn @(filter == f ? "active" : "")" @onclick="() => filter = f">@f</button>
+            }
+        </div>
+    }
+}
+
+@if (overview is null)
+{
+    @if (Loading) { <div class="grid grid-2">@for (var i = 0; i < 2; i++) { <div class="card"><div class="skeleton" style="height:180px"></div></div> }</div> }
+}
+else if (Shown.Count == 0)
+{
+    <div class="card">
+        <EmptyState IconName="wallet" Title="Brak kont" Text="Dodaj instytucję, konto bankowe albo rachunek inwestycyjny - rachunki maklerskie, IKE, obligacje skarbowe, giełdy kryptowalut.">
+            @if (Ctx.ShowEditControls && overview?.IsOwner == true)
+            {
+                <EditLock>
+                    <div class="flex gap-1 flex-wrap">
+                        <button class="btn btn-primary" @onclick="() => institutionDialog!.Open(null)"><Icon Name="plus" Size="18" /> Instytucja</button>
+                        <button class="btn" @onclick="() => bankDialog!.OpenAsync(null)"><Icon Name="landmark" Size="18" /> Konto bankowe</button>
+                        <button class="btn" @onclick="() => accountDialog!.OpenNew()"><Icon Name="briefcase" Size="18" /> Rachunek inwestycyjny</button>
+                    </div>
+                </EditLock>
+            }
+        </EmptyState>
+    </div>
+}
+else
+{
+    <div class="grid grid-2 inst-grid">
+        @foreach (var card in Shown)
+        {
+            var institution = card.Institution;
+            <div class="card inst-card">
+                <div class="card-header mb-0">
+                    <h3 class="with-broker"><InstitutionIcon Institution="institution" Size="40" />
+                        <span class="name">@(institution?.Name ?? "Bez instytucji")</span></h3>
+                    <div class="flex gap-1">
+                        @if (institution is not null) { <span class="chip">@institution.Kind.DisplayName()</span> }
+                        @if (institution is not null && overview.IsOwner && Ctx.ShowEditControls)
+                        {
+                            <EditLock><button class="icon-btn" title="Zmień instytucję - nazwa, kontakt, informacje dla bliskich" @onclick="() => institutionDialog!.Open(institution, card.IsEmpty)"><Icon Name="edit" Size="15" /></button></EditLock>
+                        }
+                    </div>
+                </div>
+                @if (institution is null)
+                {
+                    <div class="card-sub">Konta bez instytucji - przypisz je w oknie konta (pole „Bank” albo „Instytucja”).</div>
+                }
+                else if (institution.Contact is not null || institution.Website is not null)
+                {
+                    <div class="card-sub">@string.Join(" · ", new[] { institution.Contact, institution.Website }.Where(x => x is not null))</div>
+                }
+                @if (!card.IsEmpty)
+                {
+                    <div class="kpi-value sm mt-1">@Fmt.Money(card.NetPln, decimals: 0)</div>
+                }
+
+                @if (ShowBank && card.BankAccounts.Count > 0)
+                {
+                    <div class="inst-label">Konta bankowe</div>
+                    @foreach (var row in card.BankAccounts)
+                    {
+                        var bankRow = row;
+                        <div class="inst-row">
+                            <div>
+                                <button class="link-btn" title="Konto, lokaty i dane dla bliskich" @onclick="() => bankDialog!.OpenAsync(bankRow.Account)">@bankRow.Account.Name</button>
+                                @if (okiBankIds.Contains(bankRow.Account.Id)) { <span class="chip chip-xs pos">OKI</span> }
+                                <span class="muted small">@bankRow.Account.Currency@(bankRow.Account.AccountNumber is { Length: > 4 } number ? $" · …{number[^4..]}" : "")</span>
+                            </div>
+                            @* Saldo otwiera okno konta - stan konta (zmiana, historia, usunięcie z majątku) wpisuje się przy koncie. *@
+                            <div class="num">
+                                @if (bankRow.Balance is { } balance)
+                                {
+                                    <button class="link-btn num" title="Stan konta - zmiana, historia, usunięcie z majątku" @onclick="() => bankDialog!.OpenAsync(bankRow.Account)">@Fmt.Money(balance, bankRow.Account.Currency)</button>
+                                }
+                                else
+                                {
+                                    <button class="link-btn muted small" title="Konto bez wpisanego stanu - poza majątkiem; kliknij, żeby wpisać stan" @onclick="() => bankDialog!.OpenAsync(bankRow.Account)">bez stanu</button>
+                                }
+                            </div>
+                        </div>
+                        @foreach (var deposit in bankRow.Deposits)
+                        {
+                            <div class="inst-row sub">
+                                <div><span class="muted small">Lokata:</span> @deposit.Name <span class="muted small">@(deposit.EndDate is { } end ? $"do {Fmt.Date(end)}" : "bez terminu")</span></div>
+                                <div class="num">@Fmt.Money(deposit.Amount, bankRow.Account.Currency)</div>
+                            </div>
+                        }
+                    }
+                }
+
+                @if (ShowInvestment && card.Investment.Count > 0)
+                {
+                    <div class="inst-label">Rachunki inwestycyjne</div>
+                    @foreach (var a in card.Investment)
+                    {
+                        <div class="inst-row">
+                            <div>
+                                <a href="accounts/@a.Account.Id" class="with-broker"><BrokerIcon Broker="a.Account.Broker" Size="18" /> @a.Account.Name</a>
+                                <span class="chip chip-xs @(a.Account.IsTaxable ? "" : "pos")">@a.Account.Wrapper.DisplayName()</span>
+                                @if (a.Account.IsArchived) { <span class="chip chip-xs warn">archiwum</span> }
+                            </div>
+                            <div class="num">@Amount(a, a.TotalPln)<div class="small @Fmt.Sign(a.TotalGainPln)" title="Zysk całkowity rachunku">@Fmt.SignedMoney(a.TotalGainPln)</div></div>
+                        </div>
+                    }
+                }
+
+                @if (ShowBank && card.Loans.Count > 0)
+                {
+                    <div class="inst-label">Kredyty</div>
+                    @foreach (var loan in card.Loans)
+                    {
+                        <div class="inst-row">
+                            <div><a href="net-worth">@loan.Loan.Name</a> <span class="muted small">@(loan.Next is { } next ? $"rata {Fmt.Money(next.Payment, decimals: 0)} {Fmt.Date(next.Date)}" : "")</span></div>
+                            <div class="num neg">−@Fmt.Money(loan.Balance, decimals: 0)</div>
+                        </div>
+                    }
+                }
+
+                @if (institution is not null && overview.IsOwner && Ctx.ShowEditControls)
+                {
+                    <EditLock>
+                        <div class="inst-actions">
+                            <button class="link-btn small" @onclick="() => bankDialog!.OpenAsync(null, institution: institution.Name)">+ konto bankowe</button>
+                            @if (card.BankAccounts.Count > 0)
+                            {
+                                <button class="link-btn small" title="Lokatę dopisujesz pod kontem, z którego idą pieniądze" @onclick="() => bankDialog!.OpenAsync(card.BankAccounts[0].Account)">+ lokata</button>
+                            }
+                            <button class="link-btn small" @onclick="() => accountDialog!.OpenNew(institution.Name)">+ rachunek inwestycyjny</button>
+                            <a class="link-btn small" href="net-worth" title="Kredyty dopisujesz w Majątku - jako kredytodawcę wybierz tę instytucję">+ kredyt</a>
+                        </div>
+                    </EditLock>
+                }
+            </div>
+        }
+    </div>
+    @if (overview.IsOwner)
+    {
+        <p class="muted small mt-2">Instytucja łączy konta bankowe z Wydatków, rachunki inwestycyjne i kredyty z Majątku. Konto wpisane przy instytucji spoza listy
+            dopisuje ją do listy; kontakt i informacje dla bliskich wpisujesz raz przy instytucji - trafiają do czerwonej teczki. Operacje kont bankowych
+            i ich import są w Wydatkach.</p>
+    }
+}
+
+<AccountDialog @ref="accountDialog" OnSaved="_ => LoadSafeAsync()" />
+<BankAccountDialog @ref="bankDialog" OnSaved="_ => LoadSafeAsync()" OnChanged="LoadSafeAsync" />
+<InstitutionDialog @ref="institutionDialog" OnSaved="LoadSafeAsync" />
+
+@code {
+    private AccountDialog? accountDialog;
+    private BankAccountDialog? bankDialog;
+    private InstitutionDialog? institutionDialog;
+    private InstitutionOverview? overview;
+    private HashSet<Guid> okiBankIds = [];
+    private bool showArchived;
+    private static readonly string[] Filters = ["Wszystkie", "Bankowe", "Inwestycyjne"];
+    private string filter = Filters[0];
+
+    private bool ShowBank => filter != "Inwestycyjne";
+    private bool ShowInvestment => filter != "Bankowe";
+
+    /// <summary>Karty z czymś do pokazania przy wybranym filtrze (bez filtra także instytucje bez kont - do uzupełnienia).</summary>
+    private List<InstitutionCard> Shown => overview?.Cards.Where(c => filter switch
+    {
+        "Bankowe" => c.BankAccounts.Count > 0 || c.Loans.Count > 0,
+        "Inwestycyjne" => c.Investment.Count > 0,
+        _ => true,
+    }).ToList() ?? [];
+
+
+    /// <summary>Rachunek w walucie obcej - kwota w walucie rachunku (jak na wyciągu brokera), inaczej w PLN.</summary>
+    private static string Amount(AccountView a, decimal pln) => a.ShowsBaseCurrency ? Fmt.Money(a.InBaseCurrency(pln), a.Account.BaseCurrency) : Fmt.Money(pln);
+
+    protected override async Task LoadAsync()
+    {
+        overview = await Overview.GetAsync(Ctx.UserId, Ctx.OwnerId, showArchived);
+        okiBankIds = Ctx.UserId == Ctx.OwnerId ? await Bank.GetOkiAccountIdsAsync(Ctx.UserId) : [];
+    }
+}

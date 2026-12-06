@@ -1,0 +1,767 @@
+@page "/"
+@inherits FinTeczkaComponentBase
+@inject CorporateCalendarService CorporateCalendar
+@inject PortfolioService Portfolio
+@inject PerformanceService Performance
+@inject ICurrentYearTaxProvider CurrentYearTax
+@inject IFeatureGate FeatureGate
+@inject InstrumentService Instruments
+@inject WatchlistService Watchlist
+@inject TransactionService TransactionsService
+@inject BondService Bonds
+@inject EstateService Estates
+@inject NetWorthService NetWorth
+@inject DashboardLayoutStore LayoutStore
+@inject IAppClock Clock
+
+<PageTitle>Pulpit · FinTeczka</PageTitle>
+
+<PageHeader Title="@Greeting" Subtitle="@SubtitleText" HelpHref="pulpit.html">
+    <Actions>
+        @if (editing)
+        {
+            <button class="btn" title="Układ, z którym program przychodzi" @onclick="ResetLayoutAsync"><Icon Name="undo" Size="18" /> Domyślny układ</button>
+            <button class="btn" @onclick="CancelEdit">Anuluj</button>
+            <button class="btn btn-primary" @onclick="SaveLayoutAsync"><Icon Name="check" Size="18" /> Gotowe</button>
+        }
+        else
+        {
+            @if (snapshot is { Accounts.Count: > 0 })
+            {
+                <button class="btn" title="Wybierz kafelki Pulpitu, ich kolejność i rozmiar" @onclick="StartEdit"><Icon Name="layout" Size="18" /> Dostosuj</button>
+            }
+            @if (Ctx.ShowEditControls)
+            {
+                <EditLock>
+                    <button class="btn" @onclick="() => accountDialog!.OpenNew()"><Icon Name="wallet" Size="18" /> Nowe konto</button>
+                    <button class="btn btn-primary" @onclick="() => txDialog!.OpenNewAsync()"><Icon Name="plus" Size="18" /> Dodaj operację</button>
+                </EditLock>
+            }
+        }
+    </Actions>
+</PageHeader>
+
+@* Przypomnienie o przeglądach i końcu ubezpieczeń nieruchomości - prywatnych, więc tylko przy własnym portfelu. *@
+<EstateDeadlinesAlert Deadlines="estateDeadlines" Title="Nieruchomości - terminy wymagające uwagi" Max="5" />
+
+@if (Loading && snapshot is null)
+{
+    <div class="grid grid-4">
+        @for (var i = 0; i < 4; i++)
+        {
+            <div class="card"><div class="skeleton" style="height:82px"></div></div>
+        }
+    </div>
+}
+else if (snapshot is null || snapshot.Accounts.Count == 0)
+{
+    <div class="card">
+        <EmptyState IconName="sparkles" Title="Zacznij od dodania konta" Text="Dodaj konto maklerskie lub bankowe, a potem pierwsze operacje - albo zaimportuj dane z Portfolio Performance lub od brokera.">
+            @if (Ctx.ShowEditControls)
+            {
+                <EditLock>
+                    <div class="flex gap-1 flex-wrap" style="justify-content:center">
+                        <button class="btn btn-primary" @onclick="() => accountDialog!.OpenNew()"><Icon Name="wallet" Size="18" /> Dodaj konto</button>
+                        <a class="btn" href="import"><Icon Name="upload" Size="18" /> Importuj dane</a>
+                        <a class="btn" href="bonds"><Icon Name="landmark" Size="18" /> Obligacje skarbowe</a>
+                    </div>
+                </EditLock>
+            }
+        </EmptyState>
+    </div>
+}
+else
+{
+    @if (editing)
+    {
+        @* Układanie: kafelki do dodania i krótka instrukcja. Zmiany widać od razu, zapisuje je „Gotowe”. *@
+        <div class="card dash-tray">
+            <div class="dash-tray-head">
+                <b><Icon Name="layout" Size="18" /> Układanie Pulpitu</b>
+                <span class="muted">Przeciągnij kafelek w nowe miejsce albo użyj strzałek; plus i minus zmieniają rozmiar. Szerokości idą w złotym podziale
+                    (mały · średni · duży · cały wiersz), więc duży ze średnim dzielą wiersz 61,8% do 38,2%.</span>
+            </div>
+            <div class="dash-tray-list">
+                @foreach (var group in MissingTiles.GroupBy(d => d.Group))
+                {
+                    <span class="dash-tray-group">@(group.Key == DashboardTileGroup.Numbers ? "Liczby" : "Wykresy i listy")</span>
+                    @foreach (var definition in group)
+                    {
+                        var addId = definition.Id;
+                        <button type="button" class="dash-chip" title="Dodaj na koniec Pulpitu" @onclick="() => AddTileAsync(addId)">
+                            <Icon Name="plus" Size="14" /><Icon Name="@definition.Icon" Size="16" /> @definition.Title
+                        </button>
+                    }
+                }
+                @if (MissingTiles.Count == 0)
+                {
+                    <span class="muted">Wszystkie kafelki są już na Pulpicie.</span>
+                }
+            </div>
+        </div>
+    }
+
+    @* Kafelki w wierszach: szerokości w proporcji wag (złoty podział), wysokość wiersza z szerokości najszerszego kafelka. *@
+    <div class="dash @(editing ? "is-editing" : null)">
+        @foreach (var row in Rows)
+        {
+            <div class="dash-row @(row.NumbersOnly ? "numbers" : null)" data-count="@row.Tiles.Count"
+                 style="--cols:@row.Columns;--share:@row.WidestShare.ToString("0.####", CultureInfo.InvariantCulture)">
+                @foreach (var tile in row.Tiles)
+                {
+                    var id = tile.Id;
+                    <div class="dash-tile @(dragged == id ? "is-dragged" : null)" @key="id" draggable="@Draggable"
+                         @ondragstart="() => DragStart(id)" @ondragenter="() => DragOver(id)" @ondragend="DragEnd"
+                         @ondragover:preventDefault="editing" @ondrop:preventDefault="editing">
+                        @if (editing)
+                        {
+                            <div class="dash-bar">
+                                <span class="dash-grip" title="Przeciągnij w nowe miejsce"><Icon Name="grip" Size="16" /></span>
+                                <b>@DashboardLayout.Find(id)?.Title</b>
+                                <span class="dash-bar-actions">
+                                    <button type="button" title="Wcześniej" disabled="@(ShiftTarget(id, -1) is null)" @onclick="() => Shift(id, -1)"><Icon Name="chevron-left" Size="16" /></button>
+                                    <button type="button" title="Później" disabled="@(ShiftTarget(id, 1) is null)" @onclick="() => Shift(id, 1)"><Icon Name="chevron-right" Size="16" /></button>
+                                    <button type="button" title="Mniejszy" disabled="@(DashboardLayout.Resize(tile, -1) == tile.Size)" @onclick="() => Resize(id, -1)"><Icon Name="minus" Size="16" /></button>
+                                    <span class="dash-size">@DashboardLayout.SizeName(tile.Size)</span>
+                                    <button type="button" title="Większy" disabled="@(DashboardLayout.Resize(tile, 1) == tile.Size)" @onclick="() => Resize(id, 1)"><Icon Name="plus" Size="16" /></button>
+                                    <button type="button" title="Zdejmij z Pulpitu" @onclick="() => RemoveTile(id)"><Icon Name="x" Size="16" /></button>
+                                </span>
+                            </div>
+                        }
+                        <div class="dash-tile-body" inert="@editing">
+                            @switch (id)
+                            {
+                                case DashboardLayout.Value:
+                                    <KpiCard Hero="true" Label="Wartość portfela" Value="@Fmt.Money(snapshot.TotalPln)" IconName="wallet"
+                                             HelpHref="pulpit.html#wartosc-portfela" HelpText="Łączna bieżąca wartość papierów wartościowych, obligacji i gotówki na rachunkach">
+                                        <ChildContent>
+                                            <DeltaChip Value="snapshot.DayChangePln" Text="@($"{Fmt.SignedMoney(snapshot.DayChangePln)} · {Fmt.Pct(snapshot.DayChangePercent)}")" />
+                                            <span class="muted">dziś</span>
+                                            @if (snapshot.ExtendedChangePln is { } extended)
+                                            {
+                                                <div class="kpi-secondary" title="Szacunek po cenach przed sesją / po sesji w USA - informacyjnie; wartość portfela liczy się z cen sesji regularnej.">
+                                                    poza sesją (USA): <DeltaChip Value="extended" Text="@Fmt.SignedMoney(extended)" /> → @Fmt.Money(snapshot.TotalPln + extended)
+                                                </div>
+                                            }
+                                        </ChildContent>
+                                        <Backdrop><Sparkline Values="@Trend" /></Backdrop>
+                                    </KpiCard>
+                                    break;
+                                case DashboardLayout.Gain:
+                                    <KpiCard Label="Zysk całkowity" Value="@Fmt.SignedMoney(snapshot.TotalGainPln)" ValueClass="@Fmt.Sign(snapshot.TotalGainPln)" IconName="trending-up"
+                                             HelpHref="pulpit.html#zysk-calkowity" HelpText="Całkowity zarobek portfela ponad wpłaty netto (zysk zrealizowany, niezrealizowany, dywidendy i odsetki)">
+                                        <span class="muted">wpłaty netto @Fmt.Money(snapshot.NetDepositsPln)</span>
+                                    </KpiCard>
+                                    break;
+                                case DashboardLayout.Unrealized:
+                                    <KpiCard Label="Niezrealizowany zysk" Value="@Fmt.SignedMoney(snapshot.UnrealizedPln)" ValueClass="@Fmt.Sign(snapshot.UnrealizedPln)" IconName="activity"
+                                             HelpHref="pulpit.html#niezrealizowany-zysk" HelpText="Różnica między bieżącą wartością otwartych pozycji a ich kosztem zakupu">
+                                        <DeltaChip Value="snapshot.UnrealizedPercent" Text="@Fmt.Pct(snapshot.UnrealizedPercent)" />
+                                        <span class="muted">zrealizowany w @Clock.Today.Year: @Fmt.SignedMoney(snapshot.RealizedYtdPln)</span>
+                                    </KpiCard>
+                                    break;
+                                case DashboardLayout.Tax:
+                                    @if (FeatureGate.IsPlusInstalled)
+                                    {
+                                        <a href="taxes" class="kpi-link">
+                                            <KpiCard Label="@($"Podatek do zapłaty za {Clock.Today.Year}")" Value="@(tax is null ? "…" : Fmt.Money(tax.TotalTaxDuePln))" IconName="receipt"
+                                                     HelpHref="pulpit.html#podatek-biezacy-rok" HelpText="Szacowany PIT-38 do dopłaty za bieżący rok ze zrealizowanych sprzedaży i dywidend zagranicznych">
+                                                @if (tax is not null)
+                                                {
+                                                    <span class="muted">gdyby sprzedać wszystko dziś: @Fmt.Money(tax.TaxIfAllSoldPln)</span>
+                                                }
+                                            </KpiCard>
+                                        </a>
+                                    }
+                                    break;
+                                case DashboardLayout.Cash:
+                                    <KpiCard Label="Gotówka na rachunkach" Value="@Fmt.Money(snapshot.CashPln)" IconName="banknote"
+                                             HelpHref="pulpit.html#gotowka-na-rachunkach" HelpText="Wolne środki pieniężne na rachunkach inwestycyjnych przeliczone na PLN">
+                                        <span class="muted">@CashNote</span>
+                                    </KpiCard>
+                                    break;
+                                case DashboardLayout.Income:
+                                    <KpiCard Label="@($"Dywidendy i odsetki {Clock.Today.Year}")" Value="@Fmt.Money(snapshot.DividendsYtdPln + snapshot.InterestYtdPln)" IconName="coins"
+                                             HelpHref="pulpit.html#dywidendy-i-odsetki" HelpText="Otrzymane w bieżącym roku dywidendy i odsetki netto (po pobranym podatku)">
+                                        <span class="muted">dywidendy @Fmt.Money(snapshot.DividendsYtdPln) · odsetki @Fmt.Money(snapshot.InterestYtdPln)</span>
+                                    </KpiCard>
+                                    break;
+                                case DashboardLayout.Bonds:
+                                    <a href="bonds" class="kpi-link">
+                                        <KpiCard Label="Obligacje skarbowe" Value="@Fmt.Money(TreasuryBonds.Sum(h => h.ValuePln))" IconName="landmark"
+                                                 HelpHref="pulpit.html#kafelek-obligacje" HelpText="Bieżąca wartość posiadanych obligacji skarbowych wraz z narosłymi odsetkami">
+                                            <DeltaChip Value="TreasuryBonds.Sum(h => h.UnrealizedPln)" Text="@Fmt.SignedMoney(TreasuryBonds.Sum(h => h.UnrealizedPln))" />
+                                            <span class="muted">narosłe odsetki · serii: @TreasuryBonds.Select(h => h.Instrument.Id).Distinct().Count()</span>
+                                        </KpiCard>
+                                    </a>
+                                    break;
+                                case DashboardLayout.NetWorth:
+                                    <a href="net-worth" class="kpi-link">
+                                        <KpiCard Label="Majątek netto" Value="@(netWorth is null ? "…" : Fmt.Money(netWorth.Net))" IconName="target"
+                                                 HelpHref="pulpit.html#kafelek-majatek-netto" HelpText="Wszystkie aktywa (inwestycje, konta bankowe, nieruchomości) minus kredyty">
+                                            @if (netWorth is not null)
+                                            {
+                                                <span class="muted">aktywa @Fmt.Money(netWorth.Assets, "PLN", 0) · kredyty @Fmt.Money(netWorth.LoansPln, "PLN", 0)</span>
+                                            }
+                                        </KpiCard>
+                                    </a>
+                                    break;
+                                case DashboardLayout.Chart:
+                                    <PortfolioValueChart History="history" OwnerKey="Ctx.OwnerId" />
+                                    break;
+                                case DashboardLayout.Allocation:
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h3><Icon Name="pie" Size="18" /> Alokacja <HelpTip Href="pulpit.html#alokacja" Text="Podział portfela według klas aktywów, walut, kont lub walorów" /></h3>
+                                            <SelectField TValue="string" TItem="string" DataSource="@AllocationModes" @bind-Value="allocationMode" Width="150px" />
+                                        </div>
+                                        @if (Allocation.Count == 0)
+                                        {
+                                            <EmptyState IconName="pie" Title="Brak aktywów" />
+                                        }
+                                        else
+                                        {
+                                            @* Koło z sumą w środku i legendą obok (procent i kwota) - legenda wykresu lądowała daleko pod dużym kołem. *@
+                                            <div class="alloc">
+                                                <div class="alloc-chart">
+                                                    <RadzenChart Style="@($"height:180px;width:180px;--fm-slice-opacity:{Ctx.Colors.Fill.ToString(CultureInfo.InvariantCulture)}")">
+                                                        <RadzenLegend Visible="false" />
+                                                        <RadzenDonutSeries Data="@Allocation" CategoryProperty="Label" ValueProperty="ValuePln" Radius="84" InnerRadius="60"
+                                                                           Fills="@Ctx.Colors.Series" Strokes="@AllocationStrokes" StrokeWidth="2">
+                                                            <TooltipTemplate Context="slice">@slice.Label: <b>@Fmt.Money(slice.ValuePln, "PLN", 0)</b></TooltipTemplate>
+                                                        </RadzenDonutSeries>
+                                                    </RadzenChart>
+                                                    <div class="alloc-center"><span>razem</span><b>@Fmt.Money(Allocation.Sum(a => a.ValuePln), "PLN", 0)</b></div>
+                                                </div>
+                                                <div class="alloc-legend">
+                                                    @for (var i = 0; i < Allocation.Count; i++)
+                                                    {
+                                                        var slice = Allocation[i];
+                                                        <div class="alloc-row">
+                                                            <span class="dot" style="background:@Ctx.Colors.At(i);opacity:@Ctx.Colors.Fill.ToString(CultureInfo.InvariantCulture)"></span>
+                                                            <span class="name"><SymbolLink Id="slice.InstrumentId" Text="@slice.Label" Class="plain" /></span>
+                                                            <span class="pct">@Fmt.Num(slice.Percent, 1)%</span>
+                                                            <span class="amt">@Fmt.Money(slice.ValuePln, "PLN", 0)</span>
+                                                            <span class="bar" style="--w:@slice.Percent.ToString("0.#", CultureInfo.InvariantCulture)%;--c:@Ctx.Colors.At(i)"></span>
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                    break;
+                                case DashboardLayout.Top:
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h3><Icon Name="briefcase" Size="18" /> Największe pozycje</h3>
+                                            <a href="holdings" class="small">Cały portfel →</a>
+                                        </div>
+                                        @if (!snapshot.Holdings.Any())
+                                        {
+                                            <EmptyState IconName="briefcase" Title="Brak pozycji" Text="Dodaj operację kupna lub zaimportuj historię." />
+                                        }
+                                        <div class="list">
+                                            @foreach (var h in snapshot.AggregatedHoldings.Take(6))
+                                            {
+                                                <div class="list-row">
+                                                    <div class="grow"><InstrumentLabel Instrument="h.Instrument" Sub="@($"{Fmt.QtyShort(h.Quantity)} szt. · {Fmt.Num(h.WeightPercent, 1)}%")" /></div>
+                                                    <div class="list-value">
+                                                        <div>@Fmt.Money(h.ValuePln)</div>
+                                                        <div class="sub @Fmt.Sign(h.UnrealizedPln)">@Fmt.Pct(h.UnrealizedPercent)</div>
+                                                    </div>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                    break;
+                                case DashboardLayout.Markets:
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h3><Icon Name="globe" Size="18" /> Rynki</h3>
+                                            <a href="markets" class="small">Notowania →</a>
+                                        </div>
+                                        <div class="list">
+                                            @foreach (var i in watched.Take(7))
+                                            {
+                                                <a class="list-row row-link" href="instruments/@i.Id">
+                                                    <div class="grow">
+                                                        <div class="instrument-symbol">@i.Symbol</div>
+                                                        <div class="instrument-name">@i.Name</div>
+                                                    </div>
+                                                    <div class="list-value">
+                                                        <div>@Fmt.Price(i.LastPrice)</div>
+                                                        <div class="sub @Fmt.Sign(i.DayChangePercent)">@Fmt.Pct(i.DayChangePercent)</div>
+                                                    </div>
+                                                </a>
+                                            }
+                                        </div>
+                                    </div>
+                                    break;
+                                case DashboardLayout.Accounts:
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h3><Icon Name="wallet" Size="18" /> Rachunki inwestycyjne</h3>
+                                            <a href="accounts" class="small">Wszystkie →</a>
+                                        </div>
+                                        <div class="list">
+                                            @foreach (var a in snapshot.Accounts.Where(a => !a.Account.IsArchived))
+                                            {
+                                                @* Nazwa w pierwszej linii, wartość i gotówka w drugiej - w wąskim kafelku długa nazwa nie wchodzi na kwoty. *@
+                                                <a class="list-row row-link account-row" href="accounts/@a.Account.Id" title="@($"{a.Account.InstitutionDisplayName} · {a.Account.Wrapper.DisplayName()}")">
+                                                    <BrokerIcon Broker="a.Account.Broker" Size="30" />
+                                                    <div class="grow">
+                                                        <div class="instrument-symbol">@a.Account.Name</div>
+                                                        <div class="account-amounts"><b>@Fmt.Money(a.TotalPln)</b><span class="muted">gotówka @Fmt.Money(a.CashPln)</span></div>
+                                                    </div>
+                                                </a>
+                                            }
+                                        </div>
+                                    </div>
+                                    break;
+                                case DashboardLayout.Recent:
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h3><Icon Name="list" Size="18" /> Ostatnie operacje</h3>
+                                            <a href="transactions" class="small">Historia →</a>
+                                        </div>
+                                        @if (recent.Count == 0)
+                                        {
+                                            <EmptyState IconName="list" Title="Brak operacji" />
+                                        }
+                                        <div class="list">
+                                            @foreach (var t in recent)
+                                            {
+                                                <div class="list-row">
+                                                    <span class="tx-icon tx-@t.Transaction.Type.ToString().ToLowerInvariant()"><Icon Name="@TxIcon(t.Transaction.Type)" Size="16" /></span>
+                                                    <div class="grow">
+                                                        <div><b>@t.TypeName</b>@if (t.Symbol is not null) { @(" · ")<SymbolLink Id="t.Instrument?.Id" Text="@t.Symbol" /> }</div>
+                                                        <div class="instrument-name">@Fmt.Date(t.Date) · @t.BrokerAccountName</div>
+                                                    </div>
+                                                    <div class="list-value @Fmt.Sign(t.CashEffect)">@(t.CashEffect == 0 ? $"{Fmt.Qty(t.Quantity)} szt." : Fmt.SignedMoney(t.CashEffect, t.Currency))</div>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                    break;
+                                case DashboardLayout.Events:
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h3><Icon Name="calendar" Size="18" /> Przychody i wydarzenia</h3>
+                                            <a href="calendar" class="small">Kalendarz →</a>
+                                        </div>
+                                        <div class="stat-line"><span>Dywidendy netto @Clock.Today.Year</span><span class="pos">@Fmt.Money(snapshot.DividendsYtdPln)</span></div>
+                                        <div class="stat-line"><span>Odsetki netto @Clock.Today.Year</span><span class="pos">@Fmt.Money(snapshot.InterestYtdPln)</span></div>
+                                        <div class="stat-line"><span>Zysk zrealizowany @Clock.Today.Year</span><span class="@Fmt.Sign(snapshot.RealizedYtdPln)">@Fmt.SignedMoney(snapshot.RealizedYtdPln)</span></div>
+                                        <div class="stat-line"><span>Opłaty łącznie</span><span>@Fmt.Money(snapshot.FeesPln)</span></div>
+                                        @if (events.Count > 0)
+                                        {
+                                            <hr />
+                                            @foreach (var e in events.Take(8))
+                                            {
+                                                @* Twarda spacja po ikonie: zwykłą Razor obcina przed blokiem @if i ikona stykała się z symbolem waloru. *@
+                                                <div class="stat-line"><span><Icon Name="@e.Icon" Size="15" />&nbsp;@if (e.Instrument is { } ei) { <SymbolLink Id="ei.Id" Text="@ei.Symbol" />@(": ") }@e.Text</span><span class="muted">@Fmt.Date(e.Date)</span></div>
+                                            }
+                                        }
+                                    </div>
+                                    break;
+                                case DashboardLayout.Map:
+                                    <PositionsMap Items="@snapshot.Holdings" />
+                                    break;
+                                case DashboardLayout.Movers:
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h3><Icon Name="zap" Size="18" /> Dziś w portfelu</h3>
+                                            <span class="card-sub">największe zmiany dnia</span>
+                                        </div>
+                                        @if (Movers.Count == 0)
+                                        {
+                                            <EmptyState IconName="zap" Title="Brak notowań z dziś" />
+                                        }
+                                        <div class="list">
+                                            @foreach (var h in Movers)
+                                            {
+                                                <div class="list-row">
+                                                    <div class="grow"><InstrumentLabel Instrument="h.Instrument" Sub="@Fmt.Money(h.ValuePln)" /></div>
+                                                    <div class="list-value">
+                                                        <div class="@Fmt.Sign(h.DayChangePln)">@Fmt.SignedMoney(h.DayChangePln)</div>
+                                                        <div class="sub @Fmt.Sign(h.DayChangePercent)">@Fmt.Pct(h.DayChangePercent)</div>
+                                                    </div>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                    break;
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        @if (Rows.Count == 0)
+        {
+            <div class="card">
+                <EmptyState IconName="layout" Title="Pulpit jest pusty" Text="Kliknij „Dostosuj” i dodaj kafelki, które chcesz tu widzieć." />
+            </div>
+        }
+    </div>
+
+    @if (snapshot.Warnings.Count > 0)
+    {
+        <div class="alert alert-warn mt-2">
+            <Icon Name="alert" Size="18" />
+            <div>
+                <b>Uwagi do danych</b>
+                <ul>@foreach (var w in snapshot.Warnings.Take(6)) { <li>@w</li> }</ul>
+            </div>
+        </div>
+    }
+}
+
+<TransactionDialog @ref="txDialog" OnSaved="LoadSafeAsync" />
+<AccountDialog @ref="accountDialog" OnSaved="_ => LoadSafeAsync()" />
+
+@code {
+    private TransactionDialog? txDialog;
+    private AccountDialog? accountDialog;
+    private PortfolioSnapshot? snapshot;
+    private IReadOnlyList<FinTeczka.Domain.Portfolio.DailyValue>? history;
+    private CurrentYearTaxSnapshot? tax;
+    private List<Instrument> watched = [];
+    private List<TransactionView> recent = [];
+    private List<UpcomingEvent> events = [];
+    private IReadOnlyList<FinTeczka.Domain.Estates.EstateDeadline> estateDeadlines = [];
+    private NetWorthView? netWorth;
+    private string allocationMode = "Klasy aktywów";
+
+    // Układ Pulpitu: zapisany (layout) i roboczy podczas układania (draft) - „Gotowe” zapisuje roboczy, „Anuluj” go porzuca.
+    private List<DashboardTile> layout = [.. DashboardLayout.Default];
+    private List<DashboardTile> draft = [];
+    private bool layoutLoaded;
+    private bool editing;
+    private string? dragged;
+    private IReadOnlyList<FinTeczka.Domain.Portfolio.DailyValue>? trendSource;
+    private IReadOnlyList<decimal> trend = [];
+
+    private static readonly string[] AllocationModes = ["Klasy aktywów", "Waluty", "Konta", "Instrumenty"];
+    // odstępy między wycinkami koła w kolorze karty (jeden wpis na każdy możliwy wycinek)
+    private static readonly string[] AllocationStrokes = [.. Enumerable.Repeat("var(--surface)", 24)];
+
+    /// <param name="Instrument">Walor wydarzenia - jego symbol przed tekstem, jako link do strony waloru; null - wydarzenie ogólne (termin PIT-38).</param>
+    private sealed record UpcomingEvent(DateOnly Date, string Text, string Icon, Instrument? Instrument = null);
+
+    private string Greeting => (Clock.LocalNow.Hour < 12 ? "Dzień dobry" : Clock.LocalNow.Hour < 18 ? "Witaj" : "Dobry wieczór") + ", " + Ctx.DisplayName.Split(' ')[0];
+    private string SubtitleText => Ctx.IsViewingShared ? $"Portfel: {Ctx.OwnerName}" : Clock.Today.ToString("dddd, d MMMM yyyy", Fmt.Pl);
+    private string Draggable => editing ? "true" : "false";
+
+    /// <summary>Kafelki na Pulpicie: przy układaniu robocze; kafelki z danymi prywatnymi właściciela znikają przy udostępnionym portfelu.</summary>
+    private List<DashboardTile> Tiles => editing ? draft : layout;
+    private IReadOnlyList<DashboardRow> Rows =>
+        DashboardLayout.Pack(Tiles.Where(Shown));
+    private IReadOnlyList<DashboardTileDefinition> MissingTiles =>
+        DashboardLayout.Missing(Tiles)
+            .Where(d => (!Ctx.IsViewingShared || !d.OwnerOnly) && (FeatureGate.IsPlusInstalled || d.Id != DashboardLayout.Tax))
+            .ToList();
+
+    /// <summary>Wartość portfela z ostatnich 90 dni - linia trendu w tle kafelka wartości (ta sama lista, dopóki historia się nie zmieni).</summary>
+    private IReadOnlyList<decimal> Trend
+    {
+        get
+        {
+            if (!ReferenceEquals(trendSource, history))
+            {
+                trendSource = history;
+                trend = history is null ? [] : history.Skip(Math.Max(0, history.Count - 90)).Select(d => d.Value).ToList();
+            }
+
+            return trend;
+        }
+    }
+
+    private string CashNote => snapshot is { TotalPln: not 0 } current
+        ? $"{Fmt.Num(current.CashPln / current.TotalPln * 100, 1)}% portfela · walut: {current.Cash.Select(c => c.Currency).Distinct().Count()}"
+        : "";
+
+    private IEnumerable<HoldingView> TreasuryBonds =>
+        snapshot?.Holdings.Where(h => h.Instrument.Type == InstrumentType.TreasuryBond) ?? [];
+
+    /// <summary>Pozycje z największą zmianą dnia (w procentach, w obie strony) - tylko z notowaniem z dziś.</summary>
+    private List<HoldingView> Movers => snapshot is null ? [] : snapshot.AggregatedHoldings
+        .Where(h => h.HasLivePrice && h.DayChangePercent is not null && h.DayChangePln != 0)
+        .OrderByDescending(h => Math.Abs(h.DayChangePercent ?? 0)).Take(6).ToList();
+
+    private List<AllocationSlice> Allocation => snapshot is null ? [] : allocationMode switch
+    {
+        "Waluty" => snapshot.ByCurrency.ToList(),
+        "Konta" => snapshot.ByAccount.ToList(),
+        "Instrumenty" => snapshot.ByInstrument.ToList(),
+        _ => snapshot.ByAssetClass.ToList(),
+    };
+
+    protected override async Task LoadAsync()
+    {
+        if (!layoutLoaded)
+        {
+            layout = [.. await LayoutStore.LoadAsync()];
+            layoutLoaded = true;
+        }
+
+        snapshot = await Portfolio.GetSnapshotAsync(Ctx.UserId, Ctx.OwnerId);
+        // Ładujemy wyłącznie dane potrzebne kafelkom obecnym na Pulpicie - bez zbędnego liczenia ukrytych kafelków i bez dublowania historii.
+        watched = HasTile(DashboardLayout.Markets) ? (await Watchlist.GetAsync(Ctx.UserId)).ToList() : [];
+        recent = HasTile(DashboardLayout.Recent) ? (await TransactionsService.GetAsync(Ctx.UserId, Ctx.OwnerId, null)).Take(7).ToList() : [];
+        history = HasTile(DashboardLayout.Chart) || HasTile(DashboardLayout.Value) || HasTile(DashboardLayout.NetWorth)
+            ? await Performance.GetHistoryAsync(Ctx.UserId, Ctx.OwnerId, null)
+            : null;
+        if (HasTile(DashboardLayout.Tax))
+        {
+            await LoadTaxAsync();
+        }
+
+        events = HasTile(DashboardLayout.Events) ? await BuildEventsAsync() : [];
+        try
+        {
+            estateDeadlines = Ctx.IsViewingShared ? [] : await Estates.GetDeadlinesAsync(Ctx.UserId);
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+        {
+            estateDeadlines = []; // przypomnienie nie może zasłonić reszty Pulpitu
+        }
+
+        await LoadNetWorthAsync();
+    }
+
+    private bool HasTile(string id) => Tiles.Any(t => t.Id == id && Shown(t));
+
+    private async Task LoadTaxAsync()
+    {
+        if (!FeatureGate.IsPlusInstalled)
+        {
+            tax = null;
+            return;
+        }
+
+        try
+        {
+            tax = await CurrentYearTax.GetCurrentYearAsync(Ctx.UserId, Ctx.OwnerId);
+        }
+        catch (DomainException)
+        {
+            tax = null;
+        }
+    }
+
+    /// <summary>Majątek netto liczy się tylko wtedy, gdy jego kafelek jest na Pulpicie - i tylko dla własnych danych.</summary>
+    private async Task LoadNetWorthAsync()
+    {
+        if (Ctx.IsViewingShared || Tiles.All(t => t.Id != DashboardLayout.NetWorth))
+        {
+            return;
+        }
+
+        try
+        {
+            netWorth = await NetWorth.GetAsync(Ctx.UserId, snapshot?.TotalPln, history);
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException or FinTeczka.Application.Security.KeysLockedException)
+        {
+            netWorth = null; // kafelek pokaże „…”, reszta Pulpitu działa
+        }
+    }
+
+    private void StartEdit()
+    {
+        draft = [.. layout];
+        editing = true;
+    }
+
+    private void CancelEdit()
+    {
+        editing = false;
+        dragged = null;
+    }
+
+    private async Task ResetLayoutAsync()
+    {
+        draft = [.. DashboardLayout.Default];
+        await EnsureTilesDataAsync();
+    }
+
+    private async Task SaveLayoutAsync()
+    {
+        var saved = draft;
+        if (await RunAsync(() => LayoutStore.SaveAsync(saved), Ctx.IsDemo ? "Układ Pulpitu zostanie do odświeżenia strony (konto demonstracyjne niczego nie zapisuje)." : "Układ Pulpitu zapisany."))
+        {
+            layout = saved;
+            editing = false;
+            dragged = null;
+        }
+    }
+
+    private async Task AddTileAsync(string id)
+    {
+        if (DashboardLayout.Find(id) is { } definition && draft.All(t => t.Id != id))
+        {
+            draft.Add(new DashboardTile(id, definition.DefaultSize));
+            await EnsureTilesDataAsync();
+        }
+    }
+
+    /// <summary>Dociąga brakujące dane kafelków dodanych w trybie „Dostosuj” albo przywróconych domyślnym układem.</summary>
+    private async Task EnsureTilesDataAsync()
+    {
+        if ((HasTile(DashboardLayout.Chart) || HasTile(DashboardLayout.Value) || HasTile(DashboardLayout.NetWorth)) && history is null)
+        {
+            history = await Performance.GetHistoryAsync(Ctx.UserId, Ctx.OwnerId, null);
+        }
+
+        if (HasTile(DashboardLayout.Tax) && tax is null)
+        {
+            await LoadTaxAsync();
+        }
+
+        if (HasTile(DashboardLayout.Events) && events.Count == 0)
+        {
+            events = await BuildEventsAsync();
+        }
+
+        if (HasTile(DashboardLayout.Markets) && watched.Count == 0)
+        {
+            watched = (await Watchlist.GetAsync(Ctx.UserId)).ToList();
+        }
+
+        if (HasTile(DashboardLayout.Recent) && recent.Count == 0)
+        {
+            recent = (await TransactionsService.GetAsync(Ctx.UserId, Ctx.OwnerId, null)).Take(7).ToList();
+        }
+
+        if (HasTile(DashboardLayout.NetWorth) && netWorth is null)
+        {
+            await LoadNetWorthAsync();
+        }
+    }
+
+    private void RemoveTile(string id) => draft.RemoveAll(t => t.Id == id);
+
+    private void Resize(string id, int step)
+    {
+        var index = draft.FindIndex(t => t.Id == id);
+        if (index >= 0)
+        {
+            draft[index] = draft[index] with { Size = DashboardLayout.Resize(draft[index], step) };
+        }
+    }
+
+    /// <summary>Kafelek jest w tym widoku - prywatnych kafelków właściciela nie ma przy udostępnionym portfelu, a kafelek PIT-38 tylko z modułem Plus.</summary>
+    private bool Shown(DashboardTile tile) =>
+        (!Ctx.IsViewingShared || DashboardLayout.Find(tile.Id) is not { OwnerOnly: true })
+        && (FeatureGate.IsPlusInstalled || tile.Id != DashboardLayout.Tax);
+
+    /// <summary>
+    /// Strzałki: zamiana miejscami z najbliższym widocznym sąsiadem (na telefonie i z klawiatury zamiast przeciągania) - ukryte kafelki
+    /// właściciela zostają na swoich miejscach.
+    /// </summary>
+    private void Shift(string id, int step)
+    {
+        if (ShiftTarget(id, step) is { } target)
+        {
+            var index = draft.FindIndex(t => t.Id == id);
+            (draft[index], draft[target]) = (draft[target], draft[index]);
+        }
+    }
+
+    /// <summary>Miejsce najbliższego widocznego sąsiada w kierunku <paramref name="step"/>; null - kafelek jest pierwszy albo ostatni w tym widoku.</summary>
+    private int? ShiftTarget(string id, int step)
+    {
+        var index = draft.FindIndex(t => t.Id == id);
+        if (index < 0)
+        {
+            return null;
+        }
+
+        for (var target = index + step; target >= 0 && target < draft.Count; target += step)
+        {
+            if (Shown(draft[target]))
+            {
+                return target;
+            }
+        }
+
+        return null;
+    }
+
+    private void DragStart(string id) => dragged = editing ? id : null;
+
+    /// <summary>Przeciągany kafelek wchodzi nad inny - zajmuje jego miejsce od razu, więc układ widać jeszcze przed upuszczeniem.</summary>
+    private void DragOver(string targetId)
+    {
+        if (editing && dragged is { } id && id != targetId)
+        {
+            draft = [.. DashboardLayout.Move(draft, id, targetId)];
+        }
+    }
+
+    private void DragEnd() => dragged = null;
+
+    private async Task<List<UpcomingEvent>> BuildEventsAsync()
+    {
+        var list = new List<UpcomingEvent>();
+        var today = Clock.Today;
+        foreach (var b in await Bonds.GetHoldingsAsync(Ctx.UserId, Ctx.OwnerId))
+        {
+            if (b.Valuation is not { } v)
+            {
+                continue;
+            }
+
+            if (v.NextPeriodStart is { } next && next >= today)
+            {
+                list.Add(new UpcomingEvent(next, $"nowy okres {Fmt.Num(v.NextPeriodRatePercent ?? 0)}%", "landmark", b.Instrument));
+            }
+
+            if (v.MaturityDate >= today && v.MaturityDate <= today.AddYears(1))
+            {
+                list.Add(new UpcomingEvent(v.MaturityDate, $"wykup {Fmt.Qty(b.Quantity)} szt.", "calendar", b.Instrument));
+            }
+        }
+
+        // Wyniki i dywidendy walorów posiadanych i obserwowanych w najbliższych 30 dniach (Opis.txt pkt 68) - ze źródła notowań.
+        try
+        {
+            foreach (var e in snapshot is { } current ? await CorporateCalendar.GetUpcomingAsync(Ctx.UserId, current, 30, Ctx.OwnerId) : [])
+            {
+                var about = e.ExpectedGrossPln is { } gross ? $" (ok. {Fmt.Money(gross, decimals: 0)})" : "";
+                list.Add(e.Kind switch
+                {
+                    CalendarEventKind.Earnings => new UpcomingEvent(e.Date, $"wyniki{(e.Events.EarningsEstimated ? " (termin szacowany)" : "")}"
+                        + (e.Events.EpsEstimate is { } eps ? $", prognoza zysku na akcję {Fmt.Num(eps)}" : ""), "activity", e.Instrument),
+                    CalendarEventKind.ExDividend => new UpcomingEvent(e.Date, $"pierwszy dzień bez prawa do dywidendy{about}", "coins", e.Instrument),
+                    _ => new UpcomingEvent(e.Date, $"wypłata dywidendy{about}", "coins", e.Instrument),
+                });
+            }
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException or InvalidOperationException)
+        {
+            Logger.LogWarning(ex, "Wydarzenia spółek na Pulpicie niedostępne"); // nie mogą zasłonić reszty Pulpitu
+        }
+
+        // Do terminu (30 kwietnia albo następny dzień roboczy) najbliższy jest PIT-38 za rok poprzedni, później - za bieżący (w kolejnym roku).
+        var pitYear = today <= FinTeczka.Domain.Calendar.HolidayCalendars.Pit38DueDate(today.Year - 1) ? today.Year - 1 : today.Year;
+        list.Add(new UpcomingEvent(FinTeczka.Domain.Calendar.HolidayCalendars.Pit38DueDate(pitYear), $"Termin PIT-38 za {pitYear}", "receipt"));
+        // Powtórzenie to ten sam tekst tego samego waloru w tym samym dniu (np. dwie partie jednej serii obligacji). Sam tekst nie wystarcza:
+        // „wyniki” dwóch spółek albo „nowy okres 5,00%” dwóch serii to różne wydarzenia i oba mają być na liście.
+        return list.OrderBy(e => e.Date).DistinctBy(e => (e.Date, e.Text, e.Instrument?.Id)).ToList();
+    }
+
+    private static string TxIcon(TransactionType type) => type switch
+    {
+        TransactionType.Buy => "trending-up",
+        TransactionType.Sell => "trending-down",
+        TransactionType.Deposit => "download",
+        TransactionType.Withdrawal => "upload",
+        TransactionType.Dividend => "coins",
+        TransactionType.Interest => "percent",
+        TransactionType.CashTransfer or TransactionType.CurrencyExchange => "exchange",
+        TransactionType.Redemption => "landmark",
+        _ => "receipt",
+    };
+}

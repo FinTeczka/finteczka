@@ -1,0 +1,83 @@
+@typeparam TItem
+@typeparam TValue
+@* Lista rozwijana z etykietą nad polem (zamiennik SfDropDownList): Text/Value - nazwy właściwości elementu (DropDownListFieldSettings);
+   bez nich elementem jest wartość (lista napisów). ShowClearButton - przycisk czyszczenia, AllowFiltering - szukanie w liście, GroupBy - pozycje
+   grupami z nazwą grupy nad pierwszą pozycją (Radzen nie grupuje listy). *@
+<div class="fm-field @(FloatAuto ? "fm-float-auto" : null) @(Enabled ? null : "fm-disabled") @CssClass" style="@(Width is null ? null : $"width:{Width}")">
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <label class="fm-field-label" id="@($"{id}-label")" for="@id">@Label</label>
+    }
+    <div class="fm-field-box @(Value is null ? "fm-empty" : null)">
+        <RadzenDropDown TValue="TValue" Name="@id" Data="@items" TextProperty="@Text" ValueProperty="@ValueField" Value="@Value" ValueChanged="OnChangedAsync"
+                        AllowClear="@ShowClearButton" AllowFiltering="@AllowFiltering" FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
+                        FilterOperator="StringFilterOperator.Contains" Disabled="@(!Enabled)" Placeholder="@Placeholder" Template="@ItemTemplate"
+                        PopupStyle="@PopupStyle" ItemRender="@OnItemRender" @attributes="Attributes" />
+    </div>
+</div>
+
+@code {
+    private readonly string id = $"sel-{Guid.NewGuid():N}";
+
+    [Parameter] public IEnumerable<TItem>? DataSource { get; set; }
+    [Parameter] public TValue? Value { get; set; }
+    [Parameter] public EventCallback<TValue?> ValueChanged { get; set; }
+    /// <summary>Właściwość z tekstem pozycji (DropDownListFieldSettings Text).</summary>
+    [Parameter] public string? Text { get; set; }
+    /// <summary>Właściwość z wartością pozycji (DropDownListFieldSettings Value).</summary>
+    [Parameter] public string? ValueField { get; set; }
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public bool FloatAuto { get; set; }
+    [Parameter] public string? Placeholder { get; set; }
+    [Parameter] public bool ShowClearButton { get; set; }
+    [Parameter] public bool AllowFiltering { get; set; }
+    [Parameter] public bool Enabled { get; set; } = true;
+    [Parameter] public string? Width { get; set; }
+    /// <summary>Wysokość listy (CSS), np. „300px”.</summary>
+    [Parameter] public string? PopupHeight { get; set; }
+    [Parameter] public string? PopupWidth { get; set; }
+    [Parameter] public RenderFragment<dynamic>? ItemTemplate { get; set; }
+    [Parameter] public string? CssClass { get; set; }
+    /// <summary>Właściwość z nazwą grupy pozycji (DropDownListFieldSettings GroupBy).</summary>
+    [Parameter] public string? GroupBy { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    // Wysokość listy pozycji daje app.css (--fm-popup-height, domyślnie 300 px jak w SfDropDownList) - PopupStyle Radzen zastępuje jego domyślne
+    // ograniczenie wysokości, więc przy pustym długa lista rozwijała się na cały ekran.
+    private string? PopupStyle => PopupHeight is null && PopupWidth is null ? null
+        : $"{(PopupHeight is null ? null : $"--fm-popup-height:{PopupHeight};")}{(PopupWidth is null ? null : $"width:{PopupWidth};")}";
+
+    private IEnumerable<TItem>? items;
+
+    /// <summary>Pierwsza pozycja każdej grupy → nazwa grupy (klucz - ten sam obiekt co w liście).</summary>
+    private Dictionary<object, string> groupStarts = new(ReferenceEqualityComparer.Instance);
+
+    protected override void OnParametersSet()
+    {
+        if (GroupBy is null || DataSource is null)
+        {
+            (items, groupStarts) = (DataSource, new(ReferenceEqualityComparer.Instance));
+            return;
+        }
+
+        var property = typeof(TItem).GetProperty(GroupBy) ?? throw new ArgumentException($"{typeof(TItem).Name} nie ma właściwości {GroupBy}.");
+        var groups = DataSource.GroupBy(item => property.GetValue(item)?.ToString() ?? string.Empty).ToList();
+        items = groups.SelectMany(group => group).ToList();
+        groupStarts = groups.Where(group => group.Key.Length > 0)
+            .ToDictionary(group => (object)group.First()!, group => group.Key, ReferenceEqualityComparer.Instance);
+    }
+
+    private void OnItemRender(DropDownItemRenderEventArgs<TValue> args)
+    {
+        if (args.Item is { } item && groupStarts.TryGetValue(item, out var group))
+        {
+            args.Attributes["data-group"] = group;
+        }
+    }
+
+    private async Task OnChangedAsync(TValue? value)
+    {
+        Value = value;
+        await ValueChanged.InvokeAsync(value);
+    }
+}

@@ -1,0 +1,123 @@
+@inject NotificationService Notifications
+@inject ToastService Toast
+@inject UserContext Ctx
+
+@* Alerty cenowe waloru (Opis.txt pkt 55): próg kursu w górę albo w dół (działa raz) i zmiana dzienna (najwyżej raz dziennie). *@
+<AppDialog @bind-Visible="visible" Width="560px" IsModal="true" ShowCloseIcon="true">
+    <Header>Alerty cenowe - @instrument?.Symbol</Header>
+    <Content>
+        @if (error is not null)
+        {
+            <div class="alert alert-error"><Icon Name="alert" Size="18" /><span>@error</span></div>
+        }
+        @if (!channel)
+        {
+            <div class="alert alert-warn"><Icon Name="info" Size="18" /><span>Powiadomienia nie mają włączonego kanału albo alertów cenowych - alert się zapisze, ale nie dotrze.
+                Włączysz je w <a href="settings#powiadomienia">Ustawieniach → Powiadomienia</a>.</span></div>
+        }
+        @if (alerts.Count > 0)
+        {
+            <div class="table-wrap mb-2">
+                <table class="simple fixed-cols" style="min-width:420px">
+                    <colgroup><col style="width:84px" /><col style="width:210px" /><col style="width:126px" /></colgroup>
+                    <thead><tr><th></th><th>Warunek</th><th>Stan</th></tr></thead>
+                    <tbody>
+                        @foreach (var item in alerts)
+                        {
+                            var alert = item;
+                            <tr>
+                                <td class="nowrap">
+                                    @if (!alert.Armed)
+                                    {
+                                        <button class="icon-btn" title="Włącz ponownie" disabled="@busy" @onclick="() => ChangeAsync(() => Notifications.RearmAlertAsync(Ctx.UserId, alert.Alert.Id))"><Icon Name="refresh" Size="16" /></button>
+                                    }
+                                    <button class="icon-btn" title="Usuń alert" disabled="@busy" @onclick="() => ChangeAsync(() => Notifications.DeleteAlertAsync(Ctx.UserId, alert.Alert.Id))"><Icon Name="trash" Size="16" /></button>
+                                </td>
+                                <td>@alert.Condition</td>
+                                <td><span class="chip @(alert.Armed ? "" : "pos")">@(alert.Armed ? "czeka" : "zadziałał")</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        <div class="form-grid">
+            <div class="field">
+                <label class="small muted">Powiadom, gdy</label>
+                <select class="input input-sm" value="@kind" @onchange="OnKindChanged">
+                    <option value="@PriceAlertKind.Above">kurs wzrośnie do</option>
+                    <option value="@PriceAlertKind.Below">kurs spadnie do</option>
+                    <option value="@PriceAlertKind.DayChange">zmiana dzienna wyniesie co najmniej</option>
+                </select>
+            </div>
+            <div class="field">
+                <NumberField TValue="decimal?" @bind-Value="threshold" Min="0" Decimals="4" Format="#,0.00##" ShowSpinButton="false"
+                             Label="@(kind == PriceAlertKind.DayChange ? "Zmiana (%)" : $"Kurs ({instrument?.Currency})")" />
+            </div>
+        </div>
+        <p class="muted small mt-1">Kurs teraz: @Fmt.Price(instrument?.LastPrice) @instrument?.Currency@(instrument?.DayChangePercent is { } change ? $" ({Fmt.Pct(change)} dziś)" : "").
+            Alert progu działa raz i czeka na ponowne włączenie; alert zmiany dziennej - najwyżej raz dziennie. Kursy odświeżają się co kilkanaście minut.</p>
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => visible = false">Zamknij</button>
+        <button class="btn btn-primary" disabled="@(busy || threshold is null)" @onclick="AddAsync"><Icon Name="plus" Size="16" /> Dodaj alert</button>
+    </FooterTemplate>
+</AppDialog>
+
+@code {
+    private bool visible, busy, channel = true;
+    private string? error;
+    private Instrument? instrument;
+    private IReadOnlyList<PriceAlertView> alerts = [];
+    private PriceAlertKind kind;
+    private decimal? threshold;
+
+    public async Task OpenAsync(Instrument target)
+    {
+        (instrument, error, kind, threshold) = (target, null, PriceAlertKind.Above, null);
+        await LoadAsync();
+        visible = true;
+        StateHasChanged();
+    }
+
+    private async Task LoadAsync()
+    {
+        alerts = (await Notifications.GetAlertsAsync(Ctx.UserId)).Where(a => a.Alert.InstrumentId == instrument?.Id).ToList();
+        var settings = await Notifications.GetSettingsAsync(Ctx.UserId);
+        channel = settings.AnyChannel && settings.PriceAlerts;
+    }
+
+    private void OnKindChanged(Microsoft.AspNetCore.Components.ChangeEventArgs e) =>
+        (kind, threshold) = (Enum.Parse<PriceAlertKind>(e.Value as string ?? nameof(PriceAlertKind.Above)), null);
+
+    private Task AddAsync() => ChangeAsync(async () =>
+    {
+        await Notifications.AddAlertAsync(Ctx.UserId, instrument!.Id, kind, threshold ?? 0m);
+        threshold = null;
+        Toast.Success("Dodano alert cenowy.");
+    });
+
+    private async Task ChangeAsync(Func<Task> change)
+    {
+        if (busy || instrument is null)
+        {
+            return;
+        }
+
+        busy = true;
+        error = null;
+        try
+        {
+            await change();
+            await LoadAsync();
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

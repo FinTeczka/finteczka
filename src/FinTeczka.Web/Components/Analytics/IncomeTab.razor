@@ -1,0 +1,135 @@
+@inherits AnalyticsTabBase
+
+@if (Loading || data is null)
+{
+    <div class="page-loading"><div class="loader"></div></div>
+}
+else if (data.Sources.Count == 0 && data.ForwardGrossPln == 0)
+{
+    <div class="card"><EmptyState IconName="coins" Title="Brak dywidend i odsetek" Text="W wybranym okresie nie było wypłat dywidend ani odsetek ani wpisów najmu nieruchomości." /></div>
+    <DividendCalendarCard Request="Request" />
+}
+else
+{
+    <div class="grid grid-4">
+        <KpiCard Hero="true" Label="Dochód netto w okresie" Value="@Fmt.Money(data.NetPln)" IconName="coins"
+                 HelpHref="wskazniki-struktura.html#dochod-netto-w-okresie" HelpText="Suma otrzymanych w okresie dywidend, odsetek i najmu po pobranym podatku">
+            <span class="muted">dywidendy @Fmt.Money(data.DividendsNetPln) · odsetki @Fmt.Money(data.InterestNetPln)@(data.RentNetPln != 0 ? $" · najem {Fmt.Money(data.RentNetPln)}" : "")</span>
+        </KpiCard>
+        <KpiCard Label="Podatek pobrany" Value="@Fmt.Money(data.TaxPln)" IconName="receipt"
+                 HelpHref="wskazniki-struktura.html#podatek-pobrany" HelpText="Podatek pobrany u źródła od dywidend i odsetek oraz ryczałt od najmu">
+            <span class="muted">brutto @Fmt.Money(data.GrossPln)</span>
+        </KpiCard>
+        <KpiCard Label="Szacunek na 12 miesięcy (netto)" Value="@Fmt.Money(data.ForwardNetPln)" IconName="calendar"
+                 HelpHref="wskazniki-struktura.html#szacunek-12-miesiecy" HelpText="Prognoza rocznego dochodu pasywnego z obecnych pozycji na podstawie wypłat z ostatnich 12 miesięcy">
+            <span class="muted">dywidendy z posiadanych akcji@(HasRent ? " i najem z ostatnich 12 mies." : "") · brutto @Fmt.Money(data.ForwardGrossPln) · ostatnie 12 mies. @Fmt.Money(data.TrailingNetPln)</span>
+        </KpiCard>
+        <KpiCard Label="Stopa dywidendy" Value="@Pct(data.CurrentYield)" IconName="percent"
+                 HelpHref="wskazniki-struktura.html#stopa-dywidendy" HelpText="Roczna dywidenda w stosunku do bieżącej wartości (oraz obok: w stosunku do ceny zakupu)">
+            <span class="muted">od kosztu zakupu @Pct(data.YieldOnCost) · brutto, spółki wypłacające</span>
+        </KpiCard>
+    </div>
+
+    <div class="card mt-2">
+        <div class="card-header">
+            <h3>@(HasRent ? "Dywidendy, odsetki i najem netto" : "Dywidendy i odsetki netto")</h3>
+            <div class="tabs-bar mb-0">
+                <button class="tab-btn btn-sm @(monthly ? "" : "active")" @onclick="() => monthly = false">Lata</button>
+                <button class="tab-btn btn-sm @(monthly ? "active" : "")" @onclick="() => monthly = true">Miesiące</button>
+            </div>
+        </div>
+        <RadzenChart Style="height:300px">
+            <RadzenChartTooltipOptions Shared="true" />
+            <RadzenLegend Position="LegendPosition.Top" />
+            <RadzenColumnOptions CategoryGap="0.4" />
+            <RadzenCategoryAxis LabelAutoRotation="0" />
+            <RadzenValueAxis Formatter="@ChartLabels.Amount" TickDistance="@ChartLabels.ValueTickDistance" StrokeWidth="0">
+                <RadzenGridLines Visible="true" />
+            </RadzenValueAxis>
+            <RadzenStackedColumnSeries Data="@Bars" CategoryProperty="Label" ValueProperty="Dividends" Title="Dywidendy netto" Fill="@ChartColors.Fade(Ctx.Colors.Accent, Ctx.Colors.Fill)">
+                <TooltipTemplate Context="bar"><ChartTip Color="@Ctx.Colors.Accent" Label="Dywidendy netto" Value="@ChartLabels.Money(bar.Dividends)" /></TooltipTemplate>
+            </RadzenStackedColumnSeries>
+            <RadzenStackedColumnSeries Data="@Bars" CategoryProperty="Label" ValueProperty="Interest" Title="Odsetki netto" Fill="@ChartColors.Fade(Ctx.Colors.Pos, Ctx.Colors.Fill)">
+                <TooltipTemplate Context="bar"><ChartTip Color="@Ctx.Colors.Pos" Label="Odsetki netto" Value="@ChartLabels.Money(bar.Interest)" /></TooltipTemplate>
+            </RadzenStackedColumnSeries>
+            @if (HasRent)
+            {
+                <RadzenStackedColumnSeries Data="@Bars" CategoryProperty="Label" ValueProperty="Rent" Title="Najem netto" Fill="@ChartColors.Fade(Ctx.Colors.At(3), Ctx.Colors.Fill)">
+                    <TooltipTemplate Context="bar"><ChartTip Color="@Ctx.Colors.At(3)" Label="Najem netto" Value="@ChartLabels.Money(bar.Rent)" /></TooltipTemplate>
+                </RadzenStackedColumnSeries>
+            }
+            <RadzenLineSeries Data="@Bars" CategoryProperty="Label" ValueProperty="Tax" Title="Podatek pobrany" Stroke="@Ctx.Colors.Neg" StrokeWidth="1.6">
+                <TooltipTemplate Context="bar"><ChartTip Color="@Ctx.Colors.Neg" Label="Podatek pobrany" Value="@ChartLabels.Money(bar.Tax)" /></TooltipTemplate>
+            </RadzenLineSeries>
+        </RadzenChart>
+    </div>
+
+    @* Kalendarz dywidend (Opis.txt pkt 61) - nadchodzące dni ustalenia prawa i wypłaty, prognoza na miesiące. *@
+    <DividendCalendarCard Request="Request" />
+
+    @* Kraje pod źródłami, nie obok - w połowie szerokości tabela źródeł przewijała się w poziomie. *@
+    <div class="mt-2">
+        <div class="card flush">
+            <div class="card-header"><h3>Źródła dochodu</h3><span class="card-sub">szacunek 12 mies. = wypłaty na akcję z ostatnich 12 mies. × liczba akcji dziś</span></div>
+            @* Sortowanie i filtry w nagłówkach jak w każdej tabeli (GridFilters). *@
+            <AppGrid TItem="IncomeSource" Data="@data.Sources" SettingsKey="Wskazniki.ZrodlaDochodu" AllowSorting="true" AllowPaging="true" AllowFiltering="true" PageSize="25">
+                <Columns>
+                    <AppColumn Property="@nameof(IncomeSource.Name)" Title="Źródło" Width="210px" Filter="ColumnFilter.Text">
+                        <Template Context="s"><SymbolLink Id="s.InstrumentId" Text="@s.Name" Class="clamp2" />@if (!s.Held && s.InstrumentId is not null) { <span class="chip chip-xs">sprzedany</span> }</Template>
+                    </AppColumn>
+                    <AppColumn Property="@nameof(IncomeSource.Country)" Title="Kraj" Width="90px">
+                        <Template>@{ var country = context.Country ?? "—"; }<span class="clamp2" title="@country">@country</span></Template>
+                    </AppColumn>
+                    <AppColumn Property="@nameof(IncomeSource.Payments)" Title="Wypłat" Width="100px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition" />
+                    <AppColumn Property="@nameof(IncomeSource.GrossPln)" Title="Brutto" Width="130px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                        <Template>@Fmt.Money(context.GrossPln)</Template>
+                    </AppColumn>
+                    <AppColumn Property="@nameof(IncomeSource.TaxPln)" Title="Podatek" Width="120px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                        <Template>@Fmt.Money(context.TaxPln)</Template>
+                    </AppColumn>
+                    <AppColumn Property="@nameof(IncomeSource.NetPln)" Title="Netto" Width="130px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                        <Template><b>@Fmt.Money(context.NetPln)</b></Template>
+                    </AppColumn>
+                    <AppColumn Property="@nameof(IncomeSource.ForwardNetPln)" Title="12 mies. (netto)" Width="175px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                        <Template Context="s">@(s.ForwardNetPln > 0 ? Fmt.Money(s.ForwardNetPln) : "—")</Template>
+                    </AppColumn>
+                    <AppColumn Property="@nameof(IncomeSource.YieldOnCost)" Title="Od kosztu" Width="115px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                        <Template>@Pct(context.YieldOnCost)</Template>
+                    </AppColumn>
+                    <AppColumn Property="@nameof(IncomeSource.CurrentYield)" Title="Bieżąca" Width="110px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                        <Template>@Pct(context.CurrentYield)</Template>
+                    </AppColumn>
+                </Columns>
+            </AppGrid>
+        </div>
+        <div class="card mt-2">
+            <div class="card-header"><h3>Kraje</h3><span class="card-sub">netto w okresie</span></div>
+            @{ var max = data.Countries.Select(c => c.NetPln).DefaultIfEmpty(0).Max(); }
+            @foreach (var c in data.Countries)
+            {
+                <div class="list-row">
+                    <div class="grow">
+                        <div class="flex gap-1"><b class="grow">@c.Country</b><span>@Fmt.Money(c.NetPln)</span></div>
+                        <div class="progress mt-1"><span style="width:@((max > 0 ? c.NetPln / max * 100 : 0).ToString("0.#", CultureInfo.InvariantCulture))%"></span></div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    private IncomeReport? data;
+    private bool monthly;
+
+    private sealed record Bar(string Label, double Dividends, double Interest, double Rent, double Tax);
+
+    /// <summary>Najem nieruchomości w okresie albo w ostatnich 12 miesiącach (źródło z prefiksem „Najem: ”).</summary>
+    private bool HasRent => data is not null && (data.RentNetPln != 0 || data.Sources.Any(s => s.InstrumentId is null && s.Name.StartsWith("Najem: ", StringComparison.Ordinal)));
+
+    private List<Bar> Bars => (monthly ? data!.Monthly : data!.Yearly)
+        .Select(p => new Bar(p.Label, (double)Math.Round(p.DividendsNetPln), (double)Math.Round(p.InterestNetPln), (double)Math.Round(p.RentNetPln), (double)Math.Round(p.TaxPln)))
+        .ToList();
+
+    protected override async Task LoadAsync() => data = await Analytics.GetIncomeAsync(Request);
+}

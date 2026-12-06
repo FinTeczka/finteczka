@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nieruchomości - Instrukcja FinTeczki</title>
+<meta name="description" content="Nieruchomości w FinTeczce: kafelki z wartością i stanem, przeglądy okresowe z terminami, polisy ubezpieczeniowe, najem i ryczałt od najmu.">
+<link rel="canonical" href="https://finteczka.pl/instrukcja/nieruchomosci.html">
+<link rel="license" href="./#prawa">
+<meta name="color-scheme" content="dark light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="icon" href="../img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/manual.css">
+<script src="../js/manual.js" defer></script>
+</head>
+<body data-chapter="nieruchomosci">
+<a class="skip" href="#tresc">Przejdź do treści</a>
+<header class="m-top">
+    <a class="m-brand" href="../" aria-label="FinTeczka - strona programu"><img src="../img/logo.svg" width="30" height="30" alt=""><span>Fin<b>Teczka</b></span></a>
+    <a class="m-title" href="./">Instrukcja</a>
+    <div class="m-tools"><a class="m-btn" href="../">Strona programu</a></div>
+</header>
+<div class="m-layout">
+<nav class="m-side" aria-label="Rozdziały"><a href="./">Początek</a><div class="g">Na start</div><a href="pierwsze-kroki.html">Pierwsze kroki</a><a href="bezpieczenstwo.html">Logowanie i ochrona danych</a><div class="g">Przegląd</div><a href="pulpit.html">Pulpit i kalendarz</a><a href="konta.html">Konta i instytucje</a><a href="majatek-i-cele.html">Majątek i cele</a><div class="g">Inwestycje</div><a href="portfel.html">Portfel i transakcje</a><a href="obligacje.html">Obligacje skarbowe</a><div class="g">Rynek</div><a href="rynek.html">Notowania i instrumenty</a><div class="g">Analiza</div><a href="wskazniki.html">Wskaźniki: wyniki i ryzyko</a><a href="wskazniki-struktura.html">Wskaźniki: struktura i dochód</a><a href="podatki.html">Podatki i symulator podatkowy</a><div class="g">Dom i budżet</div><a href="wydatki.html">Wydatki</a><a href="nieruchomosci.html" aria-current="page">Nieruchomości</a><a href="media.html">Media i fotowoltaika</a><div class="g">Dla bliskich</div><a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a><div class="g">Dane</div><a href="import.html">Import, eksport i raporty</a><a href="ustawienia.html">Ustawienia</a><a href="administracja.html">Instalacja i administracja</a><div class="g">Na koniec</div><a href="slownik.html">Słownik pojęć</a></nav>
+<main class="m-doc" id="tresc">
+    <p class="m-crumb">Instrukcja · Dom i budżet</p>
+    <h1>Nieruchomości</h1>
+    <p class="lead">Tu trzymasz w jednym miejscu wszystko, co dotyczy Twojego domu, mieszkania, działki albo garażu: ile są warte, kiedy trzeba zrobić przegląd komina czy instalacji gazowej, do kiedy działa polisa i ile zostaje Ci z najmu po odliczeniu kosztów i podatku. FinTeczka pilnuje terminów i przypomina o nich, zanim miną.</p>
+
+    <section id="o-co-chodzi">
+        <h2>Do czego służy ta część programu</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dom i budżet → Nieruchomości</span></p>
+        <p>Nieruchomość w FinTeczce to „teczka” jednego domu, mieszkania, działki, lokalu albo garażu. Do każdej możesz dopisać:</p>
+        <ul>
+            <li><b>dane podstawowe</b> - adres, powierzchnię, numer księgi wieczystej i działki, cenę zakupu i dzisiejszą wartość,</li>
+            <li><b>liczniki mediów</b> (prąd, gaz, woda…) z odczytami - opisuje je osobny rozdział <a href="media.html">Media i fotowoltaika</a>,</li>
+            <li><b>przeglądy</b> - kominiarski, gazowy, elektryczny i inne, z terminem następnego,</li>
+            <li><b>ubezpieczenia</b> - polisy z okresem ochrony,</li>
+            <li><b>najem</b> - czynsze, koszty i podatek, czyli ile naprawdę zostaje w kieszeni.</li>
+        </ul>
+        <p>Z tych danych korzystają inne części programu: wartość nieruchomości wchodzi do <a href="majatek-i-cele.html">Majątku</a>, terminy trafiają na <a href="pulpit.html">Pulpit i do Kalendarza</a>, najem - do dochodu pasywnego we <a href="wskazniki-struktura.html">Wskaźnikach</a>, a najważniejsze dane - do <a href="dla-bliskich.html">czerwonej teczki</a> dla bliskich. Szczegóły są w sekcji <a href="#powiazania">Gdzie jeszcze widać nieruchomości</a>.</p>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Nieruchomości są prywatne. Widzisz je tylko Ty - także wtedy, gdy udostępniasz komuś swój portfel inwestycji. Więcej w sekcji <a href="#prywatnosc">Prywatność i konto demonstracyjne</a>.</p></div>
+    </section>
+
+    <section id="lista">
+        <h2>Strona „Nieruchomości”: kafelki</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dom i budżet → Nieruchomości</span></p>
+        <p>Strona pokazuje każdą nieruchomość jako osobny kafelek. Kafelki dzielą między siebie całą szerokość ekranu: jedna nieruchomość zajmuje cały wiersz, dwie - po połowie. Na szerokim kafelku wartość stoi po lewej, a stan po prawej; na wąskim (i na telefonie) - jedno pod drugim. Kliknięcie kafelka otwiera <a href="#strona-nieruchomosci">stronę nieruchomości</a>.</p>
+        <p>W prawym górnym rogu strony jest przycisk <span class="ui">Nowa nieruchomość</span> - opisuje go sekcja <a href="#dodawanie">Dodawanie, zmiana i usuwanie</a>.</p>
+        <figure><a href="../img/instrukcja/nieruchomosci.webp"><img src="../img/instrukcja/nieruchomosci.webp" width="1600" height="1000" loading="lazy" alt="Strona Nieruchomości: ramka terminów wymagających uwagi i dwa kafelki nieruchomości"></a><figcaption>Strona „Nieruchomości” na koncie demonstracyjnym.</figcaption></figure>
+
+        <h3 id="kafelek">Co pokazuje kafelek</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Miejsce na kafelku</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td>Nagłówek</td><td>Nazwa nieruchomości, a pod nią adres. Gdy adres nie jest wpisany, w tym miejscu stoi rodzaj (np. „Mieszkanie”).</td></tr>
+                <tr><td>Etykiety po prawej</td><td>Rodzaj nieruchomości (np. <span class="ui">Dom</span>) i - przy nieruchomości oznaczonej jako wynajmowana - etykieta <span class="ui">wynajmowana</span>.</td></tr>
+                <tr><td>Duża kwota</td><td>Wartość nieruchomości w pełnych złotych. Pod nią podpis, skąd ta kwota: <span class="ui">szacowana wartość</span>, <span class="ui">cena zakupu</span> (gdy nie ma wyceny) albo <span class="ui">wartość nieznana</span> (wtedy zamiast kwoty jest kreska). Po kropce powierzchnie, np. „148 m² · działka 920 m²”.</td></tr>
+                <tr><td><span class="ui">Liczniki mediów</span></td><td>Ile liczników (prądu, gazu, wody…) należy do tej nieruchomości.</td></tr>
+                <tr><td><span class="ui">Ubezpieczenie</span></td><td>Do kiedy trwa ochrona, np. „do 30.11.2027”. Inne możliwe napisy: „wygasła 31.10.2026”, „brak polisy”, „polisa jeszcze nieaktywna” (polisa jest wpisana, ale zaczyna się dopiero w przyszłości).</td></tr>
+                <tr><td><span class="ui">Wymaga uwagi</span></td><td>Wiersz pojawia się tylko wtedy, gdy są terminy do załatwienia. Etykieta mówi, ile ich jest (np. „2 terminy”): czerwona - co najmniej jeden jest już po terminie, bursztynowa - terminy zbliżają się, ale żaden nie minął.</td></tr>
+                <tr><td><span class="ui">Najem netto (12 mies.)</span></td><td>Tylko przy nieruchomości wynajmowanej albo takiej, która ma wpisy najmu. Kwota, która została z najmu w ostatnich 12 miesiącach po odjęciu kosztów i podatku, a po kropce stopa netto w procentach - wyjaśnia ją sekcja <a href="#najem">Najem</a>.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="ostrzezenie-terminy">Ostrzeżenie „Terminy wymagające uwagi”</h3>
+        <p>Nad kafelkami pojawia się ramka <span class="ui">Terminy wymagające uwagi</span>, gdy w którejkolwiek nieruchomości coś wymaga załatwienia. „Wymaga uwagi” znaczy w programie jedno z dwojga:</p>
+        <ul>
+            <li><b>po terminie</b> - dzień już minął,</li>
+            <li><b>wkrótce</b> - do terminu zostało najwyżej 30 dni.</li>
+        </ul>
+        <p>Ramka jest czerwona, gdy choć jeden termin minął, a bursztynowa, gdy wszystkie dopiero się zbliżają. Każdy wiersz ma nazwę nieruchomości (to odnośnik do jej strony), opis terminu i etykietę z datą. Najpierw stoją terminy przekroczone, potem zbliżające się - w obu grupach od najwcześniejszej daty.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Opis w ramce</th><th>Co oznacza</th></tr></thead>
+            <tbody>
+                <tr><td>Przegląd: Kominiarski (albo inna nazwa przeglądu)</td><td>Zbliża się albo minął dzień następnego przeglądu tego rodzaju. Patrz <a href="#przeglady">Przeglądy okresowe</a>.</td></tr>
+                <tr><td>Koniec ubezpieczenia</td><td>Ochrona z polisy kończy się w ciągu 30 dni i nie ma wpisanej polisy na kolejny okres.</td></tr>
+                <tr><td>Brak ważnego ubezpieczenia</td><td>Ostatnia polisa wygasła i nie ma następnej. Data w etykiecie to pierwszy dzień bez ochrony.</td></tr>
+                <tr><td>Początek ubezpieczenia</td><td>Wpisana jest tylko polisa, która zacznie działać w ciągu 30 dni - dziś ochrony jeszcze nie ma.</td></tr>
+                <tr><td>Ryczałt od najmu za październik 2026: 255 zł</td><td>Zbliża się albo niedawno minął termin wpłaty podatku od najmu za podany miesiąc albo kwartał. Patrz <a href="#ryczalt">Ryczałt od najmu</a>.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Etykieta z datą ma trzy postacie: „po terminie od 20.10.2026”, „do 20.11.2026 (za 11 dni)” albo „dziś (20.11.2026)”.</p>
+        <p>To samo ostrzeżenie widać też na Pulpicie - o tym w sekcji <a href="#powiazania">Gdzie jeszcze widać nieruchomości</a>.</p>
+
+        <h3 id="pusta-lista">Pusta strona i „Moja nieruchomość”</h3>
+        <p>Dopóki nie ma żadnej nieruchomości, strona pokazuje napis <span class="ui">Brak nieruchomości</span> i przycisk <span class="ui">Nowa nieruchomość</span>.</p>
+        <p>Wyjątek: jeżeli w programie były już liczniki mediów założone w starszej wersji (gdy liczniki nie należały jeszcze do nieruchomości), FinTeczka sama tworzy dla nich nieruchomość o nazwie „Moja nieruchomość” i rodzaju „Dom”. Możesz ją otworzyć i przyciskiem <span class="ui">Edytuj</span> nadać jej właściwą nazwę, rodzaj i pozostałe dane.</p>
+    </section>
+
+    <section id="dodawanie">
+        <h2>Dodawanie, zmiana i usuwanie nieruchomości</h2>
+        <p class="path"><b>Gdzie</b> <span class="ui">Dom i budżet → Nieruchomości</span>, przycisk <span class="ui">Nowa nieruchomość</span>; zmiana i usuwanie - na stronie nieruchomości, przyciski <span class="ui">Edytuj</span> i <span class="ui">Usuń</span></p>
+
+        <h3 id="nowa-nieruchomosc">Jak dodać nieruchomość</h3>
+        <ol class="steps">
+            <li>Otwórz <span class="ui">Dom i budżet → Nieruchomości</span> i kliknij <span class="ui">Nowa nieruchomość</span>.</li>
+            <li>Wpisz nazwę i wybierz rodzaj. Tylko nazwa jest obowiązkowa - resztę pól możesz uzupełnić później.</li>
+            <li>Jeśli znasz cenę zakupu albo dzisiejszą wartość, wpisz je - bez żadnej z tych kwot nieruchomość nie policzy się do Majątku.</li>
+            <li>Kliknij <span class="ui">Zapisz</span>. Program od razu otworzy stronę nowej nieruchomości, na której dodasz liczniki, przeglądy, polisy i najem.</li>
+        </ol>
+
+        <h3 id="okno-nieruchomosci">Okno nieruchomości - wszystkie pola</h3>
+        <p>To samo okno służy do dodawania (<span class="ui">Nowa nieruchomość</span>) i poprawiania (<span class="ui">Edycja nieruchomości</span>).</p>
+        <p>Część pól ma w programie nazwę z dopisanym przykładem, np. „Nazwa, np. Dom albo Mieszkanie na Mokotowie” albo „Notatki (np. udział we współwłasności, hipoteka, zarządca)”. W tabelach tego rozdziału stoi sama nazwa pola, a przykład jest w opisie obok.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Nazwa</span></td><td>Twoja własna nazwa, np. „Dom” albo „Mieszkanie na Mokotowie”. Od 2 do 80 znaków. Dwie nieruchomości nie mogą nazywać się tak samo (wielkość liter nie ma znaczenia).</td></tr>
+                <tr><td><span class="ui">Rodzaj</span></td><td>Do wyboru: <span class="ui">Dom</span>, <span class="ui">Mieszkanie</span>, <span class="ui">Działka</span>, <span class="ui">Lokal użytkowy</span>, <span class="ui">Garaż / miejsce postojowe</span>, <span class="ui">Inna</span>. Rodzaj jest opisem - widać go na kafelku i w czerwonej teczce.</td></tr>
+                <tr><td><span class="ui">Adres</span></td><td>Adres nieruchomości (do 300 znaków). Widać go na kafelku, w nagłówku strony i w czerwonej teczce.</td></tr>
+                <tr><td><span class="ui">Numer księgi wieczystej</span></td><td>Numer w postaci takiej jak „WA1M/00012345/6”. <a class="term" href="slownik.html#ksiega-wieczysta">Księga wieczysta</a> to publiczny rejestr prowadzony przez sąd: zapisano w nim, kto jest właścicielem nieruchomości i czy jest ona obciążona, na przykład hipoteką. Numer znajdziesz w akcie notarialnym. Program niczego po tym numerze nie sprawdza - przechowuje go, żeby był pod ręką Twoją i Twoich bliskich.</td></tr>
+                <tr><td><span class="ui">Numer działki ewidencyjnej</span></td><td>Numer, pod którym grunt jest zapisany w urzędowej ewidencji gruntów, np. „123/4” (<a class="term" href="slownik.html#dzialka-ewidencyjna">działka ewidencyjna</a>). Też tylko do przechowania.</td></tr>
+                <tr><td><span class="ui">Powierzchnia użytkowa (m²)</span></td><td>Powierzchnia domu, mieszkania albo lokalu w metrach kwadratowych.</td></tr>
+                <tr><td><span class="ui">Powierzchnia działki (m²)</span></td><td>Powierzchnia gruntu - działki pod domem albo samej działki. Przy rodzaju „Mieszkanie” tego pola nie ma (mieszkanie zwykle nie ma własnej działki), chyba że wartość była już wpisana.</td></tr>
+                <tr><td><span class="ui">Rok budowy</span></td><td>Rok od 1500 do bieżącego roku plus pięć lat.</td></tr>
+                <tr><td><span class="ui">Data zakupu</span></td><td>Dzień zakupu. Nie może być z przyszłości. Od tego dnia nieruchomość liczy się w historii Majątku.</td></tr>
+                <tr><td><span class="ui">Cena zakupu (zł)</span></td><td>Ile kosztowała nieruchomość.</td></tr>
+                <tr><td><span class="ui">Szacowana wartość dziś (zł)</span></td><td>Ile Twoim zdaniem nieruchomość jest warta dzisiaj. Program nie pobiera wycen z żadnego źródła - tę kwotę wpisujesz i aktualizujesz ręcznie.</td></tr>
+                <tr><td><span class="ui">Wynajmowana</span></td><td>Zaznacz, jeśli nieruchomość jest wynajmowana. Na jej stronie pojawi się wtedy zakładka <span class="ui">Najem</span>, a dochód z najmu trafi do Wskaźników, do zakładki <span class="ui">Dochód pasywny</span>.</td></tr>
+                <tr><td><span class="ui">Notatki</span></td><td>Dowolny tekst do 2000 znaków, np. udział we współwłasności, hipoteka, dane zarządcy.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Pod polami jest przypomnienie, że nazwa, adres, numery i kwoty są zaszyfrowane - tak samo jak liczniki mediów. O szyfrowaniu danych przeczytasz w rozdziale <a href="bezpieczenstwo.html">Logowanie i ochrona danych</a>.</p>
+
+        <div class="ind" id="wartosc-nieruchomosci">
+            <h3>Wartość nieruchomości: szacowana czy cena zakupu</h3>
+            <p class="plain"><b>Prostymi słowami:</b> program bierze szacowaną wartość, a gdy jej nie ma - cenę zakupu. Gdy nie ma żadnej z nich, nieruchomość jest „bez wartości”.</p>
+            <p>Ta jedna kwota jest używana wszędzie: na kafelku, w Majątku, w czerwonej teczce i do policzenia, ile procent wartości przynosi najem. Podpis pod kwotą zawsze mówi, skąd ona pochodzi: „szacowana wartość” albo „cena zakupu”.</p>
+            <p class="read"><b>Jak czytać:</b> jeśli pod kwotą widzisz „cena zakupu”, to znaczy, że program liczy nieruchomość po cenie sprzed lat. Żeby liczył ją po dzisiejszej wartości, uzupełnij pole <span class="ui">Szacowana wartość dziś (zł)</span>.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Mieszkanie kupione za 400&nbsp;000&nbsp;zł, dziś warte około 600&nbsp;000&nbsp;zł. Po wpisaniu obu kwot kafelek pokaże 600&nbsp;000&nbsp;zł z podpisem „szacowana wartość”. Gdy zostawisz puste pole szacowanej wartości, pokaże 400&nbsp;000&nbsp;zł z podpisem „cena zakupu”.</p></div>
+        </div>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>W oknie nieruchomości nie ma pola na udział we własności. Do Majątku liczy się cała wpisana kwota. Jeśli nieruchomość jest współwłasnością, zdecyduj, czy wpisujesz wartość całej nieruchomości, czy swojej części - program tego nie przelicza. Udział, który podaje się przy najmie, dotyczy tylko podatku od najmu (sekcja <a href="#udzial">Udział w przychodzie</a>).</p></div>
+
+        <h3 id="zmiana-nieruchomosci">Jak zmienić dane</h3>
+        <ol class="steps">
+            <li>Otwórz nieruchomość, klikając jej kafelek.</li>
+            <li>Kliknij <span class="ui">Edytuj</span> w prawym górnym rogu.</li>
+            <li>Popraw pola i kliknij <span class="ui">Zapisz</span>. Przycisk <span class="ui">Anuluj</span> zamyka okno bez zmian.</li>
+        </ol>
+        <p>Gdy coś jest wpisane nie tak, okno zostaje otwarte, a na górze pojawia się czerwony komunikat, np. „Data zakupu nie może być z przyszłości.” albo „Nieruchomość „Dom” już jest.”.</p>
+
+        <h3 id="usuwanie-nieruchomosci">Usuwanie nieruchomości</h3>
+        <ol class="steps">
+            <li>Otwórz nieruchomość i kliknij <span class="ui">Usuń</span>.</li>
+            <li>Przeczytaj pytanie <span class="ui">Usunąć nieruchomość?</span> - program wylicza w nim, co zniknie razem z nią: liczniki z odczytami, przeglądy, polisy i wpisy najmu.</li>
+            <li>Potwierdź przyciskiem <span class="ui">Usuń</span>.</li>
+        </ol>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Usunięcia nie da się cofnąć. Razem z nieruchomością znikają wszystkie jej liczniki mediów i odczyty, cała historia przeglądów, polisy i wpisy najmu. Jej wpis w czerwonej teczce znika przy najbliższym odświeżeniu teczki.</p></div>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Program nie ma osobnego oznaczenia „sprzedana”. Usunięcie nieruchomości kasuje także historię jej najmu, więc dawne czynsze znikną z dochodu pasywnego we Wskaźnikach. Nieruchomość pozostawiona w programie zachowuje historię, ale liczy się do Majątku tak długo, jak długo ma wpisaną cenę zakupu albo szacowaną wartość.</p></div>
+        <p>Kredyt z Majątku powiązany z usuniętą nieruchomością zostaje - znika przy nim tylko nazwa nieruchomości.</p>
+    </section>
+
+    <section id="strona-nieruchomosci">
+        <h2>Strona nieruchomości</h2>
+        <p class="path"><b>Gdzie</b> <span class="ui">Dom i budżet → Nieruchomości</span>, kliknięcie kafelka</p>
+        <p>Strona jednej nieruchomości ma u góry nazwę z rodzajem i adresem, pod nią cztery kafelki z najważniejszymi liczbami, a niżej zakładki ze szczegółami.</p>
+        <figure><a href="../img/instrukcja/nieruchomosc.webp"><img src="../img/instrukcja/nieruchomosc.webp" width="1600" height="1000" loading="lazy" alt="Strona nieruchomości: cztery kafelki, pasek zakładek i karta z informacjami"></a><figcaption>Strona wynajmowanego mieszkania.</figcaption></figure>
+
+        <h3 id="przyciski-strony">Przyciski w nagłówku</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Przycisk</th><th>Co robi</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Nieruchomości</span></td><td>Wraca do strony z kafelkami wszystkich nieruchomości.</td></tr>
+                <tr><td><span class="ui">Edytuj</span></td><td>Otwiera <a href="#okno-nieruchomosci">okno nieruchomości</a> z jej danymi.</td></tr>
+                <tr><td><span class="ui">Usuń</span></td><td>Usuwa nieruchomość z licznikami, przeglądami, polisami i najmem - po potwierdzeniu.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="kafelki-strony">Cztery kafelki u góry</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Kafelek</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Wartość</span></td><td>Wartość nieruchomości (szacowana, a bez niej cena zakupu) z podpisem, skąd pochodzi, i z powierzchniami.</td></tr>
+                <tr><td><span class="ui">Najbliższy przegląd</span></td><td>Data najbliższego przeglądu i jego nazwa w podpisie. Data jest czerwona, gdy termin już minął. Gdy żaden wpisany przegląd nie ma wyznaczonego następnego, kafelek pokazuje kreskę i napis „brak przeglądów z terminem”.</td></tr>
+                <tr><td><span class="ui">Ubezpieczenie</span></td><td>Ostatni dzień ochrony. Podpis mówi, co to za data: „koniec ochrony” (polisa działa), „ochrona wygasła” (data na czerwono), „brak polisy” albo „polisa jeszcze nieaktywna”. Po kropce liczba wpisanych polis.</td></tr>
+                <tr><td><span class="ui">Najem netto (12 mies.)</span></td><td>Przy nieruchomości wynajmowanej albo z wpisami najmu: ile zostało z najmu w ostatnich 12 miesiącach, a w podpisie „stopa netto” w procentach.</td></tr>
+                <tr><td><span class="ui">Liczniki mediów</span></td><td>Zamiast kafelka najmu - przy nieruchomości bez najmu: liczba liczników, z podpisem „zużycie w zakładce Media”.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="zakladki">Zakładki</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Zakładka</th><th>Co w niej jest</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Informacje</span></td><td>Dane podstawowe nieruchomości - opis poniżej.</td></tr>
+                <tr><td><span class="ui">Media</span></td><td>Liczniki, odczyty, zużycie, zwrot z fotowoltaiki i import odczytów. Tę zakładkę w całości opisuje rozdział <a href="media.html">Media i fotowoltaika</a>.</td></tr>
+                <tr><td><span class="ui">Przeglądy</span></td><td>Terminy następnych przeglądów i historia wykonanych - sekcja <a href="#przeglady">Przeglądy okresowe</a>.</td></tr>
+                <tr><td><span class="ui">Ubezpieczenia</span></td><td>Polisy i stan ochrony - sekcja <a href="#ubezpieczenia">Ubezpieczenia</a>.</td></tr>
+                <tr><td><span class="ui">Najem</span></td><td>Przychody, koszty, podatek i wynik najmu - sekcje <a href="#najem">Najem</a> i <a href="#ryczalt">Ryczałt od najmu</a>. Zakładka jest widoczna tylko wtedy, gdy nieruchomość jest oznaczona jako <span class="ui">Wynajmowana</span> albo ma już wpisy najmu.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Przy pierwszym wejściu na stronę program otwiera zakładkę <span class="ui">Media</span>, jeśli nieruchomość ma liczniki, a w przeciwnym razie - <span class="ui">Informacje</span>.</p>
+
+        <h3 id="zakladka-informacje">Zakładka „Informacje”</h3>
+        <p>Karta <span class="ui">Informacje</span> pokazuje to, co zostało wpisane w oknie nieruchomości. Puste pola mają kreskę.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Wiersz</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Rodzaj</span></td><td>Rodzaj nieruchomości, z dopiskiem „wynajmowana”, gdy jest tak oznaczona.</td></tr>
+                <tr><td><span class="ui">Adres</span></td><td>Adres.</td></tr>
+                <tr><td><span class="ui">Księga wieczysta</span></td><td>Numer księgi wieczystej.</td></tr>
+                <tr><td><span class="ui">Numer działki</span></td><td>Numer działki ewidencyjnej.</td></tr>
+                <tr><td><span class="ui">Powierzchnia użytkowa</span></td><td>Powierzchnia w m².</td></tr>
+                <tr><td><span class="ui">Powierzchnia działki</span></td><td>Powierzchnia gruntu w m². Przy mieszkaniu wiersza nie ma, chyba że wartość jest wpisana.</td></tr>
+                <tr><td><span class="ui">Rok budowy</span></td><td>Rok budowy.</td></tr>
+                <tr><td><span class="ui">Zakup</span></td><td>Data i cena zakupu.</td></tr>
+                <tr><td><span class="ui">Szacowana wartość</span></td><td>Dzisiejsza wartość. Gdy wpisana jest także cena zakupu, obok widać różnicę w złotych i w procentach, np. „+200&nbsp;000,00&nbsp;zł wobec ceny zakupu (50,00%)”.</td></tr>
+                <tr><td><span class="ui">Notatki</span></td><td>Twoje notatki, z zachowaniem podziału na wiersze.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="box example"><p class="box-title">Przykład</p><p>Cena zakupu 400&nbsp;000&nbsp;zł, szacowana wartość 600&nbsp;000&nbsp;zł. Różnica to 200&nbsp;000&nbsp;zł, czyli połowa ceny zakupu - program pokaże 50,00%. To zwykłe porównanie dwóch kwot wpisanych ręcznie; nie uwzględnia inflacji, remontów ani kosztów kredytu.</p></div>
+    </section>
+
+    <section id="przeglady">
+        <h2>Przeglądy okresowe</h2>
+        <p class="path"><b>Gdzie</b> strona nieruchomości, zakładka <span class="ui">Przeglądy</span></p>
+        <p><a class="term" href="slownik.html#przeglad-okresowy">Przegląd okresowy</a> to sprawdzenie stanu budynku albo instalacji przez uprawnioną osobę - na przykład kominiarza albo elektryka - powtarzane co ustalony czas. Część przeglądów jest obowiązkiem właściciela zapisanym w Prawie budowlanym, część to zwykły serwis urządzeń. Łatwo o nich zapomnieć, bo wypadają raz na rok albo raz na pięć lat.</p>
+        <p>FinTeczka działa tu jak kalendarz z pamięcią: wpisujesz przegląd <b>po jego wykonaniu</b>, a program sam wylicza dzień następnego i przypomina o nim, gdy się zbliża.</p>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Program nie tworzy listy przeglądów za Ciebie. Termin pojawia się dopiero wtedy, gdy wpiszesz pierwszy wykonany przegląd danego rodzaju. Dla nowej nieruchomości zakładka jest pusta i przypomina tylko, które przeglądy są obowiązkowe.</p></div>
+
+        <h3 id="rodzaje-przegladow">Rodzaje przeglądów, które podpowiada program</h3>
+        <p>Przy dodawaniu przeglądu wybierasz rodzaj z listy. Pod listą program pokazuje krótką podpowiedź: czy przegląd jest obowiązkowy i jak często. Od rodzaju zależy też odstęp do następnego przeglądu, który program proponuje.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Rodzaj na liście</th><th>Czego dotyczy</th><th>Skąd obowiązek (podpowiedź programu)</th><th>Proponowany odstęp</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Kominiarski</span></td><td>Przewody kominowe: dymowe, spalinowe i wentylacyjne.</td><td>Obowiązkowy co najmniej raz w roku (Prawo budowlane, art. 62) - także w domu jednorodzinnym; wykonuje mistrz kominiarski.</td><td>12 miesięcy</td></tr>
+                <tr><td><span class="ui">Instalacja gazowa</span></td><td>Instalacja gazowa w budynku.</td><td>Obowiązkowy co najmniej raz w roku (Prawo budowlane, art. 62) - także w domu jednorodzinnym.</td><td>12 miesięcy</td></tr>
+                <tr><td><span class="ui">Instalacja elektryczna i odgromowa</span></td><td>Instalacja elektryczna i piorunochronna.</td><td>Obowiązkowy co najmniej raz na 5 lat (Prawo budowlane, art. 62).</td><td>60 miesięcy</td></tr>
+                <tr><td><span class="ui">Stan techniczny budynku (5-letni)</span></td><td>Stan techniczny i przydatność budynku do użytkowania.</td><td>Obowiązkowy co najmniej raz na 5 lat (Prawo budowlane, art. 62).</td><td>60 miesięcy</td></tr>
+                <tr><td><span class="ui">Budynek - przegląd roczny</span></td><td>Dach, elewacja i obróbki - elementy narażone na pogodę.</td><td>Coroczne sprawdzenie (art. 62) - właściciel domu jednorodzinnego jest z niego zwolniony.</td><td>12 miesięcy</td></tr>
+                <tr><td><span class="ui">Kocioł / pompa ciepła</span></td><td>Serwis urządzenia grzewczego.</td><td>To serwis, nie przegląd budowlany - zwykle warunek gwarancji producenta.</td><td>12 miesięcy</td></tr>
+                <tr><td><span class="ui">Klimatyzacja / rekuperacja</span></td><td>Serwis klimatyzacji albo wentylacji z odzyskiem ciepła.</td><td>Serwis urządzenia - zalecany co roku.</td><td>12 miesięcy</td></tr>
+                <tr><td><span class="ui">Inny</span></td><td>Cokolwiek innego, co chcesz pilnować: szambo, brama garażowa, gaśnica…</td><td>Własny rodzaj - nazwę i odstęp wpisujesz samodzielnie.</td><td>12 miesięcy</td></tr>
+            </tbody>
+        </table></div>
+        <p>Proponowany odstęp to tylko wartość początkowa pola - możesz go zmienić, jeśli wykonawca albo producent wyznaczył inny termin.</p>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Podpowiedzi są skrótem przepisów, a nie poradą prawną. O tym, które przeglądy i jak często dotyczą Twojego budynku (np. w budynku wielorodzinnym część z nich organizuje zarządca), decydują przepisy i osoba z uprawnieniami. Program pilnuje dat, które mu podasz.</p></div>
+
+        <h3 id="terminy-przegladow">Karta „Terminy przeglądów”</h3>
+        <p>Karta pokazuje po jednym wierszu na każdy rodzaj przeglądu - zawsze z <b>ostatnim</b> wykonanym przeglądem tego rodzaju i terminem następnego. Wiersze są ułożone od najbliższego terminu; przeglądy bez następnego stoją na końcu.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td>Przycisk z „ptaszkiem”</td><td>Wpisuje kolejny wykonany przegląd tego samego rodzaju - opis niżej.</td></tr>
+                <tr><td><span class="ui">Przegląd</span></td><td>Nazwa rodzaju, a przy rodzaju „Inny” - Twoja nazwa.</td></tr>
+                <tr><td><span class="ui">Ostatni</span></td><td>Data ostatniego wykonanego przeglądu.</td></tr>
+                <tr><td><span class="ui">Następny</span></td><td>Etykieta z terminem następnego: zielona „do 10.05.2028” (jest czas), bursztynowa „do 30.11.2026 (za 21 dni)” (zostało najwyżej 30 dni), czerwona „po terminie od 20.10.2026”. Napis „bez następnego” oznacza przegląd wpisany z odstępem 0.</td></tr>
+                <tr><td><span class="ui">Wykonawca</span></td><td>Kto wykonał ostatni przegląd.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Pod tabelą jest przypomnienie zasady: następny przegląd to data ostatniego plus odstęp wpisany przy przeglądzie, a „wkrótce” oznacza mniej niż 30 dni.</p>
+        <figure><a href="../img/instrukcja/nieruchomosc-przeglady.webp"><img src="../img/instrukcja/nieruchomosc-przeglady.webp" width="1600" height="1000" loading="lazy" alt="Zakładka Przeglądy: tabela terminów przeglądów z kolorowymi etykietami i historia przeglądów"></a><figcaption>Zakładka „Przeglądy”.</figcaption></figure>
+
+        <h3 id="nowy-przeglad">Jak wpisać wykonany przegląd</h3>
+        <ol class="steps">
+            <li>Na stronie nieruchomości otwórz zakładkę <span class="ui">Przeglądy</span> i kliknij <span class="ui">Dodaj przegląd</span>.</li>
+            <li>Wybierz <span class="ui">Rodzaj</span>. Przeczytaj podpowiedź pod listą.</li>
+            <li>Ustaw <span class="ui">Data wykonania</span> - dzień, w którym przegląd się odbył (domyślnie dzisiejszy).</li>
+            <li>Sprawdź pole <span class="ui">Następny za (miesięcy, 0 - bez)</span>. Program wpisał tam odstęp właściwy dla rodzaju.</li>
+            <li>Jeśli chcesz, uzupełnij wykonawcę, koszt i notatkę. Kliknij <span class="ui">Zapisz</span>.</li>
+        </ol>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole okna „Nowy przegląd”</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Rodzaj</span></td><td>Jeden z ośmiu rodzajów z tabeli wyżej. Po zmianie rodzaju program podmienia odstęp na właściwy dla nowego rodzaju - o ile odstęp nie został wcześniej zmieniony ręcznie.</td></tr>
+                <tr><td><span class="ui">Nazwa przeglądu</span></td><td>Tylko przy rodzaju „Inny”: własna nazwa, np. „szambo” albo „brama garażowa” (od 2 do 80 znaków). Jest obowiązkowa.</td></tr>
+                <tr><td><span class="ui">Data wykonania</span></td><td>Dzień wykonania. Nie może być z przyszłości - przegląd wpisuje się po fakcie.</td></tr>
+                <tr><td><span class="ui">Następny za (miesięcy, 0 - bez)</span></td><td>Za ile miesięcy wypada następny przegląd: od 0 do 240. Zero oznacza, że program nie wyznaczy następnego terminu i nie będzie o nim przypominać.</td></tr>
+                <tr><td><span class="ui">Wykonawca</span></td><td>Firma albo osoba (do 120 znaków), np. zakład kominiarski.</td></tr>
+                <tr><td><span class="ui">Koszt (zł)</span></td><td>Ile kosztował przegląd. Pole do Twojej wiadomości - widać je w historii.</td></tr>
+                <tr><td><span class="ui">Notatka</span></td><td>Na przykład numer protokołu albo zalecenia (do 500 znaków).</td></tr>
+            </tbody>
+        </table></div>
+        <div class="box example"><p class="box-title">Przykład</p><p>Kominiarz był 10.03.2026. Wpisujesz przegląd „Kominiarski” z tą datą i odstępem 12 miesięcy. Program wyznaczy następny na 10.03.2027. Od 8.02.2027 (30 dni wcześniej) nieruchomość będzie „wymagać uwagi”, a po 10.03.2027 termin zrobi się czerwony - aż do wpisania kolejnego przeglądu.</p></div>
+
+        <h3 id="kolejny-przeglad">Kolejny przegląd tego samego rodzaju</h3>
+        <p>Gdy przegląd się powtarza, nie trzeba wypełniać okna od zera. W karcie <span class="ui">Terminy przeglądów</span> kliknij przycisk z „ptaszkiem” po lewej stronie wiersza (podpowiedź: „Wpisz kolejny wykonany przegląd tego rodzaju”). Okno otworzy się z tym samym rodzajem, nazwą, odstępem i wykonawcą co poprzednio oraz z dzisiejszą datą. Wystarczy poprawić datę i koszt.</p>
+        <p>Po zapisaniu termin „przeskakuje”: liczy się już od nowego przeglądu, a stary zostaje w historii.</p>
+
+        <h3 id="historia-przegladow">Karta „Historia przeglądów”</h3>
+        <p>Niżej jest lista wszystkich wpisanych przeglądów, od najnowszego. Karta pojawia się po wpisaniu pierwszego przeglądu.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td>Przyciski</td><td><span class="ui">Edytuj</span> (ołówek) otwiera przegląd do poprawy, <span class="ui">Usuń</span> (kosz) usuwa go po potwierdzeniu.</td></tr>
+                <tr><td><span class="ui">Data</span></td><td>Dzień wykonania.</td></tr>
+                <tr><td><span class="ui">Przegląd</span></td><td>Rodzaj albo własna nazwa.</td></tr>
+                <tr><td><span class="ui">Wykonawca</span></td><td>Kto wykonał.</td></tr>
+                <tr><td><span class="ui">Koszt</span></td><td>Wpisany koszt.</td></tr>
+                <tr><td><span class="ui">Następny</span></td><td>Termin następnego wyliczony z tego wpisu (data wykonania plus odstęp).</td></tr>
+                <tr><td><span class="ui">Notatka</span></td><td>Twoja notatka.</td></tr>
+            </tbody>
+        </table></div>
+
+        <details class="more"><summary>Dla dociekliwych: jak program wyznacza terminy przeglądów</summary>
+            <p>Program grupuje przeglądy według rodzaju. W każdej grupie bierze ten z najpóźniejszą datą wykonania i dodaje do niej odstęp w miesiącach - to jest termin następnego. Starsze przeglądy tego samego rodzaju nie mają wpływu na termin; są tylko historią.</p>
+            <p>Przeglądy rodzaju „Inny” są grupowane według nazwy, bez rozróżniania wielkich i małych liter. „Szambo” i „Brama garażowa” mają więc osobne terminy, a „szambo” i „Szambo” to ten sam przegląd.</p>
+            <p>Stan terminu zależy od dzisiejszej daty: gdy termin minął - „po terminie”; gdy zostało 30 dni albo mniej - „wkrótce”; w pozostałych przypadkach wszystko jest w porządku i termin nie trafia do ostrzeżeń.</p>
+            <p>Usunięcie ostatniego przeglądu danego rodzaju cofa termin do poprzedniego wpisu z historii. Usunięcie jedynego - usuwa termin całkowicie.</p>
+        </details>
+    </section>
+
+    <section id="ubezpieczenia">
+        <h2>Ubezpieczenia</h2>
+        <p class="path"><b>Gdzie</b> strona nieruchomości, zakładka <span class="ui">Ubezpieczenia</span></p>
+        <p><a class="term" href="slownik.html#polisa">Polisa</a> to umowa z ubezpieczycielem: w zamian za opłatę chroni nieruchomość przez ustalony czas, zwykle rok. Kłopot w tym, że ochrona kończy się konkretnego dnia i nikt nie musi o tym przypominać. W tej zakładce zapisujesz polisy, a program pilnuje, do kiedy trwa ochrona, i ostrzega 30 dni przed jej końcem.</p>
+        <p>Trzy słowa, które pojawiają się w tej zakładce:</p>
+        <ul>
+            <li><a class="term" href="slownik.html#skladka">Składka</a> - cena polisy, czyli to, co płacisz ubezpieczycielowi.</li>
+            <li><a class="term" href="slownik.html#suma-ubezpieczenia">Suma ubezpieczenia</a> - najwyższa kwota, jaką ubezpieczyciel wypłaci po szkodzie.</li>
+            <li><b>Zakres</b> - co obejmuje ochrona, np. mury, wyposażenie (ruchomości), odpowiedzialność za szkody wyrządzone innym (OC w życiu prywatnym).</li>
+        </ul>
+
+        <h3 id="stan-ochrony">Pasek stanu ochrony</h3>
+        <p>Gdy jest wpisana choć jedna polisa, na górze zakładki widać pasek z jednym zdaniem o dzisiejszym stanie ochrony:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Komunikat</th><th>Kiedy</th></tr></thead>
+            <tbody>
+                <tr><td>„Nieruchomość jest ubezpieczona do 30.11.2027.”</td><td>Polisa działa, a do końca ochrony zostało więcej niż 30 dni. Pasek ma spokojny, informacyjny kolor.</td></tr>
+                <tr><td>„Nieruchomość jest ubezpieczona do 30.11.2026 (za 21 dni) - czas na wznowienie polisy.”</td><td>Ochrona kończy się w ciągu 30 dni i nie ma polisy na kolejny okres. Pasek jest bursztynowy.</td></tr>
+                <tr><td>„Brak ważnej polisy od 01.10.2026 - dodaj nową albo wznów ostatnią.”</td><td>Ostatnia polisa wygasła. Pasek jest czerwony.</td></tr>
+                <tr><td>„Polisa zacznie obowiązywać w przyszłości - dziś nieruchomość nie jest ubezpieczona.”</td><td>Wpisana jest tylko polisa z początkiem ochrony w przyszłości.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="polisy">Karta „Polisy”</h3>
+        <p>Tabela pokazuje wszystkie wpisane polisy - trwające, przyszłe i dawne - od tej, która kończy się najpóźniej.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td>Przyciski</td><td>Trzy ikony: <span class="ui">Wznów - nowa polisa na kolejny okres</span>, <span class="ui">Edytuj</span>, <span class="ui">Usuń</span>.</td></tr>
+                <tr><td><span class="ui">Ubezpieczyciel</span></td><td>Nazwa ubezpieczyciela, a pod nią numer polisy.</td></tr>
+                <tr><td><span class="ui">Zakres</span></td><td>Co obejmuje ochrona.</td></tr>
+                <tr><td><span class="ui">Okres</span></td><td>Pierwszy i ostatni dzień ochrony.</td></tr>
+                <tr><td><span class="ui">Składka</span></td><td>Składka za cały okres polisy.</td></tr>
+                <tr><td><span class="ui">Suma ubezpieczenia</span></td><td>Suma ubezpieczenia.</td></tr>
+                <tr><td><span class="ui">Stan</span></td><td>Etykieta: zielona „aktywna”, bursztynowa „jeszcze 21 dni” (koniec w ciągu 30 dni), „wygasła” bez wyróżnienia albo „od 01.12.2026” (polisa jeszcze się nie zaczęła).</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="nowa-polisa">Jak dodać polisę</h3>
+        <ol class="steps">
+            <li>Na stronie nieruchomości otwórz zakładkę <span class="ui">Ubezpieczenia</span> i kliknij <span class="ui">Dodaj polisę</span>.</li>
+            <li>Wpisz ubezpieczyciela - to jedyne pole obowiązkowe poza datami.</li>
+            <li>Ustaw początek i koniec ochrony. Program podpowiada rok od dziś; popraw daty na te z polisy.</li>
+            <li>Uzupełnij numer, zakres, składkę i sumę ubezpieczenia, jeśli chcesz mieć je pod ręką. Kliknij <span class="ui">Zapisz</span>.</li>
+        </ol>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole okna „Nowa polisa”</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Ubezpieczyciel</span></td><td>Nazwa towarzystwa ubezpieczeniowego (do 120 znaków). Pole obowiązkowe.</td></tr>
+                <tr><td><span class="ui">Numer polisy</span></td><td>Numer z dokumentu polisy (do 60 znaków).</td></tr>
+                <tr><td><span class="ui">Zakres</span></td><td>Krótki opis, np. „mury, ruchomości, OC w życiu prywatnym” (do 300 znaków).</td></tr>
+                <tr><td><span class="ui">Początek ochrony</span></td><td>Pierwszy dzień ochrony. Domyślnie dzisiejszy.</td></tr>
+                <tr><td><span class="ui">Koniec ochrony</span></td><td>Ostatni dzień ochrony. Domyślnie rok później minus jeden dzień. Nie może być wcześniejszy niż początek.</td></tr>
+                <tr><td><span class="ui">Składka za okres (zł)</span></td><td>Ile kosztuje polisa za cały swój okres.</td></tr>
+                <tr><td><span class="ui">Suma ubezpieczenia (zł)</span></td><td>Najwyższa możliwa wypłata.</td></tr>
+                <tr><td><span class="ui">Notatka</span></td><td>Na przykład agent, telefon do zgłaszania szkód, cesja na bank (do 500 znaków).</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="wznowienie-polisy">Wznowienie polisy</h3>
+        <p>Po przedłużeniu ubezpieczenia na kolejny rok nie poprawiaj dat starej polisy - dodaj nową przyciskiem <span class="ui">Wznów</span> (ikona odświeżania w wierszu polisy). Okno otworzy się wypełnione:</p>
+        <ul>
+            <li>początek ochrony - dzień po końcu poprzedniej polisy,</li>
+            <li>koniec ochrony - po takim samym czasie, jaki trwała poprzednia,</li>
+            <li>ubezpieczyciel, zakres, składka i suma ubezpieczenia - przepisane z poprzedniej,</li>
+            <li>numer polisy i notatka - puste, bo nowa polisa ma zwykle nowy numer.</li>
+        </ul>
+        <p>Popraw to, co się zmieniło (zwykle składkę i numer), i zapisz. Stara polisa zostaje w tabeli jako historia.</p>
+        <div class="box example"><p class="box-title">Przykład</p><p>Polisa trwa od 1.12.2025 do 30.11.2026. W listopadzie 2026 program ostrzega o końcu ochrony. Po wznowieniu wpisujesz drugą polisę od 1.12.2026 do 30.11.2027. Ostrzeżenie znika, a kafelek pokazuje „do 30.11.2027” - program widzi, że druga polisa zaczyna się zaraz po pierwszej, i traktuje ochronę jako ciągłą.</p></div>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Jeżeli między polisami jest choć jeden dzień przerwy (pierwsza do 30.11, druga od 5.12), program liczy ochronę tylko do końca pierwszej i ostrzeże o jej końcu.</p></div>
+
+        <h3 id="skladki">Składki a koszty</h3>
+        <p>Składka wpisana przy polisie jest informacją - widać ją w tabeli polis. Nie trafia sama do kosztów najmu ani do Wydatków. Jeśli chcesz, żeby składka pomniejszała wynik najmu wynajmowanej nieruchomości, dodaj ją osobno jako wpis rodzaju „Koszt” w zakładce <span class="ui">Najem</span>.</p>
+
+        <details class="more"><summary>Dla dociekliwych: jak program ustala koniec ochrony</summary>
+            <p>Program szuka polisy, która obejmuje dzisiejszy dzień. Jeśli takich jest kilka, bierze tę z najpóźniejszym końcem. Potem sprawdza, czy jest polisa zaczynająca się najpóźniej następnego dnia po tym końcu - jeśli tak, przesuwa koniec ochrony na jej koniec i powtarza sprawdzenie. Tak powstaje łańcuch wznowień bez przerw.</p>
+            <p>Gdy żadna polisa nie obejmuje dzisiejszego dnia, a była jakaś wcześniejsza - program podaje pierwszy dzień bez ochrony (dzień po końcu ostatniej wygasłej polisy) i oznacza stan jako „po terminie”. Gdy są tylko polisy przyszłe - terminem jest początek najwcześniejszej z nich.</p>
+            <p>Bez żadnej polisy program niczego nie ostrzega: na kafelku jest „brak polisy”, ale nie ma terminu wymagającego uwagi.</p>
+        </details>
+    </section>
+
+    <section id="najem">
+        <h2>Najem: przychody, koszty i wynik</h2>
+        <p class="path"><b>Gdzie</b> strona nieruchomości, zakładka <span class="ui">Najem</span> (widoczna po zaznaczeniu <span class="ui">Wynajmowana</span> w oknie nieruchomości)</p>
+        <p>Zakładka <span class="ui">Najem</span> odpowiada na proste pytanie: ile naprawdę zostaje z wynajmowania tej nieruchomości. Wpisujesz w niej, co wpłynęło od najemcy i co trzeba było wydać, a program dolicza podatek i pokazuje wynik.</p>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Program nie prowadzi umów najmu - nie ma w nim pól na najemcę, okres umowy ani kaucję. Takie informacje możesz zapisać w polu <span class="ui">Notatki</span> nieruchomości albo w opisach wpisów. Najem to w FinTeczce lista wpisów z datą i kwotą.</p></div>
+
+        <h3 id="pojecia-najmu">Cztery pojęcia, bez których ani rusz</h3>
+        <ul>
+            <li><a class="term" href="slownik.html#przychod">Przychód</a> - wszystko, co wpłynęło z najmu, zanim cokolwiek odejmiesz. W praktyce: czynsz od najemcy.</li>
+            <li><b>Koszt</b> - to, co wydajesz w związku z najmem: naprawa, wymiana sprzętu, opłaty, których nie pokrywa najemca.</li>
+            <li><b>Podatek</b> - podatek od najmu. Program liczy go jako <a href="#ryczalt">ryczałt</a>.</li>
+            <li><b>Netto</b> - to, co zostaje: przychody minus koszty minus podatek. W innych miejscach programu ta sama liczba nazywa się dochodem z najmu.</li>
+        </ul>
+        <div class="box example"><p class="box-title">Przykład</p><p>W ciągu roku najemca wpłacił 12 razy po 2&nbsp;000&nbsp;zł, razem 24&nbsp;000&nbsp;zł - to przychód. Wymiana bojlera kosztowała 1&nbsp;500&nbsp;zł - to koszt. Podatek wyniósł 2&nbsp;040&nbsp;zł. Netto: 24&nbsp;000 − 1&nbsp;500 − 2&nbsp;040 = 20&nbsp;460&nbsp;zł.</p></div>
+
+        <h3 id="wpis-najmu">Jak dodać wpis najmu</h3>
+        <ol class="steps">
+            <li>W zakładce <span class="ui">Najem</span> kliknij <span class="ui">Dodaj wpis</span>.</li>
+            <li>Wybierz <span class="ui">Rodzaj</span>: przychód albo koszt.</li>
+            <li>Ustaw datę i wpisz kwotę - zawsze dodatnią. O tym, czy kwota jest na plus, czy na minus, decyduje rodzaj.</li>
+            <li>Dla czynszu, który powtarza się co miesiąc, wpisz liczbę miesięcy w polu <span class="ui">Co miesiąc przez (miesięcy)</span> - program utworzy od razu całą serię.</li>
+            <li>Dodaj opis i kliknij <span class="ui">Zapisz</span>.</li>
+        </ol>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole okna „Nowy wpis najmu”</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Rodzaj</span></td><td><span class="ui">Przychód (np. czynsz)</span> albo <span class="ui">Koszt (np. naprawa, opłaty)</span>. Trzeci rodzaj, <span class="ui">Podatek (ryczałt od najmu)</span>, jest na liście tylko wtedy, gdy w ustawieniach ryczałtu wybrane jest ręczne wpisywanie podatku (albo gdy poprawiasz dawny wpis podatku).</td></tr>
+                <tr><td><span class="ui">Data</span></td><td>Dzień wpływu albo wydatku. Może być z przyszłości, ale najwyżej rok naprzód. Data decyduje, do którego miesiąca i roku liczy się kwota - także przy podatku.</td></tr>
+                <tr><td><span class="ui">Kwota (zł)</span></td><td>Kwota w złotych, większa od zera.</td></tr>
+                <tr><td><span class="ui">Co miesiąc przez (miesięcy)</span></td><td>Tylko przy nowym wpisie: od 1 do 36. Przy liczbie większej niż 1 program tworzy tyle wpisów w tej samej kwocie - pierwszy w podanym dniu, kolejne tego samego dnia następnych miesięcy. Pod polami pojawia się zdanie, ile wpisów powstanie.</td></tr>
+                <tr><td><span class="ui">Opis</span></td><td>Na przykład „czynsz za listopad” albo „wymiana bojlera” (do 300 znaków).</td></tr>
+            </tbody>
+        </table></div>
+        <p>Ostatni wpis serii może wypadać najwyżej rok od dziś. Jeśli seria sięga dalej, program niczego nie zapisze i poprosi: „Ostatni wpis może być najwyżej rok naprzód - zmniejsz liczbę miesięcy albo zacznij wcześniej.”. Dłuższą serię (np. 24 miesiące) da się więc wpisać tylko wtedy, gdy zaczyna się odpowiednio dawno w przeszłości.</p>
+        <div class="box tip"><p class="box-title">Wskazówka</p><p>Wpisy w serii są zwykłymi, osobnymi wpisami. Gdy czynsz się zmieni albo najemca nie zapłaci, popraw albo usuń pojedynczy wpis - reszta serii zostaje bez zmian.</p></div>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Czynsze wpisane naprzód program traktuje jak przychód tych przyszłych miesięcy: pokaże dla nich okresy podatku z dopiskiem „okres trwa”, a terminy wpłat mogą trafić do Kalendarza i powiadomień. Do wyniku „z ostatnich 12 miesięcy” liczą się tylko wpisy z datą do dziś.</p></div>
+
+        <h3 id="najem-w-latach">Karta „Najem w latach”</h3>
+        <p>Tabela podsumowuje wpisy tej nieruchomości. Pierwszy, wyróżniony wiersz to <span class="ui">Ostatnie 12 mies.</span> (do dziś włącznie), pod nim kolejne lata kalendarzowe od najnowszego - tylko te, w których są wpisy.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Okres</span></td><td>„Ostatnie 12 mies.” albo rok.</td></tr>
+                <tr><td><span class="ui">Przychody</span></td><td>Suma wpisów rodzaju „Przychód”.</td></tr>
+                <tr><td><span class="ui">Koszty</span></td><td>Suma wpisów rodzaju „Koszt”.</td></tr>
+                <tr><td><span class="ui">Podatek</span></td><td>Podatek przypadający na tę nieruchomość: wyliczony ryczałt albo - w trybie ręcznym - suma wpisów rodzaju „Podatek”.</td></tr>
+                <tr><td><span class="ui">Netto</span></td><td>Przychody minus koszty minus podatek.</td></tr>
+                <tr><td><span class="ui">Stopa netto</span></td><td>Netto jako procent wartości nieruchomości - wyjaśnienie niżej. Przy niepełnym roku stoi kreska.</td></tr>
+            </tbody>
+        </table></div>
+        <figure><a href="../img/instrukcja/nieruchomosc-najem.webp"><img src="../img/instrukcja/nieruchomosc-najem.webp" width="1600" height="1000" loading="lazy" alt="Zakładka Najem: tabela najmu w latach i karta ryczałtu od najmu z okresami i terminami wpłat"></a><figcaption>Zakładka „Najem”.</figcaption></figure>
+
+        <div class="ind" id="stopa-netto">
+            <h3>Stopa netto z najmu</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile procent wartości nieruchomości zarabia ona na czysto w ciągu roku.</p>
+            <p><a class="term" href="slownik.html#stopa-netto-najmu">Stopa netto</a> pozwala porównać najem z innymi sposobami trzymania pieniędzy - na przykład z oprocentowaniem lokaty. Program dzieli najem netto przez wartość nieruchomości: szacowaną, a gdy jej nie ma - cenę zakupu. Bez żadnej wartości stopy nie da się policzyć i zamiast niej stoi kreska.</p>
+            <p class="read"><b>Jak czytać:</b> 4,00% znaczy, że na każde 100&nbsp;zł wartości nieruchomości najem przyniósł w ciągu roku 4&nbsp;zł po odjęciu kosztów i podatku. Im wyższa liczba, tym więcej zostaje z najmu w stosunku do wartości nieruchomości. Stopa nie obejmuje zmiany samej wartości nieruchomości ani rat kredytu.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Mieszkanie warte 500&nbsp;000&nbsp;zł przyniosło w ostatnich 12 miesiącach 20&nbsp;000&nbsp;zł netto. Stopa netto: 20&nbsp;000 ÷ 500&nbsp;000 = 4,00%.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary>
+                <p>W wierszu „Ostatnie 12 mies.” program bierze wpisy z datą od dnia po dzisiejszej dacie sprzed roku do dziś włącznie, liczy netto i dzieli przez wartość nieruchomości.</p>
+                <p>W wierszach lat stopa pojawia się tylko dla roku, w którym przychód jest wpisany w każdym z 12 miesięcy. W roku niepełnym (najem zaczął się w połowie roku albo rok jeszcze trwa) netto z kilku miesięcy podzielone przez całą wartość dałoby zaniżony wynik, dlatego program pokazuje kreskę z podpowiedzią „Niepełny rok - stopa liczy się z całego roku najmu”.</p>
+                <p>Dla każdego roku program używa dzisiejszej wartości nieruchomości - nie przechowuje wartości z dawnych lat.</p>
+            </details>
+        </div>
+
+        <h3 id="wpisy-najmu">Karta „Wpisy”</h3>
+        <p>Na dole zakładki jest lista wszystkich wpisów, od najnowszego. Pokazuje pierwszych 50; przycisk <span class="ui">Pokaż więcej</span> dokłada kolejne 50.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td>Przyciski</td><td><span class="ui">Edytuj</span> i <span class="ui">Usuń</span> (po potwierdzeniu).</td></tr>
+                <tr><td><span class="ui">Data</span></td><td>Data wpisu.</td></tr>
+                <tr><td><span class="ui">Rodzaj</span></td><td>Etykieta „Przychód”, „Koszt” albo „Podatek”. Przy wpisie podatku może stać dopisek „pominięty” - patrz niżej.</td></tr>
+                <tr><td><span class="ui">Kwota</span></td><td>Przychód z plusem, koszt i podatek z minusem.</td></tr>
+                <tr><td><span class="ui">Opis</span></td><td>Twój opis.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Dopisek <b>„pominięty”</b> przy wpisie rodzaju „Podatek” oznacza, że program liczy ryczałt samodzielnie z przychodów i tego ręcznego wpisu nie bierze do podsumowań - inaczej podatek policzyłby się dwa razy. Taki wpis możesz usunąć albo przełączyć ryczałt na wpisy ręczne w <a href="#ustawienia-ryczaltu">ustawieniach ryczałtu</a>.</p>
+
+        <h3 id="koniec-najmu">Gdy najem się kończy</h3>
+        <p>Po odznaczeniu pola <span class="ui">Wynajmowana</span> w oknie nieruchomości zakładka <span class="ui">Najem</span> zostaje widoczna, dopóki są w niej wpisy. Na górze pojawia się informacja: „Nieruchomość nie jest oznaczona jako wynajmowana - wpisy najmu liczą się dalej w Dochodzie pasywnym za swoje okresy.”. Historia więc nie znika; zniknie dopiero po usunięciu wpisów.</p>
+    </section>
+
+    <section id="ryczalt">
+        <h2>Ryczałt od najmu</h2>
+        <p class="path"><b>Gdzie</b> strona nieruchomości, zakładka <span class="ui">Najem</span>, karta <span class="ui">Ryczałt od najmu</span></p>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Wyliczenie ryczałtu w FinTeczce jest pomocnicze. Program liczy podatek z kwot, które wpiszesz, według zasad opisanych niżej - nie zna Twojej umowy ani sytuacji podatkowej, nie wysyła niczego do urzędu i nie wypełnia zeznania. Za rozliczenie odpowiadasz Ty; w razie wątpliwości zapytaj w urzędzie skarbowym albo osobę, która zawodowo zajmuje się podatkami.</p></div>
+
+        <div class="ind" id="co-to-ryczalt">
+            <h3>Co to jest ryczałt od najmu</h3>
+            <p class="plain"><b>Prostymi słowami:</b> podatek od prywatnego wynajmowania mieszkania albo domu, liczony jako stały procent od tego, co wpłynęło od najemcy.</p>
+            <p><a class="term" href="slownik.html#ryczalt-od-najmu">Ryczałt od najmu</a> dotyczy najmu prywatnego, czyli takiego, którego nie prowadzi się w ramach firmy. Słowo „ryczałt” oznacza tu uproszczenie: nie liczy się zysku, tylko bierze procent od wpływów. Stawki są dwie:</p>
+            <ul>
+                <li><b>8,5%</b> - od przychodu do 100&nbsp;000&nbsp;zł w roku,</li>
+                <li><b>12,5%</b> - od tej części przychodu, która w danym roku przekroczyła 100&nbsp;000&nbsp;zł.</li>
+            </ul>
+            <p>Limit 100&nbsp;000&nbsp;zł jest jeden na osobę i na cały rok - liczy się do niego przychód ze <b>wszystkich</b> wynajmowanych nieruchomości razem. Dlatego FinTeczka liczy ryczałt wspólnie dla wszystkich Twoich nieruchomości, a ustawienia ryczałtu są jedne dla całego konta.</p>
+            <p class="read"><b>Jak czytać:</b> przy czynszu 3&nbsp;000&nbsp;zł miesięcznie ryczałt wynosi 255&nbsp;zł za miesiąc (8,5% z 3&nbsp;000&nbsp;zł). Wyższa stawka zaczyna działać dopiero wtedy, gdy suma czynszów od początku roku przekroczy limit.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Przychód z najmu w całym roku: 120&nbsp;000&nbsp;zł. Od pierwszych 100&nbsp;000&nbsp;zł podatek to 8,5%, czyli 8&nbsp;500&nbsp;zł. Od pozostałych 20&nbsp;000&nbsp;zł - 12,5%, czyli 2&nbsp;500&nbsp;zł. Razem 11&nbsp;000&nbsp;zł.</p></div>
+            <figure><svg viewBox="0 0 720 210" role="img" aria-label="Pasek przychodu 120 000 zł podzielony na część do limitu 100 000 zł ze stawką 8,5% i część ponad limit ze stawką 12,5%">
+                <text x="40" y="26" font-size="16" fill="currentColor">Przychód z najmu w roku: 120&nbsp;000&nbsp;zł</text>
+                <rect x="40" y="70" width="500" height="46" fill="var(--accent)" fill-opacity="0.22" stroke="var(--accent)" stroke-width="1.5"/>
+                <rect x="540" y="70" width="100" height="46" fill="var(--red)" fill-opacity="0.22" stroke="var(--red)" stroke-width="1.5"/>
+                <line x1="540" y1="52" x2="540" y2="134" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="4 4"/>
+                <text x="540" y="46" font-size="14" text-anchor="middle" fill="currentColor">limit 100&nbsp;000&nbsp;zł</text>
+                <text x="290" y="99" font-size="15" text-anchor="middle" fill="currentColor">100&nbsp;000&nbsp;zł × 8,5% = 8&nbsp;500&nbsp;zł</text>
+                <text x="590" y="140" font-size="14" text-anchor="middle" fill="currentColor">20&nbsp;000&nbsp;zł × 12,5%</text>
+                <text x="590" y="160" font-size="14" text-anchor="middle" fill="currentColor">= 2&nbsp;500&nbsp;zł</text>
+                <text x="40" y="196" font-size="15" fill="currentColor">Razem ryczałt: 8&nbsp;500&nbsp;zł + 2&nbsp;500&nbsp;zł = 11&nbsp;000&nbsp;zł</text>
+            </svg><figcaption>Niższa stawka obejmuje przychód do limitu, wyższa - tylko nadwyżkę ponad limit, a nie cały przychód.</figcaption></figure>
+        </div>
+
+        <div class="ind" id="przychod-a-dochod">
+            <h3>Przychód a dochód - dlaczego koszty nie zmniejszają ryczałtu</h3>
+            <p class="plain"><b>Prostymi słowami:</b> przychód to wszystko, co wpłynęło; dochód to to, co zostało po odjęciu wydatków. Ryczałt liczy się od przychodu.</p>
+            <p>W wielu podatkach płaci się od <a class="term" href="slownik.html#dochod">dochodu</a>, czyli od zysku. W ryczałcie od najmu jest inaczej: podstawą jest <a class="term" href="slownik.html#przychod">przychód</a>. Program trzyma się tej zasady - do ryczałtu bierze wyłącznie wpisy rodzaju „Przychód”. Wpisy rodzaju „Koszt” zmniejszają Twój wynik netto, ale nie podatek.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>W marcu wpłynął czynsz 3&nbsp;000&nbsp;zł, a naprawa pralki kosztowała 1&nbsp;000&nbsp;zł. Ryczałt za marzec to nadal 255&nbsp;zł (8,5% z 3&nbsp;000&nbsp;zł), a nie 170&nbsp;zł od 2&nbsp;000&nbsp;zł. Netto za marzec: 3&nbsp;000 − 1&nbsp;000 − 255 = 1&nbsp;745&nbsp;zł.</p></div>
+            <p>Program nie rozstrzyga, które wpływy od najemcy są przychodem z najmu (na przykład jak traktować opłaty za media przekazywane dalej). Liczy podatek od tego, co wpiszesz jako „Przychód”.</p>
+        </div>
+
+        <h3 id="karta-ryczaltu">Karta „Ryczałt od najmu”</h3>
+        <p>Karta pokazuje podatek za wybrany rok, rozbity na okresy wpłat - miesiące albo kwartały. Zawiera przychody ze wszystkich Twoich nieruchomości, dlatego wygląda tak samo na stronie każdej z nich.</p>
+        <p>W nagłówku karty są przyciski z latami (najwyżej cztery ostatnie lata, w których był przychód) i przycisk <span class="ui">Ustawienia</span>. Program otwiera bieżący rok, a gdy nie ma w nim jeszcze przychodów - ostatni rok z przychodem.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Okres</span></td><td>Miesiąc („październik 2026”) albo kwartał („IV kwartał 2026”). Na liście są tylko okresy, w których był przychód.</td></tr>
+                <tr><td><span class="ui">Przychód</span></td><td>Przychód z najmu w tym okresie ze wszystkich nieruchomości - a gdy podano udział, tylko Twoja część.</td></tr>
+                <tr><td><span class="ui">Ryczałt</span></td><td>Podatek za okres w pełnych złotych. Po najechaniu myszą widać, jaka stawka zadziałała: „Stawka 8,5%” albo ile przychodu okresu było już ponad limitem i dostało stawkę 12,5%.</td></tr>
+                <tr><td><span class="ui">Termin wpłaty</span></td><td>Dzień, do którego trzeba wpłacić podatek za ten okres.</td></tr>
+                <tr><td><span class="ui">Wpłata</span></td><td>Stan wpłaty: „okres trwa” (miesiąc albo kwartał jeszcze się nie skończył), etykieta z terminem i przycisk <span class="ui">Zapłacone</span>, albo zielona etykieta „zapłacony” z krzyżykiem do cofnięcia oznaczenia.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Ostatni wiersz, <span class="ui">Razem</span> z rokiem, sumuje przychód i ryczałt z całego roku oraz przypomina termin rocznego zeznania: „zeznanie PIT-28 do 30.04.2027”. <a class="term" href="slownik.html#pit-28">PIT-28</a> to roczne zeznanie, w którym rozlicza się ryczałt; program podaje tylko jego termin - samego zeznania nie przygotowuje.</p>
+        <p>Pod tabelą jest zdanie przypominające zasady, a w nim podpowiedź, ile limitu już wykorzystano, np. „8,5% do 100&nbsp;000&nbsp;zł przychodu w roku (dotąd 36&nbsp;000&nbsp;zł) i 12,5% od nadwyżki”.</p>
+        <p>Gdy w wybranym roku nie ma przychodów, zamiast tabeli jest krótka informacja: „Brak przychodów z najmu w 2026 r. - ryczałt wyliczy się z wpisów przychodu…”.</p>
+
+        <h3 id="terminy-wplat">Terminy wpłat i oznaczanie „Zapłacone”</h3>
+        <p>Ryczałt wpłaca się w trakcie roku, po każdym miesiącu albo kwartale. Program wyznacza terminy tak:</p>
+        <ul>
+            <li>za miesiąc - do 20. dnia następnego miesiąca (za październik do 20 listopada),</li>
+            <li>za kwartał - do 20. dnia po kwartale (za III kwartał do 20 października),</li>
+            <li>za grudzień albo IV kwartał - do 20 stycznia następnego roku,</li>
+            <li>gdy termin wypada w sobotę, niedzielę albo święto - przechodzi na najbliższy dzień roboczy.</li>
+        </ul>
+        <div class="box example"><p class="box-title">Przykład</p><p>Ryczałt za sierpień 2026: 20 września 2026 wypada w niedzielę, więc program pokaże termin 21.09.2026.</p></div>
+        <p>FinTeczka nie wie, czy przelew do urzędu został zrobiony. Dlatego wpłatę oznaczasz ręcznie:</p>
+        <ol class="steps">
+            <li>Po zrobieniu przelewu otwórz zakładkę <span class="ui">Najem</span> dowolnej nieruchomości.</li>
+            <li>W karcie <span class="ui">Ryczałt od najmu</span> znajdź okres i kliknij <span class="ui">Zapłacone</span>.</li>
+            <li>Okres dostaje etykietę „zapłacony”, a przypomnienie o nim znika z kafelka, Pulpitu, Kalendarza i powiadomień.</li>
+        </ol>
+        <p>Pomyłkę cofniesz krzyżykiem obok etykiety (podpowiedź: „Cofnij oznaczenie wpłaty”). Gdy zaległych oznaczeń jest więcej - na przykład po wpisaniu historii z kilku lat - pod tabelą pojawia się przycisk <span class="ui">Oznacz zakończone okresy jako zapłacone</span>, który oznacza naraz wszystkie zakończone okresy wybranego roku.</p>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Oznaczenie „zapłacony” to tylko Twoja notatka. Niczego nie przelewa i nie zmienia wyliczeń - kwota ryczałtu liczy się z przychodów tak samo, czy okres jest oznaczony, czy nie.</p></div>
+
+        <h3 id="przypomnienia-ryczaltu">Przypomnienie o wpłacie</h3>
+        <p>Dopóki okres nie jest oznaczony jako zapłacony, program przypomina o nim wśród terminów nieruchomości: w ramce <span class="ui">Terminy wymagające uwagi</span>, w wierszu „Wymaga uwagi” na kafelku i na Pulpicie. Przypomnienie ma postać „Ryczałt od najmu za październik 2026: 255 zł”.</p>
+        <ul>
+            <li>Pojawia się po zakończeniu okresu (miesiąca albo kwartału), o ile wyliczony podatek jest większy od zera.</li>
+            <li>Po terminie robi się czerwone i zostaje jeszcze przez 31 dni. Potem znika, nawet bez oznaczenia - program nie wypomina starych okresów bez końca.</li>
+            <li>Ryczałt jest wspólny dla wszystkich nieruchomości, więc przypomnienie stoi przy tej, która w danym okresie miała największy przychód.</li>
+            <li>Przypomnienia wyłączysz w ustawieniach ryczałtu (pole <span class="ui">Przypominaj o terminie wpłaty</span>).</li>
+        </ul>
+
+        <h3 id="ustawienia-ryczaltu">Ustawienia ryczałtu - wszystkie pola</h3>
+        <p class="path"><b>Gdzie</b> zakładka <span class="ui">Najem</span>, karta <span class="ui">Ryczałt od najmu</span>, przycisk <span class="ui">Ustawienia</span></p>
+        <p>Okno <span class="ui">Ryczałt od najmu - ustawienia</span> dotyczy wszystkich Twoich nieruchomości naraz. Wyjątkiem jest pole z udziałem - ono dotyczy tylko tej nieruchomości, z której strony okno zostało otwarte (jej nazwa stoi w opisie pola).</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co ustawia</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Podatek od najmu</span></td><td>Sposób liczenia podatku. <span class="ui">Ryczałt wyliczany z przychodów (8,5% / 12,5%) z terminami wpłat</span> - program liczy podatek samodzielnie (tak jest na początku). <span class="ui">Wpisuję podatek ręcznie (wpisy rodzaju „Podatek”)</span> - program niczego nie wylicza; patrz <a href="#tryb-reczny">Podatek wpisywany ręcznie</a>.</td></tr>
+                <tr><td><span class="ui">Wpłaty ryczałtu</span></td><td><span class="ui">Co miesiąc - do 20. dnia następnego miesiąca</span> albo <span class="ui">Co kwartał - do 20. dnia po kwartale</span>. Od tego zależy, czy tabela pokazuje miesiące, czy kwartały.</td></tr>
+                <tr><td><span class="ui">Małżonkowie - cały najem rozlicza jedno z nas (limit 200 000 zł)</span></td><td>Podnosi limit niższej stawki ze 100&nbsp;000 do 200&nbsp;000&nbsp;zł. Opis w punkcie <a href="#malzonkowie">Małżonkowie</a>.</td></tr>
+                <tr><td><span class="ui">Twój udział w przychodzie z tej nieruchomości (%)</span></td><td>Widoczne, gdy pole „Małżonkowie” nie jest zaznaczone. Od 1 do 100. Opis w punkcie <a href="#udzial">Udział w przychodzie</a>.</td></tr>
+                <tr><td><span class="ui">Łączny udział małżonków w przychodzie z tej nieruchomości (%)</span></td><td>Widoczne zamiast poprzedniego, gdy pole „Małżonkowie” jest zaznaczone. Od 1 do 100.</td></tr>
+                <tr><td><span class="ui">Przypominaj o terminie wpłaty</span></td><td>Włącza przypomnienia wśród terminów nieruchomości i na Pulpicie - do czasu oznaczenia okresu jako zapłaconego. Od tego pola zależy też, czy terminy ryczałtu są w Kalendarzu i w powiadomieniach.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Wszystkie pola poza pierwszym są widoczne tylko przy ryczałcie wyliczanym z przychodów. Zmiany zatwierdza przycisk <span class="ui">Zapisz</span>.</p>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Oznaczenia „zapłacony” są zapisane osobno dla miesięcy i dla kwartałów. Po przełączeniu wpłat z miesięcznych na kwartalne (albo odwrotnie) okresy trzeba oznaczyć od nowa; dawne oznaczenia nie znikają i wrócą po powrocie do poprzedniego ustawienia.</p></div>
+
+        <div class="ind" id="malzonkowie">
+            <h3>Małżonkowie: limit 200 000 zł</h3>
+            <p class="plain"><b>Prostymi słowami:</b> gdy małżonkowie mają wspólny majątek i zgłosili, że cały najem rozlicza jedno z nich, niższa stawka obowiązuje do 200&nbsp;000&nbsp;zł, a nie do 100&nbsp;000&nbsp;zł.</p>
+            <p>Pole dotyczy małżonków, między którymi jest <a class="term" href="slownik.html#wspolnosc-majatkowa">wspólność majątkowa</a> (wspólny majątek małżeński) i którzy złożyli oświadczenie o opodatkowaniu całości przychodu z najmu przez jedno z nich. Po zaznaczeniu pola program liczy stawkę 8,5% do 200&nbsp;000&nbsp;zł przychodu w roku.</p>
+            <p class="read"><b>Jak czytać:</b> zaznaczenie pola niczego nie zgłasza do urzędu - mówi tylko programowi, jaki limit przyjąć. Wyższy limit program stosuje do przychodów od 2023 roku; dla wcześniejszych lat zostaje 100&nbsp;000&nbsp;zł.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Przychód z najmu w roku: 150&nbsp;000&nbsp;zł. Bez zaznaczenia: 8&nbsp;500&nbsp;zł od pierwszych 100&nbsp;000&nbsp;zł i 6&nbsp;250&nbsp;zł od kolejnych 50&nbsp;000&nbsp;zł, razem 14&nbsp;750&nbsp;zł. Z zaznaczonym polem cały przychód mieści się w limicie: 8,5% ze 150&nbsp;000&nbsp;zł, czyli 12&nbsp;750&nbsp;zł.</p></div>
+        </div>
+
+        <div class="ind" id="udzial">
+            <h3>Udział w przychodzie (współwłasność)</h3>
+            <p class="plain"><b>Prostymi słowami:</b> gdy nieruchomość ma kilku właścicieli, każdy płaci ryczałt od swojej części czynszu. W tym polu podajesz, jaka część jest Twoja.</p>
+            <p>Typowy przypadek: mieszkanie należy po połowie do Ciebie i drugiej osoby, a oświadczenia małżonków nie ma. Wtedy każde z Was płaci ryczałt od połowy przychodu i każde ma własny limit 100&nbsp;000&nbsp;zł. W polu <span class="ui">Twój udział w przychodzie z tej nieruchomości (%)</span> wpisujesz 50.</p>
+            <p>Najważniejsza zasada: <b>przychody wpisuj zawsze w pełnej kwocie</b> - tyle, ile zapłacił najemca. Program sam weźmie do podatku tylko Twoją część.</p>
+            <p class="read"><b>Jak czytać:</b> 100 oznacza, że cały przychód jest Twój (tak jest, dopóki niczego nie zmienisz). 50 - że do Twojego ryczałtu i Twojego limitu liczy się połowa każdego czynszu z tej nieruchomości.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Czynsz 4&nbsp;000&nbsp;zł miesięcznie, udział 50%. Wpisujesz przychód 4&nbsp;000&nbsp;zł. Program liczy ryczałt od 2&nbsp;000&nbsp;zł: 8,5% to 170&nbsp;zł za miesiąc. W karcie ryczałtu kolumna „Przychód” pokaże 2&nbsp;000&nbsp;zł - Twoją część.</p></div>
+            <p>Gdy zaznaczone jest pole „Małżonkowie”, w oknie jest inne pole: <span class="ui">Łączny udział małżonków w przychodzie z tej nieruchomości (%)</span>. Przydaje się przy współwłasności z kimś spoza małżeństwa - na przykład mieszkanie należy w połowie do małżonków, a w połowie do rodzeństwa jednego z nich. Oświadczenie małżonków obejmuje wtedy tylko ich połowę, więc wpisujesz 50, a drugi współwłaściciel rozlicza swoją część osobno.</p>
+            <p>Oba udziały program pamięta niezależnie. Włączenie albo wyłączenie pola „Małżonkowie” nie zmienia więc wpisanych wcześniej liczb - po prostu używana jest ta, która pasuje do bieżącego ustawienia.</p>
+            <div class="box warn"><p class="box-title">Uwaga</p><p>Udział zmienia tylko podatek. W karcie <span class="ui">Najem w latach</span> i w dochodzie pasywnym we Wskaźnikach przychody i koszty są nadal w pełnych kwotach, a podatek to Twoja część. Przy udziale mniejszym niż 100% „Netto” i „Stopa netto” nie są więc Twoją częścią wyniku, tylko pełnym przychodem pomniejszonym o pełne koszty i Twój podatek.</p></div>
+        </div>
+
+        <h3 id="kilka-nieruchomosci">Kilka wynajmowanych nieruchomości</h3>
+        <p>Przy dwóch albo więcej wynajmowanych nieruchomościach program sumuje ich przychody w każdym okresie i od sumy liczy jeden ryczałt - tak, jak liczy się go naprawdę. Żeby jednak każda nieruchomość miała własny wynik, podatek okresu jest potem dzielony między nieruchomości w takiej proporcji, w jakiej przyniosły przychód. Tę część widzisz w kolumnie „Podatek” karty <span class="ui">Najem w latach</span>.</p>
+        <div class="box example"><p class="box-title">Przykład</p><p>W marcu mieszkanie przyniosło 3&nbsp;000&nbsp;zł, a garaż 1&nbsp;000&nbsp;zł. Razem 4&nbsp;000&nbsp;zł, ryczałt 340&nbsp;zł. Z tego na mieszkanie przypada 255&nbsp;zł, a na garaż 85&nbsp;zł.</p></div>
+
+        <h3 id="tryb-reczny">Podatek wpisywany ręcznie</h3>
+        <p>Jeśli wolisz wpisywać faktycznie zapłacony podatek, wybierz w ustawieniach <span class="ui">Wpisuję podatek ręcznie (wpisy rodzaju „Podatek”)</span>. Wtedy:</p>
+        <ul>
+            <li>w oknie wpisu najmu pojawia się rodzaj <span class="ui">Podatek (ryczałt od najmu)</span>,</li>
+            <li>kolumna „Podatek” i wynik netto biorą się z tych wpisów,</li>
+            <li>karta ryczałtu nie pokazuje tabeli okresów, a program nie wyznacza terminów wpłat i o nich nie przypomina.</li>
+        </ul>
+        <p>Po powrocie do ryczałtu wyliczanego ręczne wpisy podatku zostają na liście z dopiskiem „pominięty” i nie liczą się do podsumowań.</p>
+
+        <details class="more"><summary>Dla dociekliwych: jak dokładnie program liczy ryczałt</summary>
+            <p><b>Okresy.</b> Program bierze wszystkie wpisy rodzaju „Przychód” z danego roku, ze wszystkich nieruchomości, i grupuje je według miesiąca albo kwartału daty wpisu. Każdą kwotę mnoży przez udział ustawiony dla jej nieruchomości.</p>
+            <p><b>Zaokrąglenia.</b> Przychód okresu zaokrągla do pełnych złotych - to podstawa podatku. Wyliczony podatek też zaokrągla do pełnych złotych. Na przykład przychód 1&nbsp;234,50&nbsp;zł daje podstawę 1&nbsp;235&nbsp;zł; 8,5% z tej kwoty to 104,975&nbsp;zł, czyli po zaokrągleniu 105&nbsp;zł.</p>
+            <p><b>Limit narastająco.</b> Okresy są liczone po kolei od początku roku. Program pamięta, ile przychodu było we wcześniejszych okresach, i sprawdza, ile limitu jeszcze zostało. Część przychodu mieszcząca się w limicie dostaje 8,5%, reszta - 12,5%. Przykład: po 30&nbsp;000&nbsp;zł przychodu w każdym miesiącu. Styczeń, luty i marzec - po 2&nbsp;550&nbsp;zł. W kwietniu do limitu brakuje 10&nbsp;000&nbsp;zł, więc 10&nbsp;000&nbsp;zł dostaje 8,5% (850&nbsp;zł), a 20&nbsp;000&nbsp;zł - 12,5% (2&nbsp;500&nbsp;zł), razem 3&nbsp;350&nbsp;zł. Maj w całości 12,5%: 3&nbsp;750&nbsp;zł.</p>
+            <p><b>Dawne lata.</b> Dla przychodów sprzed 2018 roku program stosuje jedną stawkę 8,5% bez limitu. Limit 200&nbsp;000&nbsp;zł dla małżonków działa od przychodów z 2023 roku. Termin wpłaty za grudzień (IV kwartał) lat 2022 i wcześniejszych to koniec lutego, a nie 20 stycznia.</p>
+            <p><b>Podział między nieruchomości.</b> Podatek okresu jest dzielony proporcjonalnie do przychodu nieruchomości w tym okresie (po uwzględnieniu udziałów), z dokładnością do grosza; ostatnia nieruchomość dostaje resztę, żeby części zsumowały się dokładnie do podatku okresu. Część nieruchomości dostaje datę jej ostatniego przychodu w okresie - dzięki temu podatek trafia do tego samego roku i tych samych 12 miesięcy co przychód.</p>
+            <p><b>Zeznanie roczne.</b> Termin PIT-28 to 30 kwietnia następnego roku, przesunięty na najbliższy dzień roboczy, gdy wypada w dzień wolny.</p>
+            <p><b>Przypomnienia.</b> Na stronie Nieruchomości i na Pulpicie program przypomina o okresach zakończonych, z podatkiem większym od zera, nieoznaczonych jako zapłacone, których termin wypada w ciągu 30 dni albo minął najwyżej 31 dni temu. Kalendarz i powiadomienia obejmują dodatkowo okresy trwające i przyszłe, jeśli są dla nich wpisane przychody.</p>
+        </details>
+    </section>
+
+    <section id="powiazania">
+        <h2>Gdzie jeszcze widać nieruchomości</h2>
+        <p>Dane z tej części programu pojawiają się w kilku innych miejscach. Wszędzie tam widzi je tylko właściciel.</p>
+
+        <h3 id="na-pulpicie">Pulpit: terminy wymagające uwagi</h3>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Pulpit</span>, ramka nad kafelkami</p>
+        <p>Gdy którakolwiek nieruchomość ma termin po czasie albo w ciągu najbliższych 30 dni, na górze Pulpitu pojawia się ramka <span class="ui">Nieruchomości - terminy wymagające uwagi</span>. Wygląda tak samo jak <a href="#ostrzezenie-terminy">ostrzeżenie na stronie Nieruchomości</a>, ale pokazuje najwyżej pięć najpilniejszych terminów. Gdy jest ich więcej, pod listą stoi odnośnik „i jeszcze 3 terminy w Nieruchomościach”. Nazwa nieruchomości w każdym wierszu prowadzi do jej strony.</p>
+        <p>Ramka znika sama, gdy nie ma czego załatwiać: po wpisaniu wykonanego przeglądu, dodaniu polisy na kolejny okres albo oznaczeniu ryczałtu jako zapłaconego. Nie jest jednym z kafelków Pulpitu, więc nie da się jej przesunąć ani ukryć w trybie dostosowania. Resztę Pulpitu opisuje rozdział <a href="pulpit.html">Pulpit i kalendarz</a>.</p>
+
+        <h3 id="w-kalendarzu">Kalendarz</h3>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Kalendarz</span>, grupa <span class="ui">Nieruchomości</span></p>
+        <p>Kalendarz pokazuje terminy nieruchomości z datą - także te odległe, o których strona Nieruchomości jeszcze nie ostrzega:</p>
+        <ul>
+            <li>następne przeglądy, np. „Dom: Przegląd: Kominiarski”,</li>
+            <li>koniec ochrony ubezpieczeniowej, np. „Dom: Koniec ubezpieczenia”,</li>
+            <li>wpłaty ryczałtu, np. „Mieszkanie: Ryczałt od najmu za październik 2026: 255 zł” - o ile w ustawieniach ryczałtu włączone są przypomnienia i okres nie jest oznaczony jako zapłacony.</li>
+        </ul>
+        <p>Kliknięcie terminu otwiera stronę nieruchomości. Terminy nieruchomości można w Kalendarzu ukryć filtrem rodzajów. Szczegóły w rozdziale <a href="pulpit.html">Pulpit i kalendarz</a>.</p>
+
+        <h3 id="powiadomienia">Powiadomienia e-mail i na telefon</h3>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dane → Ustawienia</span>, zakładka <span class="ui">Powiadomienia i usługi</span>, karta <span class="ui">Powiadomienia</span></p>
+        <p>Jeśli chcesz dostawać przypomnienia także poza programem - e-mailem albo przez Pushover na telefon - włącz kanał powiadomień w Ustawieniach. Nieruchomości mają tam dwa osobne pola wyboru:</p>
+        <ul>
+            <li><span class="ui">Nieruchomości: przeglądy i koniec ubezpieczenia</span>,</li>
+            <li><span class="ui">Ryczałt od najmu - termin wpłaty</span>.</li>
+        </ul>
+        <p>Powiadomienie przychodzi z wyprzedzeniem ustawionym w polu <span class="ui">Ile dni przed terminem powiadomić</span> (na początku 7 dni) i drugi raz w dniu terminu. Po zaznaczeniu <span class="ui">Treść bez kwot…</span> wiadomość o ryczałcie nie zawiera kwoty podatku. Osobne powiadomienie <span class="ui">Roczne zeznanie PIT (do 30 kwietnia)</span> przypomina w treści także o PIT-28 przy najmie. Wszystkie ustawienia powiadomień opisuje rozdział <a href="ustawienia.html">Ustawienia</a>.</p>
+
+        <h3 id="w-majatku">Majątek</h3>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Majątek</span></p>
+        <p><a class="term" href="slownik.html#majatek-netto">Majątek netto</a> to wszystko, co masz, minus Twoje długi. Nieruchomości są jednym z trzech składników tego, co masz - obok inwestycji i kont bankowych.</p>
+        <ul>
+            <li>W tabeli składników jest wiersz <span class="ui">Nieruchomości</span> z sumą ich wartości i podpisem w rodzaju „2 wycenione z 3”. „Wyceniona” to nieruchomość, która ma wpisaną szacowaną wartość albo cenę zakupu. Niewyceniona liczy się jako zero.</li>
+            <li>Na wykresie historii majątku nieruchomości mają własne pole. Program zna tylko dwie kwoty - cenę zakupu z datą i dzisiejszą wartość szacowaną - więc historię między nimi rysuje jako prostą linię.</li>
+            <li>W oknie kredytu jest pole <span class="ui">Nieruchomość (opcjonalnie)</span>. Wybranie w nim nieruchomości wiąże z nią <a class="term" href="slownik.html#kredyt">kredyt</a>, np. hipoteczny: nazwa nieruchomości pojawia się przy kredycie, a w czerwonej teczce przy nieruchomości stoi dopisek „Obciążona kredytem”.</li>
+        </ul>
+        <div class="box example"><p class="box-title">Przykład</p><p>Mieszkanie kupione 10 lat temu za 400&nbsp;000&nbsp;zł, dziś szacowane na 600&nbsp;000&nbsp;zł. Na wykresie historii majątku jego wartość sprzed 5 lat to 500&nbsp;000&nbsp;zł - dokładnie w połowie drogi. To uproszczenie, a nie prawdziwa historia cen.</p></div>
+        <details class="more"><summary>Dla dociekliwych: wartość nieruchomości w historii majątku</summary>
+            <p>Przed dniem zakupu wartość nieruchomości wynosi zero. Od dnia zakupu do dziś rośnie (albo maleje) równomiernie od ceny zakupu do szacowanej wartości. Gdy brakuje daty zakupu albo jednej z dwóch kwot, program przyjmuje w całej historii jedną, bieżącą wartość; bez daty zakupu nieruchomość liczy się od początku historii.</p>
+        </details>
+        <p>Więcej w rozdziale <a href="majatek-i-cele.html">Majątek i cele</a>.</p>
+
+        <h3 id="w-dochodzie-pasywnym">Wskaźniki: dochód pasywny</h3>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Analiza → Wskaźniki</span>, zakładka <span class="ui">Dochód pasywny</span></p>
+        <p><a class="term" href="slownik.html#dochod-pasywny">Dochód pasywny</a> to pieniądze, które wpływają bez Twojej bieżącej pracy: dywidendy, odsetki i właśnie najem. Najem netto z zakładki <span class="ui">Najem</span> trafia do tej analizy razem z inwestycjami:</p>
+        <ul>
+            <li>kafelek <span class="ui">Dochód netto w okresie</span> ma w podpisie osobną kwotę „najem”,</li>
+            <li>wykres zmienia tytuł na <span class="ui">Dywidendy, odsetki i najem netto</span> i dostaje serię <span class="ui">Najem netto</span>,</li>
+            <li>kafelek <span class="ui">Szacunek na 12 miesięcy (netto)</span> dolicza najem netto z ostatnich 12 miesięcy,</li>
+            <li>w tabeli <span class="ui">Źródła dochodu</span> każda wynajmowana nieruchomość ma wiersz „Najem: nazwa nieruchomości”: w kolumnie „Brutto” przychody minus koszty, w „Podatek” ryczałt, w „Netto” wynik, a w „Wypłat” liczbę wpisów przychodu.</li>
+        </ul>
+        <p>Najem liczy się tu tylko w widoku całego własnego portfela. Po zawężeniu Wskaźników do wybranych rachunków albo przy oglądaniu cudzego, udostępnionego portfela najmu nie ma - nieruchomości nie należą do żadnego rachunku. Zakładkę opisuje rozdział <a href="wskazniki-struktura.html">Wskaźniki: struktura i dochód</a>.</p>
+
+        <h3 id="w-czerwonej-teczce">Czerwona teczka</h3>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dla bliskich → Czerwona teczka</span>, kategoria <span class="ui">Nieruchomości</span></p>
+        <p><a class="term" href="slownik.html#czerwona-teczka">Czerwona teczka</a> to zestawienie dla bliskich na wypadek, gdyby musieli zająć się Twoimi sprawami. Nieruchomości trafiają do niej samoczynnie - nie trzeba ich przepisywać. Każda nieruchomość, która ma jakiekolwiek dane (adres, numer księgi, działkę, powierzchnię, wartość albo polisę), dostaje wpis z oznaczeniem „z Nieruchomości - aktualizuje się samo”. Pusta nieruchomość, założona tylko pod liczniki mediów, do teczki nie trafia.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>We wpisie teczki</th><th>Skąd pochodzi</th></tr></thead>
+            <tbody>
+                <tr><td>Tytuł i kwota</td><td>Nazwa nieruchomości i jej wartość (szacowana, a bez niej cena zakupu).</td></tr>
+                <tr><td>Rodzaj</td><td>Rodzaj nieruchomości, z dopiskiem „wynajmowana”.</td></tr>
+                <tr><td>Adres</td><td>Adres.</td></tr>
+                <tr><td>Księga wieczysta</td><td>Numer księgi wieczystej.</td></tr>
+                <tr><td>Działka</td><td>Numer działki i jej powierzchnia.</td></tr>
+                <tr><td>Powierzchnia użytkowa</td><td>Powierzchnia i rok budowy.</td></tr>
+                <tr><td>Zakup</td><td>Data i cena zakupu.</td></tr>
+                <tr><td>Wartość we wpisie</td><td>Informacja, czy kwota to wycena właściciela, czy cena zakupu.</td></tr>
+                <tr><td>Ubezpieczenie</td><td>Każda trwająca i przyszła polisa: ubezpieczyciel, numer, zakres, koniec ochrony i suma ubezpieczenia. Polis wygasłych we wpisie nie ma.</td></tr>
+                <tr><td>Obciążona kredytem</td><td>Kredyt z Majątku powiązany z nieruchomością: nazwa, kredytodawca i kapitał do spłaty.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Wpis odświeża się przy Twojej wizycie w czerwonej teczce i przed przygotowaniem wersji dla bliskich. W teczce dopisujesz do niego tylko to, czego program nie wie: gdzie leży akt notarialny, kto ma klucze, z kim się skontaktować. Nazwy, kwoty i szczegółów nie da się tam zmienić ani usunąć samego wpisu - zniknie razem z nieruchomością usuniętą w Nieruchomościach.</p>
+        <p>Do teczki nie trafiają przeglądy, wpisy najmu ani składki polis.</p>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Jeśli w teczce jest wpis tej samej nieruchomości dodany kiedyś ręcznie, usuń go - inaczej jej wartość policzy się w sumie teczki dwa razy. Czerwona teczka sama o tym przypomina. Całość opisuje rozdział <a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a>.</p></div>
+    </section>
+
+    <section id="prywatnosc">
+        <h2>Prywatność i konto demonstracyjne</h2>
+
+        <h3 id="kto-widzi">Kto widzi nieruchomości</h3>
+        <p>Nieruchomości, media, przeglądy, polisy i najem są prywatne - widzi je wyłącznie właściciel konta.</p>
+        <ul>
+            <li>Osoba, której <a class="term" href="slownik.html#udostepnianie">udostępniasz</a> portfel, widzi Twoje inwestycje, ale nie widzi nieruchomości ani niczego, co z nich wynika: terminów na Pulpicie i w Kalendarzu, najmu w dochodzie pasywnym, wartości w Majątku.</li>
+            <li>Gdy to Ty oglądasz cudzy udostępniony portfel i otworzysz stronę Nieruchomości, zobaczysz własne nieruchomości. Program przypomina o tym paskiem: „Nieruchomości są prywatne - tu widzisz własne, nie właściciela udostępnionego portfela.”.</li>
+            <li>Bliscy dostają tylko to, co trafia do czerwonej teczki - i dopiero wtedy, gdy teczka zostanie im przekazana.</li>
+        </ul>
+        <p>Dane nieruchomości są zaszyfrowane Twoim hasłem: nazwa, adres, numer księgi wieczystej i działki, powierzchnie, kwoty i notatki, a także dane polis (ubezpieczyciel, numer, zakres, składka, suma), przeglądów (wykonawca, koszt, notatka) i wpisów najmu (kwoty i opisy). O tym, jak działa <a class="term" href="slownik.html#szyfrowanie">szyfrowanie</a>, przeczytasz w rozdziale <a href="bezpieczenstwo.html">Logowanie i ochrona danych</a>.</p>
+
+        <h3 id="konto-demonstracyjne">Konto demonstracyjne</h3>
+        <p>Na <a class="term" href="slownik.html#konto-demonstracyjne">koncie demonstracyjnym</a> - koncie pokazowym z fikcyjnymi danymi, tylko do oglądania - są dwie przykładowe nieruchomości:</p>
+        <ul>
+            <li><b>„Dom”</b> - z trzema licznikami (prąd, gaz, woda), przeglądami, z których jeden jest po terminie, a jeden wypada wkrótce, oraz polisą kończącą się za kilka tygodni. Dobrze na nim widać ostrzeżenia o terminach.</li>
+            <li><b>„Mieszkanie na wynajem”</b> - oznaczone jako wynajmowane, z czynszami z dwóch lat, kosztami napraw i ręcznymi wpisami podatku. Widać na nim zakładkę <span class="ui">Najem</span>, kartę ryczałtu i dopisek „pominięty” przy wpisach podatku.</li>
+        </ul>
+        <p>Przyciski dodawania, edycji i usuwania są na koncie demonstracyjnym widoczne, ale wyłączone - niczego nie da się tam zmienić ani oznaczyć. Adresy, numery i nazwy firm są zmyślone, a daty przeglądów i polis są ustawione względem dnia, w którym przykładowe dane powstały. Samoczynne przepisywanie nieruchomości do czerwonej teczki na koncie demonstracyjnym nie działa. Więcej o tym koncie w rozdziale <a href="pierwsze-kroki.html">Pierwsze kroki</a>.</p>
+    </section>
+
+    <section id="pytania">
+        <h2>Najczęstsze pytania</h2>
+
+        <h3 id="pytanie-brak-zakladki-najem">Dlaczego na stronie nieruchomości nie ma zakładki „Najem”?</h3>
+        <p>Zakładka pojawia się dopiero przy nieruchomości oznaczonej jako wynajmowana. Kliknij <span class="ui">Edytuj</span>, zaznacz pole <span class="ui">Wynajmowana</span> i zapisz. Zakładka zostaje też widoczna po odznaczeniu tego pola, jeśli nieruchomość ma już wpisy najmu.</p>
+
+        <h3 id="pytanie-brak-przypomnienia">Program nie przypomina o przeglądzie, który trzeba zrobić. Dlaczego?</h3>
+        <p>Termin następnego przeglądu program wylicza z ostatniego <b>wykonanego</b> przeglądu tego rodzaju. Dopóki żaden nie jest wpisany, nie ma od czego liczyć. Wpisz ostatni wykonany przegląd z jego prawdziwą datą (może być sprzed kilku lat) - jeśli termin następnego już minął, od razu pojawi się na czerwono. Sprawdź też, czy w polu <span class="ui">Następny za (miesięcy, 0 - bez)</span> nie ma zera.</p>
+
+        <h3 id="pytanie-cena-zakupu">Kafelek pokazuje wartość z podpisem „cena zakupu”. Jak to zmienić?</h3>
+        <p>Program bierze cenę zakupu, gdy nie ma wpisanej dzisiejszej wyceny. Otwórz nieruchomość, kliknij <span class="ui">Edytuj</span> i uzupełnij pole <span class="ui">Szacowana wartość dziś (zł)</span>. Od tej chwili ta kwota będzie na kafelku, w Majątku, w czerwonej teczce i w stopie netto z najmu. Program nie aktualizuje jej sam - zmieniasz ją ręcznie, gdy uznasz, że wycena jest już nieaktualna.</p>
+
+        <h3 id="pytanie-pominiety">Przy wpisie podatku stoi „pominięty”. Co to znaczy?</h3>
+        <p>Program liczy ryczałt samodzielnie z wpisanych przychodów, więc ręczny wpis rodzaju „Podatek” nie jest brany do podsumowań - inaczej podatek byłby policzony dwa razy. Wpis możesz usunąć. Jeśli wolisz, żeby liczyły się kwoty wpisane ręcznie, wybierz w ustawieniach ryczałtu <span class="ui">Wpisuję podatek ręcznie (wpisy rodzaju „Podatek”)</span>.</p>
+
+        <h3 id="pytanie-ryczalt-zaplacony">Ryczałt jest już zapłacony, a program nadal o nim przypomina. Dlaczego?</h3>
+        <p>Program nie widzi przelewów do urzędu. Otwórz zakładkę <span class="ui">Najem</span>, w karcie <span class="ui">Ryczałt od najmu</span> znajdź okres i kliknij <span class="ui">Zapłacone</span>. Jeżeli przypomnienia o ryczałcie nie są Ci potrzebne, odznacz w ustawieniach ryczałtu pole <span class="ui">Przypominaj o terminie wpłaty</span>.</p>
+
+        <h3 id="pytanie-stopa-kreska">Dlaczego w kolumnie „Stopa netto” jest kreska?</h3>
+        <p>Są dwie możliwe przyczyny. Pierwsza: nieruchomość nie ma ani szacowanej wartości, ani ceny zakupu, więc nie ma przez co podzielić wyniku. Druga (tylko w wierszach lat): rok jest niepełny - przychód nie jest wpisany w każdym z 12 miesięcy. Wiersz „Ostatnie 12 mies.” pokazuje stopę także wtedy.</p>
+
+        <h3 id="pytanie-wspolwlasnosc">Mieszkanie należy do dwóch osób. Jak wpisać najem?</h3>
+        <p>Przychody wpisuj w pełnej kwocie. Potem otwórz <span class="ui">Ustawienia</span> w karcie ryczałtu. Program zna dwa przypadki: gdy każdy współwłaściciel rozlicza swoją część osobno - wpisujesz swój udział w procentach (np. 50); gdy małżonkowie ze wspólnym majątkiem złożyli oświadczenie, że całość rozlicza jedno z nich - zaznaczasz pole <span class="ui">Małżonkowie - cały najem rozlicza jedno z nas (limit 200 000 zł)</span>. Który przypadek dotyczy Ciebie, wynika z Twojej sytuacji i dokumentów złożonych w urzędzie - program tego nie rozstrzyga.</p>
+
+        <h3 id="pytanie-udostepnianie">Czy osoba, której udostępniam portfel, zobaczy moje nieruchomości?</h3>
+        <p>Nie. Udostępnianie obejmuje portfel inwestycji. Nieruchomości, media, przeglądy, polisy i najem widzi tylko właściciel konta - nie ma ich też w Kalendarzu ani we Wskaźnikach osoby, która ogląda Twój portfel.</p>
+    </section>
+</main>
+<aside class="m-toc" aria-label="Na tej stronie"></aside>
+</div>
+<footer class="m-foot">
+    <p>FinTeczka nie jest doradztwem inwestycyjnym ani podatkowym - wyliczenia są pomocnicze, a za decyzje i treść zeznań odpowiada użytkownik.</p>
+    <p>Instrukcja, jej rysunki i zrzuty ekranu są chronione prawem autorskim. Wolno je czytać i podawać do nich odnośniki; kopiowanie i publikowanie w innym miejscu wymaga zgody - <a href="./#prawa">zasady korzystania</a>.</p>
+    <p>Ta strona nie używa ciasteczek, statystyk ani zewnętrznych skryptów. © 2026 FinTeczka</p>
+</footer>
+</body>
+</html>

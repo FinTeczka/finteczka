@@ -1,0 +1,19 @@
+@* Symbol (albo nazwa) waloru jako link do jego strony - wszędzie, gdzie program go pokazuje. Bez identyfikatora (wiersz zbiorczy, pozycja
+   funduszu spoza katalogu) albo z Disabled (np. walor kalkulatora, którego nie ma w bazie) - zwykły tekst w tym samym kroju. Kliknięcie nie
+   przechodzi do wiersza tabeli ani kafla pod spodem (stopPropagation), żeby nie uruchamiać ich własnej akcji. *@
+@if (Id is { } id && !Disabled)
+{
+    <a class="symbol-link @Class" href="instruments/@id" title="@(Title ?? Text)" @onclick:stopPropagation="true">@Text</a>
+}
+else
+{
+    <span class="symbol-text @Class" title="@(Title ?? Text)">@Text</span>
+}
+
+@code {
+    [Parameter] public Guid? Id { get; set; }
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+}

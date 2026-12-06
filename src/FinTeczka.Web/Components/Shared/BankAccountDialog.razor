@@ -1,0 +1,392 @@
+@inject IAppClock Clock
+@* Wspólne okno konta bankowego - to samo w Kontach i instytucjach, Wydatkach, Majątku i czerwonej teczce: dane konta wpisuje się raz, a pod nimi są
+   stan konta (do majątku), informacje dla bliskich (wpis czerwonej teczki) i lokaty pod kontem. *@
+@inject BankService Bank
+@inject RedFolderService Folder
+@inject NetWorthService Wealth
+@inject InstitutionService Institutions
+@inject UserContext Ctx
+@inject ToastService Toast
+@using FinTeczka.Domain.Budget
+@using FinTeczka.Domain.RedFolder
+@using FinTeczka.Domain.NetWorth
+
+<AppDialog @bind-Visible="visible" Width="720px" IsModal="true" ShowCloseIcon="true">
+    <Header>@(account is null ? "Nowe konto bankowe" : $"Konto - {account.Name}")</Header>
+    <Content>
+        @if (error is not null)
+        {
+            <div class="alert alert-error"><Icon Name="alert" Size="18" /><span>@error</span></div>
+        }
+        <div class="form-grid">
+            <div class="field full"><TextField @bind-Value="name" Label="Nazwa konta" /></div>
+            <div class="field">
+                @* Bank to instytucja z listy „Konta i instytucje” (B6) - wybrany z podpowiedzi albo wpisany (nowy trafia na listę). *@
+                <TextField @bind-Value="bank" Label="Bank (instytucja) - z podpowiedzi albo wpisz" list="@listId"
+                           maxlength="120" autocomplete="off" />
+                <datalist id="@listId">
+                    @foreach (var known in BankSuggestions)
+                    {
+                        <option value="@known"></option>
+                    }
+                </datalist>
+            </div>
+            <div class="field">
+                <SelectField TValue="string" TItem="string" DataSource="@CurrencyOptions" @bind-Value="currency" Label="Waluta" />
+            </div>
+            @if (IsCash)
+            {
+                <div class="field full muted small">Gotówka (portfel, skarbonka) - bez wyciągów; wydatki i wpłaty wpisujesz w Wydatkach przyciskiem „Dodaj operację”.</div>
+            }
+            else
+            {
+                <div class="field"><TextField @bind-Value="number" Label="Numer rachunku (opcjonalnie)" /></div>
+                <div class="field"><TextField @bind-Value="bankWebsite" Label="Strona www banku (do pobrania ikony), np. ing.pl" maxlength="200" /></div>
+                <div class="field full">
+                    <CheckField @bind-Checked="isOki" Label="Konto OKI (Osobiste Konto Inwestycyjne — bez 19% podatku Belki, w grupie oszczędnościowej do 25 000 zł)" />
+                    <div class="hint">Oznaczone konto i lokaty pod nim liczą odsetki bez podatku Belki oraz wchodzą do średniej wartości aktywów w Podatki → OKI.</div>
+                </div>
+            }
+        </div>
+
+        @if (account?.IsArchived != true)
+        {
+            @* Stan konta (B6): wpisuje się tu, przy koncie - Majątek tylko dodaje konto z listy; konto ze stanem liczy się do majątku. *@
+            <h4 style="margin: 22px 0 10px">Stan konta - do majątku</h4>
+            @if (states.Count > 0)
+            {
+                <p class="small">Saldo dziś: <b class="num">@Fmt.Money(balanceToday ?? 0m, account!.Currency)</b>
+                    <span class="muted">- od stanu z dnia @Fmt.Date(states[^1].Date), dalej z operacji konta (konto bez operacji: z przelewów na lokaty i ich zwrotów); bez trwających lokat.</span></p>
+                @if (states.Count > 1)
+                {
+                    <div class="table-wrap mt-1" style="max-height:170px; overflow-y:auto">
+                        <table class="simple fixed-cols" style="min-width:340px">
+                            <colgroup><col style="width:130px" /><col style="width:160px" /><col style="width:50px" /></colgroup>
+                            <thead><tr><th>Stan z dnia</th><th class="num">Saldo</th><th></th></tr></thead>
+                            <tbody>
+                                @foreach (var item in states.AsEnumerable().Reverse())
+                                {
+                                    var state = item;
+                                    <tr>
+                                        <td>@Fmt.Date(state.Date)</td>
+                                        <td class="num">@Fmt.Money(state.Balance, account.Currency)</td>
+                                        <td><button class="icon-btn" title="Usuń ten stan (np. pomyłkę)" disabled="@saving" @onclick="() => RemoveStateAsync(state.Date)"><Icon Name="trash" Size="15" /></button></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            }
+            else
+            {
+                <p class="muted small">@(account is null ? "Wpisz stan, jeśli konto ma się liczyć do majątku - możesz to zrobić też później." : "Konto nie liczy się do majątku - wpisz jego stan, żeby się liczyło.")</p>
+            }
+            <div class="form-grid mt-1">
+                <div class="field">
+                    <NumberField TValue="decimal?" @bind-Value="stateBalance" Decimals="2" Format="n2" Label="@($"Saldo z banku ({currency})")" ShowSpinButton="false" />
+                </div>
+                <div class="field"><DateField TValue="DateOnly" @bind-Value="stateDate" Format="dd.MM.yyyy" Label="Na koniec dnia" /></div>
+                @if (account is not null)
+                {
+                    <div class="field full">
+                        <button class="btn btn-sm" disabled="@saving" @onclick="SaveStateAsync"><Icon Name="plus" Size="15" /> @(states.Count == 0 ? "Dodaj do majątku" : "Zapisz stan")</button>
+                        @if (states.Count > 0)
+                        {
+                            <button class="btn btn-sm btn-ghost" disabled="@saving" title="Usuwa wszystkie wpisane stany - konto zostaje na listach, ale nie liczy się do majątku"
+                                    @onclick="RemoveFromNetWorthAsync">Usuń z majątku</button>
+                        }
+                    </div>
+                }
+            </div>
+            <p class="muted small mt-1">Saldo z banku na koniec wybranego dnia, bez lokat - saldo na inne dni liczy się z operacji konta w Wydatkach. Stan z innego dnia
+                dopisuje się do historii (przydatne dla konta bez wyciągów), z tego samego dnia zastępuje poprzedni. Wpisany stan zapisuje też „Zapisz konto”.</p>
+        }
+
+        @if (!IsCash)
+        {
+            <h4 style="margin: 22px 0 10px">Dla bliskich - czerwona teczka</h4>
+            <div class="check-list"><CheckField @bind-Checked="inFolder" Label="Konto jest w czerwonej teczce" /></div>
+            @if (inFolder)
+            {
+                <div class="form-grid mt-2">
+                    <div class="field full"><TextField @bind-Value="beneficiaries" Label="Uposażeni / pełnomocnicy, dyspozycja na wypadek śmierci" /></div>
+                    <div class="field"><TextField @bind-Value="contactPerson" Label="Osoba kontaktowa w banku" /></div>
+                    <div class="field"><TextField @bind-Value="phone" Label="Telefon" /></div>
+                    <div class="field"><TextField @bind-Value="email" Label="E-mail" /></div>
+                    <div class="field"><TextField @bind-Value="website" Label="Strona banku" /></div>
+                    <div class="field full"><TextField @bind-Value="location" Label="Gdzie są dokumenty / dostęp" /></div>
+                    @if (tracked)
+                    {
+                        <div class="field muted small" style="align-self:center">Kwota w teczce to saldo konta z Majątku - aktualizuje się sama. Lokaty spod konta są wypisane przy wpisie.</div>
+                    }
+                    else
+                    {
+                        <div class="field">
+                            <NumberField TValue="decimal?" @bind-Value="amount" Decimals="2" Format="n2" Label="@($"Kwota orientacyjna ({currency}, opcjonalnie)")" ShowSpinButton="false" />
+                            <div class="hint">Konto dodane do Majątku ma tu samo swoje saldo.</div>
+                        </div>
+                    }
+                    <div class="field full"><TextField @bind-Value="notes" Multiline="true" Label="Notatki dla bliskich" FloatAuto="true" /></div>
+                </div>
+            }
+            else if (entry is not null)
+            {
+                <p class="warn small mt-1">Po zapisaniu wpis tego konta zniknie z czerwonej teczki razem z informacjami dla bliskich.</p>
+            }
+            else
+            {
+                <p class="muted small mt-1">Zaznacz, żeby bliscy wiedzieli o tym rachunku - dopiszesz pełnomocnika, dyspozycję na wypadek śmierci i miejsce dokumentów.
+                    Nazwa, bank, numer i waluta w teczce idą za kontem.</p>
+            }
+
+            <h4 style="margin: 22px 0 10px">Lokaty pod kontem</h4>
+            @if (account is null)
+            {
+                <p class="muted small">Lokaty dopiszesz po zapisaniu konta.</p>
+            }
+            else
+            {
+                @if (deposits.Count > 0)
+                {
+                    <div class="table-wrap" style="max-height:200px; overflow-y:auto">
+                        <table class="simple fixed-cols" style="min-width:680px">
+                            <colgroup><col style="width:76px" /><col style="width:130px" /><col style="width:110px" /><col style="width:90px" /><col style="width:90px" /><col style="width:184px" /></colgroup>
+                            <thead><tr><th></th><th>Lokata</th><th class="num">Kwota</th><th>Od</th><th>Do</th><th>Stan</th></tr></thead>
+                            <tbody>
+                                @foreach (var item in deposits)
+                                {
+                                    var deposit = item;
+                                    <tr>
+                                        <td class="nowrap">
+                                            <button class="icon-btn" title="Zmień lokatę" disabled="@saving" @onclick="() => EditDeposit(deposit)"><Icon Name="edit" Size="15" /></button>
+                                            <button class="icon-btn" title="Usuń lokatę" disabled="@saving" @onclick="() => DeleteDepositAsync(deposit)"><Icon Name="trash" Size="15" /></button>
+                                        </td>
+                                        <td><div class="clamp2">@deposit.Name</div></td>
+                                        <td class="num">@Fmt.Money(deposit.Amount, account.Currency)</td>
+                                        <td>@Fmt.Date(deposit.StartDate)</td>
+                                        <td>@(deposit.EndDate is { } end ? Fmt.Date(end) : "—")</td>
+                                        <td class="small @(deposit.IsActiveOn(Today) ? "" : "muted")">@Status(deposit)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                <div class="form-grid mt-1">
+                    <div class="field"><TextField @bind-Value="depositName" Label="Nazwa lokaty (np. Lokata 6 miesięcy)" /></div>
+                    <div class="field">
+                        <NumberField TValue="decimal?" @bind-Value="depositAmount" Min="0" Decimals="2" Format="n2" Label="@($"Kwota ({account.Currency})")" ShowSpinButton="false" />
+                    </div>
+                    <div class="field"><DateField TValue="DateOnly" @bind-Value="depositStart" Format="dd.MM.yyyy" Label="Założona dnia" /></div>
+                    <div class="field"><DateField TValue="DateOnly?" @bind-Value="depositEnd" Format="dd.MM.yyyy" Label="Koniec (puste: bez terminu)" /></div>
+                    <div class="field">
+                        <NumberField TValue="decimal?" @bind-Value="depositRate" Min="0" Max="50" Decimals="4" Format="0.00##" Label="Oprocentowanie roczne (%, opcjonalnie)" ShowSpinButton="false" />
+                    </div>
+                    <div class="field" style="align-self:end">
+                        <button class="btn btn-sm" disabled="@(saving || depositAmount is null)" @onclick="SaveDepositAsync"><Icon Name="plus" Size="15" /> @(depositId is null ? "Dodaj lokatę" : "Zapisz lokatę")</button>
+                        @if (depositId is not null)
+                        {
+                            <button class="btn btn-sm" disabled="@saving" @onclick="ClearDeposit">Anuluj zmianę</button>
+                        }
+                    </div>
+                </div>
+                <p class="muted small mt-1">Lokata liczy się do majątku razem z kontem - od dnia założenia do dnia przed końcem; potem pieniądze są z powrotem na koncie.
+                    Kwota jest w walucie konta. Lokaty konta z czerwonej teczki są w niej wypisane; po terminie z prośbą do bliskich o sprawdzenie w banku,
+                    czy lokata została przedłużona - zakończoną lokatę usuń.</p>
+            }
+        }
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => visible = false">Zamknij</button>
+        <button class="btn btn-primary" disabled="@saving" @onclick="SaveAsync">Zapisz konto</button>
+    </FooterTemplate>
+</AppDialog>
+
+@code {
+    /// <summary>Po zapisaniu konta (okno się zamyka).</summary>
+    [Parameter] public EventCallback<BankAccount> OnSaved { get; set; }
+    /// <summary>Po zmianie lokat (okno zostaje otwarte).</summary>
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private readonly string listId = $"bank-names-{Guid.NewGuid():N}";
+    private bool visible, saving, inFolder, tracked, isOki;
+    private string? error;
+    private BankAccount? account;
+    private RedFolderEntry? entry;
+    private List<BankDeposit> deposits = [];
+    private string? bankWebsite;
+    /// <summary>Wpisane stany konta (od najstarszego) - konto ze stanem liczy się do majątku; saldo dziś z ostatniego stanu i operacji.</summary>
+    private IReadOnlyList<BalanceAnchor> states = [];
+    private decimal? balanceToday, stateBalance;
+    private DateOnly stateDate;
+    private string? name, bank, number, beneficiaries, contactPerson, phone, email, website, location, notes, depositName;
+    private string currency = Currencies.Pln;
+    private decimal? amount, depositAmount, depositRate;
+    private Guid? depositId;
+    private DateOnly depositStart;
+    private DateOnly? depositEnd;
+
+    private DateOnly Today => Clock.Today;
+
+    private bool IsCash => BankKindExtensions.Parse(bank).Bank == BankKind.Cash;
+
+    /// <summary>Banki z listy instytucji (B6) i banki ze znanym formatem wyciągów - bez powtórzeń.</summary>
+    private List<string> BankSuggestions { get; set; } = [];
+
+    /// <summary>Waluty do wyboru - częste i waluta zmienianego konta, gdy jest spoza nich (stała lista na czas otwarcia okna).</summary>
+    private IReadOnlyList<string> CurrencyOptions { get; set; } = Currencies.Common;
+
+    /// <summary>
+    /// Otwiera okno: null - nowe konto; <paramref name="folder"/> - nowe konto od razu z sekcją czerwonej teczki; <paramref name="institution"/> -
+    /// nowe konto w tej instytucji (przycisk na jej karcie w Konta i instytucje).
+    /// </summary>
+    public async Task OpenAsync(BankAccount? edited, bool folder = false, string? institution = null)
+    {
+        var institutions = await Institutions.GetAsync(Ctx.UserId);
+        // Strona www instytucji konta (z niej ikona) - przy nowym koncie z karty instytucji ta, którą instytucja już ma.
+        bankWebsite = (edited?.InstitutionId is { } institutionId ? institutions.FirstOrDefault(i => i.Id == institutionId)
+            : institution is null ? null : institutions.FirstOrDefault(i => InstitutionNames.Key(i.Name) == InstitutionNames.Key(institution)))?.Website;
+        BankSuggestions = institutions.Where(i => i.Kind == InstitutionKind.Bank).Select(i => i.Name)
+            .Concat(BankKindExtensions.Known.Select(k => k.DisplayName()))
+            .DistinctBy(InstitutionNames.Key).Order(StringComparer.CurrentCulture).ToList();
+        (account, error, saving) = (edited, null, false);
+        entry = edited is null ? null : await Folder.GetBankEntryAsync(Ctx.UserId, edited.Id);
+        await LoadStatesAsync(edited);
+        deposits = edited is null ? [] : (await Bank.GetDepositsAsync(Ctx.UserId)).Where(d => d.BankAccountId == edited.Id).OrderByDescending(d => d.StartDate).ToList();
+        isOki = edited is not null && (await Bank.GetOkiAccountIdsAsync(Ctx.UserId)).Contains(edited.Id);
+        (name, number, currency) = (edited?.Name, edited?.AccountNumber, edited?.Currency ?? Currencies.Pln);
+        CurrencyOptions = Currencies.Common.Contains(currency) ? Currencies.Common : [.. Currencies.Common, currency];
+        // Bank konta bez nazwy przejmuje instytucję wpisaną kiedyś w teczce - po zapisaniu jest jedna, na koncie.
+        bank = edited is null ? institution : edited.HasBankName ? edited.BankLabel : entry?.Institution;
+        inFolder = entry is not null || (edited is null && folder);
+        (beneficiaries, contactPerson, phone, email, website, location, notes, amount) =
+            (entry?.Beneficiaries, entry?.ContactPerson, entry?.Phone, entry?.Email, entry?.Website, entry?.Location, entry?.Notes, entry?.Amount);
+        ClearDeposit();
+        visible = true;
+        StateHasChanged();
+    }
+
+    private string Status(BankDeposit deposit) =>
+        deposit.IsActiveOn(Today) ? deposit.NetInterestAtEnd(taxFree: isOki) is { } interest ? $"trwa, odsetki ok. {Fmt.Money(interest, decimals: 0)}{(isOki ? " (bez Belki)" : "")}" : "trwa"
+        : deposit.StartDate > Today ? "jeszcze nie założona" : "zakończona";
+
+    /// <summary>Stany konta i saldo dziś; konto liczone do majątku ma w teczce kwotę z salda - pole kwoty orientacyjnej jest wtedy zbędne.</summary>
+    private async Task LoadStatesAsync(BankAccount? edited)
+    {
+        states = edited is not null && (await Wealth.GetBankStatesAsync(Ctx.UserId)).TryGetValue(edited.Id, out var own) ? own : [];
+        tracked = states.Count > 0;
+        balanceToday = tracked ? (await Wealth.GetBankBalancesAsync(Ctx.UserId)).GetValueOrDefault(edited!.Id) : null;
+        (stateBalance, stateDate) = (null, Today);
+    }
+
+    private Task SaveStateAsync() => RunAsync(async () =>
+    {
+        if (stateBalance is not { } balance)
+        {
+            throw new DomainException("Wpisz saldo konta z banku.");
+        }
+
+        var added = states.Count == 0;
+        await Wealth.SetBankBalanceAsync(Ctx.UserId, account!.Id, new BalanceAnchor(stateDate, balance));
+        Toast.Success(added ? "Konto liczy się do majątku." : "Zapisano stan konta.");
+        await ReloadStatesAsync();
+    });
+
+    private Task RemoveStateAsync(DateOnly date) => RunAsync(async () =>
+    {
+        await Wealth.RemoveBankStateAsync(Ctx.UserId, account!.Id, date);
+        Toast.Success("Usunięto stan konta.");
+        await ReloadStatesAsync();
+    });
+
+    private Task RemoveFromNetWorthAsync() => RunAsync(async () =>
+    {
+        await Wealth.SetBankBalanceAsync(Ctx.UserId, account!.Id, null);
+        Toast.Success("Konto jest poza majątkiem - w razie potrzeby wpiszesz stan ponownie.");
+        await ReloadStatesAsync();
+    });
+
+    private async Task ReloadStatesAsync()
+    {
+        await LoadStatesAsync(account);
+        await OnChanged.InvokeAsync();
+    }
+
+    private Task SaveAsync() => RunAsync(async () =>
+    {
+        var (kind, bankName) = BankKindExtensions.Parse(bank);
+        // Wpisany stan sprawdzany przed zapisem konta - błąd nie zostawi nowego konta bez stanu (ponowny zapis założyłby drugie).
+        var state = stateBalance is { } balance ? new BalanceAnchor(stateDate, balance) : null;
+        if (state is not null)
+        {
+            Wealth.CheckBankState(state);
+        }
+
+        var saved = await Bank.SaveAccountAsync(Ctx.UserId, account?.Id, new BankAccountInput(name ?? "", kind, currency, number, bankName, bankWebsite));
+        await Bank.SetOkiAccountAsync(Ctx.UserId, saved.Id, kind != BankKind.Cash && isOki);
+        if (state is not null)
+        {
+            await Wealth.SetBankBalanceAsync(Ctx.UserId, saved.Id, state);
+        }
+
+        if (kind != BankKind.Cash && (inFolder || entry is not null))
+        {
+            await Folder.SaveBankDetailsAsync(Ctx.UserId, saved.Id,
+                inFolder ? new BankFolderDetails(beneficiaries, contactPerson, phone, email, website ?? (entry is null ? kind.Website() : null), location, notes, amount) : null);
+        }
+
+        visible = false;
+        Toast.Success(account is null ? "Dodano konto." : "Zapisano konto.");
+        await OnSaved.InvokeAsync(saved);
+    });
+
+    private void EditDeposit(BankDeposit deposit) =>
+        (depositId, depositName, depositAmount, depositStart, depositEnd, depositRate) =
+            (deposit.Id, deposit.Name, deposit.Amount, deposit.StartDate, deposit.EndDate, deposit.RatePercent);
+
+    private void ClearDeposit() => (depositId, depositName, depositAmount, depositStart, depositEnd, depositRate) = (null, null, null, Today, null, null);
+
+    private Task SaveDepositAsync() => RunAsync(async () =>
+    {
+        await Bank.SaveDepositAsync(Ctx.UserId, depositId, new BankDepositInput(account!.Id, depositName, depositAmount ?? 0m, depositStart, depositEnd, depositRate));
+        Toast.Success(depositId is null ? "Dodano lokatę." : "Zapisano lokatę.");
+        await ReloadDepositsAsync();
+    });
+
+    private Task DeleteDepositAsync(BankDeposit deposit) => RunAsync(async () =>
+    {
+        await Bank.DeleteDepositAsync(Ctx.UserId, deposit.Id);
+        Toast.Success("Usunięto lokatę.");
+        await ReloadDepositsAsync();
+    });
+
+    private async Task ReloadDepositsAsync()
+    {
+        deposits = (await Bank.GetDepositsAsync(Ctx.UserId)).Where(d => d.BankAccountId == account!.Id).OrderByDescending(d => d.StartDate).ToList();
+        ClearDeposit();
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task RunAsync(Func<Task> action)
+    {
+        if (saving)
+        {
+            return;
+        }
+
+        (saving, error) = (true, null);
+        try
+        {
+            await action();
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+}

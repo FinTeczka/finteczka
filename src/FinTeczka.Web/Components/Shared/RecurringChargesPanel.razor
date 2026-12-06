@@ -1,0 +1,364 @@
+@inject RecurringChargeService Charges
+@inject ToastService Toast
+@inject UserContext Ctx
+@inject ILogger<RecurringChargesPanel> Logger
+@using FinTeczka.Domain.Budget
+
+@* Zakładka „Stałe obciążenia” Wydatków: trwała lista użytkownika. „Wykryj stałe obciążenia” dopisuje pozycje znalezione w operacjach kont,
+   każdą można zmienić albo usunąć, a brakującą dodać - powiązaną z odbiorcą z operacji albo wpisaną ręcznie. Z listy biorą czerwona teczka
+   i Kalendarz. *@
+<div class="grid grid-4">
+    <KpiCard Hero="true" Label="Stałe obciążenia / mies." Value="@Fmt.Money(View.MonthlyPln)" IconName="refresh"
+             HelpHref="wydatki.html#stale-obciazenia" HelpText="Suma aktywnych pozycji listy w przeliczeniu na miesiąc - opłata roczna liczy się w jednej dwunastej"
+             SubText="@TotalNote" />
+    <KpiCard Label="Rocznie" Value="@Fmt.Money(View.MonthlyPln * 12m)" IconName="calendar" Small="true" />
+    <KpiCard Label="Najbliższe obciążenie" Value="@(Upcoming is { NextDate: { } date } ? Fmt.Date(date) : "—")" IconName="bell" Small="true"
+             SubText="@(Upcoming is null ? null : $"{Upcoming.Name} · {Fmt.Money(Upcoming.Amount, Upcoming.Currency)}")" />
+    <KpiCard Label="Pozycje" Value="@View.Active.Count().ToString(Fmt.Pl)" IconName="list" Small="true"
+             SubText="@(Inactive > 0 ? $"i {Fmt.Count(Inactive, "nieaktywna", "nieaktywne", "nieaktywnych")}" : null)" />
+</div>
+
+@if (View.NewDetected > 0)
+{
+    <div class="alert alert-info mt-2">
+        <Icon Name="info" Size="18" />
+        <span class="grow">W operacjach kont program widzi @Fmt.Count(View.NewDetected, "stałe obciążenie", "stałe obciążenia", "stałych obciążeń"), @(View.NewDetected == 1 ? "którego" : "których") nie ma na liście.</span>
+        <EditLock><button class="btn btn-sm" disabled="@busy" @onclick="DetectAsync">Wykryj</button></EditLock>
+    </div>
+}
+
+<div class="card flush mt-2">
+    <div class="card-header">
+        <h3><Icon Name="refresh" Size="18" /> Stałe obciążenia <HelpTip Href="wydatki.html#stale-obciazenia" Text="Subskrypcje, abonamenty i rachunki, które wracają co miesiąc, kwartał albo rok" /></h3>
+        <div class="flex gap-1">
+            <EditLock>
+                <button class="btn btn-sm btn-primary" disabled="@busy" @onclick="DetectAsync" title="Przegląda operacje kont z ostatnich dwóch lat i dopisuje do listy znalezione stałe obciążenia"><Icon Name="search" Size="15" /> Wykryj stałe obciążenia</button>
+                <button class="btn btn-sm" disabled="@busy" @onclick="OpenNewAsync" title="Rachunek o zmiennej kwocie z operacji konta albo usługa opłacana spoza kont w programie"><Icon Name="plus" Size="15" /> Dodaj ręcznie</button>
+            </EditLock>
+        </div>
+    </div>
+    @if (View.Items.Count == 0)
+    {
+        <EmptyState IconName="refresh" Title="Lista jest pusta"
+                    Text="@(View.IsManaged
+                        ? "Przycisk „Wykryj stałe obciążenia” przejrzy operacje kont jeszcze raz, a „Dodaj ręcznie” dopisze usługę, której program nie znalazł."
+                        : "Przycisk „Wykryj stałe obciążenia” przejrzy operacje kont z ostatnich dwóch lat i dopisze subskrypcje, abonamenty i rachunki, które się powtarzają. Potem każdą pozycję możesz poprawić albo usunąć, a brakującą dodać ręcznie. Dopóki nie prowadzisz listy, czerwona teczka i Kalendarz pokazują obciążenia znalezione samoczynnie - gdy zaczniesz od „Dodaj ręcznie”, trafią na listę razem z dodaną pozycją.")" />
+    }
+    else
+    {
+        <AppGrid TItem="RecurringChargeView" Data="@View.Items" SettingsKey="Wydatki.StaleObciazenia" AllowSorting="true" AllowFiltering="true" RowClass="@(InactiveRow)"
+                 Shown="shown" ShownChanged="StateHasChanged">
+            <Columns>
+                <AppColumn Title="" Width="84px" Filter="ColumnFilter.None" Sortable="false">
+                    <Template>
+                        <EditLock>
+                            <button class="icon-btn" title="Zmień nazwę, notatkę albo rytm" disabled="@busy" @onclick="() => OpenEdit(context)"><Icon Name="edit" Size="16" /></button>
+                            <button class="icon-btn" title="Usuń z listy" disabled="@busy" @onclick="() => DeleteAsync(context)"><Icon Name="trash" Size="16" /></button>
+                        </EditLock>
+                    </Template>
+                </AppColumn>
+                <AppColumn Property="@nameof(RecurringChargeView.Name)" Title="Nazwa" Width="250px" Filter="ColumnFilter.Text">
+                    <FooterTemplate><b>@(shown.IsFiltered ? "Razem po filtrach" : "Razem")</b></FooterTemplate>
+                    <Template><div class="clamp2">@(context.Name)</div></Template>
+                </AppColumn>
+                <AppColumn Property="@nameof(RecurringChargeView.Account)" Title="Konto" Width="160px">
+                    <Template><div class="clamp2">@(context.Account)</div></Template>
+                </AppColumn>
+                <AppColumn Property="@nameof(RecurringChargeView.CadenceName)" Title="Rytm" Width="130px" />
+                <AppColumn Property="@nameof(RecurringChargeView.Amount)" Title="Kwota" Width="130px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                    <Template>@Fmt.Money(context.Amount, context.Currency)</Template>
+                </AppColumn>
+                <AppColumn Property="@nameof(RecurringChargeView.LastDate)" Title="Ostatnio" Width="120px" Filter="ColumnFilter.Condition">
+                    <Template>@Fmt.Date(context.LastDate)</Template>
+                </AppColumn>
+                <AppColumn Property="@nameof(RecurringChargeView.NextDate)" Title="Następne" Width="120px" Filter="ColumnFilter.Condition">
+                    <Template>@Fmt.Date(context.NextDate)</Template>
+                </AppColumn>
+                <AppColumn Property="@nameof(RecurringChargeView.MonthlyPln)" Title="Miesięcznie" Width="140px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                    <FooterTemplate><b>@Fmt.Money(ShownActive.Sum(i => i.MonthlyPln ?? 0m))</b></FooterTemplate>
+                    <Template>@(context.IsActive ? Fmt.Money(context.MonthlyPln) : "—")</Template>
+                </AppColumn>
+                <AppColumn Property="@nameof(RecurringChargeView.SourceName)" Title="Skąd" Width="150px" />
+                <AppColumn Property="@nameof(RecurringChargeView.StatusName)" Title="Stan" Width="230px">
+                    <Template><div class="clamp2">@(context.StatusName)</div></Template>
+                </AppColumn>
+                <AppColumn Property="@nameof(RecurringChargeView.Note)" Title="Notatka" Width="240px" Filter="ColumnFilter.Text">
+                    <Template><div class="clamp2">@(context.Note)</div></Template>
+                </AppColumn>
+            </Columns>
+        </AppGrid>
+    }
+</div>
+<p class="muted small mt-1">Lista trafia do <a href="red-folder">czerwonej teczki</a> (bliscy wiedzą, co wypowiedzieć), a przewidywane terminy obciążeń do <a href="calendar">Kalendarza</a>.
+    Pozycja nieaktywna - taka, której obciążeń już nie widać w operacjach - nie liczy się do sum, teczki ani Kalendarza.</p>
+
+@if (View.Dismissed.Count > 0)
+{
+    <div class="card flush mt-2">
+        <div class="card-header">
+            <h3><Icon Name="archive" Size="18" /> Usunięte z wykrywania</h3>
+            <button class="btn btn-sm" @onclick="() => showDismissed = !showDismissed">@(showDismissed ? "Ukryj" : $"Pokaż ({View.Dismissed.Count})")</button>
+        </div>
+        @if (showDismissed)
+        {
+            <div class="table-wrap">
+                <table class="simple fixed-cols" style="min-width:770px">
+                    <colgroup><col style="width:300px" /><col style="width:180px" /><col style="width:130px" /><col style="width:130px" /><col style="width:130px" /></colgroup>
+                    <thead><tr><th>Nazwa</th><th>Konto</th><th>Rytm</th><th class="num">Kwota</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var dismissed in View.Dismissed)
+                        {
+                            <tr>
+                                <td><div class="clamp2">@dismissed.Name</div></td>
+                                <td class="small"><div class="clamp2">@(Accounts.FirstOrDefault(a => a.Id == dismissed.BankAccountId)?.Name ?? "—")</div></td>
+                                <td class="small">@dismissed.Cadence.DisplayName()</td>
+                                <td class="num">@(dismissed.Amount > 0 ? Fmt.Money(dismissed.Amount, dismissed.Currency) : "—")</td>
+                                <td><EditLock><button class="btn btn-sm" disabled="@busy" @onclick="() => RestoreAsync(dismissed)"><Icon Name="undo" Size="15" /> Przywróć</button></EditLock></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <p class="muted small" style="padding: 0 16px 12px">Obciążenia wykryte przez program i usunięte z listy - „Wykryj stałe obciążenia” ich nie dopisuje, dopóki ich nie przywrócisz. Inne usługi tego samego odbiorcy program wykrywa dalej.</p>
+        }
+    </div>
+}
+
+<AppDialog @bind-Visible="dialog" Width="640px" IsModal="true" ShowCloseIcon="true">
+    <Header>@(editing is null ? "Nowe stałe obciążenie" : "Stałe obciążenie")</Header>
+    <Content>
+        @if (error is not null)
+        {
+            <div class="alert alert-error"><Icon Name="alert" Size="18" /><span>@error</span></div>
+        }
+        <div class="form-grid">
+            @if (editing is null)
+            {
+                <div class="field full">
+                    <SelectField TValue="string" TItem="PayeeChoice" DataSource="@payeeChoices" Value="@payeeKey" ValueChanged="OnPayeeChanged" AllowFiltering="true"
+                                 Label="Skąd kwota i dni obciążeń" Text="@nameof(PayeeChoice.Label)" ValueField="@nameof(PayeeChoice.Key)" PopupHeight="360px" />
+                    <div class="hint">Wybierz odbiorcę z operacji konta, gdy to rachunek o zmiennej kwocie (prąd, gaz, woda) - kwota i dni wezmą się z operacji.
+                        Usługę opłacaną spoza kont w programie (karta innego banku, gotówka) wpisz ręcznie.</div>
+                </div>
+            }
+            else if (editing.Source != RecurringChargeSource.Manual)
+            {
+                <div class="field full">
+                    <div class="hint">@(editing.Source == RecurringChargeSource.Detected ? "Pozycja wykryta w operacjach konta" : "Pozycja powiązana z operacjami konta") „@editing.Account”:
+                        @editing.CadenceName, ostatnio @Fmt.Money(editing.Amount, editing.Currency)@(editing.LastDate is { } last ? $" ({Fmt.Date(last)})" : null).
+                        @(editing.Source == RecurringChargeSource.Detected ? "Kwota i rytm biorą się z operacji." : "Kwota i dni biorą się z operacji; miesięcznie liczy się suma obciążeń z ostatniego roku rozłożona na miesiące.")</div>
+                </div>
+            }
+            <div class="field full"><TextField @bind-Value="name" Label="Nazwa" Placeholder="np. Serwis z filmami albo Prąd" MaxLength="@RecurringChargeService.MaxNameLength" /></div>
+            @if (IsManual)
+            {
+                <div class="field"><NumberField TValue="decimal?" @bind-Value="amount" Min="0" Decimals="2" Format="n2" Label="Kwota jednego obciążenia" ShowSpinButton="false" /></div>
+                <div class="field"><SelectField TValue="string" TItem="string" DataSource="@Currencies.Common" @bind-Value="currency" Label="Waluta" /></div>
+            }
+            @if (CadenceEditable)
+            {
+                <div class="field">
+                    <SelectField TValue="ChargeCadence" TItem="CadenceOption" DataSource="@Cadences" @bind-Value="cadence" Label="Rytm" Text="@nameof(CadenceOption.Label)" ValueField="@nameof(CadenceOption.Value)" />
+                </div>
+            }
+            @if (IsManual)
+            {
+                <div class="field"><DateField TValue="DateOnly?" @bind-Value="nextDate" Format="dd.MM.yyyy" Label="Najbliższe obciążenie" /></div>
+                <div class="field full">
+                    <SelectField TValue="Guid?" TItem="BankAccount" DataSource="@OpenAccounts" @bind-Value="accountId" ShowClearButton="true" Label="Konto"
+                                 Placeholder="spoza kont w programie" Text="@nameof(BankAccount.Name)" ValueField="@nameof(BankAccount.Id)" />
+                    <div class="hint">Konto, z którego usługa jest opłacana - puste, gdy płacisz kartą innego banku albo gotówką.</div>
+                </div>
+            }
+            <div class="field full"><TextField @bind-Value="note" Multiline="true" Label="Notatka dla bliskich" Placeholder="np. jak wypowiedzieć usługę albo na kogo jest umowa" MaxLength="@RecurringChargeService.MaxNoteLength" /></div>
+        </div>
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => dialog = false">Anuluj</button>
+        <button class="btn btn-primary" disabled="@busy" @onclick="SaveAsync">Zapisz</button>
+    </FooterTemplate>
+</AppDialog>
+
+<ConfirmDialog @ref="confirm" />
+
+@code {
+    [Parameter, EditorRequired] public RecurringChargesView View { get; set; } = default!;
+    /// <summary>Operacje kont wczytane przez stronę - wykrywanie i lista odbiorców nie czytają ich drugi raz.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<BankTransaction> Transactions { get; set; } = [];
+    [Parameter, EditorRequired] public IReadOnlyList<BankAccount> Accounts { get; set; } = [];
+    /// <summary>Lista się zmieniła - strona wczytuje ją od nowa.</summary>
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    public sealed record PayeeChoice(string Key, string Label);
+    public sealed record CadenceOption(ChargeCadence Value, string Label);
+
+    private const string NoPayee = "";
+    private static readonly List<CadenceOption> Cadences = new[] { ChargeCadence.Monthly, ChargeCadence.EveryTwoMonths, ChargeCadence.Quarterly, ChargeCadence.HalfYearly, ChargeCadence.Yearly }
+        .Select(c => new CadenceOption(c, c.DisplayName())).ToList();
+
+    private readonly GridShownRows<RecurringChargeView> shown = new();
+    private ConfirmDialog? confirm;
+    private bool busy, dialog, showDismissed;
+    private string? error;
+    private RecurringChargeView? editing;
+    private IReadOnlyList<RecurringPayeeOption> payees = [];
+    private List<PayeeChoice> payeeChoices = [];
+    private string? payeeKey = NoPayee;
+    private string? name, note, currency;
+    private ChargeCadence cadence;
+    private decimal? amount;
+    private DateOnly? nextDate;
+    private Guid? accountId;
+
+    private int Inactive => View.Items.Count(i => !i.IsActive);
+
+    private RecurringChargeView? Upcoming => View.Active.Where(i => i.NextDate is not null).MinBy(i => i.NextDate);
+
+    private IEnumerable<RecurringChargeView> ShownActive => (shown.Rows ?? View.Items).Where(i => i.IsActive);
+
+    private string? TotalNote => View.WithoutPln > 0 ? $"bez {Fmt.Count(View.WithoutPln, "pozycji", "pozycji", "pozycji")} w walucie obcej" : null;
+
+    private IEnumerable<BankAccount> OpenAccounts => Accounts.Where(a => !a.IsArchived || a.Id == accountId);
+
+    /// <summary>Okno z polami kwoty i terminu: nowa pozycja bez odbiorcy z operacji albo zmiana wpisanej ręcznie.</summary>
+    private bool IsManual => editing is null ? string.IsNullOrEmpty(payeeKey) : editing.Source == RecurringChargeSource.Manual;
+
+    private bool CadenceEditable => editing is null || editing.Source != RecurringChargeSource.Detected;
+
+    private static string? InactiveRow(RecurringChargeView row) => row.IsActive ? null : "row-off";
+
+    private Task DetectAsync() => RunAsync(async () =>
+    {
+        var added = await Charges.DetectAsync(Ctx.UserId);
+        if (added == 0)
+        {
+            Toast.Info("Program nie znalazł w operacjach nowych stałych obciążeń.");
+        }
+        else
+        {
+            Toast.Success($"Dopisano {Fmt.Count(added, "pozycję", "pozycje", "pozycji")} - sprawdź nazwy i usuń te, które nie są stałym obciążeniem.");
+        }
+    });
+
+    private Task OpenNewAsync() => RunAsync(async () =>
+    {
+        payees = await Charges.GetPayeesAsync(Ctx.UserId, Transactions);
+        payeeChoices = [new(NoPayee, "bez powiązania - wpiszę kwotę i termin ręcznie"), .. payees.Select(p => new PayeeChoice(p.Key, p.Label))];
+        (editing, error, payeeKey) = (null, null, NoPayee);
+        (name, note, cadence, amount, currency, nextDate, accountId) = (null, null, ChargeCadence.Monthly, null, Currencies.Pln, null, null);
+        dialog = true;
+    }, reload: false);
+
+    private void OpenEdit(RecurringChargeView item)
+    {
+        (editing, error, payeeKey) = (item, null, NoPayee);
+        (name, note, cadence) = (item.Name, item.Note, item.State.Item.Cadence);
+        // Termin pozycji ręcznej: najbliższy, a nie zapisany dzień, od którego liczą się kolejne - ten po pierwszym obciążeniu jest już miniony.
+        (amount, currency, nextDate, accountId) = (item.State.Item.Amount, item.Currency, item.NextDate ?? item.State.Item.NextDate, item.State.Item.BankAccountId);
+        dialog = true;
+    }
+
+    /// <summary>Wybrany odbiorca podpowiada nazwę, dopóki użytkownik nie wpisał własnej.</summary>
+    private void OnPayeeChanged(string? key)
+    {
+        var previous = payees.FirstOrDefault(p => p.Key == payeeKey)?.Payee.Name;
+        payeeKey = key ?? NoPayee;
+        if (payees.FirstOrDefault(p => p.Key == payeeKey) is { } chosen && (string.IsNullOrWhiteSpace(name) || name == previous))
+        {
+            name = chosen.Payee.Name.Length > RecurringChargeService.MaxNameLength ? chosen.Payee.Name[..RecurringChargeService.MaxNameLength] : chosen.Payee.Name;
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        (busy, error) = (true, null);
+        try
+        {
+            var payee = editing is null ? payees.FirstOrDefault(p => p.Key == payeeKey)?.Payee : null;
+            var input = payee is not null
+                ? new RecurringChargeInput(name ?? "", cadence, note, payee.BankAccountId, payee.PayeeKey, Currency: payee.Currency)
+                : new RecurringChargeInput(name ?? "", cadence, note, accountId, null, amount, currency, nextDate);
+            var first = editing is null && View is { IsManaged: false, NewDetected: > 0 };
+            await Charges.SaveAsync(Ctx.UserId, editing?.Id, input);
+            dialog = false;
+            Toast.Success(editing is not null ? "Zapisano stałe obciążenie."
+                : first ? "Dodano stałe obciążenie. Na listę trafiły też obciążenia znalezione w operacjach kont - sprawdź nazwy i usuń te, które nie są stałym obciążeniem."
+                : "Dodano stałe obciążenie.");
+            await OnChanged.InvokeAsync();
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+        {
+            error = ex.Message;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            Logger.LogError(ex, "Błąd zapisu stałego obciążenia");
+            error = "Wystąpił nieoczekiwany błąd: " + ex.Message;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task DeleteAsync(RecurringChargeView item)
+    {
+        var detected = item is { Source: RecurringChargeSource.Detected, IsActive: true };
+        if (await confirm!.AskAsync("Usunąć z listy?", detected
+                ? $"„{item.Name}” zniknie z listy, czerwonej teczki i Kalendarza. Program nie dopisze tej pozycji przy następnym wykrywaniu - przywrócisz ją z listy „Usunięte z wykrywania”."
+                : $"„{item.Name}” zniknie z listy, czerwonej teczki i Kalendarza.", "Usuń"))
+        {
+            await RunAsync(() => Charges.DeleteAsync(Ctx.UserId, item.Id));
+        }
+    }
+
+    private Task RestoreAsync(DismissedCharge dismissed) => RunAsync(async () =>
+    {
+        if (await Charges.RestoreAsync(Ctx.UserId, dismissed))
+        {
+            Toast.Success("Pozycja wróciła na listę.");
+        }
+        else
+        {
+            Toast.Info("Program nie widzi już tego obciążenia w operacjach - wróci na listę, gdy pojawi się znowu i klikniesz „Wykryj stałe obciążenia”.");
+        }
+    });
+
+    /// <summary>Zmiana listy z obsługą błędów jak na stronach (błąd w powiadomieniu zamiast zerwanego połączenia), potem odświeżenie listy.</summary>
+    /// <param name="reload">Bez odświeżenia - działanie niczego nie zmienia (otwarcie okna).</param>
+    private async Task RunAsync(Func<Task> action, bool reload = true)
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            await action();
+            if (reload)
+            {
+                await OnChanged.InvokeAsync();
+            }
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+        {
+            Toast.Error(ex.Message);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            Logger.LogError(ex, "Błąd zmiany listy stałych obciążeń");
+            Toast.Error("Wystąpił nieoczekiwany błąd: " + ex.Message);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

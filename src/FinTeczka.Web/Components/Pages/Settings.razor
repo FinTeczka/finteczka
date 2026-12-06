@@ -1,0 +1,1499 @@
+@page "/settings"
+@inherits FinTeczkaComponentBase
+@inject FinTeczka.Application.Security.UserKeyService Keys
+@inject UserService Users
+@inject SettingsService SettingsService
+@inject PlusUiRegistry PlusUi
+@inject BackgroundSignals Signals
+@inject IJSRuntime JS
+@inject IConfiguration Configuration
+@inject MarketDataService MarketData
+@inject DemoAccountService Demo
+@inject IFundamentalsProvider Valuation
+@inject MailService Mail
+@inject ServerSecretsService Secrets
+@inject FinTeczka.Application.Security.TwoFactorService TwoFactorSvc
+@inject TimeProvider Time
+@using FinTeczka.Application.Security
+@using FinTeczka.Domain.Settings
+@using FinTeczka.Domain.Tax
+@using FinTeczka.Domain.Users
+@inject IAppClock Clock
+
+<PageTitle>Ustawienia · FinTeczka</PageTitle>
+
+<PageHeader Title="Ustawienia" Subtitle="Profil, bezpieczeństwo i konfiguracja systemu" IconName="settings" HelpHref="ustawienia.html" />
+
+@if (Ctx.IsDemo)
+{
+    <div class="alert alert-info mb-2"><Icon Name="info" Size="18" /><span>Konto pokazowe z fikcyjnymi danymi - karty ustawień użytkownika (profil, szyfrowanie, 2FA, powiadomienia, AI) są tu w trybie podglądu (wyszarzone).
+        Motyw (a na dużym ekranie także szerokość strony) zmienisz przyciskami w górnym pasku, a ustawienia serwera i użytkowników widzi wyłącznie administrator.</span></div>
+}
+@* Ustawienia w zakładkach jak we Wskaźnikach - sekcja według tematu albo wszystko naraz (wtedy z nagłówkami sekcji). *@
+<div class="tabs-bar" role="group" aria-label="Sekcje ustawień">
+    @foreach (var (key, label) in Sections)
+    {
+        <button class="tab-btn @(section == key ? "active" : "")" aria-pressed="@(section == key)" @onclick="() => section = key">@label</button>
+    }
+</div>
+
+<EditLock>
+@if (Show(AccountSection))
+{
+    @if (section == AllSections)
+    {
+        <h2 class="section-title">Konto i bezpieczeństwo</h2>
+    }
+<div class="grid grid-2">
+    <div class="card">
+        <div class="card-header"><h3><Icon Name="user" Size="18" /> Profil</h3></div>
+        <div class="form-grid">
+            <div class="field"><TextField @bind-Value="displayName" Label="Wyświetlana nazwa" /></div>
+            <div class="field"><TextField @bind-Value="email" Label="E-mail" /></div>
+            <div class="field full">
+                <span class="field-label">Motyw</span>
+                <div class="tabs-bar mb-0">
+                    @foreach (var (value, label) in new[] { ("auto", "Systemowy"), ("light", "Jasny"), ("dark", "Ciemny") })
+                    {
+                        <button class="tab-btn @(theme == value ? "active" : "")" @onclick="() => theme = value">@label</button>
+                    }
+                </div>
+            </div>
+            <div class="field full">
+                <span class="field-label">Szerokość strony</span>
+                <div class="tabs-bar mb-0">
+                    <button class="tab-btn @(Ctx.WideLayout ? "" : "active")" @onclick="() => SetWidthAsync(false)">Standardowa</button>
+                    <button class="tab-btn @(Ctx.WideLayout ? "active" : "")" @onclick="() => SetWidthAsync(true)">Pełna</button>
+                </div>
+                <div class="hint">Pełna - treść na całą szerokość okna, np. na monitorze 4K bez pustych pasów po bokach. Działa od razu, bez zapisu profilu,
+                    i jest zapamiętana w tej przeglądarce; na dużym ekranie przełączysz ją też przyciskiem w górnym pasku.</div>
+            </div>
+            @if (PlusUi.IsPlusInstalled)
+            {
+                <div class="field full">
+                    <SelectField TValue="IkzeReliefBracket" TItem="ReliefOption" DataSource="@ReliefOptions" @bind-Value="ikzeRelief"
+                                 Label="Stawka PIT do ulgi IKZE" Text="Label" ValueField="Value" />
+                    <div class="hint">Wpłaty na IKZE odliczasz od dochodu w PIT. Wskaźniki doliczają zwrot (wpłaty × stawka) 30 kwietnia następnego roku -
+                        w realnym XIRR po podatku obok ryczałtu 10% przy wypłacie. Rok z inną stawką (np. drugi próg) dodaj niżej.</div>
+                </div>
+                @* Wyjątki: inna stawka w wybranych latach - kolejność wpisu, rok i stawka do wyboru, usunięcie. *@
+                @foreach (var row in ikzeYears)
+                {
+                    <div class="field full">
+                        <div class="flex gap-1" style="align-items: flex-end">
+                            <div style="width: 110px">
+                                <NumberField TValue="int" @bind-Value="row.Year" Min="2012" Max="@Clock.Today.Year" Format="0" ShowSpinButton="false"
+                                             Label="Rok" />
+                            </div>
+                            <div style="flex: 1; min-width: 0">
+                                <SelectField TValue="IkzeReliefBracket" TItem="ReliefOption" DataSource="@ReliefOptions" @bind-Value="row.Bracket"
+                                             Label="Stawka w tym roku" Text="Label" ValueField="Value" />
+                            </div>
+                            <button class="icon-btn" title="Usuń rok" @onclick="() => ikzeYears.Remove(row)"><Icon Name="trash" Size="16" /></button>
+                        </div>
+                    </div>
+                }
+                <div class="field full">
+                    <button class="btn btn-sm btn-ghost" @onclick="AddIkzeYear"><Icon Name="plus" Size="15" /> Inna stawka w wybranym roku</button>
+                </div>
+            }
+        </div>
+        <button class="btn btn-primary mt-2" @onclick="SaveProfileAsync">Zapisz profil</button>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><h3><Icon Name="lock" Size="18" /> Zmiana hasła</h3></div>
+        <div class="form-grid">
+            <div class="field full"><TextField @bind-Value="currentPassword" Password="true" Label="Aktualne hasło" /></div>
+            <div class="field"><TextField @bind-Value="newPassword" Password="true" Label="Nowe hasło (min. 8 znaków)" /></div>
+            <div class="field"><TextField @bind-Value="confirmPassword" Password="true" Label="Powtórz nowe hasło" /></div>
+        </div>
+        <button class="btn btn-primary mt-2" @onclick="ChangePasswordAsync">Zmień hasło</button>
+        <p class="muted small mt-1">Po zmianie hasła wszystkie sesje zostaną wylogowane. Twoje dane zostają zaszyfrowane - zmienia się tylko hasło, które je otwiera.
+            @if (twoFactor?.Passkeys.Any(p => p.OpensData) == true)
+            {
+                <span>Passkeys przestaną otwierać dane i zostaną drugim składnikiem - otwieranie danych włączysz ponownie przyciskiem „Otwieraj nim dane”.</span>
+            }
+        </p>
+    </div>
+
+    @if (Ctx.IsDemo)
+    {
+        <div class="card">
+            <div class="card-header">
+                <h3><Icon Name="shield" Size="18" /> Szyfrowanie Twoich danych</h3>
+                <span class="chip">podgląd demo</span>
+            </div>
+            <p class="muted small">Na zwykłym koncie portfel, wydatki, media, czerwona teczka i ustawienia są szyfrowane kluczem otwieranym wyłącznie
+                Twoim hasłem albo jednorazowym kodem odzyskiwania - kradzież bazy ani kopii serwera ich nie ujawni, nawet administratorowi.</p>
+            <div class="stat-line"><span>Stan na koncie demo</span><span>wyłączone (dane fikcyjne)</span></div>
+            <div class="flex gap-1 mt-1 flex-wrap" style="align-items: flex-end">
+                <div style="flex: 1; min-width: 200px"><TextField Value="@string.Empty" Password="true" Label="Twoje hasło" /></div>
+                <button class="btn" disabled>Nowy kod odzyskiwania</button>
+            </div>
+            <label class="check mt-2"><input type="checkbox" disabled /> Klucz awaryjny: reset hasła przez administratora nie odbierze mi dostępu do danych</label>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3><Icon Name="key" Size="18" /> Logowanie dwuskładnikowe</h3>
+                <span class="chip">podgląd demo</span>
+            </div>
+            <p class="muted small">Po haśle aplikacja prosi o drugi składnik - kod z aplikacji uwierzytelniającej (Google lub Microsoft Authenticator, Aegis,
+                1Password…) albo passkey. Passkey na urządzeniu z PRF (nowe telefony, Windows Hello, klucze YubiKey) zastępuje też hasło i otwiera zaszyfrowane dane.</p>
+            <h4 class="mt-2">Kod z aplikacji (TOTP)</h4>
+            <div class="flex gap-1 flex-wrap mt-1">
+                <button class="btn" disabled><Icon Name="key" Size="16" /> Włącz kod z aplikacji</button>
+                <button class="btn" disabled>Pokaż kody zapasowe</button>
+            </div>
+            <h4 class="mt-2">Klucze dostępu (passkeys)</h4>
+            <div class="flex gap-1 flex-wrap mt-1">
+                <button class="btn" disabled><Icon Name="plus" Size="16" /> Dodaj passkey</button>
+            </div>
+        </div>
+    }
+    else if (keyStatus is { } keys)
+    {
+        <div class="card">
+            <div class="card-header">
+                <h3><Icon Name="shield" Size="18" /> Szyfrowanie Twoich danych</h3>
+                <span class="chip @(keys.Enabled ? "pos" : "")">@(keys.Enabled ? "włączone" : "przy następnym logowaniu")</span>
+            </div>
+            @if (!keys.Enabled)
+            {
+                <p class="muted small">Szyfrowanie włączy się przy najbliższym logowaniu - wtedy dostaniesz kod odzyskiwania do zapisania.</p>
+            }
+            else
+            {
+                <p class="muted small">Portfel, wydatki, media, czerwona teczka i Twoje ustawienia są zapisane w bazie zaszyfrowane kluczem, który
+                    otwiera tylko Twoje hasło albo kod odzyskiwania. Kradzież bazy czy kopii serwera ich nie ujawni - nawet administratorowi.
+                    Jawne zostają daty i rodzaje operacji, walory i waluty - z nich korzysta pobieranie notowań i kursów w tle.</p>
+                <div class="stat-line"><span>Włączone</span><span>@(keys.EnabledAtUtc is { } enabledAt ? Fmt.Date(enabledAt.ToLocalTime()) : "—")</span></div>
+                <div class="stat-line"><span>Kod odzyskiwania</span><span>@(keys.RecoveryCreatedAtUtc is { } codeAt ? $"z dnia {Fmt.Date(codeAt.ToLocalTime())}" : "—")</span></div>
+                @if (keys.NeedsRecoveryCode)
+                {
+                    <div class="alert alert-warning mt-1"><Icon Name="lock" Size="18" /><span>Hasło ustawił administrator - dane otworzysz kodem odzyskiwania.
+                        <a href="szyfrowanie/odblokuj">Otwórz dane</a></span></div>
+                }
+                else
+                {
+                    @if (newRecoveryCode is not null)
+                    {
+                        <div class="alert alert-info mt-1"><span>Nowy kod odzyskiwania - zapisz go teraz, poprzedni przestał działać:</span></div>
+                        <div class="recovery-code" translate="no">@newRecoveryCode</div>
+                    }
+                    <div class="flex gap-1 mt-1 flex-wrap" style="align-items: flex-end">
+                        <div style="flex: 1; min-width: 200px"><TextField @bind-Value="regenPassword" Password="true" Label="Twoje hasło" /></div>
+                        <button class="btn" @onclick="RegenerateRecoveryCodeAsync">Nowy kod odzyskiwania</button>
+                    </div>
+                    <p class="muted small mt-1">Kod zaginął albo ktoś mógł go zobaczyć? Nowy kod unieważnia poprzedni.</p>
+                    @* Pole zmienia się dopiero po zapisie (preventDefault): włączenie - po haśle i potwierdzeniu, a anulowanie zostawia je bez zmian. *@
+                    <label class="check mt-2"><input type="checkbox" checked="@keys.EmergencyAccess" @onclick="ToggleEmergencyAsync" @onclick:preventDefault="true" />
+                        Klucz awaryjny: reset hasła przez administratora nie odbierze mi dostępu do danych</label>
+                    <p class="muted small">Klucz Twoich danych zostanie zaszyfrowany także kluczem serwera. Zapomniane hasło nie zamknie wtedy danych na zawsze,
+                        ale osoba z dostępem do serwera mogłaby je technicznie odczytać. Bez klucza awaryjnego po resecie hasła dane otworzy tylko kod odzyskiwania.
+                        Włączenie wymaga hasła w polu „Twoje hasło” wyżej.</p>
+                }
+            }
+        </div>
+    }
+
+    @if (!Ctx.IsDemo && twoFactor is { } tf)
+    {
+        <div class="card">
+            <div class="card-header">
+                <h3><Icon Name="key" Size="18" /> Logowanie dwuskładnikowe</h3>
+                <span class="chip @(tf.Enabled ? "pos" : "")">@(tf.Enabled ? "włączone" : "wyłączone")</span>
+            </div>
+            <p class="muted small">Po haśle aplikacja poprosi o drugi składnik - kod z aplikacji uwierzytelniającej (Google lub Microsoft Authenticator, Aegis,
+                1Password…) albo passkey. Passkey na urządzeniu z PRF (nowe telefony, Windows Hello, klucze YubiKey) zastępuje też hasło i otwiera Twoje dane.</p>
+
+            <h4 class="mt-2">Kod z aplikacji</h4>
+            @if (tf.TotpEnabled)
+            {
+                <div class="stat-line"><span>Włączony</span><span>@(tf.TotpEnabledAtUtc is { } enabledOn ? Fmt.Date(enabledOn.ToLocalTime()) : "")</span></div>
+                <div class="flex gap-1 mt-1 flex-wrap" style="align-items: flex-end">
+                    <div style="flex: 1; min-width: 200px"><TextField @bind-Value="twoFactorPassword" Password="true" Label="Hasło (do wyłączenia)" /></div>
+                    <button class="btn" disabled="@twoFactorBusy" @onclick="DisableTotpAsync">Wyłącz kod z aplikacji</button>
+                </div>
+            }
+            else if (totpSetup is { } setup)
+            {
+                <p class="small">Zeskanuj kod aplikacją uwierzytelniającą albo wpisz klucz ręcznie, a potem podaj kod, który pokaże aplikacja, i swoje hasło -
+                    sama otwarta sesja przeglądarki nie wystarczy.</p>
+                <div class="flex gap-2 flex-wrap" style="align-items: center">
+                    <div class="qr-box"><RadzenQRCode Value="@setup.Uri" Size="180px" Foreground="#000000" Background="#FFFFFF" /></div>
+                    <div><div class="muted small">Klucz do wpisania ręcznie</div><div class="secret-box">@setup.FormattedSecret</div></div>
+                </div>
+                <div class="flex gap-1 mt-1 flex-wrap" style="align-items: flex-end">
+                    <div style="flex: 1; min-width: 160px"><TextField @bind-Value="totpCode" Label="Kod z aplikacji (6 cyfr)" /></div>
+                    <div style="flex: 1; min-width: 160px"><TextField @bind-Value="twoFactorPassword" Password="true" Label="Hasło (do włączenia)" /></div>
+                    <button class="btn btn-primary" disabled="@twoFactorBusy" @onclick="ConfirmTotpAsync">Włącz</button>
+                    <button class="btn" @onclick="() => totpSetup = null">Anuluj</button>
+                </div>
+            }
+            else
+            {
+                <button class="btn" @onclick="BeginTotpAsync">Włącz kod z aplikacji</button>
+            }
+
+            <h4 class="mt-2">Passkeys</h4>
+            @foreach (var passkey in tf.Passkeys)
+            {
+                <div class="passkey-row">
+                    <span class="name">@passkey.Name</span>
+                    <span class="chip @(passkey.OpensData ? "pos" : "")">@(passkey.OpensData ? "loguje bez hasła i otwiera dane" : "drugi składnik")</span>
+                    <span class="muted small">dodany @Fmt.Date(passkey.CreatedAtUtc.ToLocalTime())@(passkey.LastUsedAtUtc is { } used ? $", użyty {Fmt.Date(used.ToLocalTime())}" : "")</span>
+                    @if (passkey.PrfCapable && !passkey.OpensData && passkeysSupported)
+                    {
+                        <button class="btn btn-sm" disabled="@twoFactorBusy" @onclick="() => EnablePasskeyPrfAsync(passkey)">Otwieraj nim dane</button>
+                    }
+                    <button class="btn btn-sm" title="Usuń" @onclick="() => DeletePasskeyAsync(passkey)"><Icon Name="trash" Size="14" /></button>
+                </div>
+            }
+            @if (passkeysSupported || tf.Passkeys.Count > 0)
+            {
+                <div class="flex gap-1 mt-1 flex-wrap" style="align-items: flex-end">
+                    @if (passkeysSupported)
+                    {
+                        <div style="flex: 1; min-width: 200px"><TextField @bind-Value="passkeyName" Label="Nazwa, np. Telefon albo Laptop" /></div>
+                    }
+                    <div style="flex: 1; min-width: 200px"><TextField @bind-Value="passkeyPassword" Password="true" Label="Hasło (do zmian passkeys)" /></div>
+                    @if (passkeysSupported)
+                    {
+                        <button class="btn" disabled="@twoFactorBusy" @onclick="AddPasskeyAsync"><Icon Name="plus" Size="16" /> Dodaj passkey</button>
+                    }
+                </div>
+                <p class="muted small mt-1">Dodanie i usunięcie passkeya oraz „Otwieraj nim dane” wymagają hasła - sama otwarta sesja przeglądarki nie wystarczy.</p>
+            }
+            @if (!passkeysSupported)
+            {
+                <p class="muted small">Ta przeglądarka nie obsługuje passkeys albo strona nie działa przez HTTPS.</p>
+            }
+
+            @if (tf.Enabled)
+            {
+                <h4 class="mt-2">Kody zapasowe</h4>
+                <div class="stat-line"><span>Pozostało</span><span class="@(tf.BackupCodesLeft <= 2 ? "warn" : "")">@tf.BackupCodesLeft z @TwoFactorService.BackupCodeCount</span></div>
+                <div class="flex gap-1 mt-1 flex-wrap" style="align-items: flex-end">
+                    <div style="flex: 1; min-width: 200px"><TextField @bind-Value="backupPassword" Password="true" Label="Hasło (do nowych kodów)" /></div>
+                    <button class="btn" disabled="@twoFactorBusy" @onclick="RegenerateBackupCodesAsync">Nowe kody zapasowe</button>
+                </div>
+            }
+            @if (backupCodesMayBeLost)
+            {
+                <div class="alert alert-warning mt-1"><Icon Name="alert" Size="18" /><span>Wynik dodania passkeya nie dotarł z przeglądarki, więc nowe kody zapasowe
+                    wydane przy włączeniu logowania dwuskładnikowego mogły nie zostać pokazane. Jeśli passkey jest na liście (odśwież stronę), utwórz kody
+                    przyciskiem „Nowe kody zapasowe” i zapisz je.</span></div>
+            }
+            @if (newBackupCodes is { } codes)
+            {
+                <div @ref="backupCodesPanel">
+                    <div class="alert alert-info mt-1"><Icon Name="info" Size="18" /><span>Nowe kody zapasowe - zapisz je teraz (menedżer haseł, papierowa czerwona
+                        teczka); wcześniejsze, jeśli jakieś były, przestały działać. Każdy działa raz, gdy nie masz pod ręką telefonu ani passkeya; tutaj nie będą
+                        już pokazane.</span></div>
+                    <div class="backup-codes">@foreach (var backupCode in codes) { <span>@backupCode</span> }</div>
+                </div>
+            }
+        </div>
+    }
+    @if (PlusUi.ProLicenseCardComponent is { } proLicenseCard)
+    {
+        <DynamicComponent Type="proLicenseCard" />
+    }
+</div>
+}
+
+@if (Show(ServicesSection))
+{
+    @if (section == AllSections)
+    {
+        <h2 class="section-title">Powiadomienia i usługi zewnętrzne</h2>
+    }
+    <div class="grid grid-2">
+        <NotificationsCard />
+        <AiSettingsCard />
+        @if (!Ctx.IsDemo)
+        {
+            <HubDataCard />
+        }
+    </div>
+}
+</EditLock>
+<ConfirmDialog @ref="confirm" />
+
+@if (Ctx.IsAdmin && Show(SourcesSection))
+{
+    @if (section == AllSections)
+    {
+        <h2 class="section-title">Administracja · źródła danych rynkowych</h2>
+    }
+    <div class="grid grid-2">
+        <div class="card">
+            <div class="card-header"><h3><Icon Name="refresh" Size="18" /> Dane rynkowe</h3></div>
+            <div class="form-grid">
+                <div class="field">
+                    <NumberField TValue="int" @bind-Value="refreshMinutes" Min="1" Max="1440" Format="n0" Label="Odświeżanie notowań co (min)" />
+                </div>
+                <div class="field"><CheckField @bind-Checked="refreshEnabled" Label="Automatyczne odświeżanie notowań" /></div>
+                <div class="field">
+                    <NumberField TValue="double" @bind-Value="riskFree" Decimals="2" Format="n2" Label="Stopa wolna od ryzyka % (Sharpe)" />
+                </div>
+            </div>
+            <div class="flex gap-1 flex-wrap mt-2">
+                <button class="btn btn-primary" @onclick="SaveSystemAsync">Zapisz</button>
+                <button class="btn" @onclick="RefreshQuotesNow"><Icon Name="refresh" Size="16" /> Notowania teraz</button>
+                <button class="btn" @onclick="RunDailyNow"><Icon Name="calendar" Size="16" /> Zadania dzienne teraz</button>
+            </div>
+            <hr />
+            <div class="stat-line"><span>Ostatnie notowania</span><span>@Fmt.Ago(lastQuotes)@(lastBackupCount > 0 ? $" · {lastBackupCount} z arkusza Google" : "")</span></div>
+            <div class="stat-line"><span>Ostatnie zadania dzienne</span><span>@Fmt.Ago(lastDaily)</span></div>
+            <div class="stat-line"><span>Ostatnia aktualizacja CPI</span><span>@Fmt.Ago(lastCpi)</span></div>
+            @if (Signals.LastDailyStatus is { Length: > 0 } status) { <p class="muted small wrap">@status</p> }
+        </div>
+
+        <DataSourcesCard />
+
+        <CustomQuoteSourcesCard />
+
+        <div class="card">
+            <div class="card-header"><h3><Icon Name="shield" Size="18" /> Zapasowe źródło notowań</h3><span class="card-sub">arkusz Google z GOOGLEFINANCE</span></div>
+            <p class="muted small">
+                Gdy Yahoo nie zwróci ceny, FinTeczka odczyta ją z Twojego arkusza Google (bieżąca cena, opóźnienie do 20 min, bez historii).
+            </p>
+            <ol class="small steps-list">
+                <li>Skopiuj listę i wklej ją do pustego arkusza Google w komórce A1.</li>
+                <li>Plik → Udostępnij → Opublikuj w internecie → ten arkusz, format <b>CSV</b> → Opublikuj.</li>
+                <li>Wklej otrzymany link poniżej i zapisz. Link widzi każdy, kto go zna - zawiera tylko symbole i ceny.</li>
+            </ol>
+            <div class="flex gap-1 flex-wrap">
+                <SelectField TValue="string" TItem="string" DataSource="@SeparatorOptions" @bind-Value="separatorLabel" Width="230px" />
+                <button class="btn" @onclick="CopyTemplateAsync"><Icon Name="file" Size="16" /> Kopiuj listę</button>
+                <button class="btn btn-ghost" @onclick="DownloadTemplateAsync"><Icon Name="download" Size="16" /> Pobierz (.tsv)</button>
+            </div>
+            <div class="field mt-2">
+                <TextField @bind-Value="backupUrl" Label="Link do arkusza opublikowanego jako CSV" />
+            </div>
+            <div class="flex gap-1 flex-wrap mt-1">
+                <button class="btn btn-primary" @onclick="SaveBackupAsync">Zapisz</button>
+                <button class="btn" @onclick="CheckBackupAsync" disabled="@(string.IsNullOrWhiteSpace(backupUrl) || checkingBackup)"><Icon Name="check" Size="16" /> Sprawdź arkusz</button>
+            </div>
+            @if (backupCheck is not null)
+            {
+                <div class="alert @(backupCheck.Value.Missing.Count == 0 ? "alert-info" : "alert-warn") mt-2">
+                    <Icon Name="@(backupCheck.Value.Missing.Count == 0 ? "check" : "alert")" Size="18" />
+                    <div>
+                        <b>Ceny w arkuszu: @backupCheck.Value.Found z @backupCheck.Value.Requested</b>
+                        @if (backupCheck.Value.Missing.Count > 0)
+                        {
+                            <ul>@foreach (var m in backupCheck.Value.Missing.Take(15)) { <li>@m</li> }</ul>
+                            <div class="small">Walorom bez ceny ustaw formułę zapasową w edycji instrumentu (Instrumenty → edycja), potem skopiuj listę ponownie.</div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3><Icon Name="trending-up" Size="18" /> Prognozy analityków</h3>
+                <span class="chip @(avKeySet ? "pos" : "")">@(avKeySet ? "klucz zapisany" : "wyłączone")</span>
+            </div>
+            <p class="muted small">
+                Cena docelowa na stronie spółki z USA liczy się z konsensusu prognoz i historii wyników z Alpha Vantage. Darmowy klucz to
+                @ValuationService.DailyLimit zapytań dziennie - jedna spółka zużywa @Valuation.Requests(withAnalystTarget: false) (@Valuation.Requests(withAnalystTarget: true)
+                ze średnią ceną docelową analityków, jeśli klucz ją dostaje), a jej dane odświeżają się raz w miesiącu.
+            </p>
+            <ol class="small steps-list">
+                <li>Odbierz darmowy klucz na <a href="https://www.alphavantage.co/support/#api-key" target="_blank" rel="noopener noreferrer">alphavantage.co</a>.</li>
+                <li>Wklej go poniżej i zapisz. Klucz trafia tylko do zapytań do Alpha Vantage i nie jest tu później wyświetlany.</li>
+            </ol>
+            <div class="field mt-2">
+                <TextField @bind-Value="avKey" Password="true" Label="@(avKeySet ? "Nowy klucz (zastąpi zapisany)" : "Klucz API Alpha Vantage")" />
+            </div>
+            <div class="flex gap-1 flex-wrap mt-1">
+                <button class="btn btn-primary" @onclick="SaveAlphaVantageAsync" disabled="@string.IsNullOrWhiteSpace(avKey)">Zapisz</button>
+                @if (avKeySet)
+                {
+                    <button class="btn" @onclick="RemoveAlphaVantageAsync"><Icon Name="trash" Size="16" /> Usuń klucz</button>
+                }
+            </div>
+            <hr />
+            <div class="stat-line"><span>Zapytania dziś</span><span>@avUsage z @ValuationService.DailyLimit</span></div>
+        </div>
+
+        <EulerpoolCard Changed="RefreshSecretsAsync" />
+    </div>
+}
+
+@if (Ctx.IsAdmin && Show(ServerSection))
+{
+
+    @if (section == AllSections)
+    {
+        <h2 class="section-title">Administracja · serwer i poczta</h2>
+    }
+    <div class="grid grid-2">
+        <div class="card">
+            <div class="card-header"><h3><Icon Name="info" Size="18" /> System</h3></div>
+            <div class="stat-line"><span>Wersja</span><span>@AppVersion.Display</span></div>
+            <div class="stat-line"><span>Katalog danych</span><span class="small wrap">@Configuration["DataDirectory"]</span></div>
+            <div class="stat-line"><span>Dostawca notowań</span><span>@(Configuration["MarketData:Provider"] ?? "Yahoo")</span></div>
+            <div class="stat-line"><span>Środowisko</span><span>@(Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Production")</span></div>
+            <div class="stat-line"><span>.NET</span><span>@Environment.Version</span></div>
+        </div>
+
+        @* Sejf kluczy (docs/szyfrowanie-danych.md, załącznik A): stan, hasło odzyskiwania i czytelność sekretów zaszyfrowanych kluczami Data Protection. *@
+        <div class="card">
+            <div class="card-header"><h3><Icon Name="shield" Size="18" /> Sejf kluczy serwera</h3><span class="card-sub">hasło SMTP, klucze Alpha Vantage i Eulerpool, odpowiedzi bliskich</span></div>
+            @if (!vaultStatus.Enabled)
+            {
+                <div class="alert alert-warning"><Icon Name="alert" Size="18" /><span>Sejf wyłączony - klucze szyfrujące sekrety leżą jawnie w katalogu danych, więc każda
+                    kopia bazy zawiera też klucze. Na serwerze włącz go plikiem klucza z hosta (zmienna FINTECZKA_Secrets__HostKeyFile) - instrukcja w README.</span></div>
+            }
+            else
+            {
+                <div class="stat-line"><span>Plik klucza z hosta</span><span class="small wrap">@vaultStatus.HostKeyFile</span></div>
+                <div class="stat-line">
+                    <span>Hasło odzyskiwania</span>
+                    <span class="@(vaultStatus.RecoveryPasswordSet && vaultStatus.LockedGenerations == 0 ? "" : "warn")">@(vaultStatus.LockedGenerations > 0 ? "potrzebne do otwarcia sejfu"
+                        : vaultStatus.RecoveryPasswordSetAtUtc is { } setAt ? $"ustawione {Fmt.Date(setAt.ToLocalTime())}" : "nieustawione")</span>
+                </div>
+                @if (discardResult is { } discarded)
+                {
+                    <div class="alert alert-info mt-1"><Icon Name="info" Size="18" /><span>@DiscardSummary(discarded)</span></div>
+                }
+                @if (vaultStatus.LockedGenerations > 0)
+                {
+                    <div class="alert alert-warning mt-1"><Icon Name="lock" Size="18" /><span>Zmienił się plik klucza z hosta (np. kontener odtworzony na nowym Proxmoxie) -
+                        sekrety zapisane wcześniej czekają na hasło odzyskiwania. Po otwarciu sejf znów otwiera się sam.</span></div>
+                    <div class="flex gap-1 mt-1 flex-wrap" style="align-items: flex-end">
+                        <div style="flex: 1; min-width: 200px"><TextField @bind-Value="unlockPassword" Password="true" Label="Hasło odzyskiwania" /></div>
+                        <button class="btn btn-primary" disabled="@vaultBusy" @onclick="UnlockVaultAsync">Otwórz sejf</button>
+                    </div>
+                    <details class="danger-details">
+                        <summary>Nie mam hasła odzyskiwania sejfu</summary>
+                        <p class="muted small">Masz kopię .ftkopia sprzed zmiany pliku z hosta? Przywróć ją (Kopia zapasowa, niżej) - wróci wszystko. Bez hasła i bez kopii
+                            możesz porzucić zamknięte klucze sejfu:</p>
+                        <ul class="muted small">
+                            <li>hasło SMTP i klucz Alpha Vantage zapisane przed zmianą trzeba wpisać ponownie;</li>
+                            <li>użytkownicy otworzą swoje dane kodem odzyskiwania (aplikacja poprosi o niego po zalogowaniu), a kto go nie ma, zacznie od nowa;
+                                klucze awaryjne przepadają;</li>
+                            <li>nazwy użytkowników wracają do loginów, a adresy e-mail trzeba wpisać ponownie (Profil);</li>
+                            <li>osoby z czerwonych teczek, ich odpowiedzi i wiadomości osobiste trzeba dodać ponownie;</li>
+                            <li>użytkownicy z szyfrowaniem zostaną wylogowani.</li>
+                        </ul>
+                        <p class="warn small">Tego nie da się cofnąć.</p>
+                        <div class="flex gap-1 mt-1 flex-wrap" style="align-items: flex-end">
+                            <div style="flex: 1; min-width: 200px"><TextField @bind-Value="discardConfirmation"
+                                                                               Label="@($"Na potwierdzenie wpisz: {ServerSecretsService.DiscardConfirmation}")" /></div>
+                            <div style="flex: 1; min-width: 200px"><TextField @bind-Value="adminPassword" Password="true" Label="Twoje hasło (potwierdzenie)" /></div>
+                            <button class="btn btn-danger" disabled="@vaultBusy" @onclick="DiscardLockedKeysAsync">Porzuć zamknięte klucze</button>
+                        </div>
+                    </details>
+                }
+                else if (!vaultStatus.RecoveryPasswordSet)
+                {
+                    <div class="alert alert-warning mt-1"><Icon Name="alert" Size="18" /><span>Ustaw hasło odzyskiwania i zapisz je w dwóch miejscach poza serwerem (menedżer haseł,
+                        papierowa czerwona teczka) - bez niego po awarii hosta sekrety przepadną.</span></div>
+                }
+                <div class="form-grid mt-1">
+                    <div class="field">
+                        <TextField @bind-Value="recoveryPassword" Password="true"
+                                   Label="@(vaultStatus.RecoveryPasswordSet ? "Nowe hasło odzyskiwania" : "Hasło odzyskiwania")" />
+                    </div>
+                    <div class="field"><TextField @bind-Value="recoveryConfirm" Password="true" Label="Powtórz hasło" /></div>
+                    <div class="field"><TextField @bind-Value="recoveryAccountPassword" Password="true" Label="Hasło Twojego konta" /></div>
+                </div>
+                <p class="muted small mt-1">Co najmniej @ServerSecretsService.MinRecoveryPasswordLength znaków - najlepiej kilka słów, które zapiszesz poza serwerem.
+                    Zmiana wymaga hasła Twojego konta - sama otwarta sesja przeglądarki nie wystarczy.</p>
+                <button class="btn mt-1" disabled="@vaultBusy" @onclick="SetRecoveryPasswordAsync">@(vaultStatus.RecoveryPasswordSet ? "Zmień hasło odzyskiwania" : "Ustaw hasło odzyskiwania")</button>
+                @if (vaultStatus.RecoveryPasswordSet)
+                {
+                    <div class="flex gap-1 mt-2 flex-wrap" style="align-items: flex-end">
+                        <div style="flex: 1; min-width: 200px"><TextField @bind-Value="checkPassword" Password="true" Label="Sprawdź hasło odzyskiwania" /></div>
+                        <button class="btn" disabled="@vaultBusy" @onclick="CheckRecoveryPasswordAsync">Sprawdź</button>
+                    </div>
+                    <p class="muted small mt-1">Sprawdzenie niczego nie zmienia - warto co jakiś czas upewnić się, że zapisane hasło jest właściwe.</p>
+                }
+            }
+            @if (secretsHealth is { } health)
+            {
+                <hr />
+                @foreach (var (name, state) in health.Settings)
+                {
+                    <div class="stat-line"><span>@name</span><span class="@(state == SecretState.Unreadable ? "neg" : "")">@SecretLabel(state)</span></div>
+                }
+                <div class="stat-line">
+                    <span>Odpowiedzi bliskich (czerwona teczka)</span>
+                    <span class="@(health.UnreadableAnswers.Count > 0 ? "neg" : "")">@(health.Answers == 0 ? "brak" : health.UnreadableAnswers.Count == 0 ? $"czytelne ({health.Answers})" : $"nieczytelne: {health.UnreadableAnswers.Count} z {health.Answers}")</span>
+                </div>
+                <div class="stat-line">
+                    <span>Klucze awaryjne użytkowników</span>
+                    <span class="@(health.UnreadableEmergencyKeys > 0 ? "neg" : "")">@(health.EmergencyKeys == 0 ? "brak" : health.UnreadableEmergencyKeys == 0 ? $"czytelne ({health.EmergencyKeys})" : $"nieczytelne: {health.UnreadableEmergencyKeys} z {health.EmergencyKeys}")</span>
+                </div>
+                @if (!health.AllReadable)
+                {
+                    <p class="small warn mt-1">
+                        @(vaultStatus.LockedGenerations > 0
+                            ? "Otwórz sejf hasłem odzyskiwania - sekrety znów będą czytelne. Bez hasła wpisz je ponownie (hasło SMTP i klucz Alpha Vantage wyżej, odpowiedzi bliskich ustawi właściciel teczki) i ustaw nowe hasło odzyskiwania."
+                            : "Klucze do tych sekretów przepadły - hasło SMTP i klucz Alpha Vantage wpisz ponownie wyżej, a odpowiedzi bliskich ustawi ponownie właściciel teczki.")
+                        @if (health.UnreadableAnswers.Count > 0)
+                        {
+                            <span> Nieczytelne odpowiedzi: @string.Join(", ", health.UnreadableAnswers).</span>
+                        }
+                        @if (health.UnreadableEmergencyKeys > 0)
+                        {
+                            <span> Nieczytelne klucze awaryjne: @health.UnreadableEmergencyKeys - reset hasła tych użytkowników przez administratora wymagałby ich kodu
+                                odzyskiwania, dopóki nie włączą klucza awaryjnego ponownie (Ustawienia → Szyfrowanie Twoich danych).</span>
+                        }
+                    </p>
+                }
+            }
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3><Icon Name="link" Size="18" /> Poczta wychodząca</h3>
+                <span class="chip @(mailConfigured ? "pos" : "")">@(mailConfigured ? "skonfigurowana" : "wyłączona")</span>
+            </div>
+            <p class="muted small">Serwer SMTP do powiadomień czerwonej teczki (ostrzeżenia dla właściciela i wiadomości do bliskich), np. Gmail: smtp.gmail.com,
+                port 587, login - adres Gmail, hasło - <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer">hasło aplikacji</a>.
+                Hasło jest zapisywane zaszyfrowane i nie jest tu później wyświetlane.</p>
+            <div class="form-grid">
+                <div class="field"><TextField @bind-Value="mailForm.Host" Label="Serwer SMTP" /></div>
+                <div class="field"><NumberField TValue="int" @bind-Value="mailForm.Port" Min="1" Max="65535" Format="0" ShowSpinButton="false" Label="Port" /></div>
+                <div class="field"><TextField @bind-Value="mailForm.UserName" Label="Login" /></div>
+                <div class="field"><TextField @bind-Value="mailForm.Password" Password="true" Label="@(mailPasswordSet ? "Hasło (puste - bez zmian)" : "Hasło")" /></div>
+                <div class="field"><TextField @bind-Value="mailForm.FromAddress" Label="Adres nadawcy" /></div>
+                <div class="field"><TextField @bind-Value="mailForm.FromName" Label="Nazwa nadawcy (np. FinTeczka)" /></div>
+                <div class="field full"><CheckField @bind-Checked="mailForm.UseTls" Label="Szyfrowanie STARTTLS (port 587)" /></div>
+                <div class="field full">
+                    <CheckField @bind-Checked="mailForm.Html" Label="Wiadomości w HTML, w stylistyce programu" />
+                    <div class="hint">Każda wiadomość niesie też wersję tekstową. Jeśli po włączeniu wiadomości przestaną dochodzić (filtry antyspamowe oceniają HTML
+                        surowiej), wyłącz - wróci sam tekst. Po zmianie wyślij wiadomość próbną i „Próbę do mnie” z powiadomienia czerwonej teczki.</div>
+                </div>
+                <div class="field full">
+                    <TextField @bind-Value="mailForm.PublicUrl" Label="Adres aplikacji z internetu (do linków w mailach)" />
+                    <div class="hint">Np. https://finteczka.example.pl - bez niego powiadomienie może wysłać tylko zaszyfrowany PDF w załączniku.</div>
+                </div>
+            </div>
+            <div class="flex gap-1 flex-wrap mt-2">
+                <button class="btn btn-primary" @onclick="SaveMailAsync">Zapisz</button>
+                <button class="btn" @onclick="TestMailAsync" disabled="@(!mailConfigured)">Wyślij wiadomość próbną do mnie</button>
+            </div>
+        </div>
+    </div>
+}
+
+@if (Ctx.IsAdmin && Show(UsersSection))
+{
+
+    @if (section == AllSections)
+    {
+        <h2 class="section-title">Administracja · użytkownicy i kopia zapasowa</h2>
+    }
+    <div class="card mt-2">
+        <div class="card-header">
+            <h3><Icon Name="users" Size="18" /> Użytkownicy</h3>
+            <button class="btn btn-sm btn-primary" @onclick="() => { newUser = new(); adminPassword = null; userDialog = true; }"><Icon Name="plus" Size="15" /> Nowy użytkownik</button>
+        </div>
+        <div class="mb-2">
+            <CheckField Checked="registration" CheckedChanged="ToggleRegistrationAsync" Label="Rejestracja nowych użytkowników (samodzielne zakładanie kont na stronie logowania)" />
+        </div>
+        <div class="table-wrap">
+            <table class="simple">
+                <thead><tr><th>Login</th><th>Nazwa</th><th>Rola</th><th>Status</th><th>Szyfrowanie danych</th><th>2FA</th><th>Ostatnie logowanie</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var u in users)
+                    {
+                        <tr>
+                            <td><b>@u.UserName</b></td>
+                            <td>@u.DisplayName</td>
+                            <td>@(u.IsDemo ? "Demo (tylko podgląd)" : u.IsAdmin ? "Administrator" : "Użytkownik")</td>
+                            <td><span class="chip @(u.IsActive ? "pos" : "neg")">@(u.IsActive ? "aktywny" : "zablokowany")</span></td>
+                            <td>@(u.IsDemo ? "—" : Keys.IsEnabled(u.Id) ? "włączone" : "po następnym logowaniu")</td>
+                            <td>@(twoFactorUsers.Contains(u.Id) ? "włączone" : "—")</td>
+                            <td>@(u.LastLoginAtUtc is { } l ? Fmt.DateTimeShort(l.ToLocalTime()) : "—")</td>
+                            <td class="right">
+                                @if (u.Id != Ctx.UserId && !u.IsDemo)
+                                {
+                                    <button class="btn btn-sm" @onclick="() => ToggleAdmin(u)">@(u.IsAdmin ? "Odbierz admina" : "Nadaj admina")</button>
+                                    <button class="btn btn-sm" @onclick="() => ToggleActiveAsync(u)">@(u.IsActive ? "Zablokuj" : "Odblokuj")</button>
+                                    <button class="btn btn-sm" @onclick="() => { resetUser = u; resetPassword = null; adminPassword = null; resetDialog = true; }">Reset hasła</button>
+                                    @* Własne 2FA administrator wyłącza w karcie „Logowanie dwuskładnikowe” - z hasłem, a nie jednym kliknięciem z listy. *@
+                                    @if (twoFactorUsers.Contains(u.Id))
+                                    {
+                                        <button class="btn btn-sm" @onclick="() => ResetTwoFactor(u)">Wyłącz 2FA</button>
+                                    }
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card mt-2">
+        <div class="card-header"><h3><Icon Name="download" Size="18" /> Kopia zapasowa</h3><span class="card-sub">cała instalacja, zaszyfrowana hasłem</span></div>
+        <BackupPanel ActorId="Ctx.UserId" />
+    </div>
+
+    <div class="grid grid-2 mt-2">
+        <div class="card demo-card">
+            <div class="card-header">
+                <h3><Icon Name="eye" Size="18" /> Konto demonstracyjne</h3>
+                <span class="chip @(demoEnabled ? "pos" : "")">@(demoEnabled ? "włączone" : "wyłączone")</span>
+            </div>
+            <p class="muted small">Login <b>demo</b>, hasło <b>demo</b> - fikcyjne konta, operacje, obligacje i czerwona teczka, żeby każdy mógł zobaczyć,
+                jak wygląda aplikacja. Tylko podgląd: niczego nie da się w nim zmienić i nie jest administratorem. Po włączeniu ekran logowania
+                podpowiada dane logowania; wyłączenie blokuje logowanie i kończy otwarte sesje demo. Dane są zakładane od nowa co 7 dni (w nocy),
+                żeby daty w nich były aktualne, i od razu po aktualizacji programu, która zmienia ich zestaw.</p>
+            @if (demoEnabled && demoDataAt is { } dataAt)
+            {
+                <div class="stat-line"><span>Dane demonstracyjne z</span><span>@Fmt.DateTimeShort(dataAt.ToLocalTime())</span></div>
+            }
+            @if (demoUsage is { } usage)
+            {
+                <hr />
+                @* Każdy licznik sklejony twardymi spacjami - w wąskiej karcie wiersz łamie się na separatorach, nie w środku licznika. *@
+                <div class="stat-line"><span>Logowań na demo</span><span><b>@usage.TotalLogins</b>&nbsp;łącznie · dziś&nbsp;@usage.TodayLogins · 7&nbsp;dni:&nbsp;@usage.Last7DaysLogins · 30&nbsp;dni:&nbsp;@usage.Last30DaysLogins</span></div>
+                <div class="stat-line"><span>Wejść na ekran logowania (z demo)</span><span><b>@usage.TotalLoginPageViews</b>&nbsp;łącznie · dziś&nbsp;@usage.TodayLoginPageViews</span></div>
+                <div class="stat-line"><span>Ostatnie logowanie demo</span><span>@(usage.LastLoginAtUtc is { } last ? Fmt.DateTimeShort(last.ToLocalTime()) : "—")</span></div>
+            }
+            <div class="flex gap-1 flex-wrap mt-2">
+                <button class="btn @(demoEnabled ? "" : "btn-primary")" disabled="@demoBusy" @onclick="ToggleDemoAsync">
+                    @if (demoBusy) { <span class="spin"><Icon Name="refresh" Size="16" /></span> }
+                    @(demoEnabled ? "Wyłącz konto demo" : "Włącz konto demo")
+                </button>
+                @if (demoEnabled)
+                {
+                    <button class="btn" disabled="@demoBusy" @onclick="RefreshDemoDataAsync" title="Zakłada dane konta demo od nowa, bez czekania na termin">
+                        <Icon Name="refresh" Size="16" /> Odśwież dane teraz
+                    </button>
+                }
+                @if (demoUsage is { TotalLogins: > 0 } or { TotalLoginPageViews: > 0 })
+                {
+                    <button class="btn btn-ghost" disabled="@demoBusy" @onclick="ResetDemoUsageAsync">Zeruj licznik</button>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+<AppDialog @bind-Visible="userDialog" Width="420px" IsModal="true" ShowCloseIcon="true">
+    <Header>Nowy użytkownik</Header>
+    <Content>
+        <div class="form-grid">
+            <div class="field full"><TextField @bind-Value="newUser.UserName" Label="Login" /></div>
+            <div class="field full"><TextField @bind-Value="newUser.DisplayName" Label="Nazwa wyświetlana" /></div>
+            <div class="field full"><TextField @bind-Value="newUser.Password" Password="true" Label="Hasło startowe" /></div>
+            <div class="field full"><TextField @bind-Value="adminPassword" Password="true" Label="Twoje hasło (potwierdzenie)" /></div>
+        </div>
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => userDialog = false">Anuluj</button>
+        <button class="btn btn-primary" @onclick="CreateUserAsync">Utwórz</button>
+    </FooterTemplate>
+</AppDialog>
+
+<AppDialog @bind-Visible="resetDialog" Width="420px" IsModal="true" ShowCloseIcon="true">
+    <Header>Reset hasła: @resetUser?.UserName</Header>
+    <Content>
+        <TextField @bind-Value="resetPassword" Password="true" Label="Nowe hasło" />
+        <div class="mt-1"><TextField @bind-Value="adminPassword" Password="true" Label="Twoje hasło (potwierdzenie)" /></div>
+        @if (resetUser is { } target && Keys.IsEnabled(target.Id))
+        {
+            <p class="muted small mt-1">Dane tego użytkownika są zaszyfrowane jego hasłem. Bez klucza awaryjnego po resecie otworzy je dopiero swoim kodem
+                odzyskiwania - administrator nie może tego zrobić za niego.</p>
+        }
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => resetDialog = false">Anuluj</button>
+        <button class="btn btn-primary" @onclick="ResetPasswordAsync">Ustaw hasło</button>
+    </FooterTemplate>
+</AppDialog>
+
+@* Działania administratora na cudzych kontach - z jego hasłem (AdminConfirmation): przejęta sesja nie wystarcza. *@
+<AppDialog @bind-Visible="adminActionDialog" Width="440px" IsModal="true" ShowCloseIcon="true">
+    <Header>@adminActionTitle</Header>
+    <Content>
+        <p class="muted small">@adminActionText</p>
+        <TextField @bind-Value="adminPassword" Password="true" Label="Twoje hasło (potwierdzenie)" />
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => adminActionDialog = false">Anuluj</button>
+        <button class="btn btn-primary" @onclick="RunAdminActionAsync">@adminActionButton</button>
+    </FooterTemplate>
+</AppDialog>
+
+@code {
+    private const string AccountSection = "konto", ServicesSection = "uslugi", SourcesSection = "zrodla", ServerSection = "serwer",
+        UsersSection = "uzytkownicy", AllSections = "wszystko";
+
+    private string section = AccountSection;
+
+    /// <summary>Zakładki: sekcje widoczne dla użytkownika (na demo także podgląd usług, administracja - tylko administrator) i „Wszystko”.</summary>
+    private IEnumerable<(string Key, string Label)> Sections
+    {
+        get
+        {
+            yield return (AccountSection, "Konto i bezpieczeństwo");
+            yield return (ServicesSection, "Powiadomienia i usługi");
+
+            if (Ctx.IsAdmin)
+            {
+                yield return (SourcesSection, "Źródła danych");
+                yield return (ServerSection, "Serwer i poczta");
+                yield return (UsersSection, "Użytkownicy i kopia");
+            }
+
+            yield return (AllSections, "Wszystko");
+        }
+    }
+
+    private bool Show(string key) => section == key || section == AllSections;
+
+    private string displayName = "";
+    private string? email;
+    private string theme = "auto";
+    private IkzeReliefBracket ikzeRelief;
+    private List<IkzeYearRow> ikzeYears = [];
+
+    /// <summary>Wyjątek stawki ulgi IKZE w edycji (rok i stawka zmieniane w polach).</summary>
+    private sealed class IkzeYearRow
+    {
+        public int Year { get; set; }
+        public IkzeReliefBracket Bracket { get; set; }
+    }
+
+    private sealed record ReliefOption(IkzeReliefBracket Value, string Label);
+
+    private static readonly List<ReliefOption> ReliefOptions = Enum.GetValues<IkzeReliefBracket>().Select(b => new ReliefOption(b, b.DisplayName())).ToList();
+    private string? currentPassword;
+    private string? newPassword;
+    private string? confirmPassword;
+
+    private int refreshMinutes;
+    private bool refreshEnabled;
+    private bool registration;
+    private double riskFree;
+    private DateTime? lastQuotes;
+    private DateTime? lastDaily;
+    private DateTime? lastCpi;
+    private List<User> users = [];
+    private int lastBackupCount;
+    private string? backupUrl;
+    private bool avKeySet;
+    private bool mailConfigured;
+    private bool mailPasswordSet;
+    private MailForm mailForm = new();
+
+    private sealed class MailForm
+    {
+        public string? Host { get; set; }
+        public int Port { get; set; } = 587;
+        public bool UseTls { get; set; } = true;
+        public bool Html { get; set; } = true;
+        public string? UserName { get; set; }
+        public string? Password { get; set; }
+        public string? FromAddress { get; set; }
+        public string? FromName { get; set; }
+        public string? PublicUrl { get; set; }
+    }
+
+    private async Task SaveMailAsync()
+    {
+        var input = new MailSettingsInput(mailForm.Host, mailForm.Port, mailForm.UseTls, mailForm.UserName,
+            string.IsNullOrEmpty(mailForm.Password) ? null : mailForm.Password, mailForm.FromAddress, mailForm.FromName, mailForm.PublicUrl, mailForm.Html);
+        if (await RunAsync(() => Mail.SaveSettingsAsync(Ctx.UserId, input), "Zapisano ustawienia poczty."))
+        {
+            mailForm.Password = null;
+            await LoadSafeAsync();
+        }
+    }
+
+    private async Task TestMailAsync()
+    {
+        string? sentTo = null;
+        if (await RunAsync(async () => sentTo = await Mail.SendTestAsync(Ctx.UserId)))
+        {
+            Toast.Success($"Wysłano wiadomość próbną na {sentTo}.");
+        }
+    }
+    private string? avKey;
+    private int avUsage;
+    private bool checkingBackup;
+    private (int Found, int Requested, List<string> Missing)? backupCheck;
+    private static readonly List<string> SeparatorOptions = ["Arkusz po polsku (średnik ;)", "Arkusz po angielsku (przecinek ,)"];
+    private string separatorLabel = SeparatorOptions[0];
+    private char Separator => separatorLabel == SeparatorOptions[0] ? ';' : ',';
+
+    private bool userDialog;
+    private bool demoEnabled, demoBusy;
+    private DemoUsageStats? demoUsage;
+    private DateTime? demoDataAt;
+    private NewUserModel newUser = new();
+    private bool resetDialog;
+    private User? resetUser;
+    private string? resetPassword;
+    private FinTeczka.Application.Security.UserKeyStatus? keyStatus;
+    private string? regenPassword;
+    private string? newRecoveryCode;
+
+    private sealed class NewUserModel
+    {
+        public string UserName { get; set; } = "";
+        public string DisplayName { get; set; } = "";
+        public string Password { get; set; } = "";
+    }
+
+    protected override bool ReloadOnMarketData => false;
+
+    protected override async Task LoadAsync()
+    {
+        var me = await Users.GetAsync(Ctx.UserId);
+        keyStatus = await Keys.GetStatusAsync(Ctx.UserId);
+        twoFactor = Ctx.IsDemo ? null : await TwoFactorSvc.GetStatusAsync(Ctx.UserId);
+        displayName = me?.DisplayName ?? "";
+        email = me?.Email;
+        theme = me?.Theme ?? "auto";
+        var relief = await SettingsService.GetIkzeReliefAsync(Ctx.UserId);
+        ikzeRelief = relief.Default;
+        ikzeYears = relief.Years.OrderBy(y => y.Key).Select(y => new IkzeYearRow { Year = y.Key, Bracket = y.Value }).ToList();
+        if (Ctx.IsAdmin)
+        {
+            refreshMinutes = await SettingsService.GetQuoteRefreshMinutesAsync();
+            refreshEnabled = await SettingsService.IsQuoteRefreshEnabledAsync();
+            registration = await SettingsService.IsRegistrationEnabledAsync();
+            riskFree = await SettingsService.GetRiskFreeRateAsync() * 100;
+            lastQuotes = await SettingsService.GetTimestampAsync(SettingKeys.LastQuoteRefreshUtc);
+            lastDaily = await SettingsService.GetTimestampAsync(SettingKeys.LastDailyRefreshUtc);
+            lastCpi = await SettingsService.GetTimestampAsync(SettingKeys.LastCpiRefreshUtc);
+            lastBackupCount = await SettingsService.GetLastBackupQuoteCountAsync();
+            backupUrl = await SettingsService.GetBackupQuoteSheetUrlAsync();
+            avKeySet = await SettingsService.GetAlphaVantageKeyAsync() is not null;
+            var mail = await Mail.GetSettingsAsync();
+            (mailConfigured, mailPasswordSet) = (mail.IsConfigured, mail.PasswordSet);
+            mailForm = new MailForm
+            {
+                Host = mail.Host, Port = mail.Port, UseTls = mail.UseTls, UserName = mail.UserName, FromAddress = mail.FromAddress, FromName = mail.FromName,
+                PublicUrl = mail.PublicUrl, Html = mail.Html,
+            };
+            avUsage = await SettingsService.GetAlphaVantageUsageAsync(DateOnly.FromDateTime(DateTime.UtcNow));
+            users = (await Users.GetAllAsync()).ToList();
+            twoFactorUsers = await TwoFactorSvc.GetEnabledUserIdsAsync();
+            demoEnabled = await Demo.IsEnabledAsync();
+            demoUsage = await Demo.GetUsageStatsAsync(Ctx.UserId);
+            demoDataAt = await Demo.GetDataCreatedAtAsync(Ctx.UserId);
+            vaultStatus = Secrets.GetStatus();
+            secretsHealth = await Secrets.CheckAsync();
+        }
+    }
+
+    private async Task ToggleDemoAsync()
+    {
+        demoBusy = true;
+        var enable = !demoEnabled;
+        if (await RunAsync(() => Demo.SetEnabledAsync(Ctx.UserId, enable),
+                enable ? "Konto demo włączone (login demo, hasło demo)." : "Konto demo wyłączone."))
+        {
+            await LoadSafeAsync();
+        }
+
+        demoBusy = false;
+    }
+
+    private async Task RefreshDemoDataAsync()
+    {
+        if (!await confirm!.AskAsync("Założyć dane konta demo od nowa?",
+                "Powstanie świeży zestaw danych z dzisiejszymi datami. Trwa to chwilę, a otwarte sesje konta demo zostaną zakończone.", "Odśwież dane"))
+        {
+            return;
+        }
+
+        demoBusy = true;
+        StateHasChanged();
+        if (await RunAsync(() => Demo.RefreshDataNowAsync(Ctx.UserId), "Dane konta demo założone od nowa."))
+        {
+            await LoadSafeAsync();
+        }
+
+        demoBusy = false;
+    }
+
+    private async Task ResetDemoUsageAsync()
+    {
+        if (!await confirm!.AskAsync("Wyzerować licznik konta demo?", "Licznik logowań i odwiedzin ekranu logowania demo wróci do zera.", "Zeruj"))
+        {
+            return;
+        }
+
+        demoBusy = true;
+        await RunAsync(async () =>
+        {
+            await Demo.ResetUsageStatsAsync(Ctx.UserId);
+            demoUsage = await Demo.GetUsageStatsAsync(Ctx.UserId);
+        }, "Licznik konta demo wyzerowany.");
+        demoBusy = false;
+    }
+
+    private async Task ToggleRegistrationAsync(bool enabled)
+    {
+        if (await RunAsync(() => SettingsService.SetRegistrationEnabledAsync(Ctx.UserId, enabled),
+                enabled ? "Rejestracja nowych użytkowników włączona." : "Rejestracja nowych użytkowników wyłączona."))
+        {
+            registration = enabled;
+        }
+    }
+
+    /// <summary>Kolejny rok z inną stawką ulgi IKZE - domyślnie poprzedni rok przed najwcześniejszym wpisanym, z drugim progiem skali.</summary>
+    private void AddIkzeYear()
+    {
+        var year = ikzeYears.Count == 0 ? Clock.Today.Year - 1 : Math.Max(2012, ikzeYears.Min(y => y.Year) - 1);
+        ikzeYears.Add(new IkzeYearRow { Year = year, Bracket = ikzeRelief == IkzeReliefBracket.ScaleUpper ? IkzeReliefBracket.ScaleLower : IkzeReliefBracket.ScaleUpper });
+    }
+
+    private async Task SaveProfileAsync()
+    {
+        if (await RunAsync(async () =>
+            {
+                await Users.UpdateProfileAsync(Ctx.UserId, displayName, email, theme);
+                if (ikzeYears.GroupBy(y => y.Year).FirstOrDefault(g => g.Count() > 1) is { } duplicate)
+                {
+                    throw new DomainException($"Rok {duplicate.Key} jest wpisany dwa razy - zostaw jedną stawkę.");
+                }
+
+                await SettingsService.SetIkzeReliefAsync(Ctx.UserId,
+                    new IkzeReliefPlan(ikzeRelief, ikzeYears.ToDictionary(y => y.Year, y => y.Bracket)));
+            }, "Zapisano profil."))
+        {
+            await JS.InvokeVoidAsync("finteczka.setTheme", theme);
+            Ctx.SetTheme(theme, await JS.InvokeAsync<bool>("finteczka.isDark"));
+            await Ctx.ReloadProfileAsync(); // nazwa wyświetlana w menu
+        }
+    }
+
+    /// <summary>Szerokość strony - ustawienie tej przeglądarki (ciasteczko), od razu, niezależnie od zapisu profilu.</summary>
+    private async Task SetWidthAsync(bool wide)
+    {
+        await JS.InvokeVoidAsync("finteczka.setWidth", wide);
+        Ctx.SetWideLayout(wide);
+    }
+
+    // ---------------------------------------------------------------- logowanie dwuskładnikowe
+
+    private ConfirmDialog? confirm;
+    private TwoFactorStatus? twoFactor;
+    private IReadOnlySet<Guid> twoFactorUsers = new HashSet<Guid>();
+    private TotpSetup? totpSetup;
+    private string? totpCode, twoFactorPassword, backupPassword, passkeyName, passkeyPassword;
+    private IReadOnlyList<string>? newBackupCodes;
+    private bool twoFactorBusy, passkeysSupported;
+
+    /// <summary>
+    /// Wynik dodania passkeya, który włączył logowanie dwuskładnikowe, nie dotarł z przeglądarki - nowe kody zapasowe wydane wtedy przez serwer
+    /// mogły nie zostać pokazane.
+    /// </summary>
+    private bool backupCodesMayBeLost;
+
+    /// <summary>Panel z nowymi kodami zapasowymi - po pokazaniu przewijany do widoku (<see cref="ShowBackupCodes"/>).</summary>
+    private ElementReference backupCodesPanel;
+    private bool revealBackupCodes;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        if (firstRender && !Ctx.IsDemo && await JS.InvokeAsync<bool>("finteczkaPasskeys.supported"))
+        {
+            passkeysSupported = true;
+            StateHasChanged();
+        }
+
+        if (revealBackupCodes && newBackupCodes is not null)
+        {
+            revealBackupCodes = false;
+            await JS.InvokeVoidAsync("finteczka.reveal", backupCodesPanel);
+        }
+    }
+
+    /// <summary>
+    /// Nowe kody zapasowe do zanotowania (włączenie drugiego składnika albo „Nowe kody zapasowe”): wcześniejsze przestały działać, więc panel
+    /// z kodami jest przewijany do widoku - nie mogą pojawić się niezauważone (np. poza ekranem telefonu). Ostrzeżenie o kodach, które mogły nie
+    /// zostać pokazane, jest już nieaktualne - pokazane kody zastąpiły tamte. Null - bez zmian (zostają dotychczasowe kody).
+    /// </summary>
+    private void ShowBackupCodes(IReadOnlyList<string>? codes)
+    {
+        if (codes is not null)
+        {
+            (newBackupCodes, backupCodesMayBeLost, revealBackupCodes) = (codes, false, true);
+        }
+    }
+
+    /// <summary>Komunikat o włączeniu drugiego składnika - z przypomnieniem, gdy serwer wydał nowe kody zapasowe.</summary>
+    private static string WithBackupCodesNote(string message, IReadOnlyList<string>? codes) =>
+        codes is null ? message : $"{message.TrimEnd()} Zapisz teraz nowe kody zapasowe pokazane niżej.";
+
+    private async Task ReloadTwoFactorAsync()
+    {
+        twoFactor = await TwoFactorSvc.GetStatusAsync(Ctx.UserId);
+        if (twoFactor is not { Enabled: true })
+        {
+            // Wyłączenie logowania dwuskładnikowego unieważnia kody zapasowe - pokazanych wcześniej nie wolno już zanotować jako działających.
+            (newBackupCodes, backupCodesMayBeLost) = (null, false);
+        }
+
+        if (Ctx.IsAdmin)
+        {
+            twoFactorUsers = await TwoFactorSvc.GetEnabledUserIdsAsync();
+        }
+    }
+
+    private async Task BeginTotpAsync()
+    {
+        if (await Users.GetAsync(Ctx.UserId) is { } me)
+        {
+            (totpSetup, totpCode, twoFactorPassword) = (TwoFactorService.BeginTotp(me), null, null);
+        }
+    }
+
+    private async Task ConfirmTotpAsync()
+    {
+        twoFactorBusy = true;
+        IReadOnlyList<string>? codes = null;
+        if (totpSetup is { } setup
+            && await RunAsync(async () => codes = await TwoFactorSvc.ConfirmTotpAsync(Ctx.UserId, setup.Secret, totpCode ?? "", twoFactorPassword)))
+        {
+            Toast.Success(WithBackupCodesNote("Kod z aplikacji włączony - przy kolejnym logowaniu aplikacja o niego poprosi.", codes));
+            (totpSetup, twoFactorPassword) = (null, null);
+            ShowBackupCodes(codes);
+            await ReloadTwoFactorAsync();
+        }
+
+        twoFactorBusy = false;
+    }
+
+    private async Task DisableTotpAsync()
+    {
+        twoFactorBusy = true;
+        if (await RunAsync(() => TwoFactorSvc.DisableTotpAsync(Ctx.UserId, twoFactorPassword ?? ""), "Kod z aplikacji wyłączony."))
+        {
+            twoFactorPassword = null;
+            await ReloadTwoFactorAsync();
+        }
+
+        twoFactorBusy = false;
+    }
+
+    private async Task RegenerateBackupCodesAsync()
+    {
+        twoFactorBusy = true;
+        IReadOnlyList<string>? codes = null;
+        if (await RunAsync(async () => codes = await TwoFactorSvc.RegenerateBackupCodesAsync(Ctx.UserId, backupPassword ?? ""), "Nowe kody zapasowe - poprzednie przestały działać."))
+        {
+            backupPassword = null;
+            ShowBackupCodes(codes);
+            await ReloadTwoFactorAsync();
+        }
+
+        twoFactorBusy = false;
+    }
+
+    /// <summary>Dodanie, usunięcie i otwieranie danych passkeyem wymagają hasła - bez niego podpowiedź, gdzie je wpisać, zamiast odmowy serwera.</summary>
+    private bool PasskeyPasswordGiven()
+    {
+        if (!string.IsNullOrEmpty(passkeyPassword))
+        {
+            return true;
+        }
+
+        Toast.Error("Wpisz hasło w polu „Hasło (do zmian passkeys)” - dodanie, usunięcie i otwieranie danych passkeyem wymagają hasła.");
+        return false;
+    }
+
+    private async Task AddPasskeyAsync()
+    {
+        if (!PasskeyPasswordGiven())
+        {
+            return;
+        }
+
+        twoFactorBusy = true;
+        var before = twoFactor;
+        var result = await PasskeyScripts.RegisterAsync(JS, Time, passkeyName ?? "", passkeyPassword ?? "");
+        await ReloadTwoFactorAsync(); // stan z serwera także po błędzie albo przekroczeniu czasu - passkey mógł zostać dodany
+        if (result.Error is { } error)
+        {
+            Toast.Error(error);
+        }
+        else
+        {
+            Toast.Success(WithBackupCodesNote(result.OpensData ? "Passkey dodany - loguje bez hasła i otwiera Twoje dane."
+                : result.PrfCapable ? $"Passkey dodany jako drugi składnik. {result.PrfError}"
+                : "Passkey dodany jako drugi składnik - to urządzenie nie potrafi otwierać danych (brak PRF).", result.BackupCodes));
+            (passkeyName, passkeyPassword) = (null, null);
+            ShowBackupCodes(result.BackupCodes);
+        }
+
+        backupCodesMayBeLost |= PasskeyScripts.BackupCodesMayBeLost(before, result, twoFactor);
+        twoFactorBusy = false;
+    }
+
+    private async Task EnablePasskeyPrfAsync(PasskeyView passkey)
+    {
+        if (!PasskeyPasswordGiven())
+        {
+            return;
+        }
+
+        twoFactorBusy = true;
+        var result = await PasskeyScripts.EnablePrfAsync(JS, Time, passkey.Id, passkeyPassword ?? "");
+        await ReloadTwoFactorAsync(); // stan z serwera także po błędzie albo przekroczeniu czasu
+        if (result.Error is { } error)
+        {
+            Toast.Error(error);
+        }
+        else
+        {
+            Toast.Success($"Passkey „{passkey.Name}” loguje teraz bez hasła i otwiera Twoje dane.");
+            passkeyPassword = null;
+        }
+
+        twoFactorBusy = false;
+    }
+
+    private async Task DeletePasskeyAsync(PasskeyView passkey)
+    {
+        if (PasskeyPasswordGiven()
+            && await confirm!.AskAsync("Usunąć passkey?", $"„{passkey.Name}” przestanie logować do FinTeczki. Sam passkey zostaje w urządzeniu - usuń go tam ręcznie.", "Usuń")
+            && await RunAsync(() => TwoFactorSvc.DeletePasskeyAsync(Ctx.UserId, passkey.Id, passkeyPassword ?? ""), "Passkey usunięty."))
+        {
+            passkeyPassword = null;
+            await ReloadTwoFactorAsync();
+        }
+    }
+
+    private void ResetTwoFactor(User user) =>
+        AskAdmin("Wyłączyć logowanie dwuskładnikowe?",
+            $"{user.UserName} zaloguje się samym hasłem; kody z aplikacji, kody zapasowe i passkeys tego konta przestaną działać. "
+            + "Użyj tego, gdy użytkownik stracił telefon i kody zapasowe.", "Wyłącz", async password =>
+            {
+                if (!await RunAsync(() => TwoFactorSvc.AdminResetAsync(Ctx.UserId, password, user.Id), "Logowanie dwuskładnikowe wyłączone."))
+                {
+                    return false;
+                }
+
+                await ReloadTwoFactorAsync();
+                return true;
+            });
+
+    private bool adminActionDialog;
+    private string? adminPassword, adminActionTitle, adminActionText, adminActionButton;
+    private Func<string?, Task<bool>>? adminAction;
+
+    /// <summary>Okno z hasłem administratora przed działaniem na cudzym koncie; działanie zwraca, czy się udało (wtedy okno się zamyka).</summary>
+    private void AskAdmin(string title, string text, string button, Func<string?, Task<bool>> action) =>
+        (adminActionTitle, adminActionText, adminActionButton, adminAction, adminPassword, adminActionDialog) = (title, text, button, action, null, true);
+
+    private async Task RunAdminActionAsync()
+    {
+        if (adminAction is { } action && await action(adminPassword))
+        {
+            (adminActionDialog, adminPassword, adminAction) = (false, null, null);
+        }
+    }
+
+    // ---------------------------------------------------------------- sejf kluczy
+
+    private ServerKeyVaultStatus vaultStatus = ServerKeyVaultStatus.Disabled;
+    private ServerSecretsHealth? secretsHealth;
+    private string? recoveryPassword, recoveryConfirm, recoveryAccountPassword, checkPassword, unlockPassword, discardConfirmation;
+    private bool vaultBusy;
+    private VaultDiscardResult? discardResult;
+
+    private static string SecretLabel(SecretState state) => state switch
+    {
+        SecretState.Readable => "czytelne",
+        SecretState.Unreadable => "nieczytelne",
+        _ => "nieustawione",
+    };
+
+    private async Task SetRecoveryPasswordAsync()
+    {
+        vaultBusy = true;
+        if (await RunAsync(() => Secrets.SetRecoveryPasswordAsync(Ctx.UserId, recoveryAccountPassword, recoveryPassword ?? string.Empty, recoveryConfirm ?? string.Empty),
+                "Ustawiono hasło odzyskiwania - zapisz je w dwóch miejscach poza serwerem."))
+        {
+            (recoveryPassword, recoveryConfirm, recoveryAccountPassword, vaultStatus) = (null, null, null, Secrets.GetStatus());
+        }
+
+        vaultBusy = false;
+    }
+
+    private async Task CheckRecoveryPasswordAsync()
+    {
+        vaultBusy = true;
+        var matches = false;
+        if (await RunAsync(async () => matches = await Secrets.CheckRecoveryPasswordAsync(Ctx.UserId, checkPassword ?? string.Empty)))
+        {
+            if (matches)
+            {
+                Toast.Success("Hasło odzyskiwania pasuje do sejfu.");
+                checkPassword = null;
+            }
+            else
+            {
+                Toast.Error("To nie jest hasło odzyskiwania tego sejfu.");
+            }
+        }
+
+        vaultBusy = false;
+    }
+
+    /// <summary>Porzucenie zamkniętych kluczy sejfu (bez hasła odzyskiwania i kopii) - podsumowanie zostaje na karcie do odświeżenia strony.</summary>
+    private async Task DiscardLockedKeysAsync()
+    {
+        vaultBusy = true;
+        VaultDiscardResult? result = null;
+        if (await RunAsync(async () => result = await Secrets.DiscardLockedKeysAsync(Ctx.UserId, adminPassword, discardConfirmation)) && result is not null)
+        {
+            (discardConfirmation, discardResult, adminPassword) = (null, result, null);
+            await LoadSafeAsync();
+        }
+
+        vaultBusy = false;
+    }
+
+    private static string DiscardSummary(VaultDiscardResult r)
+    {
+        var parts = new List<string> { $"Porzucono zamknięte klucze sejfu ({r.Generations}) i {Fmt.Count(r.KeyFiles, "plik klucza", "pliki kluczy", "plików kluczy")}." };
+        if (r.ClearedSecrets.Count > 0)
+        {
+            // Sekret do kluczy użytkowników i klucz serwera powstają od nowa same - wpisać trzeba tylko sekrety podawane przez administratora.
+            var reenter = r.ClearedSecrets.Where(n => n.Contains("SMTP") || n.Contains("Alpha Vantage")).ToList();
+            parts.Add($"Usunięte nieczytelne sekrety: {string.Join(", ", r.ClearedSecrets)}."
+                      + (reenter.Count > 0 ? $" Wpisz ponownie: {string.Join(", ", reenter)}." : ""));
+        }
+
+        if (r.LoggedOut > 0)
+        {
+            parts.Add($"Wylogowani użytkownicy z szyfrowaniem: {r.LoggedOut} - po zalogowaniu otworzą dane kodem odzyskiwania.");
+        }
+
+        if (r.ServerArea.Users + r.ServerArea.Recipients + r.EmergencyKeys + r.Answers > 0)
+        {
+            parts.Add($"Nazwy przywrócone do loginów: {r.ServerArea.Users}, usunięte osoby z teczek: {r.ServerArea.Recipients}, "
+                      + $"utracone klucze awaryjne: {r.EmergencyKeys}, odpowiedzi bliskich do wpisania: {r.Answers}.");
+        }
+
+        return string.Join(" ", parts);
+    }
+
+    private async Task UnlockVaultAsync()
+    {
+        vaultBusy = true;
+        var opened = 0;
+        if (await RunAsync(async () => opened = await Secrets.UnlockAsync(Ctx.UserId, unlockPassword ?? string.Empty)))
+        {
+            if (opened > 0)
+            {
+                Toast.Success("Sejf otwarty - sekrety zapisane przed zmianą pliku z hosta znów są czytelne.");
+                unlockPassword = null;
+                await LoadSafeAsync();
+            }
+            else
+            {
+                Toast.Error("Hasło nie pasuje - sejf zostaje zamknięty.");
+            }
+        }
+
+        vaultBusy = false;
+    }
+
+    private async Task ChangePasswordAsync()
+    {
+        if (newPassword != confirmPassword)
+        {
+            Toast.Error("Hasła nie są identyczne.");
+            return;
+        }
+
+        // Zmiana hasła wyłącza otwieranie danych passkeyem (passkeys zostają drugim składnikiem) - mówi o tym też strona logowania po przejściu.
+        var passkeysOpenedData = twoFactor?.Passkeys.Any(p => p.OpensData) == true;
+        if (await RunAsync(() => Users.ChangePasswordAsync(Ctx.UserId, currentPassword ?? "", newPassword ?? ""), passkeysOpenedData
+                ? "Hasło zmienione - zaloguj się ponownie. Passkeys zostają drugim składnikiem, a otwieranie nimi danych włączysz ponownie przyciskiem „Otwieraj nim dane”."
+                : "Hasło zmienione - zaloguj się ponownie."))
+        {
+            Nav.NavigateTo(passkeysOpenedData ? "login?haslo=passkeys" : "login?haslo=zmienione", forceLoad: true);
+        }
+    }
+
+    private async Task CopyTemplateAsync()
+    {
+        var template = await MarketData.BuildBackupTemplateAsync(Separator);
+        if (await JS.InvokeAsync<bool>("finteczka.copyText", template))
+        {
+            Toast.Success("Skopiowano listę - wklej ją w arkuszu Google w komórce A1.");
+        }
+        else
+        {
+            await DownloadTemplateAsync();
+        }
+    }
+
+    private async Task DownloadTemplateAsync() =>
+        await JS.InvokeVoidAsync("finteczka.downloadText", "finteczka-arkusz-notowan.tsv", await MarketData.BuildBackupTemplateAsync(Separator), "text/tab-separated-values;charset=utf-8");
+
+    private async Task SaveAlphaVantageAsync()
+    {
+        if (await RunAsync(() => SettingsService.SetAlphaVantageKeyAsync(Ctx.UserId, avKey), "Zapisano klucz Alpha Vantage."))
+        {
+            (avKey, avKeySet) = (null, true);
+            secretsHealth = await Secrets.CheckAsync();
+        }
+    }
+
+    private async Task RefreshSecretsAsync() => secretsHealth = await Secrets.CheckAsync();
+
+    private async Task RemoveAlphaVantageAsync()
+    {
+        if (await RunAsync(() => SettingsService.SetAlphaVantageKeyAsync(Ctx.UserId, null), "Usunięto klucz - prognozy nie będą pobierane."))
+        {
+            avKeySet = false;
+            secretsHealth = await Secrets.CheckAsync();
+        }
+    }
+
+    private async Task SaveBackupAsync() =>
+        await RunAsync(() => SettingsService.SetBackupQuoteSheetUrlAsync(Ctx.UserId, backupUrl),
+            string.IsNullOrWhiteSpace(backupUrl) ? "Wyłączono źródło zapasowe." : "Zapisano link do arkusza.");
+
+    private async Task CheckBackupAsync()
+    {
+        checkingBackup = true;
+        await RunAsync(async () =>
+        {
+            var (requested, readout) = await MarketData.CheckBackupSourceAsync(Ctx.UserId, backupUrl!.Trim());
+            backupCheck = (readout.Quotes.Count, requested, readout.Problems.ToList());
+        });
+        checkingBackup = false;
+    }
+
+    private void RefreshQuotesNow()
+    {
+        Signals.RequestManualQuoteRefresh();
+        Toast.Info("Odświeżanie notowań uruchomione.");
+    }
+
+    private void RunDailyNow()
+    {
+        Signals.RequestDailyRefresh();
+        Toast.Info("Zadania dzienne uruchomione (NBP, GUS, oferta obligacji, historia, sektory, ISIN, logotypy).");
+    }
+
+    private async Task SaveSystemAsync()
+    {
+        await RunAsync(async () =>
+        {
+            await SettingsService.SetQuoteRefreshMinutesAsync(Ctx.UserId, refreshMinutes);
+            await SettingsService.SetQuoteRefreshEnabledAsync(Ctx.UserId, refreshEnabled);
+            await SettingsService.SetRiskFreeRateAsync(Ctx.UserId, riskFree / 100);
+        }, "Zapisano ustawienia danych rynkowych.");
+    }
+
+    private async Task CreateUserAsync()
+    {
+        if (await RunAsync(() => Users.AdminCreateUserAsync(Ctx.UserId, adminPassword, newUser.UserName, newUser.DisplayName, newUser.Password),
+                "Utworzono użytkownika."))
+        {
+            (userDialog, adminPassword) = (false, null);
+            await LoadSafeAsync();
+        }
+    }
+
+    private void ToggleAdmin(User u) =>
+        AskAdmin(u.IsAdmin ? "Odebrać uprawnienia administratora?" : "Nadać uprawnienia administratora?",
+            u.IsAdmin
+                ? $"{u.UserName} straci dostęp do ustawień serwera, źródeł danych i użytkowników; otwarte sesje zalogują się ponownie."
+                : $"{u.UserName} dostanie dostęp do ustawień serwera, źródeł danych, użytkowników i kopii zapasowej całej instalacji.",
+            u.IsAdmin ? "Odbierz" : "Nadaj", async password =>
+            {
+                if (!await RunAsync(() => Users.AdminSetAdminAsync(Ctx.UserId, password, u.Id, !u.IsAdmin)))
+                {
+                    return false;
+                }
+
+                await LoadSafeAsync();
+                return true;
+            });
+
+    private async Task ToggleActiveAsync(User u)
+    {
+        if (await RunAsync(() => Users.AdminSetActiveAsync(Ctx.UserId, u.Id, !u.IsActive)))
+        {
+            await LoadSafeAsync();
+        }
+    }
+
+    private async Task ResetPasswordAsync()
+    {
+        var keptAccess = true;
+        if (await RunAsync(async () => keptAccess = await Users.AdminResetPasswordAsync(Ctx.UserId, adminPassword, resetUser!.Id, resetPassword ?? "")))
+        {
+            adminPassword = null;
+            Toast.Success(keptAccess
+                ? "Hasło ustawione."
+                : "Hasło ustawione. Zaszyfrowane dane użytkownika otworzy jego kod odzyskiwania - aplikacja poprosi o niego po zalogowaniu.");
+            resetDialog = false;
+        }
+    }
+
+    private async Task RegenerateRecoveryCodeAsync()
+    {
+        string? code = null;
+        if (await RunAsync(async () => code = await Keys.RegenerateRecoveryCodeAsync(Ctx.UserId, regenPassword ?? "")))
+        {
+            (newRecoveryCode, regenPassword) = (code, null);
+            keyStatus = await Keys.GetStatusAsync(Ctx.UserId);
+        }
+    }
+
+    /// <summary>
+    /// Klucz awaryjny: włączenie (operator serwera mógłby wtedy technicznie odczytać dane) tylko z hasłem z pola „Twoje hasło” i po potwierdzeniu
+    /// skutków - przejęta sesja nie włączy go jednym kliknięciem; wyłączenie zmniejsza ryzyko, więc od razu.
+    /// </summary>
+    private async Task ToggleEmergencyAsync()
+    {
+        if (keyStatus is not { } keys)
+        {
+            return;
+        }
+
+        if (keys.EmergencyAccess)
+        {
+            if (await RunAsync(() => Keys.SetEmergencyAccessAsync(Ctx.UserId, false, null), "Klucz awaryjny wyłączony."))
+            {
+                keyStatus = await Keys.GetStatusAsync(Ctx.UserId);
+            }
+
+            return;
+        }
+
+        if (string.IsNullOrEmpty(regenPassword))
+        {
+            Toast.Error("Wpisz hasło w polu „Twoje hasło” - włączenie klucza awaryjnego wymaga hasła.");
+            return;
+        }
+
+        var password = regenPassword;
+        if (await confirm!.AskAsync("Włączyć klucz awaryjny?",
+                "Klucz Twoich danych zostanie zaszyfrowany także kluczem serwera. Reset hasła przez administratora nie odbierze Ci wtedy dostępu do danych, "
+                + "ale osoba z dostępem do serwera mogłaby je technicznie odczytać. Klucz awaryjny możesz w każdej chwili wyłączyć.", "Włącz klucz awaryjny")
+            && await RunAsync(() => Keys.SetEmergencyAccessAsync(Ctx.UserId, true, password), "Klucz awaryjny włączony."))
+        {
+            regenPassword = null;
+            keyStatus = await Keys.GetStatusAsync(Ctx.UserId);
+        }
+    }
+}

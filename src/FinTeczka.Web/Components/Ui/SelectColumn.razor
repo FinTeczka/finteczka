@@ -1,0 +1,49 @@
+@typeparam TItem where TItem : class
+@inherits AppColumn<TItem>
+
+@* Kolumna zaznaczania wierszy tabeli AppGrid (pierwsza w <Columns>): pole w wierszu zaznacza wiersz, pole w nagłówku - wszystkie wiersze
+   widoczne po filtrach (na wszystkich stronach tabeli), a gdy wszystkie są zaznaczone - odznacza je. Zaznaczenie trzyma strona
+   (GridSelection), działania na zaznaczonych pokazuje pasek SelectionBar. Kolumna jest kolumną tabeli (dziedziczy po AppColumn), a nie
+   komponentem z kolumną w środku - tabela ustawia kolumny w kolejności ich powstawania, więc kolumna zagnieżdżona trafiałaby na koniec.
+   Własny identyfikator: tabela ma zwykle jeszcze kolumnę przycisków bez tytułu, a zapamiętany wygląd rozróżnia kolumny po identyfikatorze. *@
+@{
+    base.BuildRenderTree(__builder);
+}
+
+@code {
+    [Parameter, EditorRequired] public GridSelection<TItem> Selection { get; set; } = default!;
+    /// <summary>Wiersze widoczne po filtrach (<c>GridShownRows.Or(dane)</c>) - zaznacza je pole w nagłówku; zaznaczenie pozostałych znika.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<TItem> Rows { get; set; } = [];
+    /// <summary>Które wiersze da się zaznaczyć (np. tylko partie ze zwykłego rachunku); null - wszystkie.</summary>
+    [Parameter] public Func<TItem, bool>? Selectable { get; set; }
+
+    private IReadOnlyList<TItem> candidates = [];
+    private IReadOnlyList<TItem>? candidatesOf;
+
+    protected override void OnInitialized()
+    {
+        (UniqueID, Title, Width, Filter) = ("zaznaczenie", "", "40px", ColumnFilter.None);
+        (Sortable, Reorderable, Resizable, Groupable) = (false, false, false, false);
+        (HeaderTemplate, Template) = (Header, Cell);
+        base.OnInitialized();
+    }
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        // Lista wierszy do zaznaczenia liczona raz na zmianę wierszy tabeli (nowe dane albo inny filtr), razem z porządkiem w zaznaczeniu.
+        if (!ReferenceEquals(candidatesOf, Rows))
+        {
+            (candidatesOf, candidates) = (Rows, Selectable is null ? Rows : Rows.Where(Selectable).ToList());
+            Selection.KeepOnly(candidates);
+        }
+    }
+
+    private RenderFragment Header => @<SelectBox TItem="TItem" Selection="Selection" Rows="@candidates" />;
+
+    private RenderFragment<TItem> Cell => row => Selectable?.Invoke(row) == false ? Nothing : Box(row);
+
+    private RenderFragment Box(TItem row) => @<SelectBox TItem="TItem" Selection="Selection" Row="row" />;
+
+    private static readonly RenderFragment Nothing = _ => { };
+}

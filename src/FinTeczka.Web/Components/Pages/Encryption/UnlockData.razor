@@ -1,0 +1,187 @@
+@page "/szyfrowanie/odblokuj"
+@attribute [ExcludeFromInteractiveRouting]
+@layout AuthLayout
+@using System.ComponentModel.DataAnnotations
+@inject UserService Users
+@inject FinTeczka.Application.Security.UserKeyService Keys
+@inject NavigationManager Nav
+
+<PageTitle>Otwarcie danych · FinTeczka</PageTitle>
+
+<div class="auth-card">
+    <h1>Otwórz swoje dane</h1>
+    <p class="muted">Hasło do Twojego konta ustawił administrator. Twoje zaszyfrowane dane otworzy tylko kod odzyskiwania zapisany przy
+        włączeniu szyfrowania (8 grup po 4 znaki). Bez niego tych danych nie da się odczytać - także administratorowi.</p>
+    <p class="muted small">Razem z kodem ustawisz nowe hasło, które znasz tylko Ty - obecne zna administrator, więc przestanie działać. Pozostałe
+        sesje zostaną wylogowane, a passkeys przestaną otwierać dane (zostaną drugim składnikiem).</p>
+
+    @if (!string.IsNullOrEmpty(error))
+    {
+        <div class="alert alert-error">@error</div>
+    }
+
+    <EditForm Model="Input" method="post" OnValidSubmit="UnlockAsync" FormName="unlock-data" class="auth-form">
+        <DataAnnotationsValidator />
+        <label>Kod odzyskiwania
+            <InputText @bind-Value="Input.Code" class="input mono" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" autofocus />
+        </label>
+        <ValidationMessage For="() => Input.Code" class="validation" />
+        <label>Twoje obecne hasło
+            <InputText @bind-Value="Input.Password" type="password" class="input" autocomplete="current-password" />
+        </label>
+        <ValidationMessage For="() => Input.Password" class="validation" />
+        <label>Nowe hasło (min. @UserService.MinPasswordLength znaków)
+            <InputText @bind-Value="Input.NewPassword" type="password" class="input" autocomplete="new-password" />
+        </label>
+        <ValidationMessage For="() => Input.NewPassword" class="validation" />
+        <label>Powtórz nowe hasło
+            <InputText @bind-Value="Input.ConfirmPassword" type="password" class="input" autocomplete="new-password" />
+        </label>
+        <ValidationMessage For="() => Input.ConfirmPassword" class="validation" />
+        <button type="submit" class="btn btn-primary btn-block">Otwórz dane i zmień hasło</button>
+    </EditForm>
+
+    <details class="danger-details" open="@startOverOpen">
+        <summary>Nie mam kodu odzyskiwania</summary>
+        <p class="muted small">Bez kodu dawnych danych nie da się otworzyć - nikt ich nie odszyfruje, także administrator. Możesz zacząć od nowa:
+            aplikacja usunie dane zaszyfrowane utraconymi kluczami (portfel, wydatki, media, wpisy czerwonej teczki, ustawienia), założy nowe klucze
+            i pokaże nowy kod odzyskiwania. Konto, udostępnienia i osoby z czerwonej teczki zostają - ich odpowiedzi wpiszesz ponownie. Dane, które
+            udostępnił Ci ktoś inny, zobaczysz ponownie, gdy ta osoba się zaloguje - od razu, jeśli jest teraz zalogowana.</p>
+        <p class="warn small">Tego nie da się cofnąć. Jeśli kod może się jeszcze znaleźć, wybierz „Pomiń” - zaszyfrowane dane poczekają.</p>
+
+        @if (!string.IsNullOrEmpty(startOverError))
+        {
+            <div class="alert alert-error">@startOverError</div>
+        }
+
+        <EditForm Model="StartOver" method="post" OnValidSubmit="StartOverAsync" FormName="start-over" class="auth-form">
+            <DataAnnotationsValidator />
+            <label>Na potwierdzenie wpisz: @ConfirmationPhrase
+                <InputText @bind-Value="StartOver.Confirmation" class="input" autocomplete="off" spellcheck="false" />
+            </label>
+            <ValidationMessage For="() => StartOver.Confirmation" class="validation" />
+            <label>Twoje obecne hasło
+                <InputText @bind-Value="StartOver.Password" type="password" class="input" autocomplete="current-password" />
+            </label>
+            <ValidationMessage For="() => StartOver.Password" class="validation" />
+            <button type="submit" class="btn btn-danger btn-block">Usuń zaszyfrowane dane i zacznij od nowa</button>
+        </EditForm>
+    </details>
+
+    <p class="auth-switch"><a href="@Target">Pomiń - dane zostaną zamknięte</a></p>
+</div>
+
+@code {
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+    [SupplyParameterFromForm(FormName = "unlock-data")] private UnlockInput Input { get; set; } = default!;
+    [SupplyParameterFromForm(FormName = "start-over")] private StartOverInput StartOver { get; set; } = default!;
+    [SupplyParameterFromQuery] private string? ReturnUrl { get; set; }
+
+    private const string ConfirmationPhrase = "zaczynam od nowa";
+    private string? error;
+    private string? startOverError;
+    private bool startOverOpen;
+
+    protected override void OnInitialized()
+    {
+        Input ??= new();
+        StartOver ??= new();
+    }
+
+    private string Target => SignInFlow.SafeReturnUrl(ReturnUrl);
+
+    /// <summary>
+    /// Kod odzyskiwania i nowe hasło (sprawdzenia w UserService.RecoverDataAsync): klucz danych zostaje zawinięty nowym hasłem, a hasło od administratora
+    /// przestaje działać. Zmiana hasła kończy pozostałe sesje, więc ta przeglądarka loguje się ponownie - z nowym znacznikiem i nową sesją kluczy.
+    /// </summary>
+    private async Task UnlockAsync()
+    {
+        if (HttpContext.User.GetUserId() is not { } userId)
+        {
+            Nav.NavigateTo("/login", forceLoad: true);
+            return;
+        }
+
+        if (Input.NewPassword != Input.ConfirmPassword)
+        {
+            error = "Nowe hasła nie są identyczne.";
+            return;
+        }
+
+        try
+        {
+            // „Zapamiętaj mnie” z bieżącego logowania - odczytane przed zmianą znacznika bezpieczeństwa, która unieważnia obecne ciasteczko.
+            var remember = await SignInFlow.IsRememberedAsync(HttpContext);
+            if (await Users.RecoverDataAsync(userId, Input.Code, Input.Password, Input.NewPassword) is not { } recovered)
+            {
+                error = "Kod odzyskiwania nie pasuje. Sprawdź, czy to kod z ostatniego wydruku - wygenerowanie nowego unieważnia poprzedni.";
+                return;
+            }
+
+            await SignInFlow.SignInAsync(HttpContext, Users, recovered.User, recovered.Keys, remember);
+            Nav.NavigateTo(AuthConstants.AfterSignIn(recovered.Keys, Target), forceLoad: true);
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+        {
+            error = ex.Message;
+        }
+    }
+
+    /// <summary>Bez kodu odzyskiwania: usunięcie danych zaszyfrowanych utraconymi kluczami i nowe klucze (sprawdzenia w UserKeyService.StartOverAsync).</summary>
+    private async Task StartOverAsync()
+    {
+        startOverOpen = true;
+        if (HttpContext.User.GetUserId() is not { } userId || await Users.GetAsync(userId) is not { } current)
+        {
+            Nav.NavigateTo("/login", forceLoad: true);
+            return;
+        }
+
+        if (!string.Equals(StartOver.Confirmation.Trim(), ConfirmationPhrase, StringComparison.OrdinalIgnoreCase))
+        {
+            startOverError = $"Na potwierdzenie wpisz „{ConfirmationPhrase}”.";
+            return;
+        }
+
+        if (await Users.ValidateCredentialsAsync(current.UserName, StartOver.Password) is not { } user)
+        {
+            startOverError = "Nieprawidłowe hasło.";
+            return;
+        }
+
+        try
+        {
+            var keys = await Keys.StartOverAsync(user, StartOver.Password);
+            await SignInFlow.SignInAgainAsync(HttpContext, Users, user, keys);
+            Nav.NavigateTo(AuthConstants.AfterSignIn(keys, Target), forceLoad: true);
+        }
+        catch (DomainException ex)
+        {
+            startOverError = ex.Message;
+        }
+    }
+
+    private sealed class StartOverInput
+    {
+        [Required(ErrorMessage = "Wpisz potwierdzenie.")]
+        public string Confirmation { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Podaj hasło.")]
+        public string Password { get; set; } = string.Empty;
+    }
+
+    private sealed class UnlockInput
+    {
+        [Required(ErrorMessage = "Wpisz kod odzyskiwania.")]
+        public string Code { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Podaj obecne hasło.")]
+        public string Password { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Podaj nowe hasło.")]
+        public string NewPassword { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Powtórz nowe hasło.")]
+        public string ConfirmPassword { get; set; } = string.Empty;
+    }
+}

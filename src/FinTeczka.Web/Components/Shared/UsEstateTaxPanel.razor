@@ -1,0 +1,87 @@
+@using FinTeczka.Domain.Tax
+
+<div class="grid grid-4 mb-2">
+    <KpiCard Hero="true" Label="Aktywa w USA razem" Value="@Fmt.Money(Estimate.SitusUsd, "USD", 0)" IconName="globe"
+             HelpHref="podatki.html#kafelek-usa-razem" HelpText="Łączna wartość akcji i funduszy z siedzibą w USA wobec kwoty wolnej 60 000 USD dla nierezydentów"
+             SubText="@($"{InPln(Estimate, Estimate.SitusUsd)} · {ThresholdText(Estimate, Estimate.SitusUsd)}")" />
+    <KpiCard Label="U brokerów z USA" Value="@Fmt.Money(Estimate.AtUsBrokersUsd, "USD", 0)" IconName="landmark" ValueClass="@(Estimate.AtUsBrokersUsd > UsEstateTax.ExemptionUsd ? "neg" : null)"
+             HelpHref="podatki.html#kafelek-usa-brokerzy-usa" HelpText="Akcje i fundusze z USA trzymane u brokerów amerykańskich (np. IBKR, Schwab)"
+             SubText="@($"{InPln(Estimate, Estimate.AtUsBrokersUsd)} · {ThresholdText(Estimate, Estimate.AtUsBrokersUsd)} · Schwab, Interactive Brokers - wydają papiery po zaświadczeniu IRS")" />
+    <KpiCard Label="U brokerów spoza USA" Value="@Fmt.Money(Estimate.ElsewhereUsd, "USD", 0)" IconName="briefcase" ValueClass="@(Estimate.ElsewhereUsd > UsEstateTax.ExemptionUsd ? "neg" : null)"
+             HelpHref="podatki.html#kafelek-usa-brokerzy-poza" HelpText="Walory z USA trzymane u brokerów polskich i europejskich"
+             SubText="@($"{InPln(Estimate, Estimate.ElsewhereUsd)} · {ThresholdText(Estimate, Estimate.ElsewhereUsd)} · konta zbiorcze, spadek według polskich dokumentów")" />
+    <KpiCard Label="Szacowany podatek od spadku" Value="@Fmt.Money(Estimate.TaxUsd, "USD", 0)" IconName="receipt" ValueClass="@(Estimate.TaxUsd > 0 ? "neg" : null)"
+             HelpHref="podatki.html#kafelek-usa-podatek" HelpText="Szacunek według amerykańskiej skali podatku od spadku (18–40% od nadwyżki ponad 60 000 USD)"
+             SubText="@($"według przepisów, od całości{(Estimate.TaxPln is { } taxPln ? $" ≈ {Fmt.Money(taxPln, decimals: 0)}" : "")} · Form 706-NA {(Estimate.OverThreshold ? $"wymagany, do {UsEstateTax.ReturnDueMonths} miesięcy od śmierci" : "niewymagany")}")" />
+</div>
+@if (Estimate.OverThreshold)
+{
+    <div class="alert alert-warn mb-2"><Icon Name="alert" Size="18" />
+        <span>Walory spółek z USA są łącznie warte więcej niż kwota wolna dla nierezydentów - według przepisów USA od nadwyżki należy się podatek
+            od spadku (18-40%), niezależny od polskiego. W praktyce pobierają go brokerzy z USA: wydają papiery spadkobiercom dopiero po zaświadczeniu
+            IRS; brokerzy polscy i europejscy prowadzą spadek według polskich dokumentów i zwykle zaświadczenia nie żądają (patrz zastrzeżenie niżej).
+            Ryzyko zmniejsza m.in. zamiana amerykańskich ETF-ów na ich irlandzkie odpowiedniki UCITS (te same indeksy, ale fundusz spoza USA) - przy
+            sprzedaży liczy się zwykły podatek od zysku.</span>
+    </div>
+}
+<div class="card flush">
+    <div class="card-header"><h3><Icon Name="globe" Size="18" /> Walory w majątku spadkowym USA</h3><span class="card-sub">akcje i fundusze spółek z USA ze wszystkich rachunków, także IKE i IKZE</span></div>
+    <div class="table-wrap">
+        <table class="simple fixed-cols" style="width:920px">
+            <colgroup><col style="width:240px" /><col style="width:280px" /><col style="width:130px" /><col style="width:140px" /><col style="width:130px" /></colgroup>
+            <thead><tr><th>Walor</th><th>Rachunki</th><th class="num">Wartość (USD)</th><th class="num">W tym u brokerów z USA</th><th class="num">Wartość (zł)</th></tr></thead>
+            <tbody>
+                @foreach (var position in Estimate.Positions)
+                {
+                    <tr>
+                        <td><div class="clamp2"><SymbolLink Id="position.Instrument.Id" Text="@position.Instrument.Symbol" /> <span class="muted small">@position.Instrument.Name</span></div>
+                            @if (string.IsNullOrWhiteSpace(position.Instrument.Country))
+                            {
+                                <div class="muted small" title="Walor bez kraju emitenta, z ISIN-em z USA - liczony jako spółka z USA. Kwit depozytowy (ADR) spółki spoza USA popraw krajem emitenta w edycji waloru.">kraj z ISIN - sprawdź, czy to nie ADR</div>
+                            }
+                        </td>
+                        <td><div class="clamp2 small" title="@string.Join(", ", position.Accounts)">@string.Join(", ", position.Accounts)</div></td>
+                        <td class="num">@Fmt.Money(position.ValueUsd, "USD", 0)</td>
+                        <td class="num">@(position.ValueUsdAtUsBrokers > 0 ? Fmt.Money(position.ValueUsdAtUsBrokers, "USD", 0) : "—")</td>
+                        <td class="num">@Fmt.Money(position.ValuePln, decimals: 0)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (Estimate.Uncertain.Count > 0)
+    {
+        <p class="small" style="padding: 8px 16px 0"><b>Poza sumą - kwity depozytowe (ADR) spółek spoza USA</b> (status w podatku od spadków niejednoznaczny):
+            @string.Join(", ", Estimate.Uncertain.Select(u => $"{u.Instrument.Symbol} ({Fmt.Money(u.ValueUsd, "USD", 0)})")).</p>
+    }
+    <p class="muted small" style="padding: 8px 16px 12px">
+        Osoba, która nie jest obywatelem ani rezydentem USA, ma w amerykańskim podatku od spadków kwotę wolną tylko 60 000 USD (kredyt 13 000 USD -
+        Internal Revenue Code § 2101 i § 2102(b)); nadwyżkę opodatkowuje się według skali z § 2001(c), od 18% do 40%. Do majątku w USA należą akcje
+        i fundusze spółek z USA (§ 2104(a)), także trzymane u polskiego albo europejskiego brokera; nie należą depozyty bankowe, obligacje (odsetki
+        zwolnione - § 2105(b)) ani ETF-y z siedzibą w Irlandii czy Luksemburgu. Polska nie ma z USA umowy o podatku od spadków, więc wyższej kwoty
+        wolnej nie ma. Przy majątku w USA ponad próg spadkobiercy składają Form 706-NA w ciągu 9 miesięcy od śmierci, a broker z USA wydaje papiery
+        dopiero po zaświadczeniu IRS (transfer certificate). Szacunek bez odliczeń (długi, koszty pogrzebu) i według dzisiejszych kursów - liczy się
+        wartość z dnia śmierci. Informacja trafia też do pierwszych kroków w czerwonej teczce.
+    </p>
+    <p class="small" style="padding: 0 16px 12px">
+        <b>Praktyka brokerów i zastrzeżenie.</b> Przepisy USA nie rozróżniają brokerów - podatek liczy się od wszystkich akcji spółek z USA razem.
+        W praktyce pobierają go jednak tylko brokerzy z USA (Schwab, Interactive Brokers): wydają papiery dopiero po zaświadczeniu IRS. Brokerzy polscy
+        i europejscy trzymają akcje na koncie zbiorczym u swojego depozytariusza, spadek prowadzą według polskich dokumentów (postanowienie sądu albo
+        akt poświadczenia dziedziczenia) i - z doświadczeń klientów - zaświadczenia IRS nie żądają. Dlatego obie części są porównane z progiem osobno.
+        To praktyka, a nie zwolnienie: może się zmienić, a o złożeniu Form 706-NA przy kwocie łącznej ponad próg warto zdecydować z doradcą znającym
+        prawo podatkowe USA.
+    </p>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public UsEstateTaxEstimate Estimate { get; set; } = default!;
+
+    private static string ThresholdText(UsEstateTaxEstimate us, decimal usd)
+    {
+        var difference = Math.Abs(usd - UsEstateTax.ExemptionUsd);
+        var pln = us.Pln(difference) is { } value ? $" (≈ {Fmt.Money(value, decimals: 0)})" : "";
+        return usd > UsEstateTax.ExemptionUsd ? $"ponad próg o {Fmt.Money(difference, "USD", 0)}{pln}" : $"do progu {Fmt.Money(difference, "USD", 0)}{pln}";
+    }
+
+    private static string InPln(UsEstateTaxEstimate us, decimal usd) => us.Pln(usd) is { } pln ? $"≈ {Fmt.Money(pln, decimals: 0)}" : "bez kursu USD/PLN";
+}

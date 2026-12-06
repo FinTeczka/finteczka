@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ustawienia - Instrukcja FinTeczki</title>
+<meta name="description" content="Ustawienia FinTeczki: profil, hasło, ochrona danych, powiadomienia, asystent AI oraz panel administratora - źródła danych, poczta, użytkownicy i kopie.">
+<link rel="canonical" href="https://finteczka.pl/instrukcja/ustawienia.html">
+<link rel="license" href="./#prawa">
+<meta name="color-scheme" content="dark light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="icon" href="../img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/manual.css">
+<script src="../js/manual.js" defer></script>
+</head>
+<body data-chapter="ustawienia">
+<a class="skip" href="#tresc">Przejdź do treści</a>
+<header class="m-top">
+    <a class="m-brand" href="../" aria-label="FinTeczka - strona programu"><img src="../img/logo.svg" width="30" height="30" alt=""><span>Fin<b>Teczka</b></span></a>
+    <a class="m-title" href="./">Instrukcja</a>
+    <div class="m-tools"><a class="m-btn" href="../">Strona programu</a></div>
+</header>
+<div class="m-layout">
+<nav class="m-side" aria-label="Rozdziały"><a href="./">Początek</a><div class="g">Na start</div><a href="pierwsze-kroki.html">Pierwsze kroki</a><a href="bezpieczenstwo.html">Logowanie i ochrona danych</a><div class="g">Przegląd</div><a href="pulpit.html">Pulpit i kalendarz</a><a href="konta.html">Konta i instytucje</a><a href="majatek-i-cele.html">Majątek i cele</a><div class="g">Inwestycje</div><a href="portfel.html">Portfel i transakcje</a><a href="obligacje.html">Obligacje skarbowe</a><div class="g">Rynek</div><a href="rynek.html">Notowania i instrumenty</a><div class="g">Analiza</div><a href="wskazniki.html">Wskaźniki: wyniki i ryzyko</a><a href="wskazniki-struktura.html">Wskaźniki: struktura i dochód</a><a href="podatki.html">Podatki i symulator podatkowy</a><div class="g">Dom i budżet</div><a href="wydatki.html">Wydatki</a><a href="nieruchomosci.html">Nieruchomości</a><a href="media.html">Media i fotowoltaika</a><div class="g">Dla bliskich</div><a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a><div class="g">Dane</div><a href="import.html">Import, eksport i raporty</a><a href="ustawienia.html" aria-current="page">Ustawienia</a><a href="administracja.html">Instalacja i administracja</a><div class="g">Na koniec</div><a href="slownik.html">Słownik pojęć</a></nav>
+<main class="m-doc" id="tresc">
+    <p class="m-crumb">Instrukcja · Dane</p>
+    <h1>Ustawienia</h1>
+    <p class="lead">Na stronie <span class="ui">Ustawienia</span> zmieniasz wszystko, co dotyczy Twojego konta: nazwę, hasło, ochronę danych, powiadomienia i asystenta AI. Administrator widzi tu dodatkowo ustawienia całej instalacji - skąd program bierze kursy, jak wysyła pocztę, kto ma konto i jak zrobić kopię zapasową. Ten rozdział przechodzi przez stronę karta po karcie i pole po polu.</p>
+
+    <section id="uklad">
+        <h2>Jak zbudowana jest strona Ustawień</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dane → Ustawienia</span></p>
+        <p>Pod nagłówkiem strony jest pasek zakładek. Każda zakładka pokazuje jedną grupę kart, a ostatnia - <span class="ui">Wszystko</span> - wszystkie grupy naraz, jedna pod drugą, z nagłówkami. Po wejściu na stronę otwarta jest zakładka <span class="ui">Konto i bezpieczeństwo</span>.</p>
+        <figure><a href="../img/instrukcja/ustawienia.webp"><img src="../img/instrukcja/ustawienia.webp" width="1600" height="1000" loading="lazy" alt="Strona Ustawienia: pasek zakładek, karty Profil i Zmiana hasła, a pod nimi początek kart szyfrowania i logowania dwuskładnikowego w trybie podglądu"></a><figcaption>Strona „Ustawienia” na koncie demonstracyjnym.</figcaption></figure>
+        <div class="tbl"><table>
+            <thead><tr><th>Zakładka</th><th>Kto ją widzi</th><th>Co w niej jest</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Konto i bezpieczeństwo</span></td><td>każdy</td><td>karty <span class="ui">Profil</span>, <span class="ui">FinTeczka Plus</span>, <span class="ui">Zmiana hasła</span>, <span class="ui">Szyfrowanie Twoich danych</span>, <span class="ui">Logowanie dwuskładnikowe</span></td></tr>
+                <tr><td><span class="ui">Powiadomienia i usługi</span></td><td>każdy (na demo tylko podgląd)</td><td>karty <span class="ui">Powiadomienia</span> i <span class="ui">Asystent AI</span>, a u administratora starszej instalacji także <a href="#dane-z-uslugi"><span class="ui">Dane z usługi danych</span></a></td></tr>
+                <tr><td><span class="ui">Źródła danych</span></td><td>administrator</td><td>karty <span class="ui">Dane rynkowe</span>, <span class="ui">Źródła danych</span>, <span class="ui">Własne źródła notowań</span>, <span class="ui">Zapasowe źródło notowań</span>, <span class="ui">Prognozy analityków</span>, <span class="ui">Eulerpool - składy i zapas po Yahoo</span></td></tr>
+                <tr><td><span class="ui">Serwer i poczta</span></td><td>administrator</td><td>karty <span class="ui">System</span>, <span class="ui">Sejf kluczy serwera</span>, <span class="ui">Poczta wychodząca</span></td></tr>
+                <tr><td><span class="ui">Użytkownicy i kopia</span></td><td>administrator</td><td>karty <span class="ui">Użytkownicy</span>, <span class="ui">Kopia zapasowa</span>, <span class="ui">Konto demonstracyjne</span></td></tr>
+                <tr><td><span class="ui">Wszystko</span></td><td>każdy</td><td>wszystkie dostępne Ci karty naraz, pod nagłówkami: <span class="ui">Konto i bezpieczeństwo</span>, <span class="ui">Powiadomienia i usługi zewnętrzne</span>, a u administratora także <span class="ui">Administracja · źródła danych rynkowych</span>, <span class="ui">Administracja · serwer i poczta</span>, <span class="ui">Administracja · użytkownicy i kopia zapasowa</span></td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="administrator-a-uzytkownik">Zwykły użytkownik i administrator</h3>
+        <p><a class="term" href="slownik.html#administrator">Administrator</a> to osoba, która opiekuje się całą instalacją FinTeczki - najczęściej ta, która ją uruchomiła. Zostaje nim pierwsze konto założone w programie; później uprawnienia może nadać kolejnym osobom (karta <span class="ui">Użytkownicy</span>). Administrator ma zwykłe konto ze swoimi danymi, a do tego trzy dodatkowe zakładki opisane w drugiej części tego rozdziału.</p>
+        <p>Jeśli nie widzisz zakładek <span class="ui">Źródła danych</span>, <span class="ui">Serwer i poczta</span> ani <span class="ui">Użytkownicy i kopia</span>, Twoje konto nie jest kontem administratora - to normalne i niczego Ci nie brakuje do korzystania z programu.</p>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Administrator nie widzi Twoich danych. Portfel, wydatki, czerwona teczka i ustawienia są zaszyfrowane Twoim hasłem - szczegóły w rozdziale <a href="bezpieczenstwo.html">Logowanie i ochrona danych</a>.</p></div>
+
+        <h3 id="zapisywanie">Zapisywanie zmian</h3>
+        <p>Każda karta ma własny przycisk zapisu (<span class="ui">Zapisz profil</span>, <span class="ui">Zmień hasło</span>, <span class="ui">Zapisz</span>…). Zmiana w polu zaczyna działać dopiero po kliknięciu przycisku tej karty - przejście na inną zakładkę bez zapisu ją gubi. Wyjątkiem jest <span class="ui">Szerokość strony</span>, która działa od razu. Po udanym zapisie w rogu ekranu pojawia się krótkie potwierdzenie, a gdy coś jest nie tak (np. za krótkie hasło) - komunikat z wyjaśnieniem.</p>
+
+        <h3 id="konto-demonstracyjne-w-ustawieniach">Konto demonstracyjne</h3>
+        <p>Na <a class="term" href="slownik.html#konto-demonstracyjne">koncie demonstracyjnym</a> (pokazowym, z fikcyjnymi danymi) widoczne są wszystkie zakładki zwykłego użytkownika (<span class="ui">Konto i bezpieczeństwo</span>, <span class="ui">Powiadomienia i usługi</span> i <span class="ui">Wszystko</span>) z kartami w trybie podglądu (wyszarzone, bez możliwości zapisu) - żeby odwiedzający mogli zobaczyć też szyfrowanie, logowanie dwuskładnikowe, FinTeczka Plus, powiadomienia i asystenta AI. Motyw (a na dużym ekranie także szerokość strony) zmienisz przyciskami w górnym pasku; zakładek administracyjnych konto demonstracyjne nigdy nie widzi.</p>
+    </section>
+
+    <section id="profil">
+        <h2>Profil: nazwa, e-mail, wygląd i stawka PIT</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dane → Ustawienia</span>, zakładka <span class="ui">Konto i bezpieczeństwo</span>, karta <span class="ui">Profil</span></p>
+        <p>Karta <span class="ui">Profil</span> zbiera to, jak program się do Ciebie zwraca, dokąd pisze i jak wygląda. Wszystko poza szerokością strony zapisuje przycisk <span class="ui">Zapisz profil</span>.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wpisać i co się zmieni</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Wyświetlana nazwa</span></td><td>Nazwa widoczna w menu obok Twojego konta, w wiadomościach e-mail z programu oraz u osób, którym udostępniasz portfel albo które dostają czerwoną teczkę. Najwyżej 80 znaków, bez adresów stron internetowych. Puste pole oznacza, że nazwą będzie Twój login. Loginu (nazwy do logowania) tu nie zmienisz.</td></tr>
+                <tr><td><span class="ui">E-mail</span></td><td>Adres, na który program wysyła powiadomienia e-mail i ostrzeżenia czerwonej teczki. Nie służy do logowania. Bez adresu nie włączysz powiadomień e-mail.</td></tr>
+                <tr><td><span class="ui">Motyw</span></td><td>Kolory programu: <span class="ui">Systemowy</span> (program bierze jasny albo ciemny wygląd z ustawień Twojego komputera lub telefonu), <span class="ui">Jasny</span> albo <span class="ui">Ciemny</span>.</td></tr>
+                <tr><td><span class="ui">Szerokość strony</span></td><td><span class="ui">Standardowa</span> - treść ma ograniczoną szerokość i na dużym monitorze zostają marginesy po bokach. <span class="ui">Pełna</span> - treść zajmuje całe okno, co przydaje się przy szerokich tabelach.</td></tr>
+                <tr><td><span class="ui">Stawka PIT do ulgi IKZE</span></td><td>Stawka podatku dochodowego, według której program dolicza do wyników zwrot podatku za wpłaty na IKZE - opis niżej.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="motyw-i-szerokosc">Motyw i szerokość strony - dwa sposoby zmiany</h3>
+        <p>Motyw wybrany w karcie zaczyna działać po kliknięciu <span class="ui">Zapisz profil</span> i jest zapamiętany przy Twoim koncie - zobaczysz go także po zalogowaniu na innym urządzeniu. Szybciej zmienisz go przyciskiem w górnym pasku (podpis po najechaniu: <span class="ui">Motyw: systemowy</span>, <span class="ui">jasny</span> albo <span class="ui">ciemny</span>): każde kliknięcie przełącza na kolejny motyw i zapisuje go od razu.</p>
+        <p><span class="ui">Szerokość strony</span> działa inaczej: przełącza się natychmiast, bez zapisu profilu, i jest zapamiętana tylko w tej przeglądarce. Na laptopie możesz więc mieć widok standardowy, a na dużym monitorze - pełny. Na dużym ekranie ten sam przełącznik jest też w górnym pasku. Wspólne elementy ekranu opisuje rozdział <a href="pierwsze-kroki.html">Pierwsze kroki</a>.</p>
+
+        <div class="ind" id="stawka-pit-ikze">
+            <h3>Stawka PIT do ulgi IKZE</h3>
+            <p class="plain"><b>Prostymi słowami:</b> mówisz programowi, według jakiej stawki płacisz podatek dochodowy, żeby umiał policzyć, ile podatku oszczędzasz dzięki wpłatom na IKZE.</p>
+            <p><a class="term" href="slownik.html#ikze">IKZE</a> to konto emerytalne z ulgą podatkową: kwotę wpłaconą w danym roku odejmujesz od dochodu w rocznym zeznaniu PIT, więc płacisz mniejszy podatek (albo dostajesz większy zwrot). Ta oszczędność jest częścią zysku z IKZE, choć nigdy nie pojawia się na samym koncie. Żeby <span class="ui">Wskaźniki</span> mogły ją uwzględnić, program musi znać Twoją stawkę podatku.</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Wartość na liście</th><th>Kiedy ją wybrać</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Nie uwzględniaj ulgi IKZE</span></td><td>Program nie dolicza zwrotu podatku. Tak jest, dopóki niczego nie wybierzesz.</td></tr>
+                    <tr><td><span class="ui">Skala podatkowa - I próg (12%, do 2021 r. 17-18%)</span></td><td>Rozliczasz się według skali i Twój dochód mieści się w pierwszym progu. Program sam dobiera stawkę do roku wpłaty: 18% do 2018&nbsp;r., 17,75% za 2019&nbsp;r., 17% za lata 2020-2021 i 12% od 2022&nbsp;r.</td></tr>
+                    <tr><td><span class="ui">Skala podatkowa - II próg (32%)</span></td><td>Twój dochód przekracza pierwszy próg skali.</td></tr>
+                    <tr><td><span class="ui">Podatek liniowy (19%)</span></td><td>Prowadzisz działalność gospodarczą rozliczaną podatkiem liniowym.</td></tr>
+                </tbody>
+            </table></div>
+            <p>Stawka wybrana w polu obowiązuje dla wszystkich lat. Gdy w którymś roku było inaczej (np. jeden rok w drugim progu), kliknij <span class="ui">Inna stawka w wybranym roku</span>: pojawi się wiersz z polami <span class="ui">Rok</span> (od 2012, bo od tego roku istnieje IKZE, do bieżącego) i <span class="ui">Stawka w tym roku</span>. Wiersz usuwa ikona kosza (<span class="ui">Usuń rok</span>). Ten sam rok może być wpisany tylko raz - inaczej program odmówi zapisu.</p>
+            <p class="read"><b>Jak czytać:</b> im wyższa stawka, tym większy zwrot podatku program dolicza do wyniku IKZE i tym wyższa wychodzi stopa zwrotu po podatku.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>W 2025&nbsp;r. wpłacasz na IKZE 10&nbsp;000&nbsp;zł. Przy stawce 12% program dolicza 1&nbsp;200&nbsp;zł zwrotu podatku z datą 30.04.2026. Przy stawce 32% byłoby to 3&nbsp;200&nbsp;zł.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary><p>Zwrot to suma wpłat z danego roku pomnożona przez stawkę tego roku. Program traktuje go jak wpływ gotówki 30 kwietnia następnego roku (termin rocznego zeznania) i uwzględnia w realnej stopie zwrotu po podatku liczonej z przepływów pieniędzy (<a class="term" href="slownik.html#mwr">XIRR</a>) - obok zryczałtowanego podatku 10% należnego przy wypłacie z IKZE. Samo wyliczenie i jego miejsce na ekranie opisuje rozdział <a href="wskazniki.html">Wskaźniki: wyniki i ryzyko</a>, a zasady IKZE - <a href="podatki.html">Podatki i symulator podatkowy</a>. Stawki są zaszyfrowane razem z danymi portfela.</p></details>
+        </div>
+    </section>
+
+    <section id="finteczka-plus">
+        <h2>FinTeczka Plus: zakres i dostępność</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dane → Ustawienia</span>, zakładka <span class="ui">Konto i bezpieczeństwo</span>, karta <span class="ui">FinTeczka Plus</span></p>
+        <p>Ponad 90% możliwości programu jest bezpłatnych na zawsze - bez limitu rachunków, operacji, lat historii i kont domowników. <b>FinTeczka Plus</b> to plan rozszerzony, który obejmuje pomocnicze zestawienia do PIT-38 oraz wygodną automatyzację.</p>
+        <div class="box note"><p class="box-title">Otwarty okres bezpłatny do 31.12.2026</p><p>Do <b>31 grudnia 2026</b> wszystkie funkcje FinTeczka Plus są otwarte bezpłatnie dla każdego - nie trzeba wpisywać żadnego klucza. <b>Obecnie nie ma możliwości włączenia ani pozyskania nowych kluczy planu Plus.</b></p></div>
+
+        <h3 id="plus-co-obejmuje">Co jest za darmo, a co w FinTeczka Plus</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Wersja</th><th>Dostępność</th><th>Zakres funkcji</th></tr></thead>
+            <tbody>
+                <tr><td><b>Podstawowa</b></td><td>Bezpłatna<br>(na zawsze)</td><td>Import z ponad 30 brokerów i banków, nieograniczona liczba kont i operacji, szyfrowanie, kopia zapasowa, 2FA i klucze dostępu, eksport CSV/Excel, obligacje skarbowe, wydatki, nieruchomości, cele, OKI, składy ETF, analiza AI na własnym kluczu, czerwona teczka z powiadomieniem bliskich, powiadomienia e&#8209;mail i Pushover, własne źródła notowań, tabela przestawna (pozycje, operacje, dywidendy i odsetki, wydatki) oraz ręczne pobieranie z IBKR.</td></tr>
+                <tr><td><b>FinTeczka Plus · Solo</b></td><td>Obecnie niedostępny<br>(1 konto; bezpłatny do 31.12.2026)</td><td>Pomocnicze zestawienie do PIT-38 i PIT/ZG (PDF bez znaku wodnego i arkusz XLSX), zestawienie XLSX dla księgowego, kalkulator PIT-38 z własnych transakcji, lista pozycji w symulatorze podatkowym i plan odliczania strat, samoczynne codzienne pobieranie raportów z Interactive Brokers, roczny raport portfela w PDF, skutek podatkowy w rebalansowaniu, przekroje sprzedaży z wynikiem zrealizowanym w tabeli przestawnej oraz kalkulator wykupu i nowej serii obligacji skarbowych.</td></tr>
+                <tr><td><b>FinTeczka Plus · Rodzina</b></td><td>Obecnie niedostępny<br>(do 5 kont; bezpłatny do 31.12.2026)</td><td>Wszystkie funkcje planu Solo dla właściciela klucza i maksymalnie czterech wskazanych kont domowników w tej samej instalacji.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Program przeznaczony jest wyłącznie do użytku osobistego (nie obejmuje zastosowań komercyjnych ani biur rachunkowych). Wyliczenia podatkowe mają charakter pomocniczy i wymagają sprawdzenia przed złożeniem zeznania. Dostępność bezpłatnych notowań giełdowych zależy od zewnętrznych dostawców.</p>
+
+        <h3 id="plus-zakup">Dostępność i stan planu w Ustawieniach</h3>
+        <p>Obecnie nie prowadzimy udostępniania ani aktywacji nowych kluczy FinTeczka Plus. Karta <span class="ui">FinTeczka Plus</span> w Ustawieniach pokazuje aktualny stan planu (do 31&nbsp;grudnia&nbsp;2026 widoczny jest status bezpłatnego okresu otwartego). Szczegółowe zasady korzystania z programu opisuje strona <a href="../regulamin.html">Zasady i regulamin</a>, a zasady ochrony danych - <a href="../prywatnosc.html">Polityka prywatności</a>.</p>
+
+        <h3 id="plus-rodzina">Plan Rodzina i udostępnione portfele</h3>
+        <p>W wariancie rodzinnym jeden klucz obejmuje do <b>5 kont</b> w tej samej instalacji:</p>
+        <ol class="steps">
+            <li>Właściciel klucza widzi pod informacjami o kluczu listę kont w tej instalacji.</li>
+            <li>Może zaznaczyć maksymalnie 4 dodatkowe osoby i kliknąć <span class="ui">Zapisz przypisane konta</span>.</li>
+            <li>Wybrani domownicy nie muszą wpisywać żadnego klucza - ich karta pokazuje od razu informację o korzystaniu z planu rodzinnego. Dane każdego konta pozostają osobno zaszyfrowane jego własnym hasłem.</li>
+        </ol>
+        <p>Dodatkowo osoba oglądająca cudzy udostępniony portfel (<a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a>) widzi w nim wyliczenia Plus jego właściciela.</p>
+
+        <h3 id="plus-przenosiny">Prywatność, przenosiny serwera i zakończenie okresu otwartego</h3>
+        <ul>
+            <li><b>Zero połączeń bez klucza.</b> Program działa lokalnie na Twoim serwerze i bez wpisanego klucza nie nawiązuje żadnych połączeń licencyjnych.</li>
+            <li><b>Przenosiny serwera.</b> Ustawienia i dane przenoszą się razem z <a href="#uzytkownicy-i-kopia">kopią zapasową</a> (<code>.ftkopia</code>).</li>
+            <li><b>Po zakończeniu okresu otwartego.</b> Wszystkie Twoje dane, historia transakcji i wcześniej zapisane pliki zostają nietknięte na Twoim serwerze - program działa dalej w bezpłatnej wersji Podstawowej.</li>
+        </ul>
+    </section>
+
+    <section id="haslo-i-ochrona">
+        <h2>Hasło, szyfrowanie i logowanie dwuskładnikowe</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dane → Ustawienia</span>, zakładka <span class="ui">Konto i bezpieczeństwo</span></p>
+        <p>Trzy kolejne karty pilnują dostępu do Twojego konta i danych. Tutaj znajdziesz opis samych ekranów - co znaczy każde pole i przycisk. Jak działa ochrona danych, po co jest kod odzyskiwania i jak wybrać drugi składnik logowania, tłumaczy krok po kroku rozdział <a href="bezpieczenstwo.html">Logowanie i ochrona danych</a>.</p>
+
+        <h3 id="zmiana-hasla">Karta „Zmiana hasła”</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Aktualne hasło</span></td><td>Hasło, którym logujesz się teraz - potwierdza, że to Ty.</td></tr>
+                <tr><td><span class="ui">Nowe hasło (min. 8 znaków)</span></td><td>Nowe hasło, co najmniej 8 znaków.</td></tr>
+                <tr><td><span class="ui">Powtórz nowe hasło</span></td><td>To samo nowe hasło drugi raz - chroni przed literówką. Gdy pola się różnią, zobaczysz komunikat „Hasła nie są identyczne”.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Przycisk <span class="ui">Zmień hasło</span> zapisuje nowe hasło, wylogowuje wszystkie Twoje sesje (na każdym urządzeniu) i przenosi na stronę logowania. Dane zostają zaszyfrowane tak jak były - zmienia się tylko hasło, które je otwiera. Jeśli masz <a class="term" href="slownik.html#passkey">klucze dostępu (passkeys)</a>, które otwierały dane bez hasła, po zmianie hasła zostają one tylko drugim składnikiem logowania; otwieranie danych włączysz im ponownie przyciskiem <span class="ui">Otwieraj nim dane</span>.</p>
+
+        <h3 id="szyfrowanie-danych">Karta „Szyfrowanie Twoich danych”</h3>
+        <p><a class="term" href="slownik.html#szyfrowanie">Szyfrowanie</a> oznacza, że Twoje dane są zapisane w postaci nieczytelnej dla nikogo, kto nie zna Twojego hasła - także dla administratora i dla kogoś, kto ukradłby kopię serwera. Znaczek w nagłówku karty pokazuje stan: <span class="ui">włączone</span> albo <span class="ui">przy następnym logowaniu</span> (szyfrowanie włączy się, gdy zalogujesz się kolejny raz - dostaniesz wtedy kod odzyskiwania do zapisania).</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Element karty</th><th>Co pokazuje albo robi</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Włączone</span></td><td>Dzień, w którym Twoje dane zostały zaszyfrowane.</td></tr>
+                <tr><td><span class="ui">Kod odzyskiwania</span></td><td>Dzień wydania obecnego <a class="term" href="slownik.html#kod-odzyskiwania">kodu odzyskiwania</a> - zapasowego „klucza”, który otwiera dane, gdy zapomnisz hasła. Samego kodu program nie pokazuje ponownie.</td></tr>
+                <tr><td><span class="ui">Twoje hasło</span> i przycisk <span class="ui">Nowy kod odzyskiwania</span></td><td>Po wpisaniu hasła program wydaje nowy kod i pokazuje go na karcie. Poprzedni kod od tej chwili nie działa. Użyj tego, gdy kod zaginął albo ktoś mógł go zobaczyć - i zapisz nowy od razu.</td></tr>
+                <tr><td><span class="ui">Klucz awaryjny: reset hasła przez administratora nie odbierze mi dostępu do danych</span></td><td>Pole wyboru. Włączone sprawia, że po zapomnieniu hasła administrator może ustawić Ci nowe, a dane dalej się otworzą. Ceną jest słabsza ochrona: osoba z dostępem do serwera mogłaby wtedy technicznie odczytać Twoje dane. Włączenie wymaga hasła w polu <span class="ui">Twoje hasło</span> i potwierdzenia w oknie; wyłączenie działa od razu.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Gdy hasło ustawił Ci administrator (po resecie), a klucz awaryjny nie był włączony, karta pokazuje ostrzeżenie z odnośnikiem <span class="ui">Otwórz dane</span> - prowadzi on do strony, na której dane otwiera kod odzyskiwania. Tam też jest wyjście dla osób bez kodu („zacznij od nowa”); obie sytuacje opisuje rozdział <a href="bezpieczenstwo.html">Logowanie i ochrona danych</a>.</p>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Bez hasła, bez kodu odzyskiwania i bez klucza awaryjnego danych nie otworzy nikt - także administrator. Kod trzymaj poza programem, np. w menedżerze haseł albo na kartce w bezpiecznym miejscu.</p></div>
+
+        <h3 id="logowanie-dwuskladnikowe">Karta „Logowanie dwuskładnikowe”</h3>
+        <p><a class="term" href="slownik.html#logowanie-dwuskladnikowe">Logowanie dwuskładnikowe</a> to drugie zabezpieczenie obok hasła: po wpisaniu hasła program prosi jeszcze o coś, co masz tylko Ty - kod z aplikacji w telefonie albo klucz dostępu. Znaczek w nagłówku pokazuje <span class="ui">włączone</span> albo <span class="ui">wyłączone</span>. Karta ma trzy części.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Część</th><th>Pola i przyciski</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Kod z aplikacji</span></td><td>Przycisk <span class="ui">Włącz kod z aplikacji</span> pokazuje kod QR do zeskanowania aplikacją uwierzytelniającą oraz <span class="ui">Klucz do wpisania ręcznie</span>. Potem wpisujesz <span class="ui">Kod z aplikacji (6 cyfr)</span> i <span class="ui">Hasło (do włączenia)</span> i klikasz <span class="ui">Włącz</span> (albo <span class="ui">Anuluj</span>). Gdy kod jest włączony, karta pokazuje dzień włączenia, pole <span class="ui">Hasło (do wyłączenia)</span> i przycisk <span class="ui">Wyłącz kod z aplikacji</span>.</td></tr>
+                <tr><td><span class="ui">Passkeys</span></td><td>Lista Twoich kluczy dostępu: nazwa, znaczek <span class="ui">loguje bez hasła i otwiera dane</span> albo <span class="ui">drugi składnik</span>, dzień dodania i ostatniego użycia, przycisk <span class="ui">Otwieraj nim dane</span> (gdy urządzenie to potrafi) i ikona kosza. Niżej pola <span class="ui">Nazwa, np. Telefon albo Laptop</span> i <span class="ui">Hasło (do zmian passkeys)</span> oraz przycisk <span class="ui">Dodaj passkey</span>. Dodanie, usunięcie i <span class="ui">Otwieraj nim dane</span> zawsze wymagają hasła.</td></tr>
+                <tr><td><span class="ui">Kody zapasowe</span></td><td>Widoczne po włączeniu drugiego składnika. Wiersz <span class="ui">Pozostało</span> pokazuje, ile z 10 jednorazowych kodów jeszcze masz. Pole <span class="ui">Hasło (do nowych kodów)</span> i przycisk <span class="ui">Nowe kody zapasowe</span> wydają nowy komplet - poprzednie kody przestają wtedy działać.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Nowe kody zapasowe program pokazuje tylko raz, zaraz po wydaniu - zapisz je od razu. Każdy kod działa jeden raz i przydaje się, gdy nie masz pod ręką telefonu ani klucza dostępu. Jeżeli przeglądarka nie obsługuje kluczy dostępu albo strona nie działa przez bezpieczne połączenie (HTTPS), zamiast przycisku dodawania zobaczysz o tym informację.</p>
+    </section>
+
+    <section id="powiadomienia">
+        <h2>Powiadomienia</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dane → Ustawienia</span>, zakładka <span class="ui">Powiadomienia i usługi</span>, karta <span class="ui">Powiadomienia</span></p>
+        <p>FinTeczka może sama dać Ci znać o ważnych sprawach: że kurs doszedł do ustalonego poziomu, że zbliża się wykup obligacji, przegląd w mieszkaniu albo termin podatku. Wiadomość przychodzi e-mailem, na telefon przez usługę Pushover albo obiema drogami. Każdy użytkownik ustawia to dla siebie; dopóki nie włączysz żadnej drogi, program nie wysyła niczego.</p>
+        <p>Znaczek w nagłówku karty pokazuje, którędy powiadomienia teraz idą: <span class="ui">e-mail i Pushover</span>, <span class="ui">e-mail</span>, <span class="ui">Pushover</span> albo <span class="ui">wyłączone</span>.</p>
+        <figure><a href="../img/instrukcja/ustawienia-powiadomienia.webp"><img src="../img/instrukcja/ustawienia-powiadomienia.webp" width="1600" height="1000" loading="lazy" alt="Ustawienia, zakładka „Powiadomienia i usługi”: karta „Powiadomienia” z wyborem kanałów i rodzajów powiadomień oraz karta „Asystent AI”"></a><figcaption>Karta „Powiadomienia” przed wybraniem kanału - dopóki żaden nie jest zaznaczony, w rogu karty widać napis „wyłączone”.</figcaption></figure>
+
+        <h3 id="kanaly-powiadomien">Którędy: e-mail i Pushover</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co robi i czego wymaga</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">E-mail - na adres z profilu</span></td><td>Powiadomienia idą na adres wpisany w karcie <span class="ui">Profil</span>. Żeby to działało, w profilu musi być adres, a administrator musi mieć ustawioną pocztę wychodzącą (karta <span class="ui">Poczta wychodząca</span>). Gdy czegoś brakuje, program nie zapisze ustawień i powie, czego.</td></tr>
+                <tr><td><span class="ui">Pushover - powiadomienia na telefon</span></td><td>Powiadomienia wyświetla aplikacja Pushover w telefonie. Po zaznaczeniu pojawiają się dwa pola na klucze z Twojego konta w tej usłudze.</td></tr>
+                <tr><td><span class="ui">Token aplikacji</span></td><td>Pierwszy klucz z Pushover - dostajesz go, tworząc w swoim koncie Pushover „aplikację” (pozycja <i>Create an Application/API Token</i>). 30 liter i cyfr.</td></tr>
+                <tr><td><span class="ui">Klucz użytkownika</span></td><td>Drugi klucz - <i>User Key</i> widoczny na stronie Twojego konta Pushover. Także 30 liter i cyfr.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="ind" id="pushover">
+            <h3>Co to jest Pushover</h3>
+            <p class="plain"><b>Prostymi słowami:</b> <a class="term" href="slownik.html#pushover">Pushover</a> to zewnętrzna usługa z aplikacją na telefon, która pokazuje na ekranie powiadomienia wysłane przez inne programy - tutaj przez FinTeczkę.</p>
+            <p>Przydaje się, gdy chcesz dostać wiadomość od razu na telefon, a nie czekać, aż zajrzysz do poczty. Konto zakładasz na stronie usługi (odnośnik jest w karcie), a aplikację instalujesz w telefonie. FinTeczka potrzebuje tylko dwóch kluczy opisanych wyżej.</p>
+            <ol class="steps">
+                <li>Załóż konto w Pushover i zainstaluj jego aplikację w telefonie.</li>
+                <li>Na stronie konta skopiuj <i>User Key</i>, a potem utwórz aplikację (np. o nazwie „FinTeczka”) i skopiuj jej token.</li>
+                <li>W FinTeczce zaznacz <span class="ui">Pushover - powiadomienia na telefon</span>, wklej oba klucze i kliknij <span class="ui">Zapisz</span>.</li>
+                <li>Kliknij <span class="ui">Wyślij próbne</span> - po chwili telefon powinien pokazać powiadomienie próbne.</li>
+            </ol>
+            <p>Klucze są zapisywane zaszyfrowane i nie wracają do przeglądarki. Po zapisie pola są puste, a pod nimi widać tylko końcówki („Zapisane: token …, klucz … - puste pola je zostawiają”). Żeby zmienić klucz, wpisz nowy; puste pole zostawia dotychczasowy.</p>
+        </div>
+
+        <h3 id="rodzaje-powiadomien">O czym powiadamiać</h3>
+        <p>Każdy rodzaj włączasz i wyłączasz osobno. W nowym koncie zaznaczone są wszystkie poza podsumowaniem miesiąca.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Kiedy przychodzi powiadomienie</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Alerty cenowe (dodajesz je na stronie waloru)</span></td><td>Gdy kurs spełni warunek ustawionego przez Ciebie <a class="term" href="slownik.html#alert-cenowy">alertu cenowego</a>. Wychodzi od razu, o każdej porze.</td></tr>
+                <tr><td><span class="ui">Wykup obligacji skarbowych</span></td><td>Przed dniem <a class="term" href="slownik.html#wykup">wykupu</a> (czyli dniem, w którym państwo oddaje pieniądze z <a class="term" href="slownik.html#obligacje-skarbowe">obligacji skarbowych</a>) każdej serii, którą masz, i w dniu wykupu. W treści jest symbol serii i liczba sztuk.</td></tr>
+                <tr><td><span class="ui">Nieruchomości: przeglądy i koniec ubezpieczenia</span></td><td>Przed terminem przeglądu albo końcem polisy wpisanym w <span class="ui">Nieruchomościach</span> i w dniu terminu.</td></tr>
+                <tr><td><span class="ui">Ryczałt od najmu - termin wpłaty</span></td><td>Przed terminem wpłaty <a class="term" href="slownik.html#ryczalt-od-najmu">ryczałtu od najmu</a> (podatku od czynszu z wynajmowanego mieszkania) i w dniu terminu, z kwotą do zapłaty.</td></tr>
+                <tr><td><span class="ui">Roczne zeznanie PIT (do 30 kwietnia) i podatek OKI-ZR (do 31 maja)</span></td><td>Przed terminem złożenia rocznego zeznania (<a class="term" href="slownik.html#pit-38">PIT-38</a>, a przy najmie PIT-28) i w dniu terminu, a jeśli masz rachunek <a class="term" href="slownik.html#oki">OKI</a> — również przed terminem zeznania <span class="ui">OKI-ZR</span> i zapłaty podatku OKI (do 31 maja, od rozliczenia za 2027 r., także bez sprzedaży walorów). Gdy termin wypada w dzień wolny, program bierze najbliższy dzień roboczy.</td></tr>
+                <tr><td><span class="ui">Podsumowanie miesiąca (wartość portfela i wynik) - pierwszego dnia kolejnego</span></td><td>Pierwszego dnia miesiąca: ile był wart portfel i jaki był wynik minionego miesiąca. Domyślnie wyłączone.</td></tr>
+                <tr><td><span class="ui">Awarie źródeł danych (np. Yahoo) i ich koniec - dla administratora; próg w Ustawieniach → Źródła danych</span></td><td>Tylko u administratora: gdy źródło kursów albo danych spółek nie działa dłużej niż ustawiony czas i drugi raz, gdy znów działa. Opis w sekcji o <a href="#zrodla-danych">źródłach danych</a>.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Innych rodzajów powiadomień program nie wysyła - np. o terminach wyników spółek czy dniach dywidend dowiesz się z <span class="ui">Kalendarza</span> i <span class="ui">Pulpitu</span> (rozdział <a href="pulpit.html">Pulpit i kalendarz</a>). Osobną sprawą jest powiadomienie bliskich z czerwonej teczki, opisane w rozdziale <a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a>.</p>
+
+        <h3 id="wyprzedzenie-i-tresc">Wyprzedzenie i treść wiadomości</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co ustawia</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Ile dni przed terminem powiadomić</span></td><td>Liczba od 0 do 30, domyślnie 7. O każdym terminie dostajesz dwie wiadomości: pierwszą tyle dni wcześniej, drugą w dniu terminu. Zero oznacza samą wiadomość w dniu terminu.</td></tr>
+                <tr><td><span class="ui">Treść bez kwot i liczby sztuk - sama informacja o terminie (kursy w alertach zostają)</span></td><td>Po zaznaczeniu wiadomości nie zawierają kwot ani liczby obligacji - np. samo „Wykup obligacji… - termin…”. Powód: treść przechodzi przez serwer poczty albo serwery Pushover, czyli przez cudze komputery. Kursy w alertach cenowych zostają, bo są publiczne.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="box example"><p class="box-title">Przykład</p><p>Masz 100 obligacji serii, której wykup przypada 15.10.2026, a wyprzedzenie ustawione na 7 dni. Dnia 8.10.2026 przyjdzie wiadomość „Wykup obligacji… (100 szt.) - do 15.10.2026”, a 15.10.2026 druga: „Wykup obligacji… (100 szt.) - termin 15.10.2026”. Z zaznaczoną treścią bez kwot dopisku „(100 szt.)” nie będzie, a podsumowanie miesiąca przyjdzie bez wartości portfela i wyniku - jako sama informacja, że miesiąc się skończył.</p></div>
+        <p>Kilka terminów z tego samego dnia przychodzi jedną wiadomością o tytule „FinTeczka - terminy”, podsumowanie miesiąca - osobną. Terminy i podsumowanie wychodzą tylko między 8 a 21 czasu polskiego, żeby nie budzić w nocy; alerty cenowe - od razu. Jeśli administrator wpisał adres programu w internecie, wiadomość ma też odnośnik prowadzący wprost do właściwej strony FinTeczki.</p>
+
+        <h3 id="przyciski-powiadomien">Przyciski „Zapisz” i „Wyślij próbne”</h3>
+        <p><span class="ui">Zapisz</span> zapisuje wszystkie pola karty. <span class="ui">Wyślij próbne</span> wysyła krótką wiadomość próbną każdą zapisaną drogą i potwierdza, dokąd poszła („Wysłano powiadomienie próbne: e-mail i Pushover”). Przycisk jest nieaktywny, dopóki nie włączysz i nie zapiszesz przynajmniej jednej drogi. Jeżeli próba się nie uda, komunikat powie dlaczego - np. że Pushover odrzucił wiadomość (zwykle błędny klucz) albo że nie udało się wysłać e-maila (adres w profilu albo poczta wychodząca).</p>
+
+        <h3 id="lista-alertow">Tabela „Alerty cenowe”</h3>
+        <p>Jeśli masz choć jeden alert, na dole karty jest ich lista z liczbą w nagłówku. Alert cenowy to Twoja prośba: „daj znać, gdy kurs tego <a class="term" href="slownik.html#walor">waloru</a> (akcji, funduszu itp.) dojdzie do takiego poziomu”. Alerty dodajesz przyciskiem <span class="ui">Alert</span> na stronie waloru - opisuje to rozdział <a href="rynek.html">Notowania i instrumenty</a>. Tutaj je przeglądasz i sprzątasz.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td>(przyciski)</td><td>Ikona <span class="ui">Włącz ponownie</span> - przy alercie, który już zadziałał; sprawia, że znów czeka na kurs. Ikona kosza <span class="ui">Usuń alert</span>.</td></tr>
+                <tr><td><span class="ui">Walor</span></td><td>Symbol waloru - odnośnik do jego strony. Napis „usunięty walor” oznacza, że waloru nie ma już w programie; taki alert można tylko usunąć.</td></tr>
+                <tr><td><span class="ui">Warunek</span></td><td>Na co alert czeka: „kurs ≥ 250,00 USD” (kurs wzrośnie do progu), „kurs ≤ 180,00 USD” (spadnie do progu) albo „zmiana dzienna ≥ 5%” (kurs zmieni się w ciągu dnia o co najmniej tyle, w górę albo w dół).</td></tr>
+                <tr><td><span class="ui">Stan</span></td><td><span class="ui">czeka</span> - alert jest aktywny; <span class="ui">zadziałał</span> - powiadomienie już wyszło.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Alert z progiem kursu działa raz i potem czeka, aż włączysz go ponownie. Alert zmiany dziennej może zadziałać najwyżej raz dziennie i następnego dnia sam wraca do czekania. Możesz mieć najwyżej 100 alertów. Obligacje skarbowe nie mają notowań, więc alertu dla nich nie da się dodać.</p>
+
+        <h3 id="dlaczego-nie-przyszlo">Dlaczego powiadomienie mogło nie przyjść</h3>
+        <p>Najczęstsze powody, od najprostszych:</p>
+        <ul>
+            <li><b>Nie ma zapisanej drogi.</b> Znaczek w nagłówku karty pokazuje <span class="ui">wyłączone</span>. Samo zaznaczenie pola nie wystarcza - trzeba kliknąć <span class="ui">Zapisz</span>. Pushover liczy się dopiero z oboma kluczami.</li>
+            <li><b>Rodzaj jest odznaczony</b> na liście <span class="ui">O czym powiadamiać</span>.</li>
+            <li><b>Pora dnia.</b> Terminy i podsumowanie czekają do 8 rano; alert cenowy przychodzi od razu.</li>
+            <li><b>Alert już zadziałał</b> i ma stan <span class="ui">zadziałał</span> - włącz go ponownie.</li>
+            <li><b>Kurs się nie odświeżył.</b> Alert sprawdza ostatni kurs pobrany przez program (co kilka minut). Gdy źródło kursów ma awarię albo giełda jest zamknięta, kurs stoi w miejscu.</li>
+            <li><b>Program nie zna jeszcze terminu,</b> bo został wpisany tuż przed wylogowaniem albo Twoje dane od dawna nie były otwierane - wyjaśnienie niżej.</li>
+            <li><b>Wysyłka się nie udała.</b> Gdy wiadomość nie dojdzie żadną drogą (np. błędny klucz Pushover, awaria poczty), program próbuje ponownie po godzinie. Zaległy termin czeka na wysyłkę do 7 dni.</li>
+            <li><b>Wiadomość trafiła do spamu</b> - sprawdź folder niechcianych wiadomości i dodaj nadawcę do zaufanych.</li>
+        </ul>
+        <div class="ind" id="plan-powiadomien">
+            <h3>Plan powiadomień i zamknięte dane</h3>
+            <p class="plain"><b>Prostymi słowami:</b> program przygotowuje listę Twoich terminów wtedy, gdy korzystasz z programu, a wysyła je później sam - także wtedy, gdy Cię w nim nie ma.</p>
+            <p>Twoje dane są zaszyfrowane Twoim hasłem. Gdy nie korzystasz z programu, są zamknięte i sam program nie może ich przeczytać - nie wie więc, jakie masz obligacje ani kiedy kończy się polisa. Dlatego w czasie, gdy jesteś w programie, FinTeczka co kilka minut układa <b>plan powiadomień</b>: krótką listę „którego dnia co wysłać”. Ta lista jest zapisana osobno, tak żeby program mógł ją odczytać bez Twojego hasła, i z niej korzysta wysyłka.</p>
+            <p class="read"><b>Jak czytać:</b> plan jest tak aktualny, jak Twoja ostatnia wizyta w programie. Nowa obligacja albo zmieniony termin przeglądu trafią do powiadomień po kilku minutach od wpisania - o ile program jest wtedy otwarty. Podsumowanie miesiąca pokazuje stan z ostatniego dnia, w którym dane były otwarte, i podaje tę datę w treści („stan z…”).</p>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary>
+                <p>Plan obejmuje terminy najwyżej o 400 dni naprzód; dalsze trafią do niego przy późniejszych wizytach. Każde zdarzenie wysyła się raz - program zapisuje, co już wyszło. Termin, który minął, zanim plan powstał, daje jedną wiadomość „po terminie od…”. Alerty cenowe i same ustawienia powiadomień nie wymagają Twojej obecności: program sprawdza je co kilka minut na publicznych kursach.</p>
+                <p>Wynik w podsumowaniu miesiąca to wartość portfela na koniec minus wartość z początku miesiąca minus wpłaty netto (wpłaty pomniejszone o wypłaty) z tego miesiąca. Procent odnosi wynik do wartości z początku miesiąca powiększonej o połowę wpłat netto - to uproszczenie, dokładne stopy zwrotu są we <span class="ui">Wskaźnikach</span>. Przykład: portfel wart 100&nbsp;000&nbsp;zł, w miesiącu wpłata 2&nbsp;000&nbsp;zł, na koniec 103&nbsp;000&nbsp;zł - wynik to +1&nbsp;000&nbsp;zł, czyli +0,99%.</p>
+                <p>Wiadomość Pushover mieści najwyżej 1&nbsp;024 znaki - dłuższa lista terminów jest w niej ucinana, e-mail ma całość.</p>
+            </details>
+        </div>
+    </section>
+
+    <section id="asystent-ai">
+        <h2>Asystent AI</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dane → Ustawienia</span>, zakładka <span class="ui">Powiadomienia i usługi</span>, karta <span class="ui">Asystent AI</span></p>
+        <p>Na stronie każdego waloru jest karta <span class="ui">Analiza AI</span>: program zbiera dane o walorze, wysyła je do wybranego modelu sztucznej inteligencji i pokazuje jego odpowiedź. Samą kartę opisuje rozdział <a href="rynek.html">Notowania i instrumenty</a>. Tutaj ustawiasz, z którego modelu korzystasz i czyim kontem jest to opłacane - zawsze Twoim własnym.</p>
+
+        <div class="ind" id="wlasny-klucz-api">
+            <h3>Własny klucz API - co to jest</h3>
+            <p class="plain"><b>Prostymi słowami:</b> <a class="term" href="slownik.html#klucz-api">klucz API</a> to długi ciąg znaków, coś jak hasło dla programów. Dostawca modelu AI poznaje po nim, na czyje konto zapisać zużycie.</p>
+            <p>FinTeczka nie ma własnego dostępu do modeli AI i niczego za Ciebie nie opłaca. Klucz tworzysz samodzielnie w swoim koncie u wybranego dostawcy - w części dla programistów, zwykle pod nazwą „API keys”; odnośnik do właściwej strony pokazuje się w karcie pod polem klucza. Zapytania rozlicza potem dostawca na Twoim koncie, według własnego cennika i limitów planu, który u niego masz.</p>
+            <p class="read"><b>Jak czytać koszty:</b> dostawcy liczą opłaty w „tokenach” - kawałkach tekstu wysłanego do modelu i odebranego od niego. Jedna analiza to jedno zapytanie; ile kosztuje, zależy od cennika dostawcy i wybranego modelu. Rachunek widać w koncie u dostawcy, nie w FinTeczce.</p>
+            <p>Klucz jest zapisywany zaszyfrowany Twoimi danymi: nie widzą go inni użytkownicy ani administrator i nie wraca do przeglądarki - po zapisie pole pokazuje tylko jego końcówkę.</p>
+        </div>
+
+        <h3 id="pola-asystenta">Pola karty</h3>
+        <p>Znaczek w nagłówku pokazuje nazwę wybranego dostawcy albo <span class="ui">nieustawiony</span>.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole albo przycisk</th><th>Co wpisać i co się zmieni</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Dostawca</span></td><td>Firma albo serwer, którego model ma odpowiadać: <span class="ui">Claude (Anthropic)</span>, <span class="ui">OpenAI</span>, <span class="ui">Gemini (Google)</span> albo <span class="ui">Inny zgodny z OpenAI</span>. Zmiana pozycji na liście pokazuje ustawienia zapisane dla tego dostawcy - każdy ma własny klucz i model.</td></tr>
+                <tr><td><span class="ui">Adres serwera…</span></td><td>Tylko przy <span class="ui">Inny zgodny z OpenAI</span>: adres serwera, który „mówi tym samym językiem” co usługa OpenAI. Mogą to być pośrednicy i inni dostawcy (karta wymienia OpenRouter, Mistral, DeepSeek, Groq, xAI) albo model uruchomiony u Ciebie w domu (Ollama, LM Studio). Przykładowe adresy są w podpisie pola.</td></tr>
+                <tr><td><span class="ui">Klucz API</span></td><td>Twój klucz od wybranego dostawcy. Gdy klucz jest już zapisany, podpis pola zmienia się na „Nowy klucz API (zapisany: …) - puste pole zostawia zapisany”. Przy własnym serwerze podpis brzmi „Klucz API (jeśli serwer go wymaga)” - model w sieci domowej zwykle klucza nie potrzebuje.</td></tr>
+                <tr><td><span class="ui">Model</span></td><td>Nazwa modelu dokładnie taka, jakiej używa dostawca. Podpis pola podpowiada model domyślny; przy własnym serwerze trzeba wpisać nazwę z serwera. Po pobraniu listy modeli wystarczy kliknąć pole i wybrać z listy.</td></tr>
+                <tr><td><span class="ui">Dokładność analizy</span></td><td>Tylko przy Claude: <span class="ui">Dokładna</span> (domyślnie) - model „myśli” dłużej, odpowiedź jest pełniejsza i zużywa więcej tokenów; <span class="ui">Szybka (mniej tokenów)</span> - krócej i taniej.</td></tr>
+                <tr><td><span class="ui">Zapisz</span></td><td>Zapisuje pola i ustawia pokazanego dostawcę jako używanego w karcie <span class="ui">Analiza AI</span>. Klucze pozostałych dostawców zostają.</td></tr>
+                <tr><td><span class="ui">Pobierz listę modeli</span></td><td>Pyta dostawcę, jakie modele są dostępne dla Twojego klucza. Jest bezpłatne i przy okazji sprawdza klucz: zobaczysz „Klucz działa - pobrano listę modeli” z liczbą albo komunikat błędu od dostawcy.</td></tr>
+                <tr><td><span class="ui">Usuń klucz</span></td><td>Widoczny, gdy pokazany dostawca ma zapisany klucz. Usuwa klucz tylko tego dostawcy.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="jak-ustawic-asystenta">Jak ustawić asystenta</h3>
+        <ol class="steps">
+            <li>Załóż konto u wybranego dostawcy i utwórz w nim klucz API.</li>
+            <li>W karcie <span class="ui">Asystent AI</span> wybierz pozycję z listy <span class="ui">Dostawca</span> i wklej klucz w pole <span class="ui">Klucz API</span>.</li>
+            <li>Kliknij <span class="ui">Pobierz listę modeli</span>. Komunikat „Klucz działa…” potwierdza, że wszystko jest w porządku.</li>
+            <li>Kliknij pole <span class="ui">Model</span> i wybierz model z listy albo zostaw puste, żeby użyć domyślnego.</li>
+            <li>Kliknij <span class="ui">Zapisz</span>. Od tej chwili karta <span class="ui">Analiza AI</span> na stronie waloru jest gotowa do użycia.</li>
+        </ol>
+        <div class="box tip"><p class="box-title">Wskazówka</p><p>Model uruchomiony w domu wybierasz jako <span class="ui">Inny zgodny z OpenAI</span> i podajesz adres swojego serwera. Zapytania wysyła serwer FinTeczki, a nie Twoja przeglądarka - adres musi być więc osiągalny z komputera, na którym działa FinTeczka. Gdy FinTeczka i model działają w tej samej sieci domowej, dane analizy jej nie opuszczają.</p></div>
+
+        <h3 id="co-jest-wysylane">Co jest wysyłane do modelu</h3>
+        <p>Do dostawcy trafia wyłącznie to, co dotyczy analizowanego waloru:</p>
+        <ul>
+            <li>opis waloru i jego bieżące <a class="term" href="slownik.html#notowania">notowanie</a> (kurs z rynku);</li>
+            <li>stopy zwrotu (o ile procent zmienił się kurs) od tygodnia do 10 lat;</li>
+            <li>wskaźniki analizy technicznej policzone w programie (m.in. średnie kroczące, zmienność, największy spadek);</li>
+            <li>kursy z 60 ostatnich sesji, 53 tygodni i 120 miesięcy;</li>
+            <li>dla spółek, dla których program ma takie dane: wycena z karty ceny docelowej, prognozy i wyniki kwartalne;</li>
+            <li>Twoje pytanie, jeśli wybierasz własne pytanie.</li>
+        </ul>
+        <p><b>Twoja pozycja</b> - liczba sztuk, średnia cena zakupu, wartość i koszt pozycji, udział w portfelu, dzień pierwszego zakupu i rodzaj konta, bez nazw i numerów kont - jest dołączana tylko wtedy, gdy na karcie analizy zaznaczysz <span class="ui">Dołącz moją pozycję</span>. Dokładną treść wysyłki zobaczysz przed wysłaniem pod przyciskiem <span class="ui">Pokaż wysyłane dane</span>. Nic poza tym - wydatki, majątek, inne walory, dane osobowe - nie jest wysyłane.</p>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Ostatnie 30 analiz każdego waloru zostaje zapisane u Ciebie (zaszyfrowane), więc do starej odpowiedzi wrócisz bez ponownego płacenia. Konto demonstracyjne z analizy AI nie korzysta. Odpowiedź modelu nie jest poradą inwestycyjną: model może się mylić i nie zna bieżących wiadomości.</p></div>
+        <details class="more"><summary>Dla dociekliwych: komunikaty o limitach i błędach</summary>
+            <p>Gdy dostawca jest chwilowo przeciążony, program ponawia zapytanie raz po krótkiej przerwie. Przekroczony limit zapytań na minutę daje komunikat „spróbuj ponownie za chwilę”, limit dzienny - „spróbuj jutro albo wybierz inny model lub plan”, a brak środków albo model spoza planu konta - „doładuj konto albo sprawdź plan”. Nazwa modelu może zawierać tylko litery, cyfry i znaki . _ - : / @ +, a klucz nie może mieć spacji - program odrzuci zapis z wyjaśnieniem.</p>
+        </details>
+    </section>
+
+    <section id="dane-rynkowe">
+        <h2>Administrator: dane rynkowe</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dane → Ustawienia</span>, zakładka <span class="ui">Źródła danych</span>, karta <span class="ui">Dane rynkowe</span> (tylko administrator)</p>
+        <p>Od tego miejsca rozdział opisuje karty widoczne wyłącznie dla administratora. Ustawienia z tych kart są wspólne dla całej instalacji: zmiana dotyczy wszystkich użytkowników. Instalację, plik konfiguracji, aktualizacje i procedurę kopii zapasowej opisuje osobny rozdział <a href="administracja.html">Instalacja i administracja</a> - tutaj są same ekrany.</p>
+        <p>Karta <span class="ui">Dane rynkowe</span> decyduje, jak często program pobiera <a class="term" href="slownik.html#kurs">kursy</a> (ceny walorów na giełdzie), i ustawia wspólną stopę wolną od ryzyka.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co ustawia</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Odświeżanie notowań co (min)</span></td><td>Co ile minut program pobiera bieżące kursy wszystkich używanych walorów. Od 1 do 1&nbsp;440 (doba), domyślnie 15. Krótszy odstęp to świeższe kursy, ale więcej zapytań do źródeł - a te przy zbyt częstych pytaniach potrafią chwilowo odmawiać.</td></tr>
+                <tr><td><span class="ui">Automatyczne odświeżanie notowań</span></td><td>Włączone (domyślnie): kursy pobierają się same, co ustawiony odstęp i zaraz po uruchomieniu programu. Wyłączone: kursy zmieniają się tylko po kliknięciu <span class="ui">Notowania teraz</span>.</td></tr>
+                <tr><td><span class="ui">Stopa wolna od ryzyka % (Sharpe)</span></td><td>Roczny zysk, jaki da się mieć bez ryzyka. Domyślnie 5%. Jedna wartość dla wszystkich użytkowników - opis niżej.</td></tr>
+            </tbody>
+        </table></div>
+
+        <div class="ind" id="stopa-wolna-od-ryzyka">
+            <h3>Stopa wolna od ryzyka</h3>
+            <p class="plain"><b>Prostymi słowami:</b> to zysk, który można mieć „na pewno” - np. z lokaty albo obligacji skarbowych. Program porównuje z nim wyniki portfela.</p>
+            <p><a class="term" href="slownik.html#stopa-wolna-od-ryzyka">Stopa wolna od ryzyka</a> jest punktem odniesienia dla dwóch wskaźników ze strony <span class="ui">Wskaźniki</span>: <a class="term" href="slownik.html#sharpe">Sharpe'a</a> i <a class="term" href="slownik.html#sortino">Sortino</a>. Oba pytają: ile portfel zarobił <i>ponad</i> to, co dałaby bezpieczna lokata, i ile wahań trzeba było za to znieść.</p>
+            <p class="read"><b>Jak czytać:</b> im wyższą stopę wpiszesz, tym niższe wyjdą oba wskaźniki u wszystkich użytkowników - poprzeczka jest wyżej. Sama stopa nie zmienia wartości portfela ani stóp zwrotu.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Portfel zarabia 9% rocznie. Przy stopie wolnej od ryzyka 5% „nagroda za ryzyko” to 4 punkty procentowe; przy stopie 3% - 6 punktów, więc wskaźnik Sharpe'a wyjdzie wyższy, choć portfel jest ten sam.</p></div>
+            <p>Zwykle wpisuje się tu oprocentowanie bezpiecznych oszczędności (lokat, obligacji skarbowych) i poprawia, gdy stopy procentowe wyraźnie się zmienią. Jak liczone są oba wskaźniki, tłumaczy rozdział <a href="wskazniki.html">Wskaźniki: wyniki i ryzyko</a>.</p>
+        </div>
+
+        <h3 id="przyciski-danych-rynkowych">Przyciski i wiersze stanu</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Element</th><th>Co robi albo pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Zapisz</span></td><td>Zapisuje cztery pola karty; nowy odstęp obowiązuje od razu.</td></tr>
+                <tr><td><span class="ui">Notowania teraz</span></td><td>Pobiera kursy natychmiast, bez czekania na kolejną turę - także gdy odświeżanie automatyczne jest wyłączone.</td></tr>
+                <tr><td><span class="ui">Zadania dzienne teraz</span></td><td>Uruchamia od razu zestaw prac, które program wykonuje raz na dobę (lista niżej).</td></tr>
+                <tr><td><span class="ui">Ostatnie notowania</span></td><td>Ile czasu temu udało się pobrać kursy. Dopisek „· 3 z arkusza Google” mówi, ile kursów przyszło wtedy z arkusza zapasowego.</td></tr>
+                <tr><td><span class="ui">Ostatnie zadania dzienne</span></td><td>Ile czasu temu zakończyły się zadania dzienne. Pod wierszami program pokazuje krótkie podsumowanie ostatniego przebiegu; krok, który się nie udał, ma dopisek „błąd”.</td></tr>
+                <tr><td><span class="ui">Ostatnia aktualizacja CPI</span></td><td>Ile czasu temu program pobrał z GUS wskaźnik <a class="term" href="slownik.html#inflacja">inflacji</a> (wzrostu cen). Od niego zależy oprocentowanie obligacji indeksowanych inflacją.</td></tr>
+            </tbody>
+        </table></div>
+        <details class="more"><summary>Dla dociekliwych: co robią zadania dzienne i kiedy</summary>
+            <p>Zadania dzienne ruszają raz na dobę po godzinie 12:30 czasu polskiego (po publikacji kursów walut NBP), a po uruchomieniu programu - gdy od poprzedniego przebiegu minęła ponad doba. Po kolei: <a class="term" href="slownik.html#kurs-nbp">kursy walut NBP</a> z dnia i brakujące z ostatniego roku, wskaźnik inflacji z GUS, oferta obligacji skarbowych (nowe serie), brakująca historia notowań, naprawa dni bez notowań, sektory spółek, numery ISIN, terminy wyników i dywidendy spółek, składy funduszy i ETF-ów (raz w tygodniu na fundusz) oraz logotypy. Błąd jednego kroku nie zatrzymuje pozostałych.</p>
+            <p>Samo odświeżenie notowań pobiera kursy, a przy okazji historię i logo walorów dodanych od poprzedniej tury - nowy walor z importu ma więc wykres po kilku minutach, bez czekania na zadania dzienne. Całe odświeżanie w tle można wyłączyć w konfiguracji instalacji (rozdział <a href="administracja.html">Instalacja i administracja</a>).</p>
+        </details>
+    </section>
+
+    <section id="zrodla-danych">
+        <h2>Administrator: stan źródeł danych i dziennik awarii</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dane → Ustawienia</span>, zakładka <span class="ui">Źródła danych</span>, karta <span class="ui">Źródła danych</span> (tylko administrator)</p>
+        <p><a class="term" href="slownik.html#zrodlo-danych">Źródło danych</a> to zewnętrzny serwis, z którego program pobiera informacje: kursy, historię notowań, terminy wyników spółek, składy funduszy. FinTeczka sama niczego nie wycenia „z głowy” - gdy źródło przestaje odpowiadać, kursy stoją w miejscu. Ta karta pokazuje, czy każde źródło działa, a gdy nie działa - od kiedy i dlaczego.</p>
+        <p>Znaczek w nagłówku streszcza stan: <span class="ui">działają</span>, <span class="ui">awaria: 2</span> (liczba źródeł z trwającą awarią) albo <span class="ui">brak danych</span>, gdy program niczego jeszcze nie pobierał.</p>
+        <!-- ZRZUT: /settings, zakładka „Źródła danych”; karta „Źródła danych” z tabelą stanu, polem progu powiadomień i dziennikiem -->
+
+        <h3 id="tabela-stanu-zrodel">Tabela stanu</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Źródło</span></td><td>Nazwa dostawcy (np. Yahoo Finance) i rodzaj danych - lista rodzajów niżej.</td></tr>
+                <tr><td><span class="ui">Stan</span></td><td><span class="ui">działa</span> albo <span class="ui">awaria od…</span> z dniem i godziną pierwszego nieudanego pobrania. Pod spodem liczba nieudanych prób i dopisek „powiadomiono”, gdy powiadomienie o tej awarii już wyszło.</td></tr>
+                <tr><td><span class="ui">Ostatni sukces</span></td><td>Kiedy ostatnio pobranie się udało.</td></tr>
+                <tr><td><span class="ui">Ostatni błąd</span></td><td>Kiedy i z jakim opisem ostatnio się nie udało. Dłuższy opis jest ucięty do dwóch linii - całość widać po najechaniu myszą.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Wiersz pojawia się dopiero wtedy, gdy program choć raz spróbował pobrać dany rodzaj danych. Rodzaje to:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Rodzaj danych</th><th>Co to jest</th></tr></thead>
+            <tbody>
+                <tr><td>notowania bieżące</td><td>Kursy pobierane co ustawiony odstęp. Najszybciej pokazują kłopoty ze źródłem.</td></tr>
+                <tr><td>historia notowań</td><td>Dawne kursy do wykresów i wyceny z przeszłości.</td></tr>
+                <tr><td>dane spółek (wyniki, dywidendy)</td><td>Terminy wyników i wypłat dywidend.</td></tr>
+                <tr><td>składy funduszy (kraje, sektory)</td><td>Podział funduszy na kraje i branże - z Eulerpool.</td></tr>
+                <tr><td>notowania zapasowe</td><td>Kursy z Eulerpool dla walorów, których nie dało źródło podstawowe.</td></tr>
+                <tr><td>dane spółek - zapas (wyniki, dywidendy, sektor, podziały)</td><td>To samo co dane spółek, ale ze źródła zapasowego.</td></tr>
+                <tr><td>historia notowań - zapas</td><td>Dawne kursy ze źródła zapasowego po błędzie podstawowego.</td></tr>
+                <tr><td>własne źródła notowań</td><td>Pliki z kursami dodane przez administratora (następna sekcja).</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="prog-powiadomien-o-awarii">Powiadomienia o awarii</h3>
+        <p>Pole <span class="ui">Powiadom po tylu godzinach awarii</span> ustawia cierpliwość programu: od 1 do 168 godzin (tydzień), domyślnie 6. Gdy źródło nie ma udanego pobrania dłużej, administratorzy dostają powiadomienie „nie działa źródło danych” z ostatnim błędem, a gdy źródło wróci - drugie, „działa ponownie”. <span class="ui">Zapisz</span> zapisuje próg, <span class="ui">Odśwież</span> wczytuje kartę ponownie.</p>
+        <p>Powiadomienie dostaje tylko ten administrator, który w karcie <span class="ui">Powiadomienia</span> ma zapisaną drogę wysyłki i zaznaczony rodzaj <span class="ui">Awarie źródeł danych…</span>. Wychodzi między 8 a 21. Jeśli żaden administrator nie ma włączonych powiadomień, wiadomość czeka, a stan i dziennik i tak są widoczne tutaj.</p>
+
+        <h3 id="dziennik-zrodel">Dziennik</h3>
+        <p>Pod tabelą stanu jest <span class="ui">Dziennik</span> - lista zdarzeń od najnowszego. Gdy nic złego się nie działo, zamiast tabeli jest napis „Bez awarii”. Program pamięta 200 ostatnich wpisów, a karta pokazuje 15 najnowszych; resztę odsłania przycisk <span class="ui">Pokaż wszystkie</span> (z liczbą), a zwija <span class="ui">Pokaż ostatnie 15</span>.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Kiedy</span></td><td>Dzień i godzina zdarzenia; przy powtarzającym się błędzie także „do…” - kiedy wystąpił ostatni raz.</td></tr>
+                <tr><td><span class="ui">Źródło</span></td><td>Rodzaj danych, którego dotyczy wpis.</td></tr>
+                <tr><td><span class="ui">Zdarzenie</span></td><td>„błąd pobierania”, „działa ponownie”, „powiadomienie o awarii” albo „powiadomienie o powrocie”.</td></tr>
+                <tr><td><span class="ui">Opis</span></td><td>Opis błędu albo czas trwania zakończonej awarii.</td></tr>
+                <tr><td><span class="ui">Razy</span></td><td>Ile razy pod rząd wystąpił ten sam błąd - zamiast setek jednakowych wierszy jest jeden z licznikiem.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="jak-czytac-bledy-zrodel">Jak czytać opisy błędów</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Opis w karcie</th><th>Co zwykle znaczy</th></tr></thead>
+            <tbody>
+                <tr><td>„ograniczenie liczby zapytań… - zwykle mija samo”</td><td>Źródło uznało, że pytań było za dużo. Nic nie trzeba robić; jeśli się powtarza, wydłuż odstęp odświeżania notowań.</td></tr>
+                <tr><td>„błąd serwera źródła”, „brak połączenia ze źródłem”, „źródło nie odpowiedziało na czas”</td><td>Chwilowa awaria po stronie źródła albo sieci. Zwykle mija samo.</td></tr>
+                <tr><td>„źródło odrzuca zapytania… - możliwa zmiana interfejsu”, „odpowiedź w nieznanym formacie - możliwa zmiana interfejsu”</td><td>Źródło mogło zmienić sposób udostępniania danych. Jeśli awaria trwa, potrzebna będzie nowa wersja programu.</td></tr>
+                <tr><td>„klucz odrzucony… - sprawdź klucz… w Ustawieniach”</td><td>Dostawca nie przyjmuje klucza - sprawdź go w karcie tego dostawcy.</td></tr>
+                <tr><td>„wyczerpany zapas zapytań w tym miesiącu… - pobieranie wróci 1. dnia kolejnego miesiąca”</td><td>Program doszedł do miesięcznej granicy zapytań do Eulerpool i wstrzymał je do końca miesiąca.</td></tr>
+            </tbody>
+        </table></div>
+        <details class="more"><summary>Dla dociekliwych: kiedy program uznaje, że to awaria</summary>
+            <p>Brak kursu jednego waloru awarią nie jest - zwykle to błędny albo wycofany symbol. Notowania mają awarię, gdy przy niepustej liście walorów źródło nie zwróciło ani jednego kursu. Historia - gdy wszystkie zapytania kończą się błędem. Dane spółek - gdy w jednym przebiegu zabrakło danych dla trzech i więcej walorów. Fundusz, którego Eulerpool nie zna, awarią nie jest; awarią jest błąd zapytania, w tym odrzucony klucz. Kursy z arkusza zapasowego nie zmieniają stanu źródła podstawowego. Źródła podstawowe są nieoficjalne i mogą się zmienić bez zapowiedzi - stąd cała ta karta.</p>
+        </details>
+    </section>
+
+    <section id="wlasne-zrodla">
+        <h2>Administrator: własne źródła notowań</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dane → Ustawienia</span>, zakładka <span class="ui">Źródła danych</span>, karta <span class="ui">Własne źródła notowań</span> (tylko administrator)</p>
+        <p>Niektóre serwisy - np. dom maklerski albo <a class="term" href="slownik.html#gielda">giełda</a> - udostępniają do użytku prywatnego plik z kursami wielu walorów naraz, pod stałym adresem w internecie. Własne źródło notowań to właśnie taki adres wpisany przez administratora: program co jakiś czas pobiera plik i bierze z niego kursy walorów, które zna. Przydaje się to głównie dla polskiego rynku - jako świeższe źródło kursów albo jako zapas na wypadek awarii źródła podstawowego.</p>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>W przeciwieństwie do domyślnych źródeł publicznych (Yahoo Finance, NBP, GUS), karta <span class="ui">Własne źródła notowań</span> nie ma w programie żadnych wbudowanych adresów plików z kursami - adres udostępniony do użytku prywatnego wpisujesz i utrzymujesz samodzielnie.</p></div>
+
+        <h3 id="karta-wlasnych-zrodel">Karta i lista źródeł</h3>
+        <p>Znaczek w nagłówku pokazuje <span class="ui">brak</span> albo np. <span class="ui">2 z 3 włączone</span>. Dopóki nie ma żadnego źródła, karta wyświetla opis działania; później chowa go pod rozwijanym wierszem <span class="ui">Jak to działa i jak program chroni serwer dostawcy</span>. Każde źródło to jeden wiersz listy:</p>
+        <ul>
+            <li><b>nazwa</b> i linia skrótu, np. „przed Yahoo · co 15 min w sesji · walory: 37 · historia: 12 dni · wykres z dnia · 5 min temu” (ostatni element to czas od pobrania albo napis „zobacz błąd”);</li>
+            <li><b>znaczek stanu</b>: <span class="ui">aktualne</span> (kursy z pliku są świeże i używane), <span class="ui">nieaktualne</span> (plik był pobrany, ale zbyt dawno - walory biorą kursy z innych źródeł), <span class="ui">czeka na pobranie</span>, <span class="ui">błąd</span> albo <span class="ui">wyłączone</span>.</li>
+        </ul>
+        <p>Kliknięcie wiersza otwiera okno źródła ze stanem i ustawieniami. Przycisk <span class="ui">Dodaj źródło</span> otwiera puste okno, a przycisk <span class="ui">Wykryj ze strony</span> pozwala jednorazowo wyszukać pliki i tabele kursów na podanym przez Ciebie adresie strony WWW; można mieć najwyżej 20 źródeł. Awaria własnego źródła pojawia się też w karcie <span class="ui">Źródła danych</span> i w powiadomieniach o awariach.</p>
+
+        <h3 id="wykryj-ze-strony">Wykrywanie źródeł ze strony</h3>
+        <p>Zamiast przepisywać ręcznie kilka adresów plików z kursami, kliknij <span class="ui">Wykryj ze strony</span>, wpisz adres serwisu z notowaniami (np. domu maklerskiego albo giełdy) i kliknij <span class="ui">Szukaj źródeł</span>. Program jednorazowo przejrzy podstrony notowań w obrębie tej samej domeny, sprawdzi znalezione adresy swoim odczytem tabel i pokaże tylko te, z których faktycznie odczytał kursy - wraz z liczbą wierszy, liczbą dopasowanych walorów oraz ewentualnym adresem historii z datą i wykresu z dnia. Zaznacz wybrane pozycje i kliknij <span class="ui">Dodaj zaznaczone</span>. Jedną domenę można przeszukać najwyżej raz na minutę; jeśli strona odsyła do powiązanego serwisu w innej domenie, program pokaże go poniżej jako przycisk do osobnego sprawdzenia.</p>
+
+        <h3 id="kolejnosc-zrodel">Miejsce w kolejności źródeł</h3>
+        <p>Program pyta o kurs waloru kolejne źródła i bierze pierwszy, który dostanie. Własne źródło może stać w tej kolejce w jednym z dwóch miejsc.</p>
+        <figure><svg viewBox="0 0 720 150" role="img" aria-label="Kolejność źródeł kursu: własne źródło ustawione przed Yahoo, potem Yahoo Finance, Eulerpool, własne źródło ustawione jako zapas i na końcu arkusz Google">
+            <defs><marker id="grot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker></defs>
+            <g fill="none" stroke-width="1.5">
+                <rect x="4" y="34" width="120" height="78" rx="6" stroke="var(--accent)"/>
+                <rect x="152" y="34" width="120" height="78" rx="6" stroke="var(--line-2)"/>
+                <rect x="300" y="34" width="120" height="78" rx="6" stroke="var(--line-2)"/>
+                <rect x="448" y="34" width="120" height="78" rx="6" stroke="var(--accent)"/>
+                <rect x="596" y="34" width="120" height="78" rx="6" stroke="var(--line-2)"/>
+            </g>
+            <g stroke="var(--mut)" stroke-width="1.5" marker-end="url(#grot)">
+                <line x1="126" y1="73" x2="150" y2="73"/>
+                <line x1="274" y1="73" x2="298" y2="73"/>
+                <line x1="422" y1="73" x2="446" y2="73"/>
+                <line x1="570" y1="73" x2="594" y2="73"/>
+            </g>
+            <g fill="currentColor" font-size="14" text-anchor="middle">
+                <text x="64" y="22">1</text><text x="212" y="22">2</text><text x="360" y="22">3</text><text x="508" y="22">4</text><text x="656" y="22">5</text>
+                <text x="64" y="68">Własne źródło</text><text x="64" y="88">„przed Yahoo”</text>
+                <text x="212" y="68">Yahoo</text><text x="212" y="88">Finance</text>
+                <text x="360" y="68">Eulerpool</text><text x="360" y="88">(z kluczem)</text>
+                <text x="508" y="68">Własne źródło</text><text x="508" y="88">„zapas”</text>
+                <text x="656" y="68">Arkusz</text><text x="656" y="88">Google</text>
+                <text x="360" y="138">kolejne źródło jest pytane tylko o walory, którym poprzednie nie dały kursu</text>
+            </g>
+        </svg><figcaption>Kolejność, w jakiej program szuka kursu waloru. Ramki w kolorze wyróżnienia to dwa możliwe miejsca własnego źródła.</figcaption></figure>
+        <div class="tbl"><table>
+            <thead><tr><th>Wartość pola</th><th>Co oznacza</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Przed Yahoo - główne dla walorów z pliku</span></td><td>Walory, które są w pliku, dostają kurs z pliku zamiast z Yahoo Finance. Pozostałe walory dalej bierze Yahoo. Wybierz, gdy plik jest dla tych walorów lepszym źródłem niż domyślne.</td></tr>
+                <tr><td><span class="ui">Zapas - gdy Yahoo i Eulerpool nie dadzą kursu</span></td><td>Plik jest używany tylko dla walorów, którym kursu nie dało ani Yahoo, ani Eulerpool - a przed arkuszem Google.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Gdy ten sam walor jest w kilku własnych źródłach z tego samego miejsca kolejki, kurs daje to, które stoi wyżej na liście. Dwa źródła z tymi samymi walorami oznaczają więc podwójne zapytania do dostawców bez pożytku - drugie przyda się tylko przy awarii pierwszego.</p>
+
+        <h3 id="okno-zrodla">Okno źródła - wszystkie pola</h3>
+        <figure><a href="../img/instrukcja/ustawienia-nowe-zrodlo.webp"><img src="../img/instrukcja/ustawienia-nowe-zrodlo.webp" width="1600" height="1000" loading="lazy" alt="Okno „Nowe źródło notowań”: nazwa, miejsce w kolejności źródeł, adres pliku z kursami, częstość pobierania, godziny sesji, waluta kursów, przyrostek symbolu i dwa adresy opcjonalne"></a><figcaption>Okno „Nowe źródło notowań” z przykładowym adresem.</figcaption></figure>
+        <p>Okno nazywa się <span class="ui">Nowe źródło notowań</span> albo - przy istniejącym - <span class="ui">Źródło notowań</span>.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wpisać i jak działa</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Nazwa (np. Dom maklerski - akcje)</span></td><td>Twoja nazwa źródła, najwyżej 60 znaków - np. nazwa serwisu i rynku. Po niej rozpoznasz źródło na liście.</td></tr>
+                <tr><td><span class="ui">Miejsce w kolejności źródeł</span></td><td>Jedna z dwóch wartości opisanych wyżej. W nowym źródle ustawione jest „przed Yahoo”.</td></tr>
+                <tr><td><span class="ui">Adres pliku z kursami (https://…)</span></td><td>Pełny adres pliku w internecie, bez loginu i hasła w adresie. Zmiana adresu zaczyna pobieranie od nowa.</td></tr>
+                <tr><td><span class="ui">Pobieranie co (min, najmniej 15)</span></td><td>Odstęp między pobraniami pliku: od 15 do 1&nbsp;440 minut. Krótszego niż 15 minut nie da się zapisać - częstsze pytania obciążałyby serwer dostawcy.</td></tr>
+                <tr><td><span class="ui">Źródło włączone</span></td><td>Odznaczone wstrzymuje pobieranie bez usuwania ustawień.</td></tr>
+                <tr><td><span class="ui">Pobieraj tylko w godzinach sesji (dni sesji GPW)</span></td><td>Zaznaczone (domyślnie): plik jest pobierany tylko w dni, w które warszawska giełda ma <a class="term" href="slownik.html#sesja">sesję</a> (czyli handluje - bez weekendów i świąt), w podanych godzinach. Odznaczone: przez całą dobę, każdego dnia - np. dla pliku z innego rynku.</td></tr>
+                <tr><td><span class="ui">Od (gg:mm)</span>, <span class="ui">Do (gg:mm)</span></td><td>Godziny pobierania w czasie polskim, domyślnie 09:00 i 17:30. Widoczne przy zaznaczonym polu wyżej. Początek musi być przed końcem.</td></tr>
+                <tr><td><span class="ui">Waluta kursów, gdy plik jej nie podaje</span></td><td>Trzyliterowy kod waluty (domyślnie PLN) dla plików bez kolumny waluty.</td></tr>
+                <tr><td><span class="ui">Przyrostek symbolu (np. .WA)</span></td><td>Końcówka, którą program dokleja do symbolu z pliku, żeby dostać symbol notowań waloru w programie - np. „ABC” z pliku i przyrostek „.WA” dają „ABC.WA”. Puste pole oznacza symbol taki sam jak w pliku. Najwyżej 10 znaków, bez spacji.</td></tr>
+                <tr><td><span class="ui">Adres z datą - uzupełnianie historii (opcjonalnie)</span></td><td>Adres tego samego pliku, ale z kursami z wybranego dnia. W miejscu daty wpisujesz znacznik <kbd>{data}</kbd> - opis niżej.</td></tr>
+                <tr><td><span class="ui">Uzupełniaj do (dni wstecz)</span></td><td>Jak daleko wstecz program ma szukać brakujących dni: od 1 do 365, domyślnie 30. Widoczne po wpisaniu adresu z datą.</td></tr>
+                <tr><td><span class="ui">Adres wykresu z dnia - świece „1D” i „1T” (opcjonalnie)</span></td><td>Adres, pod którym dostawca podaje przebieg kursu jednego waloru w ciągu dnia, ze znacznikami <kbd>{symbol}</kbd>, <kbd>{interwal}</kbd>, <kbd>{od}</kbd>, <kbd>{do}</kbd> - opis niżej.</td></tr>
+                <tr><td><span class="ui">Kolumny - tylko gdy rozpoznanie zawiedzie</span></td><td>Rozwijana część z sześcioma polami: <span class="ui">Symbol</span>, <span class="ui">ISIN</span>, <span class="ui">Kurs</span>, <span class="ui">Poprzednie zamknięcie</span>, <span class="ui">Waluta</span>, <span class="ui">Czas</span>. Wpisujesz w nich nazwę kolumny (albo pola) dokładnie taką jak w pliku; wielkość liter i polskie znaki nie mają znaczenia. Puste pole zostawia rozpoznanie programowi.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Pola „format pliku” nie ma - program rozpoznaje go po zawartości. Czyta cztery rodzaje plików: dane w formacie JSON, tabelę na stronie HTML, arkusz XLS albo XLSX oraz plik <a class="term" href="slownik.html#csv">CSV</a> (tekst z wartościami rozdzielonymi znakiem). Kolumny znajduje po typowych nazwach, polskich i angielskich: symbol, ISIN, kurs ostatni albo zamknięcia, kurs odniesienia, czas, waluta.</p>
+        <p>Przyciski na dole okna: <span class="ui">Usuń</span> (tylko przy istniejącym źródle, z pytaniem o potwierdzenie - walory wrócą wtedy do pozostałych źródeł), <span class="ui">Anuluj</span>, <span class="ui">Sprawdź</span> i <span class="ui">Zapisz</span>. Po zapisie pierwsze pobranie następuje w ciągu kilku minut, o ile trwają godziny pobierania.</p>
+
+        <h3 id="przycisk-sprawdz">Przycisk „Sprawdź”</h3>
+        <p><span class="ui">Sprawdź</span> pobiera plik jeden raz - także przed zapisaniem źródła, a przy zmienionych polach okna czyta go już według nich (np. poprawionych kolumn) - i pokazuje w oknie, co program z niego zrozumiał. Zapisanie zmienionych kolumn albo waluty zaczyna pobieranie od nowa, bez czekania na przerwę po wcześniejszych błędach:</p>
+        <ul>
+            <li>rozpoznany format, liczbę <b>wierszy z kursem</b> i liczbę <b>walorów programu z kursem</b> (tyle walorów z Twojej instalacji znalazło się w pliku);</li>
+            <li><b>Kolumny</b> - którą kolumnę pliku program wziął za symbol, ISIN, kurs, czas itd.;</li>
+            <li>ewentualne problemy, a przy nich <b>Nagłówki w pliku</b> - gotową ściągę do pól w części <span class="ui">Kolumny</span>;</li>
+            <li><b>Przykłady</b> - kilka walorów z kursem i walutą, do porównania z tym, co widzisz u dostawcy;</li>
+            <li><b>Wykres z dnia</b> - ile świec z ostatniej sesji udało się pobrać dla przykładowego waloru (gdy podany jest adres wykresu);</li>
+            <li><b>Adres z datą</b> - ile wierszy z ostatniego dnia sesji było w pliku i ilu walorom dałyby kurs (gdy podany jest adres z datą).</li>
+        </ul>
+        <p>Jeden adres można sprawdzić najwyżej raz na minutę - to także ochrona serwera dostawcy. Jeśli liczba walorów programu z kursem wynosi zero, a wierszy jest dużo, zwykle nie zgadza się przyrostek symbolu albo waluta.</p>
+
+        <h3 id="stan-zrodla">Stan źródła w oknie</h3>
+        <p>Przy istniejącym źródle nad polami jest ramka ze stanem pobierania:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Wiersz</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Stan</span></td><td>Ten sam znaczek co na liście: aktualne, nieaktualne, czeka na pobranie, błąd albo wyłączone.</td></tr>
+                <tr><td><span class="ui">Ostatnie pobranie</span></td><td>Ile czasu temu, w jakim formacie i ile wierszy miał plik; „jeszcze nie”, gdy pobrania nie było.</td></tr>
+                <tr><td><span class="ui">Walory z kursem z pliku</span></td><td>Ilu walorom instalacji plik daje teraz kurs.</td></tr>
+                <tr><td><span class="ui">Następne pobranie</span></td><td>Najbliższy planowany termin (przy włączonym źródle).</td></tr>
+                <tr><td><span class="ui">Historia (do … dni wstecz)</span></td><td>Ile dni program już pobrał z adresu z datą i ile notowań dopisał do historii.</td></tr>
+                <tr><td><span class="ui">Błąd (… pod rząd)</span>, <span class="ui">Błąd historii (… pod rząd)</span></td><td>Opis ostatniego błędu i liczba kolejnych nieudanych prób - osobno dla kursów bieżących i dla historii.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="dopasowanie-walorow">Jak program łączy wiersze pliku z walorami</h3>
+        <p>Plik zawiera zwykle setki pozycji, a program bierze z niego tylko te, które pasują do walorów w instalacji. Dopasowanie ma dwa kroki:</p>
+        <ol class="steps">
+            <li><b>Po numerze ISIN.</b> <a class="term" href="slownik.html#isin">ISIN</a> to międzynarodowy numer papieru wartościowego, taki sam u każdego brokera. Jeśli walor ma wpisany ISIN i plik go zawiera, to jest ten wiersz.</li>
+            <li><b>Po symbolu z przyrostkiem.</b> Gdy ISIN-u brak, program bierze <a class="term" href="slownik.html#symbol">symbol</a> (krótki kod waloru) z pliku, dokleja przyrostek źródła i porównuje z symbolem notowań waloru.</li>
+        </ol>
+        <p>W obu krokach wiersz musi być <b>w walucie waloru</b>. Ta sama spółka bywa notowana na kilku giełdach w różnych walutach - kurs w złotych nie trafi więc do waloru prowadzonego w euro, nawet przy zgodnym ISIN-ie. Gdy w danym dniu nie było transakcji, kursem jest kurs odniesienia z pliku.</p>
+        <p>Program dodatkowo pilnuje, żeby kurs był wiarygodny: kurs bardzo odległy od dotychczasowego kursu waloru (inna jednostka, inny rynek) jest odrzucany - chyba że blisko niego jest poprzednie zamknięcie z tego samego pliku, co oznacza prawdziwy duży ruch ceny.</p>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Kursy z pliku są trzymane w pamięci programu, nie na stałe. Za aktualne uchodzą w trakcie sesji przez cztery odstępy pobierania, a po sesji - do następnej, jeśli pobrano je w ostatnich czterech odstępach przed końcem sesji (kurs z rana po awarii źródła nie staje się kursem zamknięcia). Kurs z pliku starszy niż ten zapisany przy walorze jest pomijany. Po ponownym uruchomieniu programu, do pierwszego pobrania pliku, walory biorą kursy z Yahoo; ostatni kurs zapisany przy walorze zostaje.</p></div>
+
+        <div class="ind" id="obligacje-catalyst">
+            <h3>Obligacje z Catalyst i wartość nominalna</h3>
+            <p class="plain"><b>Prostymi słowami:</b> obligacje na giełdzie są wyceniane w procentach, nie w złotych. Program umie to przeliczyć na cenę jednej sztuki tylko wtedy, gdy zna jej wartość nominalną.</p>
+            <p><a class="term" href="slownik.html#catalyst">Catalyst</a> to rynek obligacji warszawskiej giełdy. Kurs obligacji podaje się tam jako procent <a class="term" href="slownik.html#wartosc-nominalna">wartości nominalnej</a> - kwoty, którą emitent oddaje przy wykupie jednej obligacji. Walor w FinTeczce ma natomiast cenę jednej sztuki w złotych.</p>
+            <p>Dlatego obligacja (walor rodzaju „Obligacje”) dostaje kurs z własnego źródła tylko wtedy, gdy w jej edycji wypełnione jest pole <span class="ui">Wartość nominalna jednej obligacji</span>. Musi też mieć symbol notowań (symbol z Catalyst z przyrostkiem źródła) - bez niego nie jest odświeżana; jeśli ma ISIN, plik dopasuje ją po ISIN-ie.</p>
+            <p class="read"><b>Jak czytać:</b> kurs powyżej 100 znaczy, że obligacja kosztuje więcej, niż wynosi jej nominał; poniżej 100 - mniej.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Plik podaje kurs 101,25, a wartość nominalna obligacji to 1&nbsp;000&nbsp;zł. Program zapisze cenę jednej sztuki: 101,25 × 1&nbsp;000 / 100 = 1&nbsp;012,50&nbsp;zł.</p></div>
+            <p>To cena bez narosłych odsetek - program nie zna kuponów obligacji spoza listy skarbowej. Po poprawieniu wartości nominalnej program przelicza zapisany kurs i historię na nowy nominał. Detaliczne <a class="term" href="slownik.html#obligacje-skarbowe">obligacje skarbowe</a> kursu z plików nie dostają nigdy: wycenia je kalkulator opisany w rozdziale <a href="obligacje.html">Obligacje skarbowe</a>. Edycję waloru opisuje rozdział <a href="rynek.html">Notowania i instrumenty</a>.</p>
+        </div>
+
+        <h3 id="historia-z-data">Adres z datą - uzupełnianie historii</h3>
+        <p>Niektórzy dostawcy udostępniają ten sam plik „na wybrany dzień”. Jeśli tak jest, wpisz ten adres ze znacznikiem <kbd>{data}</kbd> w miejscu daty - program wstawi tam dzień w zapisie rok-miesiąc-dzień (np. 2026-10-15). Gdy dostawca oczekuje innego zapisu, podaj go po dwukropku, np. <kbd>{data:dd.MM.yyyy}</kbd> da 15.10.2026.</p>
+        <p>Program szuka wtedy dni sesji z ostatnich N dni (pole <span class="ui">Uzupełniaj do (dni wstecz)</span>), których brakuje w historii walorów znanych temu źródłu - używanych w czyimś portfelu albo obserwowanych - i dopisuje je po kolei, zaczynając od najnowszego. Robi to powoli i ostrożnie:</p>
+        <ul>
+            <li>jeden dzień na jeden odstęp pobierania, w tych samych godzinach co kursy bieżące;</li>
+            <li>każdy dzień tylko raz (po zmianie adresu z datą - od nowa, a gdy źródło zacznie znać nowy walor z lukami w historii, np. obligację po wpisaniu wartości nominalnej - przegląd dni zaczyna się od nowa);</li>
+            <li>dzień, dla którego plik dwa razy z rzędu nie ma kursów z tej daty, zostaje odłożony - nie blokuje starszych luk, a błąd widać przy źródle;</li>
+            <li>do historii trafiają wyłącznie wiersze z czasem z tego właśnie dnia. Jeśli serwer pominie datę i odda dzisiejsze kursy, nic się nie zapisze, a błąd zobaczysz w oknie źródła;</li>
+            <li>plik bez kolumny czasu do historii się nie nadaje;</li>
+            <li>kurs dostają tylko walory, które nie mają notowania z tego dnia, i tylko gdy pasuje do ich dotychczasowej historii (nie różni się ponad pięciokrotnie).</li>
+        </ul>
+
+        <h3 id="wykres-z-dnia">Adres wykresu z dnia - świece „1D” i „1T”</h3>
+        <p>Na stronie waloru są wykresy <span class="ui">1D</span> (ostatnia sesja) i <span class="ui">1T</span> (pięć sesji) rysowane ze <a class="term" href="slownik.html#swieca">świec</a> - słupków pokazujących kurs otwarcia, najwyższy, najniższy i zamknięcia w krótkim odcinku czasu. Jeśli dostawca udostępnia takie dane, wpisz ich adres ze znacznikami:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Znacznik</th><th>Co program wstawia</th></tr></thead>
+            <tbody>
+                <tr><td><kbd>{symbol}</kbd></td><td>Symbol waloru taki, jak w pliku źródła. Ten znacznik jest wymagany.</td></tr>
+                <tr><td><kbd>{interwal}</kbd></td><td>Długość jednej świecy w minutach: 5 dla „1D”, 30 dla „1T”.</td></tr>
+                <tr><td><kbd>{od}</kbd>, <kbd>{do}</kbd></td><td>Początek i koniec okresu jako liczba sekund od 1 stycznia 1970&nbsp;r. - zapis czasu przyjęty w wielu serwisach.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Wykres pobiera się dopiero wtedy, gdy ktoś ogląda walor, i jest pamiętany: w trakcie sesji 5 minut („1D”) albo 15 minut („1T”), po sesji - do następnej. Źródło ustawione „przed Yahoo” daje wykres jako pierwsze; ustawione jako „zapas” - tylko gdy Yahoo wykresu nie ma. Wykres w innej jednostce niż kurs waloru (różnica ponad pięciokrotna) jest pomijany.</p>
+
+        <h3 id="jak-dodac-zrodlo">Jak dodać źródło krok po kroku</h3>
+        <ol class="steps">
+            <li>Kliknij <span class="ui">Dodaj źródło</span> i wpisz nazwę oraz adres pliku.</li>
+            <li>Zostaw domyślny przyrostek „.WA” i walutę PLN, jeśli plik dotyczy warszawskiej giełdy; inaczej popraw je.</li>
+            <li>Kliknij <span class="ui">Sprawdź</span>. Zobacz, czy program rozpoznał kolumny i czy liczba walorów programu z kursem jest większa od zera.</li>
+            <li>Porównaj kilka kursów z wiersza <b>Przykłady</b> z tym, co pokazuje dostawca.</li>
+            <li>Jeśli kolumny nie zostały rozpoznane, rozwiń <span class="ui">Kolumny - tylko gdy rozpoznanie zawiedzie</span>, przepisz właściwe nazwy z wiersza <b>Nagłówki w pliku</b> i sprawdź ponownie (po minucie).</li>
+            <li>Wybierz miejsce w kolejności źródeł i kliknij <span class="ui">Zapisz</span>.</li>
+        </ol>
+        <div class="box tip"><p class="box-title">Wskazówka: gdzie szukać plików z notowaniami GPW i jak o nie dbać</p>
+            <p>Część polskich domów maklerskich oraz serwisów giełdowych udostępnia inwestorom indywidualnym publiczne zestawienia notowań do użytku prywatnego (w formacie JSON, CSV albo tabeli). Przykładowo osoby inwestujące na warszawskiej giełdzie często korzystają z otwartych zestawień notowań publikowanych w serwisie <b>bossa.pl</b> (adresy plików w dziale notowań na <code>https://bossa.pl/…</code> - np. bieżące zestawienie notowań rynku głównego GPW albo archiwa dzienne do uzupełniania historii; dokładny adres i format sprawdź bezpośrednio na stronie serwisu, ponieważ dostawca może go zmienić w dowolnym momencie).</p>
+            <p>FinTeczka nie jest powiązana z żadnym z tych serwisów. Publiczne pliki notowań działają bez opłat dzięki uprzejmości ich dostawców - korzystaj z nich wyłącznie na własny użytek w swojej instalacji, zostaw domyślny odstęp (co najmniej 15 minut) oraz pobieranie tylko w godzinach sesji GPW.</p>
+        </div>
+        <details class="more"><summary>Dla dociekliwych: jak program oszczędza serwer dostawcy</summary>
+            <p>Plik z kursami to czyjaś uprzejmość, więc program pyta o niego tak rzadko, jak się da. Jedno zapytanie daje kursy wszystkich walorów z pliku. Odstęp wynosi co najmniej 15 minut, a do każdego dokładane jest losowe opóźnienie do 3 minut - żeby wiele instalacji nie pytało w tej samej sekundzie. Domyślnie pobieranie działa tylko w dni sesji warszawskiej giełdy, w godzinach 9:00-17:30.</p>
+            <p>Po błędzie odstęp jest podwajany przy każdej kolejnej nieudanej próbie, najwyżej do 6 godzin; jeśli serwer sam poprosi o dłuższą przerwę, program ją uszanuje (najwyżej dobę). Program pyta też „czy plik się zmienił” - niezmieniony plik nie jest przesyłany ponownie. Odpowiedź, która trwa dłużej niż 30 sekund albo ma ponad 20&nbsp;MB, jest odrzucana.</p>
+        </details>
+    </section>
+
+    <section id="arkusz-i-klucze">
+        <h2>Administrator: arkusz zapasowy i klucze dostawców danych</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dane → Ustawienia</span>, zakładka <span class="ui">Źródła danych</span>, karty <span class="ui">Zapasowe źródło notowań</span>, <span class="ui">Prognozy analityków</span> i <span class="ui">Eulerpool - składy i zapas po Yahoo</span> (tylko administrator)</p>
+        <p>Trzy kolejne karty są nieobowiązkowe. Program działa bez nich, ale każda coś dokłada: zapas na wypadek braku kursu, dane do ceny docelowej albo składy funduszy. Dwie z nich wymagają klucza API - bezpłatnego klucza, który administrator zakłada w serwisie dostawcy (odnośniki są w kartach). Klucze są zapisywane zaszyfrowane, trafiają wyłącznie do zapytań do danego dostawcy i po zapisie nie są już wyświetlane.</p>
+
+        <h3 id="arkusz-google">Karta „Zapasowe źródło notowań” - arkusz Google</h3>
+        <p>To ostatnia deska ratunku dla walorów, którym kursu nie dało żadne inne źródło. Arkusze Google mają funkcję GOOGLEFINANCE, która sama wpisuje do komórki bieżącą cenę waloru. Zakładasz taki arkusz na swoim koncie Google, publikujesz go, a FinTeczka odczytuje z niego ceny. Dostajesz tylko bieżącą cenę (z opóźnieniem do 20 minut), bez historii.</p>
+        <ol class="steps">
+            <li>Wybierz język swojego arkusza na liście: <span class="ui">Arkusz po polsku (średnik ;)</span> albo <span class="ui">Arkusz po angielsku (przecinek ,)</span>. Od języka zależy znak, którym arkusz rozdziela części formuły.</li>
+            <li>Kliknij <span class="ui">Kopiuj listę</span> i wklej ją do pustego arkusza Google w komórce A1. Jeśli kopiowanie do schowka się nie uda, program pobierze listę jako plik - to samo robi przycisk <span class="ui">Pobierz (.tsv)</span>.</li>
+            <li>W arkuszu wybierz: Plik → Udostępnij → Opublikuj w internecie → ten arkusz, format CSV → Opublikuj.</li>
+            <li>Otrzymany link wklej w pole <span class="ui">Link do arkusza opublikowanego jako CSV</span> i kliknij <span class="ui">Zapisz</span>.</li>
+            <li>Kliknij <span class="ui">Sprawdź arkusz</span>. Program pokaże „Ceny w arkuszu: 18 z 20” i wymieni walory bez ceny.</li>
+        </ol>
+        <p>Walor, którego arkusz nie umie wycenić po zwykłym symbolu, może mieć własną formułę: w edycji waloru (<span class="ui">Instrumenty</span> → edycja) jest pole <span class="ui">Formuła zapasowa do arkusza Google (opcjonalnie)</span>. Po jej wpisaniu skopiuj listę ponownie i wklej do arkusza. To samo zrób po dodaniu nowych walorów - lista obejmuje walory znane programowi w chwili kopiowania.</p>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Opublikowany arkusz widzi każdy, kto zna link. Zawiera tylko symbole i ceny - żadnych ilości ani kwot - ale z listy symboli da się wyczytać, jakimi walorami interesują się użytkownicy instalacji.</p></div>
+        <p>Link musi zaczynać się od https. Puste pole i <span class="ui">Zapisz</span> wyłączają źródło zapasowe. Ile kursów przyszło ostatnio z arkusza, pokazuje wiersz <span class="ui">Ostatnie notowania</span> w karcie <span class="ui">Dane rynkowe</span>.</p>
+
+        <h3 id="alpha-vantage">Karta „Prognozy analityków” - klucz Alpha Vantage</h3>
+        <p>Na stronie spółki jest karta z <a class="term" href="slownik.html#cena-docelowa">ceną docelową</a> - szacunkiem, ile akcja mogłaby być warta przy prognozowanych zyskach. Dla spółek z USA program liczy ją z prognoz analityków i historii wyników pobieranych z serwisu Alpha Vantage. Bez klucza ta część nie działa (znaczek <span class="ui">wyłączone</span>); z kluczem znaczek pokazuje <span class="ui">klucz zapisany</span>.</p>
+        <ol class="steps">
+            <li>Wejdź na stronę darmowego klucza w serwisie <b>alphavantage.co</b> (odnośnik jest bezpośrednio w karcie w programie), wybierz użytek prywatny i wpisz swój adres e&#8209;mail.</li>
+            <li>Skopiuj otrzymany klucz API - każda instalacja powinna korzystać z własnego, bezpłatnego klucza.</li>
+            <li>Wklej go w pole <span class="ui">Klucz API Alpha Vantage</span> i kliknij <span class="ui">Zapisz</span>.</li>
+        </ol>
+        <div class="tbl"><table>
+            <thead><tr><th>Element</th><th>Co robi albo pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Klucz API Alpha Vantage</span></td><td>Pole na klucz - same litery i cyfry. Gdy klucz już jest, pole nazywa się <span class="ui">Nowy klucz (zastąpi zapisany)</span>.</td></tr>
+                <tr><td><span class="ui">Zapisz</span></td><td>Zapisuje klucz (aktywny po wpisaniu czegokolwiek w pole).</td></tr>
+                <tr><td><span class="ui">Usuń klucz</span></td><td>Usuwa klucz - prognozy przestają być pobierane.</td></tr>
+                <tr><td><span class="ui">Zapytania dziś</span></td><td>Licznik: ile zapytań program wysłał dzisiaj i ile wynosi dzienny limit, np. „8 z 25”.</td></tr>
+            </tbody>
+        </table></div>
+        <p class="read"><b>Jak czytać limit:</b> darmowy klucz pozwala na 25 zapytań dziennie. Jedna spółka zużywa 4 zapytania (5, jeśli klucz dostaje także średnią cenę docelową analityków), a jej dane odświeżają się raz w miesiącu.</p>
+        <div class="box example"><p class="box-title">Przykład</p><p>Użytkownicy otwierają jednego dnia strony siedmiu nowych spółek z USA. Sześć pierwszych zużyje 24 zapytania z 25; siódma dostanie dane następnego dnia, gdy limit się odnowi.</p></div>
+        <p>Dla spółek spoza USA Alpha Vantage w darmowym kluczu danych nie daje - tam cenę docelową zasila Eulerpool (karta niżej). Samą kartę ceny docelowej opisuje rozdział <a href="rynek.html">Notowania i instrumenty</a>.</p>
+
+        <h3 id="eulerpool">Karta „Eulerpool - składy i zapas po Yahoo”</h3>
+        <p>Eulerpool to serwis z danymi finansowymi. Z jego darmowym kluczem program zyskuje cztery grupy danych:</p>
+        <ul>
+            <li><b>Składy i parametry funduszy (ETF).</b> Dla <a class="term" href="slownik.html#etf">ETF-ów</a> (funduszy notowanych na giełdzie) od emitentów, których program nie obsługuje bezpośrednio, Eulerpool podaje podział na kraje i branże oraz listę pozycji. Dodatkowo dla wszystkich ETF-ów z numerem ISIN (także od Vanguard, iShares, Xtrackers, Amundi i SPDR) dopisuje roczny koszt zarządzania (<a class="term" href="slownik.html#ter">TER</a>), aktywa (AUM), emitenta, domicyl i śledzony indeks — widać je w zakładce <span class="ui">Wskaźniki → Struktura</span> (kafelek ważonego TER) oraz na stronie funduszu.</li>
+            <li><b>Fundamenty i jakość spółek.</b> Na stronie akcji pojawia się karta <a href="rynek.html#fundamenty-spolki">Jakość, fundamenty i rynek (Eulerpool)</a>: wynik jakości <a class="term" href="slownik.html#aaqs">AAQS</a>, rating fundamentalny, wartość godziwa (Fair Value), sprawozdania roczne do 10 lat, zaskoczenia wynikami EPS, rekomendacje analityków, transakcje insiderów i akcjonariat. Dane odświeżają się automatycznie w tle co 7 dni i są dołączane do <a href="rynek.html#analiza-ai">Analizy AI</a>.</li>
+            <li><b>Puls rynku.</b> Na stronie <span class="ui">Rynek → Notowania</span> pojawiają się dwie karty: <a href="rynek.html#puls-rynku-sentyment">Sentyment rynku (Fear &amp; Greed)</a> z historią 90 dni oraz <a href="rynek.html#kalendarz-makro">Kalendarz makroekonomiczny</a>, odświeżane automatycznie co 4 godziny.</li>
+            <li><b>Zapas po Yahoo.</b> Gdy Yahoo Finance czegoś nie da, program pyta Eulerpool: o kursy akcji, wybranych ETF-ów i kryptowalut, terminy wyników z prognozami, dywidendy, sektor spółki, podziały akcji i historię kursów. Do tego średnią cenę docelową analityków (gdy nie daje jej klucz Alpha Vantage), dane do ceny docelowej spółek spoza USA i logo spółek.</li>
+        </ul>
+        <p>Darmowy klucz ma kursy z końca dnia i opóźnione, więc Eulerpool jest zapasem, a nie zamiennikiem źródła podstawowego: program pyta go tylko o to, czego zabrakło gdzie indziej. Warto założyć go od razu po instalacji - daje niezależny zapas notowań, terminów wyników i przewidywań analityków na wypadek przerwy w Yahoo Finance.</p>
+        <ol class="steps">
+            <li>Wejdź na <b>eulerpool.com/developers</b> (odnośnik jest w karcie w programie) i załóż własne, darmowe konto.</li>
+            <li>Skopiuj swój klucz API z panelu konta - każda instalacja powinna używać własnego klucza na użytek prywatny, żeby nie wyczerpywać cudzego limitu.</li>
+            <li>Wklej go w pole <span class="ui">Klucz API Eulerpool</span> i kliknij <span class="ui">Zapisz</span> - program od razu sprawdzi połączenie i pobierze brakujące składy funduszy.</li>
+        </ol>
+        <div class="tbl"><table>
+            <thead><tr><th>Element</th><th>Co robi albo pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Klucz API Eulerpool</span></td><td>Pole na klucz skopiowany z konta w serwisie; przy zapisanym kluczu - <span class="ui">Nowy klucz (zastąpi zapisany)</span>.</td></tr>
+                <tr><td><span class="ui">Zapisz</span></td><td>Zapisuje klucz, od razu sprawdza go próbnym zapytaniem i pobiera kraje funduszy, które ich nie mają - bez czekania na zadania dzienne.</td></tr>
+                <tr><td><span class="ui">Sprawdź klucz</span></td><td>To samo sprawdzenie na żądanie. Wynik zostaje na karcie: „Klucz działa…” (z liczbą funduszy, którym pobrano kraje) albo „Eulerpool odrzucił klucz - sprawdź, czy wklejony jest cały i czy konto jest aktywne”.</td></tr>
+                <tr><td><span class="ui">Usuń klucz</span></td><td>Usuwa klucz - program przestaje pytać Eulerpool.</td></tr>
+                <tr><td><span class="ui">Zapytania w tym miesiącu</span></td><td>Licznik zapytań z bieżącego miesiąca i miesięczny limit klucza, np. „1&nbsp;250 z 100&nbsp;000”.</td></tr>
+            </tbody>
+        </table></div>
+        <p class="read"><b>Jak czytać licznik:</b> darmowy klucz ma limit 100&nbsp;000 zapytań w miesiącu, odnawiany pierwszego dnia miesiąca. Program liczy zapytania samodzielnie i po 95&nbsp;000 przestaje pytać do końca miesiąca, żeby nie przekroczyć limitu. Taki stan - podobnie jak odrzucony klucz albo awaria Eulerpool - widać w karcie <span class="ui">Źródła danych</span> i w powiadomieniach o awariach.</p>
+        <p>Oba klucze (Alpha Vantage i Eulerpool) należą do sekretów serwera wymienionych w karcie <span class="ui">Sejf kluczy serwera</span> i wchodzą do kopii zapasowej. Skąd program bierze poszczególne dane i jakie mają ograniczenia, opisuje rozdział <a href="administracja.html">Instalacja i administracja</a>.</p>
+    </section>
+
+    <section id="dane-z-uslugi">
+        <h2>Administrator: dane z dawnej usługi danych</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dane → Ustawienia</span>, zakładka <span class="ui">Powiadomienia i usługi</span>, karta <span class="ui">Dane z usługi danych</span> (tylko administrator i tylko wtedy, gdy instalacja ma takie dane)</p>
+        <p>Starsze wersje FinTeczki mogły pobierać <a class="term" href="slownik.html#kurs">kursy</a>, historię notowań, logotypy i dane spółek z osobnej usługi danych rynkowych. Tej usługi już nie ma - dziś wszystkie dane rynkowe pobierają wbudowane źródła. Dane pobrane z niej dawniej zostają w programie i są widoczne jak pozostałe, dopóki administrator ich nie usunie. W nowej instalacji tej karty nie ma.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Przycisk</th><th>Co robi</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Usuń dane z usługi</span></td><td>Po potwierdzeniu usuwa dla wszystkich użytkowników kursy, historię, logotypy, dane spółek, wydarzenia i składy funduszy pobrane z usługi. Historię tych walorów program pobierze od nowa z wbudowanych źródeł, bez luk, o ile te źródła znają walor, a dane spółek - przy najbliższych zadaniach dziennych. Gdy danych już nie ma, karta znika.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Danych z usługi nie ma w <a href="#uzytkownicy-i-kopia">kopii zapasowej</a>. Po odtworzeniu kopii jest tak jak po kliknięciu <span class="ui">Usuń dane z usługi</span>: kursy, historię i dane spółek program pobiera z wbudowanych źródeł. Walor, którego te źródła nie znają, zostaje bez tej części historii, którą dawniej dała usługa.</p>
+    </section>
+
+    <section id="serwer-i-poczta">
+        <h2>Administrator: serwer i poczta</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dane → Ustawienia</span>, zakładka <span class="ui">Serwer i poczta</span> (tylko administrator)</p>
+        <p>Zakładka ma trzy karty: informacje o instalacji, sejf chroniący sekrety serwera i ustawienia poczty, którą program wysyła wiadomości.</p>
+
+        <h3 id="karta-system">Karta „System”</h3>
+        <p>Sama informacja, niczego się tu nie ustawia. Przydaje się przy zgłaszaniu problemu albo sprawdzaniu, czy aktualizacja się udała.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Wiersz</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Wersja</span></td><td>Numer zainstalowanej wersji FinTeczki.</td></tr>
+                <tr><td><span class="ui">Katalog danych</span></td><td>Miejsce na serwerze, w którym program trzyma swoje dane.</td></tr>
+                <tr><td><span class="ui">Dostawca notowań</span></td><td>Podstawowe źródło kursów - zwykle Yahoo. Inna wartość oznacza tryb pracy bez sieci, z kursami zmyślonymi do prób.</td></tr>
+                <tr><td><span class="ui">Środowisko</span></td><td>Tryb pracy programu; w zwykłej instalacji „Production”.</td></tr>
+                <tr><td><span class="ui">.NET</span></td><td>Wersja środowiska, w którym działa program - informacja techniczna.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Te wartości zmienia się w konfiguracji instalacji, nie w programie - rozdział <a href="administracja.html">Instalacja i administracja</a>.</p>
+
+        <div class="ind" id="sejf-kluczy">
+            <h3>Karta „Sejf kluczy serwera”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> serwer ma kilka własnych tajemnic - hasło do poczty, klucze dostawców danych, odpowiedzi bliskich z czerwonych teczek. <a class="term" href="slownik.html#sejf-kluczy">Sejf kluczy</a> sprawia, że ktoś, kto skopiuje same dane programu, tych tajemnic nie odczyta.</p>
+            <p>Podtytuł karty wymienia, co sejf chroni: hasło SMTP, klucze Alpha Vantage i Eulerpool, odpowiedzi bliskich. Sejf włącza się przy instalacji (plikiem klucza trzymanym poza danymi programu) - jak to zrobić, opisuje rozdział <a href="administracja.html">Instalacja i administracja</a>. W programie widać jego stan i ustawia się hasło odzyskiwania.</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Element</th><th>Co pokazuje albo robi</th></tr></thead>
+                <tbody>
+                    <tr><td>Ostrzeżenie „Sejf wyłączony…”</td><td>Sejf nie jest włączony: klucze do sekretów leżą razem z danymi, więc każda kopia danych zawiera też klucze. Karta odsyła do instrukcji włączenia.</td></tr>
+                    <tr><td><span class="ui">Plik klucza z hosta</span></td><td>Skąd sejf bierze swój klucz - ścieżka pliku podana przy instalacji.</td></tr>
+                    <tr><td><span class="ui">Hasło odzyskiwania</span> (wiersz stanu)</td><td>„ustawione” z datą, „nieustawione” albo „potrzebne do otwarcia sejfu”.</td></tr>
+                    <tr><td><span class="ui">Hasło odzyskiwania</span> / <span class="ui">Nowe hasło odzyskiwania</span>, <span class="ui">Powtórz hasło</span>, <span class="ui">Hasło Twojego konta</span></td><td>Pola do ustawienia albo zmiany hasła odzyskiwania sejfu: co najmniej 12 znaków, najlepiej kilka słów. Zmiana wymaga hasła do Twojego konta. Zatwierdza przycisk <span class="ui">Ustaw hasło odzyskiwania</span> albo <span class="ui">Zmień hasło odzyskiwania</span>.</td></tr>
+                    <tr><td><span class="ui">Sprawdź hasło odzyskiwania</span> i <span class="ui">Sprawdź</span></td><td>Sprawdza, czy zapisane przez Ciebie hasło pasuje do sejfu. Niczego nie zmienia - dobry nawyk raz na jakiś czas.</td></tr>
+                    <tr><td>Lista sekretów pod kreską</td><td>Każdy sekret ma stan „czytelne”, „nieczytelne” albo „nieustawione”; osobno wiersze <span class="ui">Odpowiedzi bliskich (czerwona teczka)</span> i <span class="ui">Klucze awaryjne użytkowników</span> z liczbami.</td></tr>
+                </tbody>
+            </table></div>
+            <p>Hasło odzyskiwania sejfu jest potrzebne po awarii albo przenosinach serwera, gdy zmieni się plik klucza. Karta pokazuje wtedy ostrzeżenie, pole <span class="ui">Hasło odzyskiwania</span> i przycisk <span class="ui">Otwórz sejf</span>; po otwarciu wszystko działa jak wcześniej. Dopóki sejf jest zamknięty, hasła użytkowników nie otwierają ich danych.</p>
+            <div class="box warn"><p class="box-title">Uwaga</p><p>Rozwijany wiersz <span class="ui">Nie mam hasła odzyskiwania sejfu</span> prowadzi do przycisku <span class="ui">Porzuć zamknięte klucze</span>. To wyjście ostateczne i nieodwracalne: hasło poczty i klucze dostawców trzeba wpisać ponownie, użytkownicy otwierają dane swoimi kodami odzyskiwania (kto kodu nie ma, zaczyna od nowa), nazwy wracają do loginów, a osoby z czerwonych teczek trzeba dodać jeszcze raz. Program wymaga wpisania zdania potwierdzającego i hasła. Jeśli masz kopię zapasową sprzed zmiany - przywróć ją zamiast porzucać klucze. Hasło sejfu zapisz w dwóch miejscach poza serwerem.</p></div>
+        </div>
+
+        <h3 id="poczta-wychodzaca">Karta „Poczta wychodząca”</h3>
+        <p>Żeby program mógł wysyłać e-maile - powiadomienia użytkowników, ostrzeżenia i wiadomości czerwonej teczki - musi mieć dostęp do skrzynki pocztowej, z której będzie pisał. Służy do tego <a class="term" href="slownik.html#smtp">SMTP</a>, czyli zwykły sposób, w jaki programy pocztowe wysyłają wiadomości. Dane serwera SMTP znajdziesz w pomocy swojego dostawcy poczty; karta podaje przykład dla Gmaila, gdzie zamiast zwykłego hasła używa się osobnego „hasła aplikacji”.</p>
+        <p>Znaczek w nagłówku pokazuje <span class="ui">skonfigurowana</span> (podany serwer i adres nadawcy) albo <span class="ui">wyłączona</span>.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Serwer SMTP</span></td><td>Nazwa serwera wysyłającego pocztę u Twojego dostawcy - sama nazwa, bez spacji.</td></tr>
+                <tr><td><span class="ui">Port</span></td><td>Numer „wejścia” na serwerze, od 1 do 65&nbsp;535; zwykle 587 (wartość domyślna).</td></tr>
+                <tr><td><span class="ui">Login</span></td><td>Nazwa użytkownika skrzynki - najczęściej jej adres e-mail.</td></tr>
+                <tr><td><span class="ui">Hasło</span></td><td>Hasło do skrzynki albo hasło aplikacji. Jest zapisywane zaszyfrowane i nie jest później wyświetlane. Gdy hasło już jest, pole nazywa się <span class="ui">Hasło (puste - bez zmian)</span>.</td></tr>
+                <tr><td><span class="ui">Adres nadawcy</span></td><td>Adres e-mail, spod którego wychodzą wiadomości - zwykle ten sam co login.</td></tr>
+                <tr><td><span class="ui">Nazwa nadawcy (np. FinTeczka)</span></td><td>Nazwa widoczna u odbiorcy obok adresu. Puste pole oznacza „FinTeczka”.</td></tr>
+                <tr><td><span class="ui">Szyfrowanie STARTTLS (port 587)</span></td><td>Zaznaczone (domyślnie): połączenie z serwerem poczty jest szyfrowane. Odznaczaj tylko wtedy, gdy Twój serwer poczty tego wymaga.</td></tr>
+                <tr><td><span class="ui">Wiadomości w HTML, w stylistyce programu</span></td><td>Wygląd wiadomości - opis niżej.</td></tr>
+                <tr><td><span class="ui">Adres aplikacji z internetu (do linków w mailach)</span></td><td>Pełny adres, pod którym użytkownicy otwierają FinTeczkę. Dzięki niemu wiadomości mają odnośniki do właściwych stron programu. Bez niego powiadomienia nie mają odnośnika, a powiadomienie czerwonej teczki może wysłać bliskim tylko zaszyfrowany plik PDF w załączniku.</td></tr>
+            </tbody>
+        </table></div>
+        <p><span class="ui">Zapisz</span> zapisuje ustawienia. <span class="ui">Wyślij wiadomość próbną do mnie</span> (aktywny po skonfigurowaniu poczty) wysyła próbę na adres e-mail z Twojego profilu - jeśli go tam nie ma, program poprosi o jego wpisanie.</p>
+
+        <div class="ind" id="wyglad-wiadomosci">
+            <h3>Wygląd wiadomości e-mail</h3>
+            <p class="plain"><b>Prostymi słowami:</b> wiadomość może być „ładna” - w kolorach programu, z nagłówkiem i przyciskiem - albo być samym tekstem.</p>
+            <p>Przy zaznaczonym polu <span class="ui">Wiadomości w HTML, w stylistyce programu</span> (domyślnie) każda wiadomość z programu wychodzi w dwóch wersjach naraz: ozdobnej i tekstowej. Program pocztowy pokazuje ozdobną, a prostszy czytnik - tekst. Wersja ozdobna nie zawiera obrazków ani niczego pobieranego z sieci, a pod każdym przyciskiem jest pełny adres odnośnika do skopiowania.</p>
+            <p class="read"><b>Kiedy wyłączyć:</b> filtry antyspamowe oceniają ozdobne wiadomości surowiej. Jeżeli po włączeniu wiadomości przestały dochodzić, odznacz pole - wróci sam tekst. Po każdej zmianie wyślij wiadomość próbną stąd oraz „Próbę do mnie” z powiadomienia czerwonej teczki (rozdział <a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a>).</p>
+        </div>
+    </section>
+
+    <section id="uzytkownicy-i-kopia">
+        <h2>Administrator: użytkownicy, kopia zapasowa i konto demonstracyjne</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dane → Ustawienia</span>, zakładka <span class="ui">Użytkownicy i kopia</span> (tylko administrator)</p>
+
+        <h3 id="lista-uzytkownikow">Karta „Użytkownicy”</h3>
+        <p>Lista wszystkich kont w instalacji. Administrator widzi tu tylko informacje o kontach - nie dane użytkowników. Nad tabelą znajduje się przełącznik <span class="ui">Rejestracja nowych użytkowników</span> (zapisuje się od razu po kliknięciu): po wyłączeniu samodzielne zakładanie kont na stronie logowania przestaje działać, a nowe konta tworzy wyłącznie administrator przyciskiem <span class="ui">Nowy użytkownik</span>.</p>
+        <div class="box tip"><p class="box-title">Wskazówka</p><p>Jeśli FinTeczka jest dostępna z internetu, a korzysta z niej stałe grono (np. rodzina) albo działa jako publiczne demo, po założeniu kont wyłącz rejestrację - nikt obcy nie założy wtedy konta.</p></div>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Login</span></td><td>Nazwa, którą użytkownik wpisuje przy logowaniu.</td></tr>
+                <tr><td><span class="ui">Nazwa</span></td><td>Wyświetlana nazwa z profilu.</td></tr>
+                <tr><td><span class="ui">Rola</span></td><td>„Administrator”, „Użytkownik” albo „Demo (tylko podgląd)”.</td></tr>
+                <tr><td><span class="ui">Status</span></td><td>„aktywny” albo „zablokowany” (nie może się zalogować).</td></tr>
+                <tr><td><span class="ui">Szyfrowanie danych</span></td><td>„włączone” albo „po następnym logowaniu” - dane tego konta zostaną zaszyfrowane, gdy użytkownik się zaloguje. Konto demonstracyjne ma kreskę: nie jest szyfrowane.</td></tr>
+                <tr><td><span class="ui">2FA</span></td><td>„włączone”, gdy konto ma logowanie dwuskładnikowe; inaczej kreska.</td></tr>
+                <tr><td><span class="ui">Ostatnie logowanie</span></td><td>Dzień i godzina ostatniego zalogowania.</td></tr>
+                <tr><td>(przyciski)</td><td>Działania na koncie - tabela niżej. Przy własnym koncie i przy koncie demonstracyjnym przycisków nie ma.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="tbl"><table>
+            <thead><tr><th>Przycisk</th><th>Co robi</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Nadaj admina</span> / <span class="ui">Odbierz admina</span></td><td>Daje albo zabiera uprawnienia administratora: dostęp do ustawień serwera, źródeł danych, użytkowników i kopii zapasowej całej instalacji. Wymaga Twojego hasła w oknie potwierdzenia. Użytkownik musi zalogować się ponownie.</td></tr>
+                <tr><td><span class="ui">Zablokuj</span> / <span class="ui">Odblokuj</span></td><td>Blokada od razu kończy sesje użytkownika i nie pozwala mu się zalogować. Jego dane zostają nietknięte i wracają po odblokowaniu.</td></tr>
+                <tr><td><span class="ui">Reset hasła</span></td><td>Otwiera okno z polami <span class="ui">Nowe hasło</span> i <span class="ui">Twoje hasło (potwierdzenie)</span>; zatwierdza <span class="ui">Ustaw hasło</span>. Używaj, gdy ktoś zapomniał hasła.</td></tr>
+                <tr><td><span class="ui">Wyłącz 2FA</span></td><td>Widoczny przy kontach z logowaniem dwuskładnikowym. Po potwierdzeniu hasłem użytkownik loguje się samym hasłem, a jego kody z aplikacji, kody zapasowe i klucze dostępu przestają działać. Dla osób, które straciły telefon i kody zapasowe.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Reset hasła nie otwiera zaszyfrowanych danych użytkownika. Po zalogowaniu nowym hasłem program poprosi go o <a class="term" href="slownik.html#kod-odzyskiwania">kod odzyskiwania</a> i o ustawienie własnego hasła. Wyjątek: użytkownik, który wcześniej włączył u siebie <a class="term" href="slownik.html#klucz-awaryjny">klucz awaryjny</a>, zachowuje dostęp bez kodu. Okno resetu przypomina o tym przy kontach z szyfrowaniem.</p></div>
+
+        <h3 id="nowy-uzytkownik">Okno „Nowy użytkownik”</h3>
+        <p>Przycisk <span class="ui">Nowy użytkownik</span> w nagłówku karty zakłada konto także wtedy, gdy rejestracja jest wyłączona.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Login</span></td><td>Od 3 do 64 znaków: litery, cyfry oraz znaki . _ - @. Musi być inny niż istniejące.</td></tr>
+                <tr><td><span class="ui">Nazwa wyświetlana</span></td><td>Jak program ma się zwracać do tej osoby; puste - login (przy loginie w postaci adresu e-mail - część przed „@”). Nazwa trafia do wiadomości do bliskich, więc nie może zawierać adresu strony - login wyglądający jak adres strony (np. „sklep.pl”) wymaga wpisania nazwy.</td></tr>
+                <tr><td><span class="ui">Hasło startowe</span></td><td>Co najmniej 8 znaków. Przekaż je użytkownikowi bezpieczną drogą.</td></tr>
+                <tr><td><span class="ui">Twoje hasło (potwierdzenie)</span></td><td>Hasło administratora - potwierdza, że konto zakładasz Ty, a nie ktoś przy otwartej przeglądarce.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Zatwierdza przycisk <span class="ui">Utwórz</span>. Nowe konto jest zwykłym kontem użytkownika; jego dane zostaną zaszyfrowane przy pierwszym logowaniu.</p>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Przycisku usuwania konta w programie nie ma - konto, które ma przestać działać, blokujesz. Nie zablokujesz własnego konta ani nie odbierzesz sobie uprawnień administratora, więc instalacja nie zostanie bez opiekuna.</p></div>
+
+        <h3 id="kopia-zapasowa">Karta „Kopia zapasowa”</h3>
+        <p><a class="term" href="slownik.html#kopia-zapasowa">Kopia zapasowa</a> to jeden plik z kompletem danych całej instalacji - wszystkich użytkowników, z kontami, transakcjami, wydatkami, mediami, czerwonymi teczkami, ustawieniami i notowaniami - zaszyfrowany hasłem, które podajesz przy tworzeniu. Tutaj jest opis ekranu; kiedy robić kopie, gdzie je trzymać i jak przenieść program na nowy serwer, opisuje rozdział <a href="administracja.html">Instalacja i administracja</a>.</p>
+        <p><b>Część „Utwórz kopię”</b></p>
+        <div class="tbl"><table>
+            <thead><tr><th>Element</th><th>Co robi</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Hasło do kopii (min. 12 znaków)</span>, <span class="ui">Powtórz hasło</span></td><td>Hasło, którym plik zostanie zaszyfrowany. Nie jest nigdzie zapisywane i nie da się go odzyskać - bez niego kopia jest bezużyteczna. Pod polami program podpowiada, ile znaków brakuje albo że hasła się różnią.</td></tr>
+                <tr><td><span class="ui">Utwórz i pobierz kopię</span></td><td>Tworzy plik kopii (z rozszerzeniem .ftkopia) i rozpoczyna jego pobieranie w przeglądarce. Potwierdzenie podaje nazwę pliku i zawartość: liczbę kont maklerskich, transakcji, operacji bankowych, odczytów liczników, wpisów czerwonej teczki i notowań, a także ewentualne ostrzeżenia.</td></tr>
+            </tbody>
+        </table></div>
+        <p><b>Część „Przywróć z kopii”</b></p>
+        <ol class="steps">
+            <li>Kliknij <span class="ui">Wybierz plik kopii</span> i wskaż plik .ftkopia. Po wczytaniu obok przycisku pojawi się jego nazwa i rozmiar.</li>
+            <li>Wpisz <span class="ui">Hasło do kopii</span> i kliknij <span class="ui">Sprawdź kopię</span>.</li>
+            <li>Przeczytaj podsumowanie: <span class="ui">Utworzona</span> (kiedy i przez kogo), <span class="ui">Wersja aplikacji</span>, <span class="ui">Użytkownicy</span>, <span class="ui">Zawartość</span>. Jeśli tej kopii nie da się tu przywrócić, zobaczysz wyjaśnienie zamiast przycisku przywracania.</li>
+            <li>Zaznacz <span class="ui">Rozumiem, że wszystkie obecne dane zostaną zastąpione danymi z tej kopii.</span></li>
+            <li>Kliknij <span class="ui">Przywróć dane z kopii</span>, a po zakończeniu - <span class="ui">Przejdź do logowania</span>. Loginy i hasła są takie jak w kopii.</li>
+        </ol>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Przywrócenie zastępuje <b>wszystkie</b> obecne dane wszystkich użytkowników danymi z kopii. Na wszelki wypadek program zapisuje wcześniej na serwerze kopię zabezpieczającą obecnego stanu, zaszyfrowaną tym samym hasłem co przywracana kopia.</p></div>
+        <p><b>Część „Kopie zabezpieczające na serwerze”</b> pojawia się, gdy takie kopie istnieją. Program trzyma trzy najnowsze; każdy wiersz ma nazwę pliku, rozmiar i przycisk <span class="ui">Pobierz</span>. Hasłem do takiej kopii jest hasło kopii, którą wtedy przywracano.</p>
+
+        <h3 id="konto-demonstracyjne-karta">Karta „Konto demonstracyjne”</h3>
+        <p>Konto demonstracyjne to gotowe konto z fikcyjnymi danymi - kontami, operacjami, obligacjami, wydatkami, kredytem i czerwoną teczką - żeby każdy mógł obejrzeć program bez wpisywania własnych danych. Login i hasło to „demo”. Niczego nie da się w nim zmienić i nigdy nie jest administratorem.</p>
+        <p>Znaczek pokazuje <span class="ui">włączone</span> albo <span class="ui">wyłączone</span> (tak jest domyślnie). Przycisk <span class="ui">Włącz konto demo</span> zakłada konto z danymi - za pierwszym razem trwa to chwilę - a ekran logowania zaczyna podpowiadać dane logowania. <span class="ui">Wyłącz konto demo</span> blokuje logowanie i kończy otwarte sesje demonstracyjne. W karcie widać także widoczny wyłącznie dla administratora licznik (bez zapisywania adresów IP ani danych odwiedzających): liczbę logowań na konto demo (łącznie, dziś, z ostatnich 7 i 30 dni), liczbę otwarć ekranu logowania oraz datę ostatniego logowania - w razie potrzeby wyzerujesz go przyciskiem <span class="ui">Zeruj licznik</span>. Dane konta demonstracyjnego liczą się od dnia założenia (bieżący rok w Podatkach, trwające lokaty, ostatnie miesiące wydatków), dlatego co 7 dni i po zmianie roku program zakłada je od nowa - w nocy, bo otwarte wtedy sesje demo się kończą - a po aktualizacji programu, która zmienia zestaw danych, od razu po uruchomieniu. Wiersz <span class="ui">Dane demonstracyjne z</span> pokazuje, kiedy powstał obecny zestaw, a przycisk <span class="ui">Odśwież dane teraz</span> zakłada go od nowa bez czekania na termin (samo zalogowanie się niczego nie odświeża). Jak wygląda praca na tym koncie, opisuje rozdział <a href="pierwsze-kroki.html">Pierwsze kroki</a>.</p>
+
+        <h3 id="usuwanie-danych">Usuwanie danych i „zacznij od nowa”</h3>
+        <p>Na stronie Ustawień nie ma przycisku, który kasowałby dane użytkownika albo całe konto. Pojedyncze rzeczy usuwa się tam, gdzie się je prowadzi (operacje, konta, wpisy teczki - w swoich rozdziałach). „Zacznij od nowa” to osobna droga dla osoby, która straciła hasło i kod odzyskiwania: jest dostępna na stronie otwierania danych (odnośnik <span class="ui">Otwórz dane</span> w karcie <span class="ui">Szyfrowanie Twoich danych</span>), usuwa dane zaszyfrowane utraconym kluczem i zakłada nowe klucze. Opisuje ją rozdział <a href="bezpieczenstwo.html">Logowanie i ochrona danych</a>.</p>
+    </section>
+
+    <section id="pytania">
+        <h2>Najczęstsze pytania</h2>
+
+        <h3 id="pytanie-brak-zakladek">Dlaczego nie widzę zakładek „Źródła danych”, „Serwer i poczta” i „Użytkownicy i kopia”?</h3>
+        <p>Te zakładki są tylko dla administratora instalacji. Zwykłe konto ma zakładki <span class="ui">Konto i bezpieczeństwo</span>, <span class="ui">Powiadomienia i usługi</span> i <span class="ui">Wszystko</span>, a konto demonstracyjne - tylko pierwszą i ostatnią. Uprawnienia administratora może nadać inny administrator w karcie <span class="ui">Użytkownicy</span>.</p>
+
+        <h3 id="pytanie-motyw">Wybieram motyw w profilu i nic się nie zmienia - dlaczego?</h3>
+        <p>Motyw z karty <span class="ui">Profil</span> zaczyna działać dopiero po kliknięciu <span class="ui">Zapisz profil</span>. Od razu działa przycisk motywu w górnym pasku. Szerokość strony przełącza się natychmiast, ale jest pamiętana osobno w każdej przeglądarce - na innym urządzeniu ustawiasz ją jeszcze raz.</p>
+
+        <h3 id="pytanie-email">Program nie pozwala włączyć powiadomień e-mail. Co zrobić?</h3>
+        <p>Przeczytaj komunikat - są dwie możliwości. Jeśli brakuje adresu, wpisz go w karcie <span class="ui">Profil</span> i kliknij <span class="ui">Zapisz profil</span>. Jeśli poczta wychodząca nie jest skonfigurowana, musi ją ustawić administrator w karcie <span class="ui">Poczta wychodząca</span>. Do tego czasu możesz korzystać z Pushover, który poczty nie potrzebuje.</p>
+
+        <h3 id="pytanie-nieobecnosc">Czy powiadomienia przyjdą, jeśli długo nie zaglądam do programu?</h3>
+        <p>Alerty cenowe - tak, program sprawdza je bez Twojego udziału. Terminy (wykup obligacji, przeglądy, podatki) - tak, ale według listy przygotowanej podczas Twojej ostatniej wizyty i sięgającej najwyżej 400 dni naprzód. Zmian wpisanych później program nie zna, dopóki znów nie otworzysz swoich danych. Podsumowanie miesiąca pokazuje stan z ostatniej wizyty i podaje jego datę.</p>
+
+        <h3 id="pytanie-koszt-ai">Ile kosztuje asystent AI i kto widzi mój klucz?</h3>
+        <p>FinTeczka nie pobiera żadnych opłat. Za każde zapytanie płacisz dostawcy modelu według jego cennika - z konta, do którego należy klucz. Sprawdzenie klucza przyciskiem <span class="ui">Pobierz listę modeli</span> jest bezpłatne, a zapisane analizy oglądasz ponownie bez kosztów. Klucz jest zaszyfrowany razem z Twoimi danymi: nie widzi go administrator ani inni użytkownicy.</p>
+
+        <h3 id="pytanie-kursy-stoja">Kursy się nie odświeżają - co sprawdzić? (administrator)</h3>
+        <p>Zacznij od karty <span class="ui">Dane rynkowe</span>: czy zaznaczone jest <span class="ui">Automatyczne odświeżanie notowań</span> i co pokazuje wiersz <span class="ui">Ostatnie notowania</span>. Kliknij <span class="ui">Notowania teraz</span>. Jeśli to nie pomaga, zajrzyj do karty <span class="ui">Źródła danych</span>: wiersz „notowania bieżące” ze stanem „awaria od…” i opis ostatniego błędu powiedzą, czy to chwilowy kłopot, czy możliwa zmiana po stronie źródła. Pamiętaj też, że poza godzinami handlu kursy po prostu się nie zmieniają.</p>
+
+        <h3 id="pytanie-zero-walorow">Własne źródło pobiera plik, ale „walory programu z kursem” to zero. Dlaczego? (administrator)</h3>
+        <p>Plik jest czytany poprawnie, tylko żaden wiersz nie pasuje do walorów w instalacji. Sprawdź po kolei: przyrostek symbolu (czy symbol z pliku z przyrostkiem daje symbol notowań waloru), walutę (wiersz musi być w walucie waloru; dla plików bez waluty liczy się pole <span class="ui">Waluta kursów, gdy plik jej nie podaje</span>) oraz to, czy program dobrze rozpoznał kolumny symbolu i ISIN-u - widać to w wyniku przycisku <span class="ui">Sprawdź</span>. Obligacje potrzebują dodatkowo wartości nominalnej, a detaliczne obligacje skarbowe kursu z pliku nie dostają.</p>
+
+        <h3 id="pytanie-plus-odnowienie">Czy FinTeczka Plus jest wymagana i co dzieje się po 31 grudnia 2026?</h3>
+        <p>Do 31&nbsp;grudnia&nbsp;2026 wszystkie funkcje FinTeczka Plus działają bez klucza i bez opłat. Obecnie nie można włączyć ani uzyskać nowych kluczy planu Plus. Po zakończeniu okresu otwartego wszystkie dane i wcześniej wygenerowane pliki zostają na Twoim serwerze, a program działa dalej w bezpłatnej wersji Podstawowej. Szczegóły: <a href="#finteczka-plus">FinTeczka Plus: zakres i dostępność</a>.</p>
+
+        <h3 id="pytanie-zapomniane-haslo">Użytkownik nie pamięta hasła. Jak mu pomóc? (administrator)</h3>
+        <p>W karcie <span class="ui">Użytkownicy</span> kliknij <span class="ui">Reset hasła</span>, ustaw hasło tymczasowe i przekaż je tej osobie. Po zalogowaniu program poprosi ją o kod odzyskiwania i o własne nowe hasło - bez kodu dane się nie otworzą, chyba że miała włączony klucz awaryjny. Jeśli kodu nie ma, zostaje droga „zacznij od nowa” opisana w rozdziale <a href="bezpieczenstwo.html">Logowanie i ochrona danych</a>. Gdy ktoś stracił telefon z kodami logowania, użyj przycisku <span class="ui">Wyłącz 2FA</span>.</p>
+    </section>
+</main>
+<aside class="m-toc" aria-label="Na tej stronie"></aside>
+</div>
+<footer class="m-foot">
+    <p>FinTeczka nie jest doradztwem inwestycyjnym ani podatkowym - wyliczenia są pomocnicze, a za decyzje i treść zeznań odpowiada użytkownik.</p>
+    <p>Instrukcja, jej rysunki i zrzuty ekranu są chronione prawem autorskim. Wolno je czytać i podawać do nich odnośniki; kopiowanie i publikowanie w innym miejscu wymaga zgody - <a href="./#prawa">zasady korzystania</a>.</p>
+    <p>Ta strona nie używa ciasteczek, statystyk ani zewnętrznych skryptów. © 2026 FinTeczka</p>
+</footer>
+</body>
+</html>

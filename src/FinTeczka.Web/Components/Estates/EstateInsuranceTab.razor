@@ -1,0 +1,192 @@
+@inject EstateService Estates
+@inject ToastService Toast
+@inject UserContext Ctx
+@using FinTeczka.Domain.Estates
+@inject IAppClock Clock
+
+@if (Details.Coverage is { } coverage)
+{
+    <div class="alert @(coverage.State switch { DeadlineState.Overdue => "alert-error", DeadlineState.DueSoon => "alert-warn", _ => "alert-info" }) mb-2">
+        <Icon Name="shield" Size="18" />
+        <span>
+            @if (coverage.CoveredUntil is { } until)
+            {
+                <text>Nieruchomość jest ubezpieczona @EstateFormat.Due(until, coverage.State, Today)@(coverage.State == DeadlineState.DueSoon ? " - czas na wznowienie polisy." : ".")</text>
+            }
+            else if (coverage.LapsedOn is { } lapsed)
+            {
+                <text>Brak ważnej polisy od @Fmt.Date(lapsed) - dodaj nową albo wznów ostatnią.</text>
+            }
+            else
+            {
+                <text>Polisa zacznie obowiązywać w przyszłości - dziś nieruchomość nie jest ubezpieczona.</text>
+            }
+        </span>
+    </div>
+}
+
+<div class="card flush">
+    <div class="card-header">
+        <h3><Icon Name="shield" Size="18" /> Polisy</h3>
+        <EditLock><button class="btn btn-sm btn-primary" @onclick="() => Open(null, false)"><Icon Name="plus" Size="15" /> Dodaj polisę</button></EditLock>
+    </div>
+    @if (Details.Insurances.Count == 0)
+    {
+        <EmptyState IconName="shield" Title="Brak polis" Text="Wpisz polisę - ubezpieczyciela, numer, zakres i okres ochrony; aplikacja przypomni o jej końcu." />
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="simple fixed-cols" style="min-width:1130px">
+                <colgroup><col style="width:124px" /><col style="width:220px" /><col style="width:220px" /><col style="width:190px" /><col style="width:120px" /><col style="width:140px" /><col style="width:116px" /></colgroup>
+                <thead><tr><th></th><th>Ubezpieczyciel</th><th>Zakres</th><th>Okres</th><th class="num">Składka</th><th class="num">Suma ubezpieczenia</th><th>Stan</th></tr></thead>
+                <tbody>
+                    @foreach (var p in Details.Insurances)
+                    {
+                        var policy = p;
+                        var (stateText, stateCss) = State(policy);
+                        <tr>
+                            <td class="nowrap">
+                                <EditLock>
+                                    <button class="icon-btn" title="Wznów - nowa polisa na kolejny okres" @onclick="() => Open(policy, true)"><Icon Name="refresh" Size="16" /></button>
+                                    <button class="icon-btn" title="Edytuj" @onclick="() => Open(policy, false)"><Icon Name="edit" Size="16" /></button>
+                                    <button class="icon-btn" title="Usuń" @onclick="() => DeleteAsync(policy)"><Icon Name="trash" Size="16" /></button>
+                                </EditLock>
+                            </td>
+                            <td><div class="clamp2">@policy.Insurer</div><div class="muted small">@policy.PolicyNumber</div></td>
+                            <td><div class="clamp2 small">@(policy.Scope ?? "—")</div></td>
+                            <td>@Fmt.Date(policy.StartDate) – @Fmt.Date(policy.EndDate)</td>
+                            <td class="num">@Fmt.Money(policy.Premium)</td>
+                            <td class="num">@Fmt.Money(policy.SumInsured)</td>
+                            <td><span class="chip @stateCss">@stateText</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<AppDialog @bind-Visible="dialog" Width="600px" IsModal="true" ShowCloseIcon="true">
+    <Header>@(editedId is null ? "Nowa polisa" : "Polisa")</Header>
+    <Content>
+        @if (error is not null)
+        {
+            <div class="alert alert-error"><Icon Name="alert" Size="18" /><span>@error</span></div>
+        }
+        <div class="form-grid">
+            <div class="field"><TextField @bind-Value="model.Insurer" Label="Ubezpieczyciel" /></div>
+            <div class="field"><TextField @bind-Value="model.PolicyNumber" Label="Numer polisy" /></div>
+            <div class="field full"><TextField @bind-Value="model.Scope" Label="Zakres (np. mury, ruchomości, OC w życiu prywatnym)" /></div>
+            <div class="field">
+                <DateField TValue="DateOnly" @bind-Value="model.StartDate" Format="dd.MM.yyyy" Label="Początek ochrony" />
+            </div>
+            <div class="field">
+                <DateField TValue="DateOnly" @bind-Value="model.EndDate" Format="dd.MM.yyyy" Label="Koniec ochrony" />
+            </div>
+            <div class="field">
+                <NumberField TValue="decimal?" @bind-Value="model.Premium" Min="0" Decimals="2" Format="n2" Label="Składka za okres (zł)" ShowSpinButton="false" />
+            </div>
+            <div class="field">
+                <NumberField TValue="decimal?" @bind-Value="model.SumInsured" Min="0" Decimals="2" Format="n2" Label="Suma ubezpieczenia (zł)" ShowSpinButton="false" />
+            </div>
+            <div class="field full"><TextField @bind-Value="model.Note" Multiline="true" Label="Notatka (np. agent, telefon do szkód, cesja na bank)" FloatAuto="true" /></div>
+        </div>
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => dialog = false">Anuluj</button>
+        <button class="btn btn-primary" @onclick="SaveAsync" disabled="@saving">Zapisz</button>
+    </FooterTemplate>
+</AppDialog>
+<ConfirmDialog @ref="confirm" />
+
+@code {
+    [Parameter, EditorRequired] public EstateView Details { get; set; } = default!;
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private sealed class Model
+    {
+        public string? Insurer { get; set; }
+        public string? PolicyNumber { get; set; }
+        public string? Scope { get; set; }
+        public DateOnly StartDate { get; set; }
+        public DateOnly EndDate { get; set; }
+        public decimal? Premium { get; set; }
+        public decimal? SumInsured { get; set; }
+        public string? Note { get; set; }
+    }
+
+    private ConfirmDialog? confirm;
+    private bool dialog, saving;
+    private string? error;
+    private Guid? editedId;
+    private Model model = new();
+
+    private DateOnly Today => Clock.Today;
+
+    private (string Text, string Css) State(EstateInsurance policy) =>
+        policy.StartDate > Today ? ("od " + Fmt.Date(policy.StartDate), "accent")
+        : policy.EndDate < Today ? ("wygasła", "")
+        : EstateCalculator.StateOf(policy.EndDate, Today) == DeadlineState.DueSoon ? ($"jeszcze {Fmt.Count(policy.EndDate.DayNumber - Today.DayNumber, "dzień", "dni", "dni")}", "warn")
+        : ("aktywna", "pos");
+
+    /// <param name="renew">Wznowienie: kopia polisy na kolejny okres tej samej długości, od dnia po końcu poprzedniej (bez numeru polisy).</param>
+    private void Open(EstateInsurance? policy, bool renew)
+    {
+        (editedId, error) = (renew ? null : policy?.Id, null);
+        var start = renew ? policy!.EndDate.AddDays(1) : policy?.StartDate ?? Today;
+        var end = policy is null ? start.AddYears(1).AddDays(-1) : renew ? start.AddDays(policy.EndDate.DayNumber - policy.StartDate.DayNumber) : policy.EndDate;
+        model = new Model
+        {
+            Insurer = policy?.Insurer, PolicyNumber = renew ? null : policy?.PolicyNumber, Scope = policy?.Scope, StartDate = start, EndDate = end,
+            Premium = policy?.Premium, SumInsured = policy?.SumInsured, Note = renew ? null : policy?.Note,
+        };
+        dialog = true;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (saving)
+        {
+            return;
+        }
+
+        saving = true;
+        error = null;
+        try
+        {
+            await Estates.SaveInsuranceAsync(Ctx.UserId, editedId, new InsuranceInput(Details.Estate.Id, model.Insurer ?? "", model.StartDate, model.EndDate,
+                model.PolicyNumber, model.Scope, model.Premium, model.SumInsured, model.Note));
+            dialog = false;
+            Toast.Success("Zapisano polisę.");
+            await OnChanged.InvokeAsync();
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private async Task DeleteAsync(EstateInsurance policy)
+    {
+        if (!await confirm!.AskAsync("Usunąć polisę?", $"Polisa {policy.Insurer} {policy.PolicyNumber} ({Fmt.Date(policy.StartDate)} – {Fmt.Date(policy.EndDate)}) zostanie usunięta.", "Usuń"))
+        {
+            return;
+        }
+
+        try
+        {
+            await Estates.DeleteInsuranceAsync(Ctx.UserId, policy.Id);
+            Toast.Success("Usunięto polisę.");
+            await OnChanged.InvokeAsync();
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+        {
+            Toast.Error(ex.Message);
+        }
+    }
+}

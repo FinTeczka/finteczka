@@ -1,0 +1,603 @@
+@page "/net-worth"
+@inherits FinTeczkaComponentBase
+@inject NetWorthService Wealth
+@inject InstitutionService Institutions
+@inject RedFolderService Folder
+@using FinTeczka.Domain.Budget
+@using FinTeczka.Domain.NetWorth
+@inject IAppClock Clock
+
+<PageTitle>Majątek · FinTeczka</PageTitle>
+
+@* Majątek netto (Opis.txt pkt 56): inwestycje, konta bankowe, nieruchomości i ruchomości minus kredyty - dziś i w czasie. *@
+<PageHeader Title="Majątek" Subtitle="Inwestycje, konta bankowe, nieruchomości i ruchomości minus kredyty - dziś i w czasie" IconName="coins" HelpHref="majatek-i-cele.html">
+    <Actions>
+        <EditLock><button class="btn" @onclick="() => movableWindow!.Open(null)"><Icon Name="plus" Size="18" /> Dodaj ruchomość</button></EditLock>
+        <EditLock><button class="btn btn-primary" @onclick="() => OpenLoan(null)"><Icon Name="plus" Size="18" /> Dodaj kredyt</button></EditLock>
+    </Actions>
+</PageHeader>
+
+@if (Ctx.IsViewingShared)
+{
+    <div class="alert alert-info mb-2"><Icon Name="info" Size="18" /><span>Majątek jest prywatny - tu widzisz własny, nie właściciela udostępnionego portfela.</span></div>
+}
+
+@if (view is null)
+{
+    <div class="grid grid-4">@for (var i = 0; i < 4; i++) { <div class="card"><div class="skeleton" style="height:96px"></div></div> }</div>
+}
+else
+{
+    <div class="grid grid-4 mb-2">
+        <KpiCard Hero="true" Label="Majątek netto" Value="@Fmt.Money(view.Net, decimals: 0)" IconName="coins"
+                 HelpHref="majatek-i-cele.html#kafelek-majatek-netto" HelpText="Suma wszystkich aktywów pomniejszona o pozostały kapitał kredytów">
+            @if (view.YearChange is { } change)
+            {
+                <DeltaChip Value="change" Text="@($"{(change > 0 ? "+" : "")}{Fmt.Money(change, decimals: 0)}")" /> <span class="muted">w 12 miesięcy</span>
+            }
+        </KpiCard>
+        <KpiCard Label="Aktywa" Value="@Fmt.Money(view.Assets, decimals: 0)" IconName="trending-up" SubText="inwestycje, konta, nieruchomości i ruchomości"
+                 HelpHref="majatek-i-cele.html#kafelek-aktywa" HelpText="Łączna wartość inwestycji, wybranych kont bankowych z lokatami, wycenionych nieruchomości i ruchomości" />
+        <KpiCard Label="Zobowiązania" Value="@Fmt.Money(view.LoansPln, decimals: 0)" IconName="banknote" ValueClass="@(view.LoansPln > 0 ? "neg" : null)"
+                 SubText="@Fmt.Count(view.Loans.Count, "kredyt", "kredyty", "kredytów")"
+                 HelpHref="majatek-i-cele.html#kafelek-zobowiazania" HelpText="Pozostały do spłaty kapitał aktywnych kredytów" />
+        <KpiCard Label="Raty w najbliższym miesiącu" Value="@Fmt.Money(NextPayments, decimals: 0)" IconName="calendar"
+                 SubText="@(view.Assets > 0 ? $"zadłużenie to {Share(view.LoansPln, view.Assets)} aktywów" : null)"
+                 HelpHref="majatek-i-cele.html#kafelek-raty" HelpText="Suma najbliższych rat wynikających z harmonogramów kredytów" />
+    </div>
+
+    <div class="grid grid-2 mb-2">
+        <div class="card flush">
+            <div class="card-header"><h3><Icon Name="pie" Size="18" /> Skład majątku <HelpTip Href="majatek-i-cele.html#sklad-majatku" Text="Udział inwestycji, kont bankowych, nieruchomości, ruchomości i kredytów w majątku netto" /></h3></div>
+            <div class="table-wrap">
+                <table class="simple fixed-cols" style="min-width:440px">
+                    <colgroup><col style="width:210px" /><col style="width:140px" /><col style="width:90px" /></colgroup>
+                    <thead><tr><th>Składnik</th><th class="num">Wartość</th><th class="num">Udział</th></tr></thead>
+                    <tbody>
+                        <tr>
+                            <td><a href="holdings">Inwestycje</a><div class="muted small">papiery i środki na kontach maklerskich</div></td>
+                            <td class="num">@Fmt.Money(view.Investments, decimals: 0)</td><td class="num">@Share(view.Investments, view.Assets)</td>
+                        </tr>
+                        <tr>
+                            <td><a href="expenses">Konta bankowe</a>
+                                <div class="muted small">@Fmt.Count(view.Bank.Count, "konto", "konta", "kont")@(view.BankOutside.Count > 0 ? $", {view.BankOutside.Count} poza majątkiem" : "")</div></td>
+                            <td class="num">@Fmt.Money(view.BankPln, decimals: 0)</td><td class="num">@Share(view.BankPln, view.Assets)</td>
+                        </tr>
+                        <tr>
+                            <td><a href="estates">Nieruchomości</a><div class="muted small">@Fmt.Count(view.Estates.Count(e => e.ValueForYield is not null), "wyceniona", "wycenione", "wycenionych") z @view.Estates.Count</div></td>
+                            <td class="num">@Fmt.Money(view.EstatesPln, decimals: 0)</td><td class="num">@Share(view.EstatesPln, view.Assets)</td>
+                        </tr>
+                        <tr>
+                            <td><a href="net-worth#ruchomosci">Ruchomości</a><div class="muted small">@Fmt.Count(view.Movables.Count, "pozycja", "pozycje", "pozycji") - kruszce, pojazdy, kosztowności</div></td>
+                            <td class="num">@Fmt.Money(view.MovablesPln, decimals: 0)</td><td class="num">@Share(view.MovablesPln, view.Assets)</td>
+                        </tr>
+                        <tr class="row-total"><td>Aktywa razem</td><td class="num">@Fmt.Money(view.Assets, decimals: 0)</td><td></td></tr>
+                        <tr>
+                            <td>Kredyty<div class="muted small">kapitał do spłaty</div></td>
+                            <td class="num neg">@(view.LoansPln > 0 ? "−" : "")@Fmt.Money(view.LoansPln, decimals: 0)</td><td class="num">@Share(view.LoansPln, view.Assets)</td>
+                        </tr>
+                        <tr class="row-total"><td>Majątek netto</td><td class="num">@Fmt.Money(view.Net, decimals: 0)</td><td></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card flush">
+            <div class="card-header">
+                <h3><Icon Name="wallet" Size="18" /> Konta bankowe <HelpTip Href="majatek-i-cele.html#karta-konta-bankowe" Text="Konta z wpisanym stanem na dzień i lokaty pod nimi liczone do majątku netto" /></h3>
+                <EditLock><button class="btn btn-sm btn-primary" @onclick="OpenAccount"><Icon Name="plus" Size="15" /> Dodaj konto</button></EditLock>
+            </div>
+            @if (view.Bank.Count == 0)
+            {
+                <EmptyState IconName="wallet" Title="Żadne konto nie liczy się jeszcze do majątku"
+                            Text="Dodaj konto z listy kont bankowych i wpisz jego stan - saldo policzy się dalej z wyciągów, a lokaty pod kontem doliczą się same." />
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="simple fixed-cols" style="min-width:740px">
+                        <colgroup><col style="width:50px" /><col style="width:180px" /><col style="width:140px" /><col style="width:130px" /><col style="width:130px" /><col style="width:110px" /></colgroup>
+                        <thead><tr><th></th><th>Konto</th><th>Bank</th><th class="num">Saldo konta</th><th class="num">Lokaty</th><th>Stan z dnia</th></tr></thead>
+                        <tbody>
+                            @foreach (var item in view.Bank)
+                            {
+                                var account = item;
+                                <tr>
+                                    <td><EditLock><button class="icon-btn" title="Stan konta (zmiana, historia, usunięcie z majątku), lokaty i dane konta" @onclick="() => accountWindow!.OpenAsync(account.Account)"><Icon Name="edit" Size="16" /></button></EditLock></td>
+                                    <td><div class="clamp2">@account.Account.Name</div></td>
+                                    <td class="small"><div class="clamp2">@account.Account.BankLabel</div></td>
+                                    <td class="num">@Fmt.Money(account.Balance, account.Account.Currency)</td>
+                                    <td class="num" title="@(account.Deposits.Count == 0 ? null : string.Join(", ", account.Deposits.Select(d => d.Name)))">@(account.Deposits.Count == 0 ? "—" : Fmt.Money(account.DepositsTotal, account.Account.Currency))</td>
+                                    <td class="small">@Fmt.Date(account.Anchor.Date)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            <p class="muted small" style="padding: 10px 16px 12px">Do majątku liczą się konta z tej listy razem z trwającymi lokatami: saldo od wpisanego stanu, dalej z operacji z wyciągów.
+                Stan konta zmieniasz w oknie konta (ołówek) - tym samym co w Kontach i instytucjach i w Wydatkach; tu dodajesz konto z listy do majątku.
+                @if (view.BankOutside.Count > 0)
+                {
+                    <text> Poza majątkiem: @Fmt.Count(view.BankOutside.Count, "konto", "konta", "kont") (@OutsideNames) - w razie potrzeby dodasz je przyciskiem „Dodaj konto”.</text>
+                }
+            </p>
+        </div>
+    </div>
+
+    <div class="card mb-2">
+        <div class="card-header">
+            <h3><Icon Name="activity" Size="18" /> Majątek w czasie</h3>
+            <div class="flex gap-1">
+                @foreach (var (label, years) in Periods)
+                {
+                    var y = years;
+                    <button class="tab-btn btn-sm @(periodYears == y && !customZoom ? "active" : "")" @onclick="() => SetPeriod(y)">@label</button>
+                }
+            </div>
+        </div>
+        @if (Points.Count < 2)
+        {
+            <EmptyState IconName="activity" Title="Za mało danych" Text="Historia majątku buduje się z historii portfela, operacji bankowych, dat zakupu nieruchomości i harmonogramów kredytów." />
+        }
+        else
+        {
+            var investments = Series("investments", p => p.Investments);
+            var bank = Series("bank", p => p.Bank);
+            var estates = Series("estates", p => p.Estates);
+            var movables = Series("movables", p => p.Movables);
+            var loans = Series("loans", p => p.Loans);
+            var net = Series("net", p => p.Net);
+            // Ostatni punkt linii majątku netto z kwotą. Oś zostaje od zera: pola składników są ułożone jedno na drugim, więc ich wysokość
+            // musi być mierzona od zera - inaczej wykres zniekształcałby udziały.
+            IReadOnlyList<ChartMark> netMarks = net.Count > 1 ? [new ChartMark(net[^1].Date, net[^1].Value, ChartLabels.Money(net[^1].Value), Ctx.Colors.Accent, Pulse: true)] : [];
+            <ChartZoomArea Zoom="@zoom" ZoomChanged="OnChartZoom" Reset="() => SetPeriod(periodYears)" MinSpan="@MinSpan">
+            <RadzenChart Style="height:340px;--fm-dash:5 3">
+                <RadzenChartTooltipOptions Shared="true" />
+                <RadzenLegend Position="LegendPosition.Top" />
+                <RadzenCategoryAxis Formatter="@ChartLabels.Date("MM.yyyy")" TickDistance="@ChartLabels.DateTickDistance">
+                    <RadzenAxisCrosshair Visible="true" />
+                </RadzenCategoryAxis>
+                <RadzenValueAxis Formatter="@ChartLabels.Amount" TickDistance="@ChartLabels.ValueTickDistance" StrokeWidth="0">
+                    <RadzenGridLines Visible="true" />
+                </RadzenValueAxis>
+                <RadzenStackedAreaSeries Data="@investments" CategoryProperty="Date" ValueProperty="Value" Title="Inwestycje" Fill="@ChartColors.Fade(Ctx.Colors.At(0), 0.55)" Stroke="@Ctx.Colors.At(0)" StrokeWidth="1">
+                    <TooltipTemplate Context="point"><ChartTip Color="@Ctx.Colors.At(0)" Label="Inwestycje" Value="@ChartLabels.Money(point.Value)" /></TooltipTemplate>
+                </RadzenStackedAreaSeries>
+                <RadzenStackedAreaSeries Data="@bank" CategoryProperty="Date" ValueProperty="Value" Title="Konta bankowe" Fill="@ChartColors.Fade(Ctx.Colors.At(1), 0.55)" Stroke="@Ctx.Colors.At(1)" StrokeWidth="1">
+                    <TooltipTemplate Context="point"><ChartTip Color="@Ctx.Colors.At(1)" Label="Konta bankowe" Value="@ChartLabels.Money(point.Value)" /></TooltipTemplate>
+                </RadzenStackedAreaSeries>
+                <RadzenStackedAreaSeries Data="@estates" CategoryProperty="Date" ValueProperty="Value" Title="Nieruchomości" Fill="@ChartColors.Fade(Ctx.Colors.At(2), 0.55)" Stroke="@Ctx.Colors.At(2)" StrokeWidth="1">
+                    <TooltipTemplate Context="point"><ChartTip Color="@Ctx.Colors.At(2)" Label="Nieruchomości" Value="@ChartLabels.Money(point.Value)" /></TooltipTemplate>
+                </RadzenStackedAreaSeries>
+                @if (view.Movables.Count > 0)
+                {
+                    <RadzenStackedAreaSeries Data="@movables" CategoryProperty="Date" ValueProperty="Value" Title="Ruchomości" Fill="@ChartColors.Fade(Ctx.Colors.At(3), 0.55)" Stroke="@Ctx.Colors.At(3)" StrokeWidth="1">
+                        <TooltipTemplate Context="point"><ChartTip Color="@Ctx.Colors.At(3)" Label="Ruchomości" Value="@ChartLabels.Money(point.Value)" /></TooltipTemplate>
+                    </RadzenStackedAreaSeries>
+                }
+                <RadzenLineSeries Data="@loans" CategoryProperty="Date" ValueProperty="Value" Title="Kredyty" Stroke="@Ctx.Colors.Neg" StrokeWidth="2" LineType="LineType.Dashed">
+                    <TooltipTemplate Context="point"><ChartTip Color="@Ctx.Colors.Neg" Label="Kredyty" Value="@ChartLabels.Money(point.Value)" /></TooltipTemplate>
+                </RadzenLineSeries>
+                <RadzenLineSeries Data="@net" CategoryProperty="Date" ValueProperty="Value" Title="Majątek netto" Stroke="@Ctx.Colors.Accent" StrokeWidth="2.5">
+                    <TooltipTemplate Context="point"><ChartTip Color="@Ctx.Colors.Accent" Label="Majątek netto" Value="@ChartLabels.Money(point.Value)" /></TooltipTemplate>
+                    <ChildContent><ChartMarks Items="@netMarks" /></ChildContent>
+                </RadzenLineSeries>
+            </RadzenChart>
+            </ChartZoomArea>
+            <p class="muted small mt-1">Punkty na koniec miesiąca. Nieruchomości i ruchomości - liniowo od ceny zakupu do dzisiejszej wartości; konta bankowe - z wpisanego stanu
+                i operacji z wyciągów (waluty po dzisiejszym kursie); kredyty - kapitał z harmonogramu.</p>
+        }
+    </div>
+
+    <h2 class="section-title" id="ruchomosci">Ruchomości <HelpTip Href="majatek-i-cele.html#ruchomosci" Text="Kruszce, kamienie, biżuteria, pojazdy i kolekcje - wartość z notowań kruszców, własnej wyceny albo ceny zakupu" /></h2>
+    <div class="card flush mb-2">
+        @if (view.Movables.Count == 0)
+        {
+            <EmptyState IconName="coins" Title="Brak ruchomości"
+                        Text="Dodaj złoto, srebro, platynę albo pallad (wartość policzy się z notowań), kamienie, biżuterię, samochód albo kolekcję. Każda ruchomość trafi sama do czerwonej teczki.">
+                <EditLock><button class="btn btn-primary" @onclick="() => movableWindow!.Open(null)"><Icon Name="plus" Size="18" /> Dodaj ruchomość</button></EditLock>
+            </EmptyState>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="simple fixed-cols" style="min-width:900px">
+                    <colgroup><col style="width:70px" /><col style="width:200px" /><col style="width:140px" /><col style="width:130px" /><col style="width:130px" /><col style="width:120px" /><col style="width:170px" /></colgroup>
+                    <thead><tr><th></th><th>Nazwa</th><th>Rodzaj</th><th class="num">Wartość</th><th class="num">Od zakupu</th><th>Skąd wartość</th><th>Terminy</th></tr></thead>
+                    <tbody>
+                        @foreach (var item in view.Movables)
+                        {
+                            var movable = item;
+                            <tr>
+                                <td class="nowrap">
+                                    <EditLock>
+                                        <button class="icon-btn" title="Edytuj" @onclick="() => movableWindow!.Open(movable.Movable)"><Icon Name="edit" Size="16" /></button>
+                                        <button class="icon-btn" title="Usuń" @onclick="() => DeleteMovableAsync(movable.Movable)"><Icon Name="trash" Size="16" /></button>
+                                    </EditLock>
+                                </td>
+                                <td><div class="clamp2">@movable.Movable.Name</div></td>
+                                <td class="small"><div class="clamp2">@MovableKindText(movable.Movable)</div></td>
+                                <td class="num">@(movable.Value.Pln is { } value ? Fmt.Money(value, decimals: 0) : "—")</td>
+                                <td class="num @(movable.Gain is > 0 ? "pos" : movable.Gain is < 0 ? "neg" : null)">@(movable.Gain is { } gain ? $"{(gain > 0 ? "+" : "")}{Fmt.Money(gain, decimals: 0)}" : "—")</td>
+                                <td class="small" title="@ValueTitle(movable)">@movable.Value.Source.DisplayName()</td>
+                                <td class="small"><div class="clamp2">@VehicleDates(movable.Movable)</div></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        <p class="muted small" style="padding: 10px 16px 12px">Kruszce liczą się z dzisiejszego notowania (cena uncji przeliczona po kursie dolara) razy waga czystego kruszcu; własna wycena,
+            np. cena odkupu mennicy albo wycena rzeczoznawcy, zastępuje notowanie, a bez notowań i wyceny wartością jest cena zakupu. Ruchomości trafiają same do czerwonej teczki.</p>
+    </div>
+
+    <h2 class="section-title">Kredyty</h2>
+    @if (view.Loans.Count == 0)
+    {
+        <div class="card">
+            <EmptyState IconName="banknote" Title="Brak kredytów"
+                        Text="Dodaj kredyt hipoteczny albo inny - od początku umowy albo od dzisiejszego stanu z harmonogramu banku. Zobaczysz kapitał do spłaty, harmonogram i skutek nadpłaty.">
+                <EditLock><button class="btn btn-primary" @onclick="() => OpenLoan(null)"><Icon Name="plus" Size="18" /> Dodaj kredyt</button></EditLock>
+            </EmptyState>
+        </div>
+    }
+    else
+    {
+        @foreach (var loan in view.Loans)
+        {
+            <LoanCard @key="loan.Loan.Id" View="loan" OnChanged="LoadSafeAsync" OnEdit="OpenLoan" OnDelete="DeleteLoanAsync" />
+        }
+    }
+}
+
+<AppDialog @bind-Visible="loanDialog" Width="680px" IsModal="true" ShowCloseIcon="true">
+    <Header>@(editedLoanId is null ? "Nowy kredyt" : "Edycja kredytu")</Header>
+    <Content>
+        @if (error is not null)
+        {
+            <div class="alert alert-error"><Icon Name="alert" Size="18" /><span>@error</span></div>
+        }
+        <div class="form-grid">
+            <div class="field"><TextField @bind-Value="loanName" Label="Nazwa, np. Kredyt na dom" /></div>
+            <div class="field">
+                <label class="small muted">Rodzaj</label>
+                <select class="input input-sm" value="@loanKind" @onchange="e => loanKind = Enum.Parse<LoanKind>(e.Value as string ?? nameof(LoanKind.Mortgage))">
+                    @foreach (var kind in Enum.GetValues<LoanKind>())
+                    {
+                        <option value="@kind">@kind.DisplayName()</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                @* Kredytodawca to instytucja z listy „Konta i instytucje” (B6) - wybrana z podpowiedzi albo wpisana (nowa trafia na listę). *@
+                <TextField @bind-Value="loanLender" Label="Bank albo pożyczkodawca (instytucja)" list="fm-lenders" maxlength="120" />
+                <datalist id="fm-lenders">@foreach (var lender in lenders) { <option value="@lender"></option> }</datalist>
+            </div>
+            <div class="field">
+                <label class="small muted">Nieruchomość (opcjonalnie)</label>
+                <select class="input input-sm" value="@(loanEstateId?.ToString() ?? "")" @onchange="e => loanEstateId = Guid.TryParse(e.Value as string, out var id) ? id : null">
+                    <option value="">—</option>
+                    @foreach (var estate in view?.Estates ?? [])
+                    {
+                        <option value="@estate.Id">@estate.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <NumberField TValue="decimal?" @bind-Value="loanPrincipal" Min="0" Decimals="2" Format="n2" Label="Kapitał do spłaty (zł)" ShowSpinButton="false" />
+            </div>
+            <div class="field">
+                <DateField TValue="DateOnly" @bind-Value="loanStart" Format="dd.MM.yyyy" Label="Na dzień (początek)" />
+            </div>
+            <div class="field">
+                <NumberField TValue="int?" @bind-Value="loanInstallments" Min="1" Max="@LoanCalculator.MaxInstallments" Format="0" Label="Liczba rat do spłaty" ShowSpinButton="false" />
+            </div>
+            <div class="field">
+                <NumberField TValue="decimal?" @bind-Value="loanRate" Min="0" Max="50" Decimals="4" Format="0.00##" Label="Oprocentowanie roczne (%)" ShowSpinButton="false" />
+            </div>
+            <div class="field">
+                <label class="small muted">Raty</label>
+                <select class="input input-sm" value="@loanInstallment" @onchange="e => loanInstallment = Enum.Parse<InstallmentKind>(e.Value as string ?? nameof(InstallmentKind.Equal))">
+                    <option value="@InstallmentKind.Equal">równe (annuitetowe)</option>
+                    <option value="@InstallmentKind.Decreasing">malejące (stała część kapitałowa)</option>
+                </select>
+            </div>
+            <div class="field">
+                <DateField TValue="DateOnly?" @bind-Value="loanFirst" Format="dd.MM.yyyy" Label="Pierwsza rata (puste: po miesiącu)" />
+            </div>
+            <div class="field full"><TextField @bind-Value="loanNotes" Multiline="true" Label="Notatki (np. numer umowy, marża, WIBOR)" FloatAuto="true" /></div>
+        </div>
+        <p class="muted small mt-2">Kredyt można wpisać od początku umowy (pełna kwota i wszystkie raty, a zmiany oprocentowania dodać potem) albo od dziś:
+            kapitał pozostały do spłaty z harmonogramu banku, liczba pozostałych rat i bieżące oprocentowanie.</p>
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => loanDialog = false">Anuluj</button>
+        <button class="btn btn-primary" disabled="@saving" @onclick="SaveLoanAsync">Zapisz</button>
+    </FooterTemplate>
+</AppDialog>
+
+<AppDialog @bind-Visible="accountDialog" Width="540px" IsModal="true" ShowCloseIcon="true">
+    <Header>Konto w majątku</Header>
+    <Content>
+        @if (error is not null)
+        {
+            <div class="alert alert-error"><Icon Name="alert" Size="18" /><span>@error</span></div>
+        }
+        <div class="form-grid">
+            <div class="field full">
+                @if (Outside.Count > 0)
+                {
+                    <SelectField TValue="Guid?" TItem="AccountOption" DataSource="@OutsideOptions" @bind-Value="accountSourceId"
+                                 Label="Konto z listy kont bankowych" Text="@nameof(AccountOption.Label)" ValueField="@nameof(AccountOption.Id)" />
+                }
+                else
+                {
+                    <div class="muted small">Wszystkie konta z listy są już w majątku.</div>
+                }
+                <div class="mt-1"><button class="btn btn-sm" @onclick="() => accountWindow!.OpenAsync(null)"><Icon Name="plus" Size="15" /> Nowe konto</button></div>
+            </div>
+            <div class="field">
+                <NumberField TValue="decimal?" @bind-Value="balanceValue" Decimals="2" Format="n2" Label="@($"Saldo ({AccountCurrency})")" ShowSpinButton="false" />
+            </div>
+            <div class="field">
+                <DateField TValue="DateOnly" @bind-Value="balanceDate" Format="dd.MM.yyyy" Label="Na koniec dnia" />
+            </div>
+        </div>
+        <p class="muted small mt-1">Konto ze stanem liczy się do majątku: wpisz saldo z banku na wybrany dzień, bez lokat - saldo na inne dni policzy się z operacji konta
+            w Wydatkach, a lokaty pod kontem doliczą się same. Kolejne stany, ich historię i usunięcie z majątku znajdziesz w oknie konta (ołówek przy koncie).</p>
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => accountDialog = false">Anuluj</button>
+        <button class="btn btn-primary" disabled="@(saving || accountSourceId is null)" @onclick="SaveAccountAsync">Zapisz</button>
+    </FooterTemplate>
+</AppDialog>
+<BankAccountDialog @ref="accountWindow" OnSaved="OnAccountSavedAsync" OnChanged="LoadSafeAsync" />
+<MovableDialog @ref="movableWindow" OnSaved="OnMovableSavedAsync" />
+<ConfirmDialog @ref="confirm" />
+
+@code {
+    protected override bool ReloadOnMarketData => false;
+
+    public sealed record ChartPoint(DateTime Date, double Value);
+
+    private static readonly (string Label, int Years)[] Periods = [("1R", 1), ("3L", 3), ("5L", 5), ("MAX", 0)];
+
+    private NetWorthView? view;
+    private ConfirmDialog? confirm;
+    private int periodYears;
+    private bool loanDialog, accountDialog, saving;
+    private BankAccountDialog? accountWindow;
+    private MovableDialog? movableWindow;
+    private string? error;
+
+    private Guid? editedLoanId, loanEstateId, accountSourceId;
+    private string? loanName, loanLender, loanNotes;
+    private LoanKind loanKind;
+    private decimal? loanPrincipal, loanRate, balanceValue;
+    private int? loanInstallments;
+    private DateOnly loanStart, balanceDate;
+    private DateOnly? loanFirst;
+    private InstallmentKind loanInstallment;
+    /// <summary>Konto do wyboru w oknie dodawania do majątku - nazwa z bankiem i walutą.</summary>
+    public sealed record AccountOption(Guid? Id, string Label);
+
+    private DateOnly Today => Clock.Today;
+
+    /// <summary>Okno osi czasu wykresu jako ułamki całej historii: z przycisku okresu albo z kółka i przeciągnięcia (<see cref="customZoom"/>).</summary>
+    private ChartZoom zoom = ChartZoom.Full;
+    private bool customZoom;
+
+    /// <summary>Punkty historii w oknie wykresu (co najmniej dwa).</summary>
+    private IReadOnlyList<NetWorthPoint> Points
+    {
+        get
+        {
+            if (view is not { History: { Count: >= 2 } history } || !zoom.IsZoomed)
+            {
+                return view?.History ?? [];
+            }
+
+            var first = history[0].Date.DayNumber;
+            var span = history[^1].Date.DayNumber - first;
+            var (from, to) = (first + zoom.Start * span, first + zoom.End * span);
+            var rows = history.Where(p => p.Date.DayNumber >= from - 0.5 && p.Date.DayNumber <= to + 0.5).ToList();
+            return rows.Count >= 2 ? rows : history.Where(p => p.Date.DayNumber <= to + 0.5).TakeLast(2).ToList();
+        }
+    }
+
+    /// <summary>Okres z przycisku: ostatnie lata (0 - cała historia).</summary>
+    private void SetPeriod(int years)
+    {
+        (periodYears, customZoom, zoom) = (years, false, ChartZoom.Full);
+        if (years > 0 && view is { History: { Count: >= 2 } history })
+        {
+            var first = history[0].Date.DayNumber;
+            var span = Math.Max(1, history[^1].Date.DayNumber - first);
+            zoom = new ChartZoom(Math.Clamp((Today.AddYears(-years).DayNumber - first) / (double)span, 0, 1), 1);
+        }
+    }
+
+    private void OnChartZoom(ChartZoom value) => (zoom, customZoom) = (value, true);
+
+    /// <summary>Najwęższe okno przybliżenia: pół roku punktów miesięcznych.</summary>
+    private double MinSpan => view is { History: { Count: >= 2 } history }
+        ? Math.Min(1, 182.0 / Math.Max(1, history[^1].Date.DayNumber - history[0].Date.DayNumber))
+        : 1;
+
+    private decimal NextPayments => view?.Loans.Sum(l => l.Next is { } next && next.Date <= Today.AddMonths(1) ? next.Payment : 0m) ?? 0m;
+
+    /// <summary>
+    /// Seria wykresu z punktów w oknie - ta sama lista do zmiany danych albo okna (seria Radzen porównuje dane referencją; nowa lista przy każdym
+    /// renderze przy przybliżaniu kółkiem odświeżała wykres bez potrzeby).
+    /// </summary>
+    private List<ChartPoint> Series(string name, Func<NetWorthPoint, decimal> value)
+    {
+        if (!Equals(seriesKey, (view, zoom)))
+        {
+            (seriesKey, seriesCache) = ((view, zoom), []);
+        }
+
+        if (!seriesCache.TryGetValue(name, out var series))
+        {
+            seriesCache[name] = series = Points.Select(p => new ChartPoint(p.Date.ToDateTime(TimeOnly.MinValue), (double)Math.Round(value(p), 0))).ToList();
+        }
+
+        return series;
+    }
+
+    private (NetWorthView?, ChartZoom)? seriesKey;
+    private Dictionary<string, List<ChartPoint>> seriesCache = [];
+
+    private IReadOnlyList<BankAccount> Outside => view?.BankOutside ?? [];
+
+    /// <summary>Nazwy kont spoza majątku - najwyżej trzy, reszta jako „i N innych”.</summary>
+    private string OutsideNames => string.Join(", ", Outside.Take(3).Select(a => a.Name)) + (Outside.Count > 3 ? $" i {Outside.Count - 3} innych" : "");
+
+    private string AccountCurrency => Outside.FirstOrDefault(a => a.Id == accountSourceId)?.Currency ?? Currencies.Pln;
+
+    private List<AccountOption> OutsideOptions => Outside.Select(a => new AccountOption(a.Id, $"{a.Name} ({a.BankLabel}, {a.Currency})")).ToList();
+
+    private static string Share(decimal part, decimal whole) => whole > 0 ? (part / whole * 100m).ToString("N1", Fmt.Pl) + "%" : "—";
+
+    private List<string> lenders = [];
+
+    protected override async Task LoadAsync()
+    {
+        view = await Wealth.GetAsync(Ctx.UserId);
+        lenders = (await Institutions.GetAsync(Ctx.UserId)).Select(i => i.Name).ToList();
+        if (!customZoom)
+        {
+            SetPeriod(periodYears);
+        }
+    }
+
+    private void OpenLoan(Loan? loan)
+    {
+        (editedLoanId, error) = (loan?.Id, null);
+        (loanName, loanKind, loanLender, loanEstateId, loanNotes) = (loan?.Name, loan?.Kind ?? LoanKind.Mortgage, loan?.Lender, loan?.EstateId, loan?.Notes);
+        (loanPrincipal, loanStart, loanInstallments, loanRate) = (loan?.Principal, loan?.StartDate ?? Today, loan?.Installments, loan?.RatePercent);
+        (loanInstallment, loanFirst) = (loan?.Installment ?? InstallmentKind.Equal, loan?.FirstInstallment);
+        loanDialog = true;
+    }
+
+    private Task SaveLoanAsync() => ChangeAsync(async () =>
+    {
+        await Wealth.SaveLoanAsync(Ctx.UserId, editedLoanId, new LoanInput(loanName ?? "", loanKind, loanPrincipal ?? 0m, loanStart, loanInstallments ?? 0, loanRate ?? 0m,
+            loanInstallment, loanFirst, loanLender, loanEstateId, loanNotes));
+        loanDialog = false;
+        Toast.Success(editedLoanId is null ? "Dodano kredyt." : "Zapisano kredyt.");
+    });
+
+    /// <summary>Rodzaj ruchomości z wagą kruszcu albo liczbą sztuk.</summary>
+    private static string MovableKindText(Movable movable) => movable.WeightText is { } weight
+        ? $"{movable.Kind.DisplayName()}, {weight}"
+        : movable.Pieces > 1 ? $"{movable.Kind.DisplayName()}, {movable.Pieces} szt." : movable.Kind.DisplayName();
+
+    /// <summary>Dymek źródła wartości: cena uncji przy notowaniu, dzień własnej wyceny.</summary>
+    private static string? ValueTitle(MovableView movable) => movable.Value.Source switch
+    {
+        MovableValueSource.Market when movable.OuncePln is { } ounce => $"Uncja: {Fmt.Money(ounce)}",
+        MovableValueSource.Own when movable.Movable.OwnValueDate is { } date => $"Wycena z {Fmt.Date(date)}",
+        _ when movable.Movable.Kind.IsMetal() && movable.Movable.FineWeight is null => "Wpisz wagę czystego kruszcu - wartość policzy się z notowań",
+        _ when movable.Movable.Kind.IsMetal() && movable.OuncePln is null => "Brak notowania kruszcu - pojawi się po najbliższym odświeżeniu notowań",
+        _ => null,
+    };
+
+    /// <summary>Terminy pojazdu: koniec ubezpieczenia i badanie techniczne.</summary>
+    private static string VehicleDates(Movable movable) => string.Join(" · ", new[]
+    {
+        movable.InsuranceEnd is { } end ? $"polisa do {Fmt.Date(end)}" : null,
+        movable.InspectionDue is { } due ? $"przegląd do {Fmt.Date(due)}" : null,
+    }.OfType<string>()) is { Length: > 0 } text ? text : "—";
+
+    private async Task DeleteMovableAsync(Movable movable)
+    {
+        if (await confirm!.AskAsync("Usunąć ruchomość?", $"„{movable.Name}” zniknie z majątku i z czerwonej teczki.", "Usuń"))
+        {
+            // Odświeżenie teczki osobno: jego błąd nie zostawia na stronie usuniętej już ruchomości (lista wczytuje się po samym usunięciu).
+            await ChangeAsync(() => Wealth.DeleteMovableAsync(Ctx.UserId, movable.Id));
+            await RunAsync(() => Folder.RefreshLinkedEntriesAsync(Ctx.UserId));
+        }
+    }
+
+    /// <summary>
+    /// Zapisana ruchomość od razu w czerwonej teczce - osoba z udostępnioną teczką nie czeka na wizytę właściciela w teczce
+    /// (wpis prowadzi program, <see cref="RedFolderService.RefreshLinkedEntriesAsync"/>).
+    /// </summary>
+    private async Task OnMovableSavedAsync()
+    {
+        await RunAsync(() => Folder.RefreshLinkedEntriesAsync(Ctx.UserId));
+        await LoadSafeAsync();
+    }
+
+    private async Task DeleteLoanAsync(Loan loan)
+    {
+        if (await confirm!.AskAsync("Usunąć kredyt?", $"„{loan.Name}” zniknie z majątku razem z nadpłatami i zmianami oprocentowania.", "Usuń"))
+        {
+            await ChangeAsync(() => Wealth.DeleteLoanAsync(Ctx.UserId, loan.Id));
+        }
+    }
+
+    /// <summary>
+    /// Dodanie konta z listy do majątku (pierwszy stan). Kolejne stany, historię i zdjęcie konta z majątku ma wspólne okno konta
+    /// (<see cref="BankAccountDialog"/>) - to samo w Kontach i instytucjach i w Wydatkach.
+    /// </summary>
+    private void OpenAccount()
+    {
+        error = null;
+        accountSourceId = Outside.FirstOrDefault()?.Id;
+        (balanceValue, balanceDate) = (null, Today);
+        accountDialog = true;
+    }
+
+    /// <summary>Okno konta zapisało konto: nowe konto jest od razu wybrane do dodania do majątku.</summary>
+    private async Task OnAccountSavedAsync(BankAccount saved)
+    {
+        await LoadSafeAsync();
+        if (accountDialog)
+        {
+            accountSourceId = Outside.Any(a => a.Id == saved.Id) ? saved.Id : Outside.FirstOrDefault()?.Id;
+        }
+    }
+
+    private Task SaveAccountAsync() => ChangeAsync(async () =>
+    {
+        var id = accountSourceId ?? throw new DomainException("Wybierz konto z listy.");
+        await Wealth.SetBankBalanceAsync(Ctx.UserId, id, new BalanceAnchor(balanceDate,
+            balanceValue ?? throw new DomainException("Wpisz saldo konta z banku.")));
+        accountDialog = false;
+        Toast.Success("Dodano konto do majątku.");
+    });
+
+    private async Task ChangeAsync(Func<Task> change)
+    {
+        if (saving)
+        {
+            return;
+        }
+
+        saving = true;
+        error = null;
+        try
+        {
+            await change();
+            await LoadSafeAsync();
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+        {
+            if (loanDialog || accountDialog)
+            {
+                error = ex.Message;
+            }
+            else
+            {
+                Toast.Error(ex.Message);
+            }
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+}

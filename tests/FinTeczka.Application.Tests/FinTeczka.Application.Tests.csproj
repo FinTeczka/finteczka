@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <NoWarn>$(NoWarn);CA1707;CA2000;CA1861;CA1063;CA1816</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="NSubstitute" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <PackageReference Include="PdfPig" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\FinTeczka.Application\FinTeczka.Application.csproj" />
+    <!-- Repozytoria EF Core, importery, hashowanie haseł i renderer PDF z warstwy infrastruktury. -->
+    <ProjectReference Include="..\..\src\FinTeczka.Infrastructure\FinTeczka.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Wspólne próbki plików Portfolio Performance i brokerów (import end-to-end). -->
+    <Compile Include="..\FinTeczka.Infrastructure.Tests\Import\PortfolioPerformanceSamples.cs" Link="TestSupport\PortfolioPerformanceSamples.cs" />
+    <Compile Include="..\FinTeczka.Infrastructure.Tests\Import\BrokerFileSamples.cs" Link="TestSupport\BrokerFileSamples.cs" />
+    <Compile Include="..\FinTeczka.Infrastructure.Tests\Import\IbkrFlexSamples.cs" Link="TestSupport\IbkrFlexSamples.cs" />
+    <Compile Include="..\FinTeczka.Infrastructure.Tests\TestSupport\XlsxBuilder.cs" Link="TestSupport\XlsxBuilder.cs" />
+    <Compile Include="..\FinTeczka.Infrastructure.Tests\Import\XtbSamples.cs" Link="TestSupport\XtbSamples.cs" />
+    <Compile Include="..\FinTeczka.Infrastructure.Tests\Import\SampleFiles.cs" Link="TestSupport\SampleFiles.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Zmyślone raporty brokerów (tests/samples) - próbki do testów i do konta w podglądzie. -->
+    <None Include="..\samples\**\*" LinkBase="samples" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfel i transakcje - Instrukcja FinTeczki</title>
+<meta name="description" content="Strony Portfel i Transakcje: pozycje, partie, wynik, waluty, mapa pozycji oraz wszystkie rodzaje operacji - jak je dodawać, poprawiać i usuwać.">
+<link rel="canonical" href="https://finteczka.pl/instrukcja/portfel.html">
+<link rel="license" href="./#prawa">
+<meta name="color-scheme" content="dark light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="icon" href="../img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/manual.css">
+<script src="../js/manual.js" defer></script>
+</head>
+<body data-chapter="portfel">
+<a class="skip" href="#tresc">Przejdź do treści</a>
+<header class="m-top">
+    <a class="m-brand" href="../" aria-label="FinTeczka - strona programu"><img src="../img/logo.svg" width="30" height="30" alt=""><span>Fin<b>Teczka</b></span></a>
+    <a class="m-title" href="./">Instrukcja</a>
+    <div class="m-tools"><a class="m-btn" href="../">Strona programu</a></div>
+</header>
+<div class="m-layout">
+<nav class="m-side" aria-label="Rozdziały"><a href="./">Początek</a><div class="g">Na start</div><a href="pierwsze-kroki.html">Pierwsze kroki</a><a href="bezpieczenstwo.html">Logowanie i ochrona danych</a><div class="g">Przegląd</div><a href="pulpit.html">Pulpit i kalendarz</a><a href="konta.html">Konta i instytucje</a><a href="majatek-i-cele.html">Majątek i cele</a><div class="g">Inwestycje</div><a href="portfel.html" aria-current="page">Portfel i transakcje</a><a href="obligacje.html">Obligacje skarbowe</a><div class="g">Rynek</div><a href="rynek.html">Notowania i instrumenty</a><div class="g">Analiza</div><a href="wskazniki.html">Wskaźniki: wyniki i ryzyko</a><a href="wskazniki-struktura.html">Wskaźniki: struktura i dochód</a><a href="podatki.html">Podatki i symulator podatkowy</a><div class="g">Dom i budżet</div><a href="wydatki.html">Wydatki</a><a href="nieruchomosci.html">Nieruchomości</a><a href="media.html">Media i fotowoltaika</a><div class="g">Dla bliskich</div><a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a><div class="g">Dane</div><a href="import.html">Import, eksport i raporty</a><a href="ustawienia.html">Ustawienia</a><a href="administracja.html">Instalacja i administracja</a><div class="g">Na koniec</div><a href="slownik.html">Słownik pojęć</a></nav>
+<main class="m-doc" id="tresc">
+    <p class="m-crumb">Instrukcja · Inwestycje</p>
+    <h1>Portfel i transakcje</h1>
+    <p class="lead">Strona <span class="ui">Portfel</span> pokazuje, co teraz posiadasz: jakie papiery wartościowe, ile są warte i ile na nich zyskujesz albo tracisz. Strona <span class="ui">Transakcje</span> to dziennik wszystkiego, co działo się na Twoich rachunkach: wpłat, zakupów, sprzedaży, dywidend. Portfel nie jest wpisywany ręcznie - FinTeczka wylicza go z tego dziennika.</p>
+
+    <section id="pojecia">
+        <h2>Najpierw kilka pojęć</h2>
+        <p>Ten rozdział używa kilkunastu słów, które w świecie inwestycji są codziennością, a poza nim - niekoniecznie. Każde z nich wraca potem w nazwach kolumn i kafelków, więc warto przeczytać tę sekcję raz, spokojnie. Wszystkie przykłady są na zmyślonych spółkach i okrągłych kwotach.</p>
+
+        <div class="ind" id="co-mozna-miec">
+            <h3>Co można mieć w portfelu</h3>
+            <p class="plain"><b>Prostymi słowami:</b> akcje, obligacje i jednostki funduszy to różne rodzaje „papierów”, które kupuje się po to, żeby z czasem były warte więcej albo przynosiły wypłaty.</p>
+            <ul>
+                <li><a class="term" href="slownik.html#akcja">Akcja</a> to mały kawałek spółki. Kto ma akcję, jest współwłaścicielem firmy: zyskuje, gdy jej wartość rośnie, i może dostawać część zysku firmy (dywidendę).</li>
+                <li><a class="term" href="slownik.html#obligacja">Obligacja</a> to pożyczka udzielona państwu albo firmie. Po umówionym czasie pożyczkobiorca oddaje pieniądze z odsetkami. Obligacje sprzedawane przez państwo zwykłym ludziom mają w programie własną stronę - opisuje ją rozdział <a href="obligacje.html">Obligacje skarbowe</a>.</li>
+                <li><a class="term" href="slownik.html#fundusz-inwestycyjny">Fundusz inwestycyjny</a> to wspólna pula pieniędzy wielu osób, za którą zarządzająca firma kupuje wiele różnych papierów naraz. Ty kupujesz udział w tej puli.</li>
+                <li><a class="term" href="slownik.html#etf">ETF</a> to fundusz, który kupuje się i sprzedaje na giełdzie tak samo jak akcję. Zwykle naśladuje on cały rynek albo jego część, np. kilkaset największych spółek.</li>
+            </ul>
+            <p>W programie spotkasz też kryptowaluty, surowce i kilka innych rodzajów. Na wszystkie razem FinTeczka mówi <a class="term" href="slownik.html#walor">walor</a> albo <b>instrument</b> (kolumna tabeli nazywa się <span class="ui">Instrument</span>). Każdy walor ma krótki <a class="term" href="slownik.html#symbol">symbol</a>, czyli skrót, pod którym jest notowany - w przykładach będzie to „SPA” dla Spółki A.</p>
+        </div>
+
+        <div class="ind" id="konto-i-rachunki">
+            <h3>Konto, rachunek papierów i rachunek pieniężny</h3>
+            <p class="plain"><b>Prostymi słowami:</b> konto u brokera to dwie szuflady - w jednej leżą papiery, w drugiej pieniądze.</p>
+            <p><a class="term" href="slownik.html#broker">Broker</a> (biuro maklerskie) to firma, przez którą kupujesz i sprzedajesz papiery. To, co u niego masz, FinTeczka nazywa <b>kontem</b> (<a class="term" href="slownik.html#rachunek-inwestycyjny">rachunkiem inwestycyjnym</a>). Każde konto ma w programie:</p>
+            <ul>
+                <li><b>rachunek papierów</b> - tu „leżą” akcje, obligacje i fundusze;</li>
+                <li><b>rachunki pieniężne</b> - tu leżą pieniądze czekające na zakup albo wypłatę, osobno dla każdej waluty (np. złote i dolary). To są Twoje <a class="term" href="slownik.html#gotowka">środki pieniężne</a>, w programie nazywane też gotówką.</li>
+            </ul>
+            <p>Konta zakłada się na stronie <span class="ui">Konta i instytucje</span> - opisuje to rozdział <a href="konta.html">Konta i instytucje</a>. Bez choćby jednego konta nie da się dodać żadnej operacji.</p>
+        </div>
+
+        <div class="ind" id="pozycja-i-partia">
+            <h3>Pozycja i partia</h3>
+            <p class="plain"><b>Prostymi słowami:</b> pozycja to wszystko, co masz z jednego waloru. Partia to jeden zakup - osobna „porcja” z własną datą i ceną.</p>
+            <p>Jeśli kupujesz akcje tej samej spółki trzy razy, masz jedną <a class="term" href="slownik.html#pozycja">pozycję</a> złożoną z trzech <a class="term" href="slownik.html#partia">partii</a>. Program pamięta każdą partię osobno, bo każda kosztowała inaczej - a to od ceny zakupu zależy, ile zarobisz przy sprzedaży i jaki będzie podatek.</p>
+            <div class="box example"><p class="box-title">Przykład</p>
+                <p>W marcu kupujesz 10 akcji Spółki A po 100&nbsp;zł, w czerwcu kolejne 10 po 120&nbsp;zł. Masz jedną pozycję: 20 akcji Spółki A. Składa się z dwóch partii: „10 sztuk z marca po 100&nbsp;zł” i „10 sztuk z czerwca po 120&nbsp;zł”.</p></div>
+        </div>
+
+        <div class="ind" id="koszt-i-srednia-cena">
+            <h3>Koszt nabycia i średnia cena</h3>
+            <p class="plain"><b>Prostymi słowami:</b> koszt nabycia to cała zapłata za papiery, które nadal masz - razem z prowizjami. Średnia cena to ten koszt podzielony przez liczbę sztuk.</p>
+            <p><a class="term" href="slownik.html#prowizja">Prowizja</a> to opłata, którą broker pobiera za wykonanie zlecenia. FinTeczka dolicza ją do <a class="term" href="slownik.html#koszt-nabycia">kosztu nabycia</a>, bo też wyszła z Twojej kieszeni. <a class="term" href="slownik.html#srednia-cena">Średnia cena</a> mówi, ile „średnio” kosztowała jedna sztuka, licząc już prowizje.</p>
+            <p class="read"><b>Jak czytać:</b> dopóki dzisiejszy kurs jest wyższy od średniej ceny, pozycja jest na plusie; gdy niższy - na minusie.</p>
+            <div class="box example"><p class="box-title">Przykład</p>
+                <p>Do obu zakupów z poprzedniego przykładu broker doliczył po 5&nbsp;zł prowizji. Pierwsza partia kosztowała 1&nbsp;005&nbsp;zł, druga 1&nbsp;205&nbsp;zł. Koszt nabycia pozycji to 2&nbsp;210&nbsp;zł, a średnia cena: 2&nbsp;210&nbsp;zł / 20 sztuk = 110,50&nbsp;zł.</p></div>
+        </div>
+
+        <div class="ind" id="wartosc-i-wynik">
+            <h3>Wartość rynkowa, zysk niezrealizowany i zrealizowany</h3>
+            <p class="plain"><b>Prostymi słowami:</b> wartość rynkowa to kwota, za którą dałoby się dziś sprzedać to, co masz. Zysk niezrealizowany to zysk „na papierze” - widać go, ale dopóki nie sprzedasz, może jeszcze urosnąć albo zniknąć. Zysk zrealizowany to ten już „zamknięty” sprzedażą.</p>
+            <p><a class="term" href="slownik.html#kurs">Kurs</a> to bieżąca cena jednej sztuki waloru na giełdzie. <a class="term" href="slownik.html#wartosc-rynkowa">Wartość rynkowa</a> pozycji to liczba sztuk razy kurs. Takie przeliczanie posiadanych papierów po bieżących cenach nazywa się <a class="term" href="slownik.html#wycena">wyceną</a>.</p>
+            <p><a class="term" href="slownik.html#zysk-niezrealizowany">Zysk niezrealizowany</a> (w programie: <span class="ui">Wynik niezrealizowany</span> albo krótko <span class="ui">Wynik</span>) to wartość rynkowa minus koszt nabycia. <a class="term" href="slownik.html#zysk-zrealizowany">Zysk zrealizowany</a> powstaje w chwili sprzedaży: to pieniądze ze sprzedaży minus koszt sprzedanych sztuk i prowizje.</p>
+            <p class="read"><b>Jak czytać:</b> liczba z plusem to zysk, z minusem - strata. Procent obok mówi, jaką częścią kosztu nabycia jest ten zysk albo strata.</p>
+            <div class="box example"><p class="box-title">Przykład</p>
+                <p>Kurs Spółki A wynosi dziś 130&nbsp;zł. Wartość rynkowa 20 akcji to 2&nbsp;600&nbsp;zł. Koszt nabycia wynosił 2&nbsp;210&nbsp;zł, więc wynik niezrealizowany to +390&nbsp;zł, czyli +17,65% kosztu.</p>
+                <p>Sprzedajesz 10 akcji po 130&nbsp;zł, prowizja 5&nbsp;zł. Dostajesz 1&nbsp;295&nbsp;zł. Sprzedana zostaje najstarsza partia (ta za 1&nbsp;005&nbsp;zł), więc zysk zrealizowany to 1&nbsp;295 - 1&nbsp;005 = +290&nbsp;zł. W portfelu zostaje druga partia: koszt 1&nbsp;205&nbsp;zł, wartość 1&nbsp;300&nbsp;zł, wynik niezrealizowany +95&nbsp;zł.</p></div>
+            <div class="box note"><p class="box-title">Warto wiedzieć</p>
+                <p>Strona <span class="ui">Portfel</span> pokazuje tylko to, co nadal masz, czyli wynik niezrealizowany. Zysk zrealizowany znajdziesz na Pulpicie, na stronie rachunku i w Podatkach - patrz rozdziały <a href="pulpit.html">Pulpit i kalendarz</a>, <a href="konta.html">Konta i instytucje</a> oraz <a href="podatki.html">Podatki i symulator podatkowy</a>.</p></div>
+        </div>
+
+        <div class="ind" id="zmiana-dzis">
+            <h3>Zmiana „dziś”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> o ile zmieniła się wartość tego, co masz, od końca poprzedniego dnia notowań.</p>
+            <p>Giełda pracuje w określonych godzinach. Ostatnia cena z danego dnia to <a class="term" href="slownik.html#kurs-zamkniecia">kurs zamknięcia</a>. <a class="term" href="slownik.html#zmiana-dzienna">Zmiana „dziś”</a> porównuje bieżący kurs z kursem zamknięcia z poprzedniego dnia notowań.</p>
+            <p class="read"><b>Jak czytać:</b> „+40&nbsp;zł dziś” znaczy, że Twoje papiery są warte o 40&nbsp;zł więcej niż na koniec poprzedniego dnia. To zmiana jednego dnia, a nie zysk od zakupu.</p>
+            <div class="box example"><p class="box-title">Przykład</p>
+                <p>Wczoraj Spółka A zakończyła dzień na 128&nbsp;zł, teraz kosztuje 130&nbsp;zł. Masz 20 akcji, więc zmiana dziś to 20 × 2&nbsp;zł = +40&nbsp;zł.</p></div>
+        </div>
+    </section>
+
+    <section id="strona-portfel">
+        <h2>Strona „Portfel”</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Inwestycje → Portfel</span></p>
+        <p>To zestawienie wszystkich papierów, które teraz posiadasz - na wszystkich kontach naraz. Pod tytułem strony widnieje dopisek „Wszystkie posiadane papiery wartościowe - wycena na żywo”: wartości przeliczają się same po każdym pobraniu nowych notowań, bez odświeżania strony. Wszystkie sumy są w złotych; papiery w innych walutach program przelicza po bieżącym kursie waluty.</p>
+        <figure><a href="../img/instrukcja/portfel.webp"><img src="../img/instrukcja/portfel.webp" width="1600" height="1000" loading="lazy" alt="Strona Portfel: cztery kafelki u góry i tabela pozycji"></a><figcaption>Strona „Portfel”: kafelki i tabela pozycji.</figcaption></figure>
+
+        <h3 id="kafelki-portfela">Cztery kafelki u góry</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Kafelek</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Wartość papierów</span></td><td>Łączna wartość rynkowa wszystkich Twoich pozycji, w złotych. Sama wartość papierów - bez pieniędzy leżących na rachunkach. Pod kwotą znaczek ze zmianą <b>dziś</b>, np. „+120,00&nbsp;zł dziś”: o tyle wszystkie pozycje razem zmieniły wartość od końca poprzedniego dnia notowań.</td></tr>
+                <tr><td><span class="ui">Koszt nabycia</span></td><td>Ile łącznie kosztowały papiery, które nadal masz - z prowizjami, w złotych. Papierów już sprzedanych tu nie ma.</td></tr>
+                <tr><td><span class="ui">Wynik niezrealizowany</span></td><td>Wartość papierów minus koszt nabycia: zysk (z plusem, na zielono) albo strata (z minusem, na czerwono) „na papierze”. Znaczek obok podaje to samo w procentach kosztu. Jeśli masz papiery w walutach obcych, pod spodem jest dopisek <span class="ui">w tym z kursów walut</span> z kwotą - patrz <a href="#wynik-walutowy">Wynik pozycji w walucie obcej</a>. Najechanie myszą na dopisek pokazuje krótkie wyjaśnienie.</td></tr>
+                <tr><td><span class="ui">Dywidendy i odsetki (netto)</span></td><td>Suma wszystkich dywidend i odsetek, jakie dotąd wpłynęły na Twoje konta - „netto”, czyli po odjęciu podatku pobranego przy wypłacie i opłat. Pod spodem ta sama suma tylko za bieżący rok, np. „w tym 2026: 350,00&nbsp;zł”.</td></tr>
+            </tbody>
+        </table></div>
+        <p><a class="term" href="slownik.html#dywidenda">Dywidenda</a> to część zysku spółki wypłacana jej akcjonariuszom. <a class="term" href="slownik.html#odsetki">Odsetki</a> to wynagrodzenie za pożyczone pieniądze - płacą je obligacje, a czasem także broker od gotówki na rachunku. Obie rzeczy trafiają do programu jako operacje (patrz <a href="#rodzaje-operacji">Rodzaje operacji</a>).</p>
+        <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary>
+            <p>Wartość każdej pozycji to liczba sztuk razy ostatni znany kurs, przeliczona na złote bieżącym kursem waluty. Bieżący kurs waluty to ostatnie notowanie pary walutowej (jeśli jest nie starsze niż trzy dni), a gdy go brak - ostatni kurs średni NBP.</p>
+            <p>Koszt nabycia w złotych liczy się dla każdej partii osobno: wartość zakupu i prowizja są przeliczane kursem średnim NBP z dnia zakupu (a gdy tego dnia NBP nie ogłosił kursu - z ostatniego wcześniejszego). Ten koszt służy do pokazywania wyniku. Rozliczenie podatkowe używa innego dnia kursu, więc koszt w <a href="podatki.html">Podatkach</a> może się różnić o drobne kwoty.</p>
+            <p>Zmiana dziś dla akcji, ETF-ów i podobnych walorów to liczba sztuk razy różnica między bieżącym kursem a poprzednim kursem zamknięcia, przeliczona na złote bieżącym kursem waluty. Zmiana samego kursu waluty w ciągu dnia nie wchodzi więc do tej liczby. Dla obligacji skarbowych to różnica między wartością dzisiejszą a wczorajszą.</p>
+            <p>Dywidendy i odsetki w walucie obcej są przeliczane na złote kursem NBP z dnia wypłaty.</p>
+        </details>
+
+        <h3 id="lacznie-wg-kont">Przełącznik „Łącznie” / „Wg kont”</h3>
+        <p>W prawym górnym rogu strony są dwa przyciski, które zmieniają sposób pokazania pozycji:</p>
+        <ul>
+            <li><span class="ui">Łącznie</span> - jedna tabela <span class="ui">Pozycje łącznie</span>. Ten sam papier trzymany na kilku kontach jest zsumowany w jeden wiersz, a kolumna <span class="ui">Konta</span> mówi, gdzie leży. Pod tytułem karty jest liczba różnych instrumentów. Ten widok otwiera się domyślnie przy każdym wejściu na stronę.</li>
+            <li><span class="ui">Wg kont</span> - osobna karta dla każdego konta, na którym są jakieś papiery. Konta bez pozycji nie są pokazywane.</li>
+        </ul>
+        <p>W widoku <span class="ui">Wg kont</span> nagłówek każdej karty zawiera nazwę konta (kliknięcie otwiera stronę tego rachunku), pod nią instytucję, rodzaj konta (np. IKE) i liczbę pozycji, a po prawej podsumowanie konta:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Liczba</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Wartość</span></td><td>Wartość rynkowa papierów na tym koncie, w złotych.</td></tr>
+                <tr><td><span class="ui">Wynik</span> i <span class="ui">Wynik %</span></td><td>Wynik niezrealizowany papierów na tym koncie w złotych oraz w procentach względem kosztu nabycia.</td></tr>
+                <tr><td><span class="ui">Dziś</span> i <span class="ui">Dziś %</span></td><td>Zmiana wartości papierów na tym koncie od poprzedniego dnia w złotych i w procentach.</td></tr>
+                <tr><td><span class="ui">Udział</span></td><td>Jaką częścią całego portfela (papiery i gotówka na wszystkich kontach razem) są papiery z tego konta.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="przyciski-portfela">Przyciski strony</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Przycisk</th><th>Co robi</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Excel</span></td><td>Pobiera arkusz z pozycjami i gotówką na dziś: konto, symbol, nazwa, rodzaj, waluta, ilość, średnia cena zakupu, kurs, wartość w walucie i w złotych, koszt, wynik w złotych i w procentach, udział, dzień pierwszego zakupu. Pod pozycjami są salda rachunków pieniężnych i wiersz „Razem”. Inne formaty i raporty: rozdział <a href="import.html">Import, eksport i raporty</a>.</td></tr>
+                <tr><td><span class="ui">Łącznie</span> / <span class="ui">Wg kont</span></td><td>Przełącza widok pozycji - opis wyżej.</td></tr>
+                <tr><td><span class="ui">Przejdź do transakcji</span></td><td>Widoczny tylko wtedy, gdy portfel jest pusty (komunikat <span class="ui">Brak pozycji</span>). Prowadzi na stronę <span class="ui">Transakcje</span>, gdzie dodasz pierwszy zakup albo przejdziesz do importu.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Pozostałe przyciski są przy poszczególnych partiach - opisuje je sekcja <a href="#rozwiniecie-pozycji">Rozwinięcie pozycji</a>.</p>
+
+        <div class="box note"><p class="box-title">Gdzie jest gotówka?</p>
+            <p>Strona <span class="ui">Portfel</span> pokazuje papiery. Pieniądze leżące na rachunkach pieniężnych nie mają tu własnej tabeli. Liczą się jednak do kolumny <span class="ui">Udział</span> i do wykresu <span class="ui">Struktura walutowa</span>, a ich salda są w arkuszu z przycisku <span class="ui">Excel</span>. Saldo po każdej operacji pokazuje kolumna <span class="ui">Saldo</span> na stronie <span class="ui">Transakcje</span>, a bieżące stany gotówki - Pulpit i strona rachunku (rozdział <a href="konta.html">Konta i instytucje</a>).</p></div>
+        <div class="box note"><p class="box-title">Podgląd i konto demonstracyjne</p>
+            <p>Gdy oglądasz portfel, który ktoś Ci udostępnił, widzisz te same liczby, ale przycisków do zmian nie ma. Na <a class="term" href="slownik.html#konto-demonstracyjne">koncie demonstracyjnym</a> przyciski są widoczne, lecz wyłączone.</p></div>
+    </section>
+
+    <section id="tabela-pozycji">
+        <h2>Tabela pozycji</h2>
+        <p>Jeden wiersz to jedna pozycja. Na początku tabela jest ułożona od pozycji o największej wartości. Sortowanie, filtry w nagłówkach, wybór widocznych kolumn i przycisk <span class="ui">Domyślny wygląd</span> działają jak w każdej tabeli programu - opisuje je rozdział <a href="pierwsze-kroki.html">Pierwsze kroki</a>. Program pamięta wygląd tej tabeli osobno dla widoku <span class="ui">Łącznie</span> i <span class="ui">Wg kont</span>.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje i jak czytać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Instrument</span></td><td>Znak graficzny, symbol i pełna nazwa waloru. Kliknięcie symbolu otwiera stronę waloru z wykresem i szczegółami (rozdział <a href="rynek.html">Notowania i instrumenty</a>).</td></tr>
+                <tr><td><span class="ui">Wartość</span></td><td>Wartość rynkowa pozycji w złotych. Przy walorze w walucie obcej pod spodem mniejszym pismem ta sama wartość w jego walucie, np. „1&nbsp;100,00&nbsp;USD”.</td></tr>
+                <tr><td><span class="ui">Wynik</span></td><td>Wynik niezrealizowany pozycji: w górnej linii w złotych, w dolnej w procentach kosztu nabycia. Zielony - zysk, czerwony - strata. Przy walorze w walucie obcej najechanie myszą pokazuje podział wyniku na kurs waloru i walutę.</td></tr>
+                <tr><td><span class="ui">Dziś</span></td><td>Zmiana wartości pozycji od końca poprzedniego dnia notowań: w złotych i w procentach.</td></tr>
+                <tr><td><span class="ui">Kurs</span></td><td>Bieżąca cena jednej sztuki i jej waluta. Dla obligacji skarbowych - średnia wartość jednej obligacji z Twoich partii. Przy kursie mogą pojawić się dodatkowe znaki - opis pod tabelą.</td></tr>
+                <tr><td><span class="ui">Ilość</span></td><td>Liczba posiadanych sztuk. Ułamki są pokazane najwyżej do czterech miejsc po przecinku; dokładna liczba jest w podpowiedzi po najechaniu myszą i w tabeli partii.</td></tr>
+                <tr><td><span class="ui">Śr. cena</span></td><td>Średnia cena zakupu jednej sztuki, z prowizjami, w walucie waloru. Porównaj ją z kolumną <span class="ui">Kurs</span>: kurs powyżej średniej ceny oznacza zysk na cenie waloru.</td></tr>
+                <tr><td><span class="ui">Udział</span></td><td>Jaką częścią całego portfela (wszystkie papiery i gotówka razem) jest ta pozycja. Pasek pod liczbą pokazuje to samo graficznie. Duży udział jednej pozycji znaczy, że wynik całego portfela mocno od niej zależy.</td></tr>
+                <tr><td><span class="ui">Konta</span></td><td>Tylko w widoku <span class="ui">Łącznie</span>. Gdy papier leży na jednym koncie - jego nazwa i ewentualnie znaczek rodzaju konta (np. IKE). Gdy na kilku - znaki brokerów i napis w rodzaju „2 konta”; pełna lista jest w podpowiedzi po najechaniu myszą.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="znaki-przy-kursie">Znaki przy kursie</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Znak</th><th>Co oznacza</th></tr></thead>
+            <tbody>
+                <tr><td>gwiazdka <span class="ui">*</span></td><td>Program nie ma bieżącego notowania tego waloru. Zamiast kursu z giełdy pokazuje cenę z Twojej ostatniej transakcji i po niej liczy wartość. Wynik takiej pozycji jest więc umowny, dopóki nie pojawi się notowanie.</td></tr>
+                <tr><td>znaczek <span class="ui">zapas</span></td><td>Kurs pochodzi ze źródła zapasowego, bo podstawowe źródło notowań nie odpowiedziało. Nazwa źródła jest w podpowiedzi.</td></tr>
+                <tr><td><span class="ui">wycena</span> z datą</td><td>Fundusz bez notowań w internecie: cena pochodzi z ostatniej wyceny wczytanej przy imporcie stanu rejestrów, z podanego dnia.</td></tr>
+                <tr><td>znaczek <span class="ui">przed</span> albo <span class="ui">po</span> z drugą ceną</td><td>Notowanie sprzed otwarcia albo po zamknięciu sesji na giełdach w USA. To tylko informacja - wartość pozycji i wynik liczą się z ceny ze zwykłej sesji.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Skąd biorą się notowania i jak wpisać kurs ręcznie, gdy żadne źródło go nie podaje, opisuje rozdział <a href="rynek.html">Notowania i instrumenty</a>.</p>
+
+        <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary>
+            <p>Wynik w procentach to wynik w złotych podzielony przez koszt nabycia w złotych. Zmiana dziś w procentach to zmiana w złotych podzielona przez wartość pozycji z końca poprzedniego dnia (wartość dzisiejsza minus zmiana).</p>
+            <p>Średnia cena to suma pozostałego kosztu partii (z prowizjami) w walucie waloru podzielona przez liczbę sztuk. Gdy za papier w dolarach płacisz złotówkami, koszt jest przeliczany na dolary kursem z samej transakcji - tak, jak średnią cenę pokazuje zwykle broker.</p>
+            <p>W widoku <span class="ui">Łącznie</span> średnia cena pozycji z kilku kont to średnia ważona liczbą sztuk, a wartość, koszt, zmiana dziś i udział to sumy z kont.</p>
+        </details>
+    </section>
+
+    <section id="rozwiniecie-pozycji">
+        <h2>Rozwinięcie pozycji: partie i operacje</h2>
+        <p>Każdy wiersz tabeli pozycji da się rozwinąć strzałką na jego początku. Pod wierszem pojawiają się wtedy trzy rzeczy: podział wyniku na kurs waloru i walutę (tylko przy walorach w walucie obcej - patrz <a href="#wynik-walutowy">następna sekcja</a>), tabela partii i lista operacji na tym walorze.</p>
+
+        <h3 id="tabela-partii">Tabela „Partie (FIFO)”</h3>
+        <p>Nad tabelą jest napis <span class="ui">Partie (FIFO)</span> i liczba partii. Partie są ułożone od najstarszej - w tej kolejności program „zdejmuje” je przy sprzedaży, o ile nie wskażesz innej (o skrócie FIFO i wskazywaniu partii: sekcja <a href="#sprzedaz-partii">Sprzedaż: która partia</a>). Każdy wiersz to pozostała, jeszcze niesprzedana część jednego zakupu. Gdy partii jest więcej niż 20, tabela dzieli się na strony.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td>(przyciski)</td><td>Ikony działań na partii - opis niżej. Nie ma ich w podglądzie cudzego portfela.</td></tr>
+                <tr><td><span class="ui">Data nabycia</span></td><td>Dzień zakupu partii. Partia przeniesiona z innego konta albo otrzymana przy połączeniu spółek zachowuje pierwotną datę zakupu.</td></tr>
+                <tr><td><span class="ui">Konto</span></td><td>Tylko w widoku <span class="ui">Łącznie</span>: na którym koncie leży partia.</td></tr>
+                <tr><td><span class="ui">Ilość</span></td><td>Ile sztuk z tej partii nadal masz (pełna dokładność).</td></tr>
+                <tr><td><span class="ui">Cena</span></td><td>Cena zakupu jednej sztuki bez prowizji, w walucie waloru.</td></tr>
+                <tr><td><span class="ui">Koszt (PLN)</span></td><td>Pozostały koszt nabycia partii w złotych, z prowizją.</td></tr>
+                <tr><td><span class="ui">Wartość (PLN)</span></td><td>Dzisiejsza wartość partii - część wartości całej pozycji proporcjonalna do liczby sztuk.</td></tr>
+                <tr><td><span class="ui">Wynik</span></td><td>Wartość minus koszt tej partii. Widać tu, które zakupy są na plusie, a które na minusie.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="przyciski-partii">Przyciski przy partii</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Podpowiedź przycisku</th><th>Co robi</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Sprzedaj tę partię</span></td><td>Otwiera okno nowej operacji ustawione na sprzedaż: z kontem, walorem, liczbą sztuk tej partii i z nią samą wskazaną jako sprzedawana. Wystarczy sprawdzić cenę i zapisać.</td></tr>
+                <tr><td><span class="ui">Odkup tę partię (zamknięcie wystawionej opcji)</span></td><td>Ta sama ikona przy partii <a href="#opcje">wystawionej opcji</a>. Otwiera okno ustawione na kupno tej samej liczby z pozycją <span class="ui">Zamknięcie (sprzedaż albo odkup)</span> - bo wystawioną opcję zamyka się, odkupując ją.</td></tr>
+                <tr><td><span class="ui">Edytuj operację nabycia</span></td><td>Otwiera do poprawy zakup, z którego powstała partia. Jeśli partia trafiła na to konto przeniesieniem albo powstała z zamiany akcji przy połączeniu spółek, okno uprzedza, że poprawiasz pierwotny zakup (na innym koncie albo innej spółki).</td></tr>
+                <tr><td><span class="ui">Usuń operację nabycia</span></td><td>Usuwa cały zakup, a nie tylko pozostałą część partii. Przed usunięciem program pokazuje, o którą operację chodzi i jakie będą skutki (np. późniejsza sprzedaż zostanie bez zakupu). Partii przeniesionej z innego konta albo powstałej z zamiany akcji nie da się usunąć w tym miejscu - program wskaże operację, którą trzeba poprawić na stronie <span class="ui">Transakcje</span>.</td></tr>
+                <tr><td><span class="ui">Poza portfel - np. obligacje dziecka…</span></td><td>Tylko przy obligacjach na zwykłym rachunku. Wyłącza partię z wartości i wyników portfela - sekcja <a href="#poza-portfelem">Obligacje poza portfelem</a>.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="operacje-pozycji">Operacje na instrumencie</h3>
+        <p>Pod partiami jest krótka lista <span class="ui">Operacje na instrumencie</span> (w widoku <span class="ui">Wg kont</span>: <span class="ui">Operacje na instrumencie na tym koncie</span>) - po pięć na stronie, od najnowszej. To te same operacje, co na stronie <span class="ui">Transakcje</span>, tylko zawężone do jednego waloru, w skróconym układzie: data, rodzaj, konto (w widoku <span class="ui">Łącznie</span>), kwota, ilość, cena i prowizja. Można je stąd poprawiać i usuwać tymi samymi ikonami.</p>
+    </section>
+
+    <section id="wynik-walutowy">
+        <h2>Wynik pozycji w walucie obcej</h2>
+        <p class="plain"><b>Prostymi słowami:</b> gdy kupujesz papier wyceniany w dolarach albo euro, Twój wynik w złotych zależy od dwóch rzeczy naraz: od ceny samego papieru i od kursu waluty. FinTeczka pokazuje, ile dała każda z nich.</p>
+        <p><a class="term" href="slownik.html#kurs-walutowy">Kurs walutowy</a> to cena jednej waluty wyrażona w drugiej, np. ile złotych kosztuje jeden dolar. Akcja amerykańskiej spółki może podrożeć w dolarach, a Ty i tak stracisz w złotych, jeśli w tym samym czasie dolar staniał. Może też być odwrotnie: papier stoi w miejscu, a zysk bierze się z samego umocnienia waluty.</p>
+        <p>Program rozkłada wynik niezrealizowany takiej pozycji na dwie części:</p>
+        <ul>
+            <li><span class="ui">z kursu waloru</span> - o ile zmieniła się wartość papieru w jego własnej walucie, przeliczone na złote po dzisiejszym kursie waluty;</li>
+            <li><span class="ui">z waluty</span> (z nazwą waluty, np. „z waluty USD”) - ile dała sama zmiana kursu waluty od dni zakupów: tyle zmieniłaby się wartość pozycji, gdyby cena papieru stała w miejscu.</li>
+        </ul>
+        <p>Obie części razem dają dokładnie wynik pozycji, co do grosza.</p>
+        <div class="box example"><p class="box-title">Przykład</p>
+            <p>Kupujesz 10 akcji Spółki B po 100&nbsp;USD, gdy dolar kosztuje 4,00&nbsp;zł. Płacisz 1&nbsp;000&nbsp;USD, czyli 4&nbsp;000&nbsp;zł. Dziś akcja kosztuje 110&nbsp;USD, ale dolar staniał do 3,80&nbsp;zł.</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Krok</th><th>Rachunek</th><th class="num">Kwota</th></tr></thead>
+                <tbody>
+                    <tr><td>Wartość dziś</td><td>10 × 110&nbsp;USD = 1&nbsp;100&nbsp;USD, po 3,80&nbsp;zł</td><td class="num">4&nbsp;180&nbsp;zł</td></tr>
+                    <tr><td>Wynik pozycji</td><td>4&nbsp;180&nbsp;zł - 4&nbsp;000&nbsp;zł</td><td class="num">+180&nbsp;zł</td></tr>
+                    <tr><td>z kursu waloru</td><td>papier zyskał 100&nbsp;USD, po dzisiejszym kursie 3,80&nbsp;zł</td><td class="num">+380&nbsp;zł</td></tr>
+                    <tr><td>z waluty USD</td><td>koszt 1&nbsp;000&nbsp;USD po dzisiejszym kursie to 3&nbsp;800&nbsp;zł, a zapłacone było 4&nbsp;000&nbsp;zł</td><td class="num">-200&nbsp;zł</td></tr>
+                </tbody>
+            </table></div>
+            <p>Papier zarobił 380&nbsp;zł, spadek dolara zabrał 200&nbsp;zł, zostaje +180&nbsp;zł.</p></div>
+        <p class="read"><b>Jak czytać:</b> dodatnia kwota „z waluty” znaczy, że waluta waloru podrożała od Twoich zakupów i to pomogło wynikowi w złotych; ujemna - że staniała i wynik pomniejszyła.</p>
+
+        <h3 id="gdzie-podzial-wyniku">Gdzie to widać</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Miejsce</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td>Kafelek <span class="ui">Wynik niezrealizowany</span></td><td>Dopisek <span class="ui">w tym z kursów walut</span> - suma części walutowej ze wszystkich pozycji w walutach obcych. Nie ma go, gdy wszystkie Twoje papiery są w złotych.</td></tr>
+                <tr><td>Kolumna <span class="ui">Wynik</span> w tabeli pozycji</td><td>Podpowiedź po najechaniu myszą: obie części wyniku oraz średni kurs waluty z zakupów i dzisiejszy.</td></tr>
+                <tr><td>Rozwinięcie pozycji</td><td>Linia nad tabelą partii: <span class="ui">z kursu waloru</span>, <span class="ui">z waluty</span> oraz <span class="ui">średni kurs … z zakupów</span> → <span class="ui">dziś</span>, np. „średni kurs USD z zakupów 4,0000 → dziś 3,8000”.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Przy walorach w złotych podziału nie ma - cały wynik pochodzi z ceny papieru.</p>
+        <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary>
+            <p>Średni kurs waluty z zakupów to koszt nabycia pozycji w złotych podzielony przez jej koszt w walucie waloru (średnia cena razy liczba sztuk, z prowizjami). Jest to więc średnia ważona kwotami zakupów, a nie zwykła średnia z kursów. Kurs dzisiejszy to wartość pozycji w złotych podzielona przez jej wartość w walucie.</p>
+            <p>Część „z waluty” to koszt w walucie waloru przeliczony po kursie dzisiejszym minus koszt w złotych z dni zakupów. Część „z kursu waloru” to reszta wyniku, czyli zmiana wartości w walucie waloru przeliczona po kursie dzisiejszym.</p>
+            <p>Podział dotyczy tylko papierów, które nadal masz, i liczy się od dni zakupów do dziś. Wkład kursów walut w wynik poszczególnych walorów w wybranym okresie pokazują <a href="wskazniki.html">Wskaźniki: wyniki i ryzyko</a>.</p>
+        </details>
+    </section>
+
+    <section id="mapa-i-struktura">
+        <h2>Mapa pozycji i wykresy struktury</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Inwestycje → Portfel</span>, pod tabelami pozycji</p>
+
+        <h3 id="mapa-pozycji">Mapa pozycji</h3>
+        <p class="plain"><b>Prostymi słowami:</b> cały portfel na jednym obrazku. Każdy walor to prostokąt: im większy, tym więcej jest wart; kolor mówi, czy zarabia, czy traci.</p>
+        <figure><a href="../img/instrukcja/portfel-mapa.webp"><img src="../img/instrukcja/portfel-mapa.webp" width="1600" height="1000" loading="lazy" alt="Mapa pozycji: prostokąty o polu według wartości pozycji, zielone i czerwone według wyniku"></a><figcaption>Karta „Mapa pozycji” - im większy prostokąt, tym większa pozycja.</figcaption></figure>
+        <ul>
+            <li><b>Pole kafelka</b> odpowiada wartości pozycji w złotych. Ten sam papier z kilku kont to jeden kafelek.</li>
+            <li><b>Kolor</b>: zielony - plus, czerwony - minus; im mocniejszy kolor, tym większa zmiana. Kafelek bez wyraźnego koloru to pozycja prawie bez zmiany (albo bez danych).</li>
+            <li><b>Napisy w kafelku</b>: symbol, procent i wartość w złotych. W małych kafelkach napisy, które się nie mieszczą, znikają - wszystko jest wtedy w dymku.</li>
+            <li><b>Kliknięcie</b> kafelka otwiera stronę waloru.</li>
+        </ul>
+        <p>Przełącznik w rogu karty zmienia to, co oznacza kolor i procent w kafelku:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Przycisk</th><th>Kolor i procent pokazują</th><th>Progi kolejnych stopni koloru</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Wynik</span></td><td>wynik niezrealizowany pozycji (od zakupu), w procentach kosztu</td><td>2%, 10%, 25%, 50%</td></tr>
+                <tr><td><span class="ui">Dziś</span></td><td>zmianę wartości pozycji od końca poprzedniego dnia notowań</td><td>0,25%, 1%, 2%, 4%</td></tr>
+            </tbody>
+        </table></div>
+        <p>Pod mapą jest skala kolorów z opisami stopni. W trybie <span class="ui">Wynik</span> są to: „≤ -50%”, „≤ -25%”, „≤ -10%”, „≤ -2%”, środkowy „±2%”, a dalej „≥ +2%”, „≥ +10%”, „≥ +25%” i „≥ +50%”. Pozycja z wynikiem +12% dostaje więc drugi stopień zieleni, a z wynikiem -1% - kolor środkowy.</p>
+        <p><b>Dymek</b> (po najechaniu myszą na kafelek) podaje: symbol i nazwę waloru, wartość z udziałem w procentach, wynik niezrealizowany w złotych i procentach oraz zmianę dziś w złotych i procentach.</p>
+        <p>Kafelek <span class="ui">Pozostałe</span> z liczbą w nawiasie zbiera najmniejsze pozycje: te o wartości poniżej 0,4% wartości wszystkich papierów oraz wszystkie spoza 36 największych. Jego dymek wymienia ich symbole; tego kafelka nie da się kliknąć.</p>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p>
+            <p>Udział w dymku mapy liczy się od wartości samych papierów, a kolumna <span class="ui">Udział</span> w tabeli pozycji - od papierów razem z gotówką. Przy dużej gotówce na rachunkach te dwie liczby będą się więc różnić. Na telefonie mapa ma układ pionowy. Obligacje oznaczone jako „poza portfelem” na mapę nie trafiają.</p></div>
+
+        <h3 id="struktura-wg-instrumentow">Struktura wg instrumentów</h3>
+        <p>Wykres kołowy z dziurką pośrodku: dziesięć największych pozycji i wycinek <span class="ui">Pozostałe</span> z resztą. Po prawej legenda z symbolami; najechanie na wycinek pokazuje jego wartość w złotych. Na jednym spojrzeniu widać, czy portfel opiera się na kilku dużych pozycjach, czy jest rozłożony równo.</p>
+
+        <h3 id="struktura-walutowa">Struktura walutowa</h3>
+        <p>Wykres słupkowy: jaka część całego portfela jest w każdej walucie. Papier liczy się do waluty, w której jest notowany, a gotówka - do waluty swojego rachunku pieniężnego. Nad każdym słupkiem jest jego udział w procentach.</p>
+        <p class="read"><b>Jak czytać:</b> słupek „USD 40%” znaczy, że dwie piąte portfela zmienia wartość w złotych razem z kursem dolara. Szczegółowy rozkład portfela na rodzaje walorów, kraje i sektory pokazują <a href="wskazniki-struktura.html">Wskaźniki: struktura i dochód</a>.</p>
+    </section>
+
+    <section id="opcje">
+        <h2>Opcje</h2>
+        <p class="plain"><b>Prostymi słowami:</b> opcja kupiona to prawo, za które zapłaciłeś premię; opcja wystawiona to obowiązek, za który premię dostałeś - w portfelu jest zobowiązaniem z wartością poniżej zera.</p>
+        <p><a class="term" href="slownik.html#opcja">Opcja</a> jest osobnym walorem rodzaju <span class="ui">Opcja</span>. Jej symbol wygląda jak w raportach brokera, np. „ABC 17JAN25 200 C”: walor bazowy, termin, cena wykonania i rodzaj (C - kupna, P - sprzedaży). Liczba opcji to akcje, które obejmuje (kontrakty razy mnożnik, zwykle 100), a kurs - <a class="term" href="slownik.html#premia-opcyjna">premia</a> za jedną akcję.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pozycja</th><th>Jak powstaje</th><th>Jak wygląda w portfelu</th></tr></thead>
+            <tbody>
+                <tr><td>Kupiona</td><td>Kupno opcji.</td><td>Jak zwykły walor: wartość to liczba akcji razy kurs, koszt to zapłacona premia z prowizją.</td></tr>
+                <tr><td>Wystawiona</td><td>Sprzedaż opcji, której nie masz (<a class="term" href="slownik.html#wystawienie-opcji">wystawienie</a>).</td><td>Liczba i wartość ze znakiem minus, pod liczbą „kontr. · wyst.”. Koszt to otrzymana premia pomniejszona o prowizję, też ze znakiem minus. Wynik to premia minus to, ile kosztowałby dziś odkup.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="box example"><p class="box-title">Przykład</p><p>Wystawiasz opcję na 100 akcji i dostajesz 2 zł premii za akcję, czyli 200 zł. Po miesiącu opcja kosztuje 0,50 zł za akcję. W portfelu pozycja ma wartość minus 50 zł, a wynik plus 150 zł - tyle zostałoby Ci, gdybyś ją teraz odkupił.</p></div>
+        <h3 id="opcje-operacje">Operacje na opcjach</h3>
+        <p>W oknie operacji, po wybraniu opcji, pole ilości nazywa się <span class="ui">Ilość akcji (kontrakty × 100)</span>, a pole ceny - <span class="ui">Premia za akcję</span>. Dochodzi pole <span class="ui">Pozycja w opcji</span>:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Wybór</th><th>Kiedy</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Otwarcie (kupno albo wystawienie)</span></td><td>Kupujesz opcję albo ją wystawiasz. Domyślne przy nowej operacji.</td></tr>
+                <tr><td><span class="ui">Zamknięcie (sprzedaż albo odkup)</span></td><td>Sprzedajesz kupioną opcję albo odkupujesz wystawioną. Program nie zapisze zamknięcia opcji, której w historii nie otwarto.</td></tr>
+                <tr><td><span class="ui">Wygaśnięcie (cena 0)</span></td><td>Opcja doczekała terminu bez wartości: kupiona - sprzedaż po 0, wystawiona - kupno po 0.</td></tr>
+                <tr><td><span class="ui">Wykonanie</span>, <span class="ui">Przydzielenie</span></td><td>Opcję wykonałeś albo przydzielono Ci akcje z wystawionej opcji. Zapisz zamknięcie opcji po 0, a akcje kupione lub sprzedane po cenie wykonania - osobną operacją.</td></tr>
+            </tbody>
+        </table></div>
+        <p>W tabeli operacji przy rodzaju widać pozycję, np. „Sprzedaż · otwarcie” albo „Kupno · wygaśnięcie”. Termin posiadanej opcji jest w <a href="pulpit.html#kalendarz-filtr">Kalendarzu</a> (grupa <span class="ui">Opcje</span>). Gdy termin minie, a operacji zamknięcia nie ma, pozycja jest warta 0, a Pulpit przypomina, żeby zapisać wygaśnięcie, wykonanie albo przydzielenie. Opcje nie liczą się do struktury portfela (kraje, sektory, rebalansowanie) - to zakład na cenę innego waloru, a nie jego część. Jak opcje rozlicza się w podatkach, opisuje rozdział <a href="podatki.html#opcje">Podatki i symulator podatkowy</a>.</p>
+    </section>
+
+    <section id="poza-portfelem">
+        <h2>Obligacje poza portfelem</h2>
+        <p class="plain"><b>Prostymi słowami:</b> obligacje kupione na Twoim rachunku, ale nie dla Ciebie - na przykład dla dziecka - można oznaczyć jako „poza portfelem”. Nadal je widzisz, z dopiskiem, dla kogo są, ale nie zawyżają Twojego majątku ani wyników.</p>
+        <p>Rodzice często kupują obligacje skarbowe dla dzieci na własnym rachunku. To nie są ich pieniądze, więc liczenie ich do własnego portfela zafałszowałoby obraz. Oznaczenie partii jako „poza portfelem” rozwiązuje to bez zakładania osobnego konta.</p>
+
+        <h3 id="co-zmienia-poza-portfelem">Co się zmienia po oznaczeniu</h3>
+        <ul>
+            <li>Partia znika z tabeli pozycji, z kafelków, z mapy i wykresów i trafia do osobnej karty <span class="ui">Poza portfelem</span> na dole listy pozycji.</li>
+            <li>Nie liczy się do wartości portfela, wyniku, dywidend i odsetek ani do wskaźników (stóp zwrotu i analiz).</li>
+            <li>Zakup takiej partii program traktuje jak wypłatę pieniędzy z portfela, a jej wykup i przypadające na nią odsetki - jak wpłatę. Saldo gotówki na rachunku się przy tym nie zmienia.</li>
+            <li>W szacunku podatku pomijany jest podatek od odsetek obligacji skarbowych przy wykupie (pobiera go instytucja wypłacająca). Zbycie obligacji firm liczy się w szacunku tak jak w zeznaniu - rozlicza je właściciel rachunku.</li>
+            <li>Partia pozostaje widoczna na stronie <span class="ui">Obligacje skarbowe</span> (z dopiskiem, dla kogo jest) i w czerwonej teczce.</li>
+        </ul>
+        <div class="box warn"><p class="box-title">Uwaga</p>
+            <p>Oznaczyć można tylko zakup (albo przyjęcie) obligacji - skarbowych lub firm - na zwykłym rachunku. Na rachunkach z ulgą podatkową (IKE, IKZE, PPK, OKI, PPE) pieniądze są zawsze Twoje, więc program odmówi. Akcji, ETF-ów i funduszy nie da się w ten sposób wyłączyć.</p></div>
+
+        <h3 id="oznaczanie-poza-portfelem">Jak oznaczyć partię</h3>
+        <ol class="steps">
+            <li>Otwórz <span class="ui">Portfel</span> i rozwiń wiersz obligacji strzałką na początku wiersza.</li>
+            <li>W tabeli partii kliknij przy właściwym zakupie ikonę osób (podpowiedź zaczyna się od <span class="ui">Poza portfel</span>).</li>
+            <li>W oknie <span class="ui">Przenieś poza portfel</span> sprawdź opis partii (seria, konto, dzień zakupu, liczba sztuk) i wpisz etykietę, np. imię dziecka. Jeśli masz już jakieś etykiety, pod polem są przyciski z nimi - wystarczy kliknąć.</li>
+            <li>Kliknij <span class="ui">Poza portfel</span>. Program potwierdzi: „Partia poza portfelem - do wglądu, bez wpływu na wartość i wyniki portfela”.</li>
+        </ol>
+        <p>To samo można zrobić na stronie obligacji skarbowych, także od razu przy zakupie - opisuje to rozdział <a href="obligacje.html">Obligacje skarbowe</a>.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Element okna</th><th>Do czego służy</th></tr></thead>
+            <tbody>
+                <tr><td>Opis partii</td><td>Pogrubiona linia u góry: symbol, konto, dzień zakupu i liczba sztuk - żeby nie pomylić zakupów.</td></tr>
+                <tr><td><span class="ui">Etykieta - dla kogo (np. Dziecko X)</span></td><td>Dowolny tekst do 60 znaków. Może zostać pusty - partia dostanie wtedy opis <span class="ui">Bez etykiety</span>. Etykieta jest zaszyfrowana razem z resztą danych operacji.</td></tr>
+                <tr><td>Przyciski z etykietami</td><td>Etykiety już użyte przy innych partiach - do wyboru jednym kliknięciem.</td></tr>
+                <tr><td><span class="ui">Anuluj</span></td><td>Zamyka okno bez zmian.</td></tr>
+                <tr><td><span class="ui">Poza portfel</span></td><td>Zapisuje oznaczenie. Przy partii, która już jest poza portfelem, przycisk nazywa się <span class="ui">Zapisz etykietę</span>.</td></tr>
+                <tr><td><span class="ui">Wróć do portfela</span></td><td>Tylko przy partii już oznaczonej: cofa oznaczenie, partia znów liczy się do portfela.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="karta-poza-portfelem">Karty „Poza portfelem”</h3>
+        <p>Pojawiają się na stronie <span class="ui">Portfel</span>, gdy choć jedna partia jest oznaczona - osobna karta dla każdej etykiety <span class="ui">Dla kogo</span> (albo <span class="ui">Bez etykiety</span>). W nagłówku każdej karty widać podsumowanie tej grupy: <span class="ui">Wartość</span>, <span class="ui">Wynik</span>, <span class="ui">Wynik %</span>, <span class="ui">Dziś</span> i <span class="ui">Dziś %</span>. Każdy wiersz tabeli to jedna partia z pełnym zestawem kolumn:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Instrument</span></td><td>Symbol i nazwa obligacji; symbol prowadzi do strony waloru.</td></tr>
+                <tr><td><span class="ui">Wartość</span></td><td>Dzisiejsza wartość partii, liczona tak samo jak dla obligacji w portfelu.</td></tr>
+                <tr><td><span class="ui">Wynik</span></td><td>Wartość minus koszt - w złotych i w procentach.</td></tr>
+                <tr><td><span class="ui">Dziś</span></td><td>Dzienna zmiana wartości partii w złotych i w procentach.</td></tr>
+                <tr><td><span class="ui">Kurs</span></td><td>Bieżąca wartość jednej sztuki obligacji.</td></tr>
+                <tr><td><span class="ui">Ilość</span></td><td>Liczba obligacji w partii.</td></tr>
+                <tr><td><span class="ui">Śr. cena</span></td><td>Cena nabycia jednej sztuki.</td></tr>
+                <tr><td><span class="ui">Koszt</span></td><td>Koszt nabycia partii w złotych.</td></tr>
+                <tr><td><span class="ui">Zakup</span></td><td>Dzień zakupu.</td></tr>
+                <tr><td><span class="ui">Udział</span></td><td>Udział partii w wartości wszystkich obligacji z tej etykiety.</td></tr>
+                <tr><td><span class="ui">Konto</span></td><td>Konto, na którym leży partia.</td></tr>
+                <tr><td>(ikona ołówka)</td><td>Podpowiedź <span class="ui">Zmień etykietę albo przywróć do portfela</span> - otwiera to samo okno, tym razem z tytułem <span class="ui">Partia poza portfelem</span>.</td></tr>
+            </tbody>
+        </table></div>
+        <details class="more"><summary>Dla dociekliwych: odsetki, wykup i zmiany operacji</summary>
+            <p>Odsetki od obligacji księguje się zwykle jedną kwotą dla całej serii na koncie. Program dzieli taką wypłatę między partie własne i te poza portfelem według liczby sztuk, biorąc pod uwagę partie z rocznicą zakupu w dniu wypłaty; gdy takich nie ma - wszystkie partie tej serii na koncie.</p>
+            <p>Wspólny wykup kilku partii dzieli się według tego, ile sztuk z której partii zdjęto. Część przypadająca na partie poza portfelem liczy się jak wpłata, reszta - jak zwykły wykup.</p>
+            <p>Jeśli poprawisz oznaczoną operację tak, że przestanie być zakupem obligacji na zwykłym rachunku, oznaczenie zniknie, a program o tym uprzedzi. Wycofanie importu, z którego pochodził zakup, również usuwa oznaczenie - po ponownym imporcie trzeba oznaczyć partię jeszcze raz.</p>
+        </details>
+    </section>
+
+    <section id="strona-transakcje">
+        <h2>Strona „Transakcje”</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Inwestycje → Transakcje</span></p>
+        <p>Dziennik wszystkich operacji na Twoich kontach inwestycyjnych, od najnowszej. FinTeczka nie przechowuje osobno „stanu posiadania” - liczbę papierów, salda gotówki, koszt i wynik wylicza za każdym razem z tej listy. Dlatego portfel jest dokładnie tak dobry, jak kompletna jest historia operacji: brakujący zakup oznacza brakującą partię, a brakująca wpłata - ujemne saldo.</p>
+        <figure><a href="../img/instrukcja/transakcje.webp"><img src="../img/instrukcja/transakcje.webp" width="1600" height="1000" loading="lazy" alt="Strona Transakcje: pasek z wyszukiwaniem i tabela operacji z kolorowymi znaczkami rodzajów"></a><figcaption>Strona „Transakcje”.</figcaption></figure>
+
+        <h3 id="przyciski-transakcji">Przyciski strony</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Przycisk</th><th>Co robi</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">CSV</span></td><td>Pobiera wszystkie operacje jako plik tekstowy z kolumnami (do wczytania w dowolnym arkuszu).</td></tr>
+                <tr><td><span class="ui">Excel</span></td><td>Pobiera wszystkie operacje jako arkusz Excela.</td></tr>
+                <tr><td><span class="ui">Import</span></td><td>Przechodzi na stronę importu plików od brokerów - rozdział <a href="import.html">Import, eksport i raporty</a>.</td></tr>
+                <tr><td><span class="ui">Dodaj operację</span></td><td>Otwiera okno <span class="ui">Nowa operacja</span> - sekcja <a href="#okno-operacji">Okno operacji</a>.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Pliki z przycisków <span class="ui">CSV</span> i <span class="ui">Excel</span> zawierają całą historię, niezależnie od filtrów ustawionych na stronie. Przyciski <span class="ui">Import</span> i <span class="ui">Dodaj operację</span> nie są widoczne w podglądzie cudzego portfela. To samo okno nowej operacji otwiera też przycisk <span class="ui">Dodaj operację</span> na Pulpicie i na stronie rachunku oraz przyciski <span class="ui">Kup</span> i <span class="ui">Sprzedaj</span> na stronie waloru.</p>
+
+        <h3 id="filtry-transakcji">Pasek nad tabelą</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Element</th><th>Do czego służy</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Szukaj (symbol, typ, notatka)…</span></td><td>Zawęża listę do operacji, w których wpisany tekst występuje w symbolu albo nazwie waloru, w nazwie rodzaju operacji, w nazwie konta albo w notatce. Wielkość liter nie ma znaczenia.</td></tr>
+                <tr><td><span class="ui">Wszystkie typy</span></td><td>Lista rodzajów operacji - wybór jednego pokazuje tylko takie operacje. Wybranie <span class="ui">Przelew własny</span> pokazuje także wymiany walut.</td></tr>
+                <tr><td><span class="ui">Zakres dat</span></td><td>Dzień początkowy i końcowy - zostają operacje z tego okresu.</td></tr>
+                <tr><td>licznik po prawej</td><td>Liczba operacji widocznych po zastosowaniu filtrów, np. „128 operacji”.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Oprócz tego każda kolumna ma własny filtr w nagłówku, tabelę można sortować i grupować, a jej wygląd jest zapamiętywany - jak w innych tabelach programu (rozdział <a href="pierwsze-kroki.html">Pierwsze kroki</a>). Na stronie mieści się domyślnie 25 operacji.</p>
+
+        <h3 id="kolumny-transakcji">Kolumny tabeli operacji</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje i jak czytać</th></tr></thead>
+            <tbody>
+                <tr><td>(przyciski)</td><td>Ołówek (<span class="ui">Edytuj</span>) i kosz (<span class="ui">Usuń</span>) - tylko przy Twoich własnych operacjach.</td></tr>
+                <tr><td><span class="ui">Data</span></td><td>Dzień operacji. Operacje z tego samego dnia są ułożone tak, żeby saldo czytane wiersz po wierszu się zgadzało. Okres wybiera się polem <span class="ui">Zakres dat</span> nad tabelą.</td></tr>
+                <tr><td><span class="ui">Operacja</span></td><td>Rodzaj operacji jako kolorowy znaczek, np. zielony dla kupna i wpłaty, czerwony dla sprzedaży i wypłaty. Pełna lista: <a href="#rodzaje-operacji">Rodzaje operacji</a>.</td></tr>
+                <tr><td><span class="ui">Konto</span></td><td>Konto, na którym zapisano operację, ze znakiem brokera i znaczkiem rodzaju konta (np. IKE).</td></tr>
+                <tr><td><span class="ui">Instrument</span></td><td>Symbol waloru, którego dotyczy operacja (odnośnik do strony waloru). Przy przelewach i wymianach walut - strzałka i nazwa rachunku docelowego. Przy wpłatach, wypłatach i opłatach - puste.</td></tr>
+                <tr><td><span class="ui">Kwota</span></td><td>O ile operacja zmieniła saldo rachunku pieniężnego, ze znakiem i walutą tego rachunku: plus - pieniądze wpłynęły, minus - wypłynęły. Kwota uwzględnia już prowizję i podatek. Operacje bez pieniędzy (np. split) mają to pole puste.</td></tr>
+                <tr><td><span class="ui">Ilość</span></td><td>Liczba sztuk waloru w operacji. Puste przy operacjach czysto pieniężnych.</td></tr>
+                <tr><td><span class="ui">Cena</span></td><td>Cena jednej sztuki w walucie waloru.</td></tr>
+                <tr><td><span class="ui">Saldo</span></td><td>Stan rachunku pieniężnego tuż po tej operacji. Jeśli konto ma rachunki w kilku walutach, pod spodem mniejszym pismem są stany pozostałych. Saldo ujemne jest na czerwono. Pierwszy wiersz tabeli (najnowsza operacja) pokazuje więc saldo bieżące. Najechanie myszą wymienia rachunki z nazwy.</td></tr>
+                <tr><td><span class="ui">Prowizja</span></td><td>Opłata brokera za tę operację, w walucie rachunku pieniężnego.</td></tr>
+                <tr><td><span class="ui">Podatek</span></td><td>Podatek pobrany przy tej operacji (np. od dywidendy) albo inne opłaty doliczone do transakcji.</td></tr>
+                <tr><td><span class="ui">Notatka</span></td><td>Twój opis albo opis z pliku brokera.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="box tip"><p class="box-title">Wskazówka</p>
+            <p>Kolumna <span class="ui">Saldo</span> to najszybszy sposób sprawdzenia, czy historia jest kompletna. Porównaj saldo z pierwszego wiersza ze stanem gotówki u brokera. Jeśli się różnią albo gdzieś po drodze saldo spada poniżej zera, w tym miejscu zwykle brakuje wpłaty, dywidendy albo opłaty.</p></div>
+        <details class="more"><summary>Dla dociekliwych: kolejność operacji z jednego dnia</summary>
+            <p>Saldo liczy się narastająco od najstarszej operacji, osobno dla każdego rachunku pieniężnego, zawsze z całej historii - niezależnie od filtrów. Gdy kilka operacji ma tę samą chwilę (np. plik brokera podaje samą datę), program liczy najpierw wpływy, a potem wydatki: wpłata na zakup stoi przed kupnem. Dzięki temu saldo nie spada chwilowo poniżej stanu, którego na rachunku nigdy nie było.</p>
+        </details>
+    </section>
+
+    <section id="rodzaje-operacji">
+        <h2>Rodzaje operacji</h2>
+        <p>Każda operacja ma rodzaj, który mówi programowi, co się stało. Poniżej pełna lista: nazwa, pod jaką operacja jest w tabeli, kiedy jej użyć i co robi z portfelem. W oknie nowej operacji niektóre rodzaje mają krótszą nazwę - podaję ją w nawiasie. Trzy rodzaje (wykup obligacji, zwrot opłaty, wydzielenie) powstają tylko z importu albo z innych stron programu; w oknie można je potem poprawić.</p>
+
+        <h3 id="operacje-pieniezne">Pieniądze: wpłaty, wypłaty, przelewy</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Rodzaj</th><th>Kiedy go użyć</th><th>Co robi z portfelem</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Wpłata</span></td><td>Przelewasz pieniądze ze swojego banku na konto u brokera.</td><td>Zwiększa saldo rachunku pieniężnego o kwotę pomniejszoną o opłatę za przelew. Program wie, że to Twoje nowe pieniądze, a nie zysk.</td></tr>
+                <tr><td><span class="ui">Wypłata</span></td><td>Wypłacasz pieniądze od brokera na swoje konto w banku.</td><td>Zmniejsza saldo o kwotę i opłatę za przelew. To nie strata, tylko wycofanie pieniędzy.</td></tr>
+                <tr><td><span class="ui">Przelew własny</span> (w oknie: <span class="ui">Przelew / wymiana</span>)</td><td>Przenosisz pieniądze między dwoma swoimi rachunkami pieniężnymi w tej samej walucie - także między różnymi kontami.</td><td>Z jednego rachunku ubywa kwota z opłatą, na drugim przybywa kwota. Dla całego portfela to ani wpłata, ani wypłata.</td></tr>
+                <tr><td><span class="ui">Wymiana walut</span> (w oknie: <span class="ui">Przelew / wymiana</span>)</td><td>Zamieniasz u brokera jedną walutę na drugą, np. złote na dolary.</td><td>Z rachunku w jednej walucie ubywa kwota wysłana (z opłatą), na rachunku w drugiej przybywa kwota otrzymana. Program sam rozpoznaje, że to wymiana, po różnych walutach obu rachunków.</td></tr>
+                <tr><td><span class="ui">Opłata</span></td><td>Broker pobrał opłatę niezwiązaną z konkretną transakcją, np. za prowadzenie rachunku albo przechowywanie papierów.</td><td>Zmniejsza saldo gotówki.</td></tr>
+                <tr><td><span class="ui">Zwrot opłaty</span></td><td>Broker oddał wcześniej pobraną opłatę. Powstaje z importu.</td><td>Zwiększa saldo gotówki.</td></tr>
+                <tr><td><span class="ui">Podatek</span></td><td>Podatek pobrany przez brokera osobną pozycją albo dopłata podatku.</td><td>Zmniejsza saldo gotówki.</td></tr>
+                <tr><td><span class="ui">Zwrot podatku</span></td><td>Zwrot wcześniej pobranego podatku.</td><td>Zwiększa saldo gotówki.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="operacje-na-papierach">Papiery: kupno, sprzedaż, dochody</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Rodzaj</th><th>Kiedy go użyć</th><th>Co robi z portfelem</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Kupno</span></td><td>Zakup akcji, ETF-u, obligacji, jednostek funduszu albo kryptowaluty.</td><td>Zmniejsza gotówkę o wartość zakupu, prowizję i ewentualne opłaty. Tworzy nową partię z datą i kosztem.</td></tr>
+                <tr><td><span class="ui">Sprzedaż</span></td><td>Sprzedaż części albo całości pozycji.</td><td>Zwiększa gotówkę o wartość sprzedaży pomniejszoną o prowizję. Zdejmuje sztuki z partii - od najstarszej albo ze wskazanej (<a href="#sprzedaz-partii">Sprzedaż: która partia</a>) - i tworzy zysk albo stratę zrealizowaną. Nie da się sprzedać więcej, niż jest na rachunku.</td></tr>
+                <tr><td><span class="ui">Wykup obligacji</span></td><td>Obligacja dobiegła końca albo została oddana wcześniej. Powstaje z importu i ze strony <span class="ui">Obligacje skarbowe</span> (rozdział <a href="obligacje.html">Obligacje skarbowe</a>).</td><td>Działa jak sprzedaż: zdejmuje partię i zwiększa gotówkę.</td></tr>
+                <tr><td><span class="ui">Dywidenda</span></td><td>Spółka albo fundusz wypłacił Ci część zysku.</td><td>Zwiększa gotówkę o kwotę po odjęciu podatku pobranego przy wypłacie i opłaty. Liczba akcji się nie zmienia. Kwota trafia do kafelka <span class="ui">Dywidendy i odsetki (netto)</span>.</td></tr>
+                <tr><td><span class="ui">Odsetki</span></td><td>Odsetki od gotówki na rachunku albo okresowa wypłata odsetek z obligacji.</td><td>Jak dywidenda. Walor jest tu nieobowiązkowy - wskaż obligację, jeśli odsetki pochodzą od niej.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="operacje-przeniesienia">Papiery bez pieniędzy: przyjęcie, wydanie, przeniesienie</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Rodzaj</th><th>Kiedy go użyć</th><th>Co robi z portfelem</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Przyjęcie papierów</span></td><td>Papiery pojawiły się na koncie bez kupna zapisanego w programie - np. zaczynasz prowadzić portfel od stanu na dziś i nie masz starej historii.</td><td>Tworzy partię z podanym kosztem i datą nabycia. Gotówki nie rusza. Dla wyników portfela liczy się jak wpłata o wartości tego kosztu.</td></tr>
+                <tr><td><span class="ui">Wydanie papierów</span></td><td>Papiery opuściły konto bez zapłaty, np. darowizna.</td><td>Zdejmuje sztuki z partii od najstarszej, bez zysku ani straty i bez zmiany gotówki. Dla wyników portfela liczy się jak wypłata o podanej wartości.</td></tr>
+                <tr><td><span class="ui">Przeniesienie papierów</span></td><td>Przenosisz papiery między dwoma swoimi kontami, np. do innego brokera.</td><td>Partie przechodzą na drugi rachunek razem z kosztem i pierwotnymi datami zakupu. Nie powstaje zysk ani strata, gotówka się nie zmienia.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="operacje-zdarzenia">Zdarzenia na walorach i kontrakty</h3>
+        <p>Pierwsze cztery rodzaje opisuje dokładniej sekcja <a href="#zdarzenia-na-walorach">Zdarzenia na walorach</a>.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Rodzaj</th><th>Kiedy go użyć</th><th>Co robi z portfelem</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Split / scalenie</span> (w oknie: <span class="ui">Split</span>)</td><td>Spółka podzieliła akcje na mniejsze albo połączyła je w większe.</td><td>Mnoży liczbę sztuk w każdej partii. Koszt nabycia zostaje ten sam.</td></tr>
+                <tr><td><span class="ui">Wydzielenie (spin-off)</span></td><td>Spółka wydzieliła część działalności w nową spółkę i dała Ci jej akcje. Powstaje z importu.</td><td>Dodaje akcje nowej spółki i przenosi na nie część kosztu akcji spółki macierzystej.</td></tr>
+                <tr><td><span class="ui">Zamiana akcji (połączenie)</span> (w oknie: <span class="ui">Zamiana akcji</span>)</td><td>Twoją spółkę przejęła inna i w zamian przyszły akcje spółki przejmującej.</td><td>Wszystkie partie starej spółki stają się partiami nowej, z tym samym kosztem i datami zakupu.</td></tr>
+                <tr><td><span class="ui">Wypłata za akcje (wydzielenie, ułamki)</span> (w oknie: <span class="ui">Wypłata za akcje</span>)</td><td>Zamiast akcji (nowej spółki albo ułamka akcji) broker wypłacił Ci pieniądze.</td><td>Zwiększa gotówkę. To nie dywidenda - podatkowo liczy się jak sprzedaż papierów. Może przejąć część kosztu nabycia posiadanych akcji.</td></tr>
+                <tr><td><span class="ui">Zysk z CFD / pochodnych</span> (w oknie: <span class="ui">Zysk CFD</span>)</td><td>Zamknięcie z zyskiem kontraktu CFD albo podobnego.</td><td>Zwiększa gotówkę o wynik pomniejszony o koszty pozycji. Nie tworzy pozycji w portfelu.</td></tr>
+                <tr><td><span class="ui">Strata z CFD / pochodnych</span> (w oknie: <span class="ui">Strata CFD</span>)</td><td>Zamknięcie takiego kontraktu ze stratą.</td><td>Zmniejsza gotówkę o stratę i koszty pozycji.</td></tr>
+            </tbody>
+        </table></div>
+        <p><a class="term" href="slownik.html#cfd">CFD</a> (kontrakt na różnicę kursu) to umowa z brokerem, w której rozliczacie tylko zmianę ceny - samego papieru nigdy nie posiadasz. Dlatego w programie zapisuje się wyłącznie wynik zamkniętego kontraktu, a na stronie <span class="ui">Portfel</span> takich kontraktów nie ma.</p>
+        <div class="box warn"><p class="box-title">Uwaga</p>
+            <p>W każdej operacji kwoty, ceny i ilości wpisuje się jako liczby dodatnie. O tym, czy pieniądze wpływają, czy wypływają, decyduje rodzaj operacji, a nie znak liczby.</p></div>
+    </section>
+
+    <section id="okno-operacji">
+        <h2>Okno operacji: dodawanie i zmiana</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Inwestycje → Transakcje</span>, przycisk <span class="ui">Dodaj operację</span> albo ikona ołówka w wierszu operacji</p>
+        <p>Jedno okno służy do dodawania (<span class="ui">Nowa operacja</span>) i do poprawiania (<span class="ui">Edycja operacji</span>). U góry jest rząd przycisków z rodzajami operacji; pola poniżej zmieniają się zależnie od wybranego rodzaju. Jeśli nie masz jeszcze żadnego konta, zamiast pól zobaczysz komunikat <span class="ui">Najpierw dodaj konto</span> z przyciskiem <span class="ui">Przejdź do kont</span>.</p>
+        <figure><a href="../img/instrukcja/portfel-nowa-operacja.webp"><img src="../img/instrukcja/portfel-nowa-operacja.webp" width="1600" height="1000" loading="lazy" alt="Okno „Nowa operacja”: siatka rodzajów operacji z zaznaczonym „Kupno”, konto, rachunek papierów i rachunek pieniężny, walor, ilość, cena, prowizja oraz podsumowanie „Wartość” i „Obciążenie rachunku”"></a><figcaption>Kupno 10 sztuk po 61,50&nbsp;zł z prowizją 5&nbsp;zł: wartość 615&nbsp;zł, obciążenie rachunku 620&nbsp;zł.</figcaption></figure>
+
+        <h3 id="jak-dodac-kupno">Jak dodać zakup krok po kroku</h3>
+        <ol class="steps">
+            <li>Otwórz <span class="ui">Transakcje</span> i kliknij <span class="ui">Dodaj operację</span>. Rodzaj <span class="ui">Kupno</span> jest już zaznaczony.</li>
+            <li>W polu <span class="ui">Konto</span> wybierz konto u brokera, a w polu <span class="ui">Data operacji</span> ustaw dzień i godzinę zakupu (domyślnie: teraz).</li>
+            <li>W polu <span class="ui">Instrument</span> zacznij pisać symbol albo nazwę i wybierz walor z listy.</li>
+            <li>Wpisz <span class="ui">Ilość</span> i <span class="ui">Cena</span>. Cena podpowiada się z ostatniego znanego kursu - popraw ją na tę z potwierdzenia transakcji.</li>
+            <li>Wpisz <span class="ui">Prowizja</span>, jeśli broker ją pobrał.</li>
+            <li>Sprawdź podsumowanie pod polami (<span class="ui">Wartość</span> i <span class="ui">Obciążenie rachunku</span>) i kliknij <span class="ui">Zapisz</span>.</li>
+        </ol>
+        <p>Po zapisie program potwierdza „Zapisano operację: Kupno”, a strony z portfelem przeliczają się same. Dla nowego waloru od razu rusza pobieranie notowań i historii kursów.</p>
+
+        <h3 id="pola-wspolne">Pola wspólne</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td>rodzaj operacji</td><td>Rząd przycisków u góry okna: <span class="ui">Kupno</span>, <span class="ui">Sprzedaż</span>, <span class="ui">Wpłata</span>, <span class="ui">Wypłata</span>, <span class="ui">Dywidenda</span>, <span class="ui">Odsetki</span>, <span class="ui">Przelew / wymiana</span>, <span class="ui">Opłata</span>, <span class="ui">Podatek</span>, <span class="ui">Zwrot podatku</span>, <span class="ui">Przyjęcie papierów</span>, <span class="ui">Wydanie papierów</span>, <span class="ui">Przeniesienie papierów</span>, <span class="ui">Split</span>, <span class="ui">Zamiana akcji</span>, <span class="ui">Wypłata za akcje</span>, <span class="ui">Zysk CFD</span>, <span class="ui">Strata CFD</span>.</td></tr>
+                <tr><td><span class="ui">Konto</span></td><td>Konto u brokera, na którym zapisujesz operację. Na liście są Twoje konta, które nie są w archiwum.</td></tr>
+                <tr><td><span class="ui">Data operacji</span></td><td>Dzień i godzina zawarcia transakcji albo zaksięgowania wpłaty. Od daty zależy kolejność operacji, kurs waluty do przeliczeń i to, które partie są na rachunku w chwili sprzedaży.</td></tr>
+                <tr><td><span class="ui">Rachunek papierów</span></td><td>Przy operacjach na papierach: rachunek papierów wybranego konta. Program ustawia go sam; zmieniasz go tylko wtedy, gdy konto ma ich kilka.</td></tr>
+                <tr><td><span class="ui">Rachunek pieniężny</span></td><td>Przy operacjach z pieniędzmi: z którego rachunku pieniężnego konta idą pieniądze albo na który wpływają. Po wybraniu waloru program sam ustawia rachunek w jego walucie, jeśli konto taki ma. Waluta tego rachunku jest walutą kwot, prowizji i podatku w operacji.</td></tr>
+                <tr><td><span class="ui">Instrument</span></td><td>Walor, którego dotyczy operacja - opis wyszukiwania niżej.</td></tr>
+                <tr><td><span class="ui">Notatka (opcjonalnie)</span></td><td>Dowolny opis dla siebie. Da się po nim wyszukiwać na stronie <span class="ui">Transakcje</span>.</td></tr>
+                <tr><td><span class="ui">Anuluj</span> / <span class="ui">Zapisz</span></td><td>Zamknięcie okna bez zmian albo zapis operacji.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="wybor-waloru">Wybór waloru i dodanie nowego</h3>
+        <p>Pole <span class="ui">Instrument</span> to wyszukiwarka. Wpisz początek symbolu albo nazwy:</p>
+        <ul>
+            <li>Już od pierwszej litery pojawiają się walory z katalogu programu. Szukanie obejmuje symbol, nazwę i numer <a class="term" href="slownik.html#isin">ISIN</a> (międzynarodowy numer papieru wartościowego, który znajdziesz w potwierdzeniu od brokera). Przy pozycji jest znaczek giełdy.</li>
+            <li>Od dwóch liter program po chwili dopytuje też źródło notowań (Yahoo Finance) i dopisuje na liście walory, których w katalogu jeszcze nie ma. Poznasz je po znaczku <span class="ui">dodaj</span> z nazwą giełdy.</li>
+            <li>Kliknięcie pozycji ze znaczkiem <span class="ui">dodaj</span> dopisuje walor do katalogu - program potwierdza to komunikatem, a notowania i znak graficzny pobierają się same.</li>
+            <li>Po liście można też chodzić strzałkami i zatwierdzić wybór klawiszem <kbd>Enter</kbd>.</li>
+        </ul>
+        <p>Wybrany walor jest pokazany ze znakiem, symbolem, nazwą, walutą i ostatnim kursem. Przycisk <span class="ui">Zmień</span> wraca do wyszukiwania. Gdy nic nie pasuje, zobaczysz „Brak wyników dla…”.</p>
+        <div class="box warn"><p class="box-title">Uwaga</p>
+            <p>Ta sama spółka bywa notowana na kilku giełdach, w różnych walutach. Zwróć uwagę na znaczek giełdy i walutę - wybierz ten sam rynek, na którym kupił broker. Na liście nie ma indeksów ani par walutowych, bo nie da się ich mieć na rachunku. Walor, którego nie zna źródło notowań (np. fundusz bez notowań w internecie), dodaje się w katalogu na stronie <span class="ui">Instrumenty</span> - rozdział <a href="rynek.html">Notowania i instrumenty</a>.</p></div>
+
+        <h3 id="pola-kupno-sprzedaz">Pola kupna i sprzedaży</h3>
+        <p>Te same pola ma wykup obligacji, gdy otwierasz go do poprawy.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Ilość</span></td><td>Liczba sztuk. Może być ułamkiem (do ośmiu miejsc po przecinku) - niektórzy brokerzy sprzedają części akcji.</td></tr>
+                <tr><td><span class="ui">Cena</span> (z walutą waloru w nawiasie)</td><td>Cena jednej sztuki w walucie, w której walor jest notowany - bez prowizji.</td></tr>
+                <tr><td><span class="ui">Kurs … (puste = NBP)</span></td><td>Pojawia się tylko wtedy, gdy walor jest w innej walucie niż rachunek pieniężny, np. „Kurs USD→PLN”. Wpisz kurs, po jakim broker przeliczył transakcję. Puste pole oznacza kurs średni NBP z dnia operacji.</td></tr>
+                <tr><td><span class="ui">Prowizja</span> (z walutą rachunku)</td><td>Opłata brokera za transakcję. Przy kupnie powiększa koszt nabycia, przy sprzedaży pomniejsza wpływ.</td></tr>
+                <tr><td><span class="ui">Podatek / opłaty</span> (z walutą rachunku)</td><td>Inne kwoty doliczone do tej transakcji, np. podatek od transakcji pobierany na niektórych giełdach. Liczą się tak samo jak prowizja.</td></tr>
+                <tr><td><span class="ui">Sprzedawana partia</span></td><td>Tylko przy sprzedaży, gdy na rachunku jest więcej niż jedna partia waloru - sekcja <a href="#sprzedaz-partii">Sprzedaż: która partia</a>.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Pod polami pojawia się podsumowanie: <span class="ui">Wartość</span> (ilość razy cena, po przeliczeniu na walutę rachunku) oraz <span class="ui">Obciążenie rachunku</span> przy kupnie albo <span class="ui">Wpływ na rachunek</span> przy sprzedaży - czyli wartość z doliczoną albo odjętą prowizją i opłatami. Gdy pole kursu jest puste, podsumowania nie ma, bo kurs program pobierze dopiero przy zapisie.</p>
+
+        <div class="ind" id="kurs-waluty-operacji">
+            <h3>Kurs waluty w operacji</h3>
+            <p class="plain"><b>Prostymi słowami:</b> jeśli płacisz złotówkami za papier wyceniany w dolarach, ktoś musi te złotówki przeliczyć. Kurs z operacji mówi, ile jednostek waluty rachunku kosztowała jednostka waluty waloru.</p>
+            <p><a class="term" href="slownik.html#kurs-nbp">Kurs średni NBP</a> to oficjalny kurs waluty ogłaszany przez Narodowy Bank Polski w każdy dzień roboczy. Broker przelicza zwykle po własnym, nieco gorszym kursie. Jeśli znasz kurs brokera, wpisz go - koszt partii będzie się wtedy zgadzał z naprawdę zapłaconą kwotą. Jeśli zostawisz pole puste, program weźmie kurs NBP z dnia operacji, a gdy tego dnia NBP kursu nie ogłosił - ostatni wcześniejszy.</p>
+            <div class="box example"><p class="box-title">Przykład</p>
+                <p>Kupujesz 10 akcji po 100&nbsp;USD z rachunku w złotych. Wpisujesz kurs 4,05. Wartość to 10 × 100 × 4,05 = 4&nbsp;050&nbsp;zł; z prowizją 10&nbsp;zł rachunek zostaje obciążony kwotą 4&nbsp;060&nbsp;zł.</p></div>
+            <p>Gdy masz u brokera osobny rachunek w dolarach i płacisz z niego, pola kursu nie ma - nic nie trzeba przeliczać. Samą zamianę złotych na dolary zapisujesz wtedy osobną operacją <span class="ui">Przelew / wymiana</span>.</p>
+        </div>
+
+        <h3 id="pola-dywidenda-odsetki">Pola dywidendy i odsetek</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Instrument</span></td><td>Spółka albo fundusz, który wypłacił dywidendę. Przy odsetkach pole jest nieobowiązkowe (<span class="ui">Instrument (opcjonalnie, np. obligacja)</span>).</td></tr>
+                <tr><td><span class="ui">Kwota brutto</span></td><td>Cała przyznana kwota, przed potrąceniem podatku.</td></tr>
+                <tr><td><span class="ui">Podatek pobrany u źródła</span></td><td><a class="term" href="slownik.html#podatek-u-zrodla">Podatek u źródła</a> to podatek potrącony od razu przy wypłacie, zanim pieniądze trafiły na Twój rachunek. Wpisz kwotę z potwierdzenia brokera; zero, jeśli nic nie potrącono.</td></tr>
+                <tr><td><span class="ui">Opłata</span></td><td>Opłata brokera od tej wypłaty, jeśli była.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Podsumowanie pokazuje <span class="ui">Wartość</span> (brutto) i <span class="ui">Wpływ na rachunek</span> (brutto minus podatek i opłata). Jak dywidendy rozlicza się w zeznaniu rocznym, opisuje rozdział <a href="podatki.html">Podatki i symulator podatkowy</a>.</p>
+
+        <h3 id="pola-pieniezne">Pola operacji pieniężnych</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Rodzaj</th><th>Pola</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Wpłata</span>, <span class="ui">Wypłata</span></td><td><span class="ui">Kwota</span> (w walucie rachunku pieniężnego) i <span class="ui">Opłata za przelew</span>, jeśli broker ją pobrał.</td></tr>
+                <tr><td><span class="ui">Opłata</span>, <span class="ui">Podatek</span>, <span class="ui">Zwrot podatku</span></td><td>Tylko <span class="ui">Kwota</span>.</td></tr>
+                <tr><td><span class="ui">Przelew / wymiana</span></td><td><span class="ui">Z rachunku</span> - rachunek pieniężny, z którego wychodzą pieniądze. <span class="ui">Na rachunek</span> - dowolny inny Twój rachunek pieniężny, także na innym koncie (lista ma postać „konto / rachunek”). <span class="ui">Kwota wysłana</span>. Gdy rachunki są w różnych walutach, dochodzi pole <span class="ui">Kwota otrzymana … - puste = kurs NBP</span>: wpisz kwotę faktycznie otrzymaną w drugiej walucie, albo zostaw puste, a program przeliczy kwotę kursem NBP. <span class="ui">Opłata / spread</span> - osobna opłata za przelew albo wymianę.</td></tr>
+                <tr><td><span class="ui">Zysk CFD</span>, <span class="ui">Strata CFD</span></td><td><span class="ui">Instrument (opcjonalnie)</span>, <span class="ui">Wynik zamknięcia pozycji</span> (zysk albo strata jako liczba dodatnia) oraz <span class="ui">Swap, prowizja - koszty pozycji</span>.</td></tr>
+            </tbody>
+        </table></div>
+        <p><a class="term" href="slownik.html#wymiana-walut">Wymiana walut</a> zapisana z wpisaną kwotą otrzymaną ma już w sobie rzeczywisty kurs brokera, więc dodatkowej opłaty zwykle nie trzeba wpisywać.</p>
+
+        <h3 id="pola-przeniesienia">Pola przyjęcia, wydania i przeniesienia papierów</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Rodzaj</th><th>Pola</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Przyjęcie papierów</span></td><td><span class="ui">Ilość</span>, <span class="ui">Koszt nabycia za szt.</span> (w walucie waloru - prawdziwa cena zakupu) i <span class="ui">Prowizja przy nabyciu</span>. Jako <span class="ui">Data operacji</span> wpisz dzień pierwotnego zakupu - okno przypomina, że to ważne dla kolejności partii i podatku. Kurs waluty program bierze z NBP z tego dnia.</td></tr>
+                <tr><td><span class="ui">Wydanie papierów</span></td><td><span class="ui">Ilość</span> i <span class="ui">Wartość za szt.</span> - wartość jednej sztuki w dniu wydania.</td></tr>
+                <tr><td><span class="ui">Przeniesienie papierów</span></td><td><span class="ui">Z rachunku papierów</span>, <span class="ui">Na rachunek papierów</span> (dowolny inny Twój rachunek papierów, także na innym koncie) i <span class="ui">Ilość</span>.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Pola rodzajów <span class="ui">Split</span>, <span class="ui">Zamiana akcji</span> i <span class="ui">Wypłata za akcje</span> opisuje sekcja <a href="#zdarzenia-na-walorach">Zdarzenia na walorach</a>.</p>
+
+        <div class="ind" id="data-rozrachunku">
+            <h3>Data operacji a data rozrachunku</h3>
+            <p class="plain"><b>Prostymi słowami:</b> transakcję zawierasz jednego dnia, ale papiery i pieniądze faktycznie zmieniają właściciela dzień albo dwa później. Ten drugi dzień to rozrachunek.</p>
+            <p>W oknie operacji wpisujesz tylko datę zawarcia transakcji. Daty <a class="term" href="slownik.html#rozrachunek">rozrachunku</a> nie ma wśród pól: operacje z importu mają ją z pliku brokera (jeśli ją podaje), a dla pozostałych program wyznacza ją sam z kalendarza danej giełdy. Strona <span class="ui">Portfel</span> liczy wszystko według dnia transakcji. Data rozrachunku ma znaczenie w podatkach - decyduje o kursie waluty i o roku, do którego należy sprzedaż. Szczegóły: <a href="podatki.html">Podatki i symulator podatkowy</a>.</p>
+            <details class="more"><summary>Dla dociekliwych: ile dni trwa rozrachunek</summary>
+                <p>Dla akcji, ETF-ów i funduszy program przyjmuje zwykły termin danego rynku w dniach roboczych: giełda warszawska, rynki strefy euro i Londyn - dwa dni po transakcji, a od 11.10.2027 jeden; giełdy w USA - jeden dzień (dla transakcji sprzed 28.05.2024 dwa). Gdy rynku nie da się rozpoznać, transakcja wypada w weekend albo jest bardzo stara (USA przed 5.09.2017, pozostałe rynki przed 6.10.2014), przyjmuje dzień transakcji. Data z dokumentu brokera ma zawsze pierwszeństwo. Uwaga: jeśli poprawisz datę operacji pochodzącej z importu, zapisana w niej data rozrachunku z pliku się nie zmieni.</p>
+            </details>
+        </div>
+
+        <h3 id="komunikaty-zapisu">Komunikaty przy zapisie</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Komunikat</th><th>Co oznacza</th></tr></thead>
+            <tbody>
+                <tr><td>„Niewystarczająca liczba papierów na rachunku (stan na …)”</td><td>Próbujesz sprzedać, wydać albo przenieść więcej sztuk, niż było na rachunku papierów w tym dniu. Operacja nie zostanie zapisana. Sprawdź datę, rachunek i to, czy wcześniejszy zakup jest w historii.</td></tr>
+                <tr><td>„Saldo rachunku … jest ujemne … Sprawdź, czy nie brakuje wpłaty.”</td><td>Ostrzeżenie - operacja została zapisana, ale po niej na rachunku pieniężnym jest mniej niż zero. Zwykle brakuje wcześniejszej wpłaty.</td></tr>
+                <tr><td>„Brak kursu NBP dla … - podaj kurs ręcznie.”</td><td>Program nie ma kursu tej waluty na dzień operacji. Wpisz kurs w polu kursu (albo kwotę otrzymaną przy wymianie).</td></tr>
+                <tr><td>„Ilość musi być większa od zera.” / „Kwota musi być większa od zera.”</td><td>Brakuje podstawowej liczby operacji.</td></tr>
+                <tr><td>„Rachunek źródłowy i docelowy muszą być różne.”</td><td>Przelew albo wymiana wskazuje ten sam rachunek po obu stronach.</td></tr>
+            </tbody>
+        </table></div>
+    </section>
+
+    <section id="sprzedaz-partii">
+        <h2>Sprzedaż: która partia</h2>
+        <p class="plain"><b>Prostymi słowami:</b> gdy masz kilka zakupów tego samego papieru po różnych cenach i sprzedajesz tylko część, trzeba ustalić, które sztuki zostały sprzedane. Od tego zależy zysk ze sprzedaży i koszt tego, co zostaje.</p>
+        <p>FinTeczka stosuje dwie zasady:</p>
+        <ul>
+            <li><a class="term" href="slownik.html#fifo">FIFO</a> - skrót od angielskiego „first in, first out”, czyli „pierwsze weszło, pierwsze wyszło”. Sprzedaż zdejmuje sztuki z najstarszej partii, potem z kolejnej. To zasada domyślna.</li>
+            <li><a class="term" href="slownik.html#wskazana-partia">Wskazana partia</a> - sprzedaż zdejmuje sztuki z zakupu, który wskażesz. Używa się jej wtedy, gdy broker naprawdę sprzedał konkretny zakup, a nie najstarszy - np. zamykana pozycja w XTB.</li>
+        </ul>
+        <figure><svg viewBox="0 0 720 250" role="img" aria-label="Trzy partie tego samego waloru ułożone od najstarszej do najnowszej. Sprzedaż bez wskazania zdejmuje sztuki z partii najstarszej, sprzedaż ze wskazaniem - z wybranej partii.">
+            <text x="120" y="26" font-size="15" text-anchor="middle" fill="currentColor">bez wskazania: FIFO</text>
+            <line x1="120" y1="36" x2="120" y2="72" stroke="var(--accent)" stroke-width="2"/>
+            <polygon points="113,70 127,70 120,84" fill="var(--accent)"/>
+            <text x="600" y="26" font-size="15" text-anchor="middle" fill="currentColor">wskazana partia</text>
+            <line x1="600" y1="36" x2="600" y2="72" stroke="var(--green)" stroke-width="2"/>
+            <polygon points="593,70 607,70 600,84" fill="var(--green)"/>
+            <rect x="20" y="90" width="200" height="100" rx="6" fill="none" stroke="var(--accent)" stroke-width="2"/>
+            <text x="120" y="118" font-size="15" text-anchor="middle" fill="currentColor">Partia 1 - marzec</text>
+            <text x="120" y="144" font-size="15" text-anchor="middle" fill="currentColor">10 szt. po 100 zł</text>
+            <text x="120" y="170" font-size="14" text-anchor="middle" fill="var(--mut)">najstarsza</text>
+            <rect x="260" y="90" width="200" height="100" rx="6" fill="none" stroke="var(--line-2)" stroke-width="2"/>
+            <text x="360" y="118" font-size="15" text-anchor="middle" fill="currentColor">Partia 2 - czerwiec</text>
+            <text x="360" y="144" font-size="15" text-anchor="middle" fill="currentColor">10 szt. po 120 zł</text>
+            <rect x="500" y="90" width="200" height="100" rx="6" fill="none" stroke="var(--green)" stroke-width="2"/>
+            <text x="600" y="118" font-size="15" text-anchor="middle" fill="currentColor">Partia 3 - wrzesień</text>
+            <text x="600" y="144" font-size="15" text-anchor="middle" fill="currentColor">10 szt. po 140 zł</text>
+            <text x="600" y="170" font-size="14" text-anchor="middle" fill="var(--mut)">najnowsza</text>
+            <line x1="20" y1="222" x2="688" y2="222" stroke="var(--mut)" stroke-width="1.5"/>
+            <polygon points="686,216 700,222 686,228" fill="var(--mut)"/>
+            <text x="360" y="244" font-size="14" text-anchor="middle" fill="currentColor">kolejność zakupów</text>
+        </svg><figcaption>Bez wskazania sprzedaż bierze sztuki z najstarszej partii. Ze wskazaniem - z tej, którą wybierzesz.</figcaption></figure>
+        <div class="box example"><p class="box-title">Przykład</p>
+            <p>Masz trzy partie Spółki A jak na rysunku i sprzedajesz 10 akcji po 150&nbsp;zł, czyli za 1&nbsp;500&nbsp;zł (dla prostoty bez prowizji).</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Zasada</th><th>Sprzedane sztuki</th><th class="num">Koszt</th><th class="num">Zysk zrealizowany</th><th>Co zostaje</th></tr></thead>
+                <tbody>
+                    <tr><td>FIFO</td><td>partia 1</td><td class="num">1&nbsp;000&nbsp;zł</td><td class="num">+500&nbsp;zł</td><td>partie 2 i 3, koszt 2&nbsp;600&nbsp;zł</td></tr>
+                    <tr><td>wskazana partia 3</td><td>partia 3</td><td class="num">1&nbsp;400&nbsp;zł</td><td class="num">+100&nbsp;zł</td><td>partie 1 i 2, koszt 2&nbsp;200&nbsp;zł</td></tr>
+                </tbody>
+            </table></div>
+            <p>Pieniędzy ze sprzedaży jest tyle samo. Różni się to, jaka część jest już „zamkniętym” zyskiem, a jaka zostaje w wyniku niezrealizowanym.</p></div>
+        <div class="box warn"><p class="box-title">Uwaga</p>
+            <p>Wskazanie partii ma odzwierciedlać to, co faktycznie zrobił broker. Ta sama zasada trafia potem do rozliczenia podatku: PIT-38 liczy się metodą FIFO albo ze wskazanej partii (np. zamykana pozycja w XTB). Więcej: <a href="podatki.html">Podatki i symulator podatkowy</a>.</p></div>
+
+        <h3 id="pole-sprzedawana-partia">Pole „Sprzedawana partia”</h3>
+        <p>Pojawia się w oknie operacji przy rodzaju <span class="ui">Sprzedaż</span>, gdy na wybranym rachunku papierów jest w dniu operacji więcej niż jedna partia waloru. Lista zawiera:</p>
+        <ul>
+            <li><span class="ui">Najstarsza partia (FIFO)</span> - wybór domyślny;</li>
+            <li>każdą partię z osobna, w postaci: dzień zakupu, liczba sztuk, cena zakupu, a przy partiach z importu także oznaczenie brokera (np. numer pozycji XTB).</li>
+        </ul>
+        <p>Pod polem jest podpowiedź, która zmienia się zależnie od wyboru:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Sytuacja</th><th>Co mówi podpowiedź</th></tr></thead>
+            <tbody>
+                <tr><td>Nic nie wskazano</td><td>Wskaż partię, jeśli broker sprzedał właśnie ją; bez wskazania koszt liczy się od najstarszej.</td></tr>
+                <tr><td>Wskazano partię najstarszą</td><td>Koszt jest taki sam jak bez wskazania.</td></tr>
+                <tr><td>Wskazano inną partię</td><td>Koszt nabycia zostanie wzięty z tej partii, a w rozliczeniu PIT-38 sprzedaż dostanie znacznik „wskazana”.</td></tr>
+                <tr><td>Partia ma mniej sztuk, niż sprzedajesz</td><td>Zmniejsz ilość, a resztę zapisz osobną sprzedażą - albo wybierz najstarszą partię. Zapis się nie uda, dopóki tego nie poprawisz.</td></tr>
+                <tr><td>Partii nie ma na rachunku w dniu sprzedaży</td><td>Wybierz inną albo najstarszą. Tak bywa po zmianie daty operacji.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Jedna sprzedaż wskazuje jedną partię. Jeśli broker sprzedał sztuki z dwóch konkretnych zakupów, zapisz dwie sprzedaże. Zmiana konta, rachunku papierów albo waloru w oknie przywraca wybór do najstarszej partii.</p>
+
+        <h3 id="jak-sprzedac-partie">Jak zapisać sprzedaż konkretnej partii</h3>
+        <ol class="steps">
+            <li>Otwórz <span class="ui">Portfel</span> i rozwiń wiersz waloru.</li>
+            <li>W tabeli partii kliknij przy właściwym zakupie ikonę <span class="ui">Sprzedaj tę partię</span>.</li>
+            <li>Okno otworzy się z kontem, walorem, liczbą sztuk tej partii i z nią wybraną w polu <span class="ui">Sprzedawana partia</span>. Popraw datę, ilość (przy sprzedaży tylko części) i cenę, dopisz prowizję.</li>
+            <li>Kliknij <span class="ui">Zapisz</span>.</li>
+        </ol>
+        <details class="more"><summary>Dla dociekliwych: jak program rozlicza sprzedaż</summary>
+            <p>Kolejka partii jest osobna dla każdego rachunku papierów: sprzedaż na jednym koncie nigdy nie zdejmuje sztuk kupionych na innym. Gdy sprzedajesz część partii, na sprzedaż przypada proporcjonalna część jej kosztu, a reszta zostaje w partii - bez gubienia groszy na zaokrągleniach. Prowizja sprzedaży obejmującej kilka partii dzieli się między nie proporcjonalnie do liczby sztuk.</p>
+            <p>Operacje z tą samą chwilą program układa tak: najpierw splity i zamiany akcji, potem nabycia, na końcu zbycia - kupno i sprzedaż z tego samego dnia bez godziny nie dadzą więc „sprzedaży bez pokrycia”.</p>
+            <p>Sprzedaż z importu może wskazywać partię, której nie ma już na rachunku (np. zakup wczytano kiedyś bez oznaczeń brokera). Taka sprzedaż rozlicza się od najstarszej partii, a program dopisuje ostrzeżenie, że rozliczono ją metodą FIFO.</p>
+        </details>
+    </section>
+
+    <section id="poprawianie-usuwanie">
+        <h2>Poprawianie i usuwanie operacji</h2>
+        <p>Ponieważ portfel jest wyliczany z historii, każdą pomyłkę naprawia się w operacji, a nie w pozycji. Po każdej zmianie program przelicza wszystko od początku: partie, salda, wynik i podatki.</p>
+
+        <h3 id="poprawianie">Poprawianie</h3>
+        <ol class="steps">
+            <li>Na stronie <span class="ui">Transakcje</span> znajdź operację (pomogą pole szukania, lista typów i zakres dat).</li>
+            <li>Kliknij ikonę ołówka (<span class="ui">Edytuj</span>) na początku wiersza. Otworzy się okno <span class="ui">Edycja operacji</span> z wypełnionymi polami.</li>
+            <li>Zmień, co trzeba - także rodzaj operacji, konto czy walor - i kliknij <span class="ui">Zapisz</span>.</li>
+        </ol>
+        <p>Zakup można też otworzyć do poprawy z Portfela: ikoną <span class="ui">Edytuj operację nabycia</span> przy partii. Obowiązują te same zabezpieczenia co przy dodawaniu: zmiana, po której sprzedaż albo przeniesienie przekroczyłyby stan rachunku, nie zostanie zapisana.</p>
+        <details class="more"><summary>Dla dociekliwych: co program przelicza przy poprawce</summary>
+            <p>Operacja z importu przechowuje kwotę z dokumentu brokera, która bywa inna niż ilość razy cena razy kurs (zaokrąglenia, własny kurs brokera). Poprawka notatki albo prowizji tej kwoty nie rusza. Jeśli jednak zmienisz ilość, cenę, kurs, walor, rachunek pieniężny albo rodzaj operacji, wartość zostanie policzona od nowa z ilości, ceny i kursu.</p>
+            <p>Kurs waluty dotyczy pary walut. Po zmianie waloru albo rachunku pieniężnego na inną walutę stary kurs traci sens i program bierze kurs NBP, chyba że wpiszesz własny.</p>
+            <p>Poprawiony zakup z importu zachowuje oznaczenie partii nadane przez brokera, dopóki nie zmienisz jego rodzaju. Jeśli poprawka wcześniejszej sprzedaży „zje” partię, którą wskazywała inna sprzedaż, tamta rozliczy się od najstarszej partii, a program o tym uprzedzi.</p>
+        </details>
+
+        <h3 id="usuwanie">Usuwanie</h3>
+        <p>Ikona kosza (<span class="ui">Usuń</span>) otwiera pytanie <span class="ui">Usunąć operację?</span> z rodzajem, datą i walorem operacji. Usunięcie jest trwałe - nie ma kosza ani cofania.</p>
+        <p>Jeśli bez tej operacji inne zostałyby bez pokrycia (np. usuwasz zakup, po którym była sprzedaż), okno wymienia skutki po słowach „Uwaga - bez niej:”, a przycisk zmienia nazwę na <span class="ui">Usuń mimo to</span>. Typowy skutek to sprzedaż „bez odpowiadającego nabycia w historii - koszt nieustalony”: program nie wie wtedy, ile kosztowały sprzedane sztuki, więc zysk z takiej sprzedaży i wyliczenia podatku są niepełne.</p>
+        <p>Kilka operacji naraz: zaznacz pola wyboru na początku wierszy (pole w nagłówku zaznacza wszystkie operacje widoczne po filtrach) i na pasku u dołu okna kliknij <span class="ui">Usuń zaznaczone</span>. Pytanie o potwierdzenie podaje liczbę operacji i zakres ich dat, a skutki dla pozostałych operacji są sprawdzane tak, jakby zniknęły wszystkie zaznaczone naraz - po słowach „Uwaga - bez nich:”. Operacje są usuwane wszystkie albo żadna. Zaznaczać można w <span class="ui">Transakcjach</span>, na stronie rachunku i na stronie waloru (<a href="pierwsze-kroki.html#zaznaczanie-wierszy">jak działa zaznaczanie</a>).</p>
+        <div class="box warn"><p class="box-title">Uwaga</p>
+            <p>Ikona <span class="ui">Usuń operację nabycia</span> przy partii w Portfelu usuwa cały zakup, nawet jeśli z partii została już tylko część. Jeżeli chcesz zapisać, że papiery opuściły konto, użyj sprzedaży, wydania albo przeniesienia papierów - usuwanie służy tylko do kasowania pomyłek.</p></div>
+
+        <h3 id="import-a-reczne">Operacje z importu a wpisane ręcznie</h3>
+        <p>Operacje mogą trafić do programu na dwa sposoby: z pliku brokera (rozdział <a href="import.html">Import, eksport i raporty</a>) albo wpisane w oknie operacji. W tabeli wyglądają tak samo i tak samo się je poprawia i usuwa. Różnice są trzy:</p>
+        <ul>
+            <li><b>Paczka importu.</b> Operacje wczytane z jednego pliku tworzą <a class="term" href="slownik.html#paczka-importu">paczkę</a>, którą można wycofać w całości na stronie <span class="ui">Import</span>. Operację wpisaną ręcznie usuwa się tylko pojedynczo.</li>
+            <li><b>Rozpoznawanie powtórek.</b> Operacja z importu pamięta swój numer z systemu brokera, więc ponowne wczytanie tego samego pliku jej nie zdubluje. Operacja wpisana ręcznie takiego numeru nie ma - jeśli później wczytasz plik obejmujący ten sam okres, zwykle pojawi się drugi raz i jedną z nich trzeba będzie usunąć.</li>
+            <li><b>Dane od brokera.</b> Import zapisuje to, czego ręcznie zwykle się nie wpisuje: datę rozrachunku, dokładną kwotę z dokumentu i oznaczenie partii (np. numer pozycji XTB).</li>
+        </ul>
+        <p>Jest też trzecie źródło: operacje dopisane przez sam program. Zamiana akcji przy znanym połączeniu spółek ma w notatce dopisek „dodane automatycznie” - patrz <a href="#zamiana-akcji">Zamiana akcji</a>.</p>
+        <div class="box tip"><p class="box-title">Wskazówka</p>
+            <p>Jeśli Twój broker jest na liście importu, wygodniej wczytywać historię z plików, a ręcznie dopisywać tylko to, czego w plikach nie ma. Mieszanie obu sposobów dla tych samych operacji prowadzi do powtórek.</p></div>
+    </section>
+
+    <section id="zdarzenia-na-walorach">
+        <h2>Zdarzenia na walorach</h2>
+        <p>Czasem liczba albo rodzaj Twoich akcji zmienia się, choć niczego nie kupujesz ani nie sprzedajesz: spółka dzieli akcje, łączy się z inną albo wydziela część siebie. Program musi o tym wiedzieć, żeby liczba sztuk zgadzała się ze stanem u brokera, a koszt nabycia nie zginął. Import z Interactive Brokers zapisuje splity i wydzielenia sam, a import z XTB - wypłaty za akcje; w pozostałych przypadkach dodaje się je w oknie operacji.</p>
+
+        <div class="ind" id="split">
+            <h3>Split i scalenie akcji</h3>
+            <p class="plain"><b>Prostymi słowami:</b> spółka zamienia każdą akcję na kilka tańszych (split) albo kilka akcji na jedną droższą (scalenie). Masz inną liczbę sztuk, ale warte są razem tyle samo.</p>
+            <p><a class="term" href="slownik.html#split">Split</a> przypomina rozmienienie banknotu 100&nbsp;zł na dziesięć po 10&nbsp;zł - w portfelu masz więcej sztuk, ale tyle samo pieniędzy.</p>
+            <div class="box example"><p class="box-title">Przykład</p>
+                <p>Masz 10 akcji Spółki A kupionych po 1&nbsp;000&nbsp;zł, koszt 10&nbsp;000&nbsp;zł. Spółka robi split 10:1. Po operacji masz 100 akcji, koszt nadal 10&nbsp;000&nbsp;zł, a cena zakupu jednej sztuki w partii to teraz 100&nbsp;zł.</p></div>
+            <div class="tbl"><table>
+                <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Data operacji</span></td><td>Dzień, od którego obowiązuje nowa liczba akcji.</td></tr>
+                    <tr><td><span class="ui">Rachunek papierów</span>, <span class="ui">Instrument</span></td><td>Gdzie leżą akcje i której spółki dotyczy split.</td></tr>
+                    <tr><td><span class="ui">Współczynnik (nowa liczba / stara)</span></td><td>Ile nowych akcji przypada na jedną starą. Split 10:1 to 10; scalenie pięciu akcji w jedną to 0,2.</td></tr>
+                </tbody>
+            </table></div>
+            <p><b>Co się dzieje z partiami:</b> w każdej partii tego waloru na wybranym rachunku liczba sztuk mnoży się przez współczynnik, a cena jednej sztuki dzieli się przez niego. Koszt nabycia i daty zakupu zostają bez zmian.</p>
+            <div class="box warn"><p class="box-title">Uwaga</p>
+                <p>Split działa na jeden rachunek papierów. Jeśli trzymasz tę samą spółkę na dwóch kontach, zapisz split na każdym z nich. Dotyczy on partii, które były na rachunku w dniu operacji - zła data oznacza złą liczbę akcji.</p></div>
+        </div>
+
+        <div class="ind" id="zamiana-akcji">
+            <h3>Zamiana akcji przy połączeniu spółek</h3>
+            <p class="plain"><b>Prostymi słowami:</b> Twoją spółkę przejmuje inna. Stare akcje znikają, a w zamian dostajesz akcje spółki przejmującej - w ustalonej proporcji.</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Instrument</span></td><td>Spółka przejmująca - ta, której akcje dostajesz.</td></tr>
+                    <tr><td><span class="ui">Spółka przejmowana (stare akcje)</span></td><td>Spółka, której akcje były dotąd w portfelu.</td></tr>
+                    <tr><td><span class="ui">Nowe akcje za jedną starą (np. 1,075)</span></td><td>Proporcja zamiany, zwana <a class="term" href="slownik.html#polaczenie-spolek">parytetem</a>.</td></tr>
+                    <tr><td><span class="ui">Liczba otrzymanych akcji</span></td><td>Ile akcji spółki przejmującej faktycznie przyszło na rachunek.</td></tr>
+                </tbody>
+            </table></div>
+            <p><b>Co się dzieje z partiami:</b> wszystkie partie spółki przejmowanej na tym rachunku stają się partiami spółki przejmującej. Liczba sztuk mnoży się przez proporcję, a koszt i daty zakupu przechodzą bez zmian. W chwili zamiany nie powstaje zysk ani strata - rozliczysz je dopiero przy sprzedaży nowych akcji.</p>
+            <div class="box example"><p class="box-title">Przykład</p>
+                <p>Masz 100 akcji Spółki C kupionych za 5&nbsp;000&nbsp;zł. Spółka D przejmuje ją w proporcji 0,5 akcji D za akcję C. Po zamianie masz 50 akcji Spółki D, koszt nadal 5&nbsp;000&nbsp;zł, a data zakupu jest taka jak dawnych akcji C.</p></div>
+            <p>Gdy z proporcji wychodzi ułamek akcji, spółka zwykle wypłaca go w pieniądzach. Wpisz wtedy w polu <span class="ui">Liczba otrzymanych akcji</span> liczbę całkowitą faktycznie otrzymanych akcji - program rozdzieli ją na partie, zostawi cały koszt w otrzymanych akcjach i przypomni, żeby dopłatę zapisać osobną operacją.</p>
+            <div class="box note"><p class="box-title">Połączenia, które program zna</p>
+                <p>Dwóch połączeń nie trzeba wpisywać: Lotosu z Orlenem (1.08.2022, 1,075 akcji Orlenu za akcję Lotosu) i PGNiG z Orlenem (2.11.2022, 0,0925 akcji Orlenu za akcję PGNiG). Polskie biura nie pokazują ich w plikach z historią, więc gdy przy imporcie albo ręcznym dodaniu operacji okaże się, że w dniu połączenia w portfelu były akcje spółki przejmowanej, FinTeczka dopisze zamianę sama - z dopiskiem „dodane automatycznie” w notatce i komunikatem na ekranie.</p></div>
+        </div>
+
+        <div class="ind" id="wydzielenie-spolki">
+            <h3>Wydzielenie spółki</h3>
+            <p class="plain"><b>Prostymi słowami:</b> spółka oddziela część swojej działalności w osobną, nową spółkę i rozdaje jej akcje dotychczasowym akcjonariuszom. Masz potem akcje dwóch spółek zamiast jednej.</p>
+            <p>Przy <a class="term" href="slownik.html#wydzielenie">wydzieleniu</a> (po angielsku „spin-off”) część wartości starej spółki przechodzi do nowej, więc część kosztu nabycia też powinna przejść na nowe akcje.</p>
+            <div class="box example"><p class="box-title">Przykład</p>
+                <p>Masz 100 akcji Spółki E, koszt 10&nbsp;000&nbsp;zł. Spółka wydziela Spółkę F i daje jedną jej akcję za każde cztery akcje E - dostajesz 25 akcji F. Z raportu brokera wynika, że na nowe akcje przechodzi 1&nbsp;500&nbsp;zł kosztu. Po operacji: 100 akcji E z kosztem 8&nbsp;500&nbsp;zł i 25 akcji F z kosztem 1&nbsp;500&nbsp;zł. Akcje F mają te same daty zakupu co partie E, z których powstały.</p></div>
+            <p>Operacja <span class="ui">Wydzielenie (spin-off)</span> powstaje z importu - w oknie nowej operacji nie ma jej wśród rodzajów. Zaimportowaną można otworzyć do poprawy; ma wtedy pola:</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Pole</th><th>Znaczenie</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Liczba nowych akcji</span></td><td>Ile akcji nowej spółki przyszło na rachunek.</td></tr>
+                    <tr><td><span class="ui">Koszt przeniesiony ze spółki macierzystej</span></td><td>Kwota kosztu nabycia, która przechodzi ze starych akcji na nowe. Zero oznacza, że cały koszt zostaje w spółce macierzystej.</td></tr>
+                    <tr><td><span class="ui">albo koszt nowej akcji z pierwszej partii</span></td><td>Inny sposób podania tego samego: koszt jednej nowej akcji wyliczony dla najstarszej partii. Program sam ustali z niego, jaka część kosztu przechodzi.</td></tr>
+                </tbody>
+            </table></div>
+            <p><b>Co się dzieje z partiami:</b> każda partia spółki macierzystej oddaje tę samą część swojego kosztu nowej partii akcji wydzielonej spółki. Nowych akcji przypada na partię tyle, ile wynika z jej wielkości, a data zakupu jest taka jak partii macierzystej. Bez podanego kosztu cały koszt zostaje przy starej spółce, a nowe akcje mają koszt zero.</p>
+        </div>
+
+        <div class="ind" id="wyplata-za-akcje">
+            <h3>Wypłata za akcje</h3>
+            <p class="plain"><b>Prostymi słowami:</b> należały Ci się akcje - nowej spółki po wydzieleniu albo ułamek akcji - ale broker zamiast nich wypłacił pieniądze.</p>
+            <p>Zdarza się to w dwóch sytuacjach: broker nie wydaje akcji wydzielonej spółki, tylko rozlicza je gotówką, albo po splicie, połączeniu czy wydzieleniu wychodzi ułamek akcji, którego nie da się zapisać na rachunku. <a class="term" href="slownik.html#wyplata-za-akcje">Wypłata za akcje</a> wygląda jak dywidenda, ale nią nie jest: to zapłata za papiery, które nie zostały wydane. Dlatego nie liczy się do kafelka dywidend, a w podatkach jest traktowana jak sprzedaż papierów - tak, jak wykazuje ją roczna informacja od brokera (<a class="term" href="slownik.html#pit-8c">PIT-8C</a>).</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Instrument</span></td><td>Spółka, z której akcji wynika wypłata - czyli ta, którą masz w portfelu (przy wydzieleniu: spółka macierzysta).</td></tr>
+                    <tr><td><span class="ui">Kwota wypłaty</span></td><td>Ile przyznano, przed potrąceniami.</td></tr>
+                    <tr><td><span class="ui">Koszt potrącony z wypłaty</span></td><td>Opłata, o którą broker pomniejszył wypłatę, jeśli była.</td></tr>
+                    <tr><td><span class="ui">Koszt wypłaty: część kosztu nabycia akcji (%)</span></td><td>Jaki procent kosztu nabycia posiadanych akcji tej spółki ma zostać przypisany wypłacie. Puste - wypłata nie ma kosztu, a koszt akcji się nie zmienia.</td></tr>
+                    <tr><td><span class="ui">Koszt pozostałych akcji (% dotychczasowego)</span></td><td>Czynne dopiero po wypełnieniu poprzedniego pola. Puste - koszt akcji maleje dokładnie o część przypisaną wypłacie. Wypełnij tylko wtedy, gdy broker podaje własny współczynnik korekty ceny nabycia.</td></tr>
+                </tbody>
+            </table></div>
+            <div class="box example"><p class="box-title">Przykład</p>
+                <p>Masz 10 akcji Spółki E, koszt 1&nbsp;000&nbsp;zł. Po wydzieleniu broker wypłaca Ci 150&nbsp;zł zamiast akcji nowej spółki. Wpisujesz kwotę 150&nbsp;zł i koszt wypłaty 15%.</p>
+                <p>Wypłata przejmuje 15% kosztu, czyli 150&nbsp;zł - dochód z niej wynosi zero. Koszt 10 akcji Spółki E spada do 850&nbsp;zł, więc przy ich sprzedaży zysk będzie o 150&nbsp;zł większy. Bez wypełnienia pola kosztu całe 150&nbsp;zł byłoby dochodem już teraz, a akcje zachowałyby koszt 1&nbsp;000&nbsp;zł.</p></div>
+            <p><b>Co się dzieje z partiami:</b> liczba akcji się nie zmienia. Z podaną częścią kosztu maleje koszt każdej partii tej spółki na koncie; daty zakupu zostają. Wypłata zaimportowana z numerem pozycji brokera dotyczy tylko tej jednej partii.</p>
+            <details class="more"><summary>Dla dociekliwych: import z XTB i dwa współczynniki</summary>
+                <p>Import z XTB sam zapisuje jako wypłaty za akcje pozycje, które broker nazywa „Spinoff”. Dla wydzielenia Solventum z 3M z kwietnia 2024 r. program zna proporcje, którymi XTB liczy roczną informację PIT-8C: koszt wypłaty to 16,78 / 106,07 kosztu nabycia akcji 3M, a koszt pozostałych akcji to 83,66% dotychczasowego. Razem to nieco mniej niż 100%, więc niewielka część kosztu przepada - tak wynika z metody brokera.</p>
+                <p>Kurs waluty i rok podatkowy takiej wypłaty program ustala jak przy sprzedaży: według dnia rozrachunku. Zasady rozliczenia opisuje rozdział <a href="podatki.html">Podatki i symulator podatkowy</a>.</p>
+            </details>
+        </div>
+    </section>
+
+    <section id="pytania">
+        <h2>Najczęstsze pytania</h2>
+
+        <h3 id="pytanie-inna-wartosc-niz-broker">Dlaczego wartość albo wynik różni się od tego, co pokazuje mój broker?</h3>
+        <p>Najczęstsze powody są trzy. Po pierwsze, notowania w programie odświeżają się co pewien czas, więc kurs może być z innej chwili niż u brokera. Po drugie, broker często przelicza waluty po własnym kursie, a FinTeczka - po bieżącym kursie rynkowym albo kursie NBP. Po trzecie, historia może być niepełna: brakujący zakup, split albo dywidenda zmieniają liczbę sztuk, koszt i saldo. Zacznij od porównania kolumny <span class="ui">Ilość</span> ze stanem u brokera, a potem kolumny <span class="ui">Saldo</span> na stronie <span class="ui">Transakcje</span>.</p>
+
+        <h3 id="pytanie-gwiazdka-przy-kursie">Co znaczy gwiazdka przy kursie?</h3>
+        <p>Program nie ma bieżącego notowania tego waloru i wycenia pozycję po cenie z Twojej ostatniej transakcji. Wynik takiej pozycji nie odzwierciedla rynku. Kurs można wpisać ręcznie na stronie waloru albo na stronie <span class="ui">Kursy na dziś</span> - opisuje to rozdział <a href="rynek.html">Notowania i instrumenty</a>.</p>
+
+        <h3 id="pytanie-ujemne-saldo">Saldo rachunku jest ujemne - skąd to się bierze?</h3>
+        <p>Najpewniej w historii brakuje wpłaty, dywidendy albo sprzedaży sprzed zakupu, przy którym saldo spadło poniżej zera. Program nie blokuje takiego zapisu, tylko ostrzega. Przejrzyj kolumnę <span class="ui">Saldo</span> od najstarszych operacji i dopisz brakującą operację z właściwą datą.</p>
+
+        <h3 id="pytanie-zaczac-bez-historii">Nie mam pełnej historii od brokera. Czy mogę zacząć od stanu na dziś?</h3>
+        <p>Tak. Dla każdego posiadanego waloru dodaj operację <span class="ui">Przyjęcie papierów</span> z liczbą sztuk, kosztem nabycia jednej sztuki i - jeśli ją znasz - datą pierwotnego zakupu. Gotówkę dopisz operacją <span class="ui">Wpłata</span>. Pamiętaj, że wyniki i podatki będą wtedy tak dokładne, jak dokładny jest wpisany koszt i data.</p>
+
+        <h3 id="pytanie-przeniesienie-do-innego-brokera">Akcje przeniesione do innego brokera - jak to zapisać, żeby nie stracić dat i kosztu zakupu?</h3>
+        <p>Użyj operacji <span class="ui">Przeniesienie papierów</span> między dwoma swoimi kontami. Partie przejdą na nowe konto z pierwotnym kosztem i datami zakupu, bez zysku ani straty. Sprzedaż na starym koncie i kupno na nowym dałyby inny obraz: zamknięty zysk i nowy koszt.</p>
+
+        <h3 id="pytanie-dywidenda-a-wynik">Czy dywidendy są wliczone w wynik pozycji?</h3>
+        <p>Nie. Kolumna <span class="ui">Wynik</span> i kafelek <span class="ui">Wynik niezrealizowany</span> to wyłącznie różnica między dzisiejszą wartością a kosztem nabycia. Dywidendy i odsetki są osobno, w kafelku <span class="ui">Dywidendy i odsetki (netto)</span>. Łączny zysk z waloru, razem z dywidendami, pokazują <a href="wskazniki.html">Wskaźniki: wyniki i ryzyko</a>.</p>
+
+        <h3 id="pytanie-nie-moge-edytowac">Dlaczego nie widzę przycisków do dodawania i poprawiania?</h3>
+        <p>Oglądasz portfel udostępniony przez kogoś innego - wtedy przycisków zmian nie ma, bo zmieniać dane może tylko właściciel. Na koncie demonstracyjnym przyciski są widoczne, ale wyłączone. O udostępnianiu: <a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a>.</p>
+
+        <h3 id="pytanie-usunalem-zakup">Po usunięciu zakupu program ostrzega o sprzedaży bez nabycia. Jak to naprawić?</h3>
+        <p>Dodaj zakup jeszcze raz - operacją <span class="ui">Kupno</span> albo <span class="ui">Przyjęcie papierów</span> - na tym samym rachunku papierów, z datą wcześniejszą niż sprzedaż. Program przeliczy historię i ostrzeżenie zniknie, gdy sprzedaż znów będzie miała pokrycie w partiach. Jeśli zakup pochodził z pliku brokera, można też wczytać ten plik ponownie.</p>
+    </section>
+</main>
+<aside class="m-toc" aria-label="Na tej stronie"></aside>
+</div>
+<footer class="m-foot">
+    <p>FinTeczka nie jest doradztwem inwestycyjnym ani podatkowym - wyliczenia są pomocnicze, a za decyzje i treść zeznań odpowiada użytkownik.</p>
+    <p>Instrukcja, jej rysunki i zrzuty ekranu są chronione prawem autorskim. Wolno je czytać i podawać do nich odnośniki; kopiowanie i publikowanie w innym miejscu wymaga zgody - <a href="./#prawa">zasady korzystania</a>.</p>
+    <p>Ta strona nie używa ciasteczek, statystyk ani zewnętrznych skryptów. © 2026 FinTeczka</p>
+</footer>
+</body>
+</html>

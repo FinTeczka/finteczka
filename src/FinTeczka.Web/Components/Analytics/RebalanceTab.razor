@@ -1,0 +1,387 @@
+@inherits AnalyticsTabBase
+@inject IFeatureGate Licenses
+@inject PlusUiRegistry PlusUi
+@using FinTeczka.Domain.Licensing
+@using FinTeczka.Domain.Portfolio.Analytics
+
+@* Docelowa struktura portfela i rebalansowanie (Opis.txt pkt 57): cele udziałów klas aktywów, odchylenia i plan zakupów albo sprzedaży. *@
+@if (data is null)
+{
+    <div class="page-loading"><div class="loader"></div></div>
+}
+else
+{
+    @if (data.Plan is { } plan)
+    {
+        <div class="grid grid-3 mb-2">
+            <KpiCard Hero="true" Label="Największe odchylenie od celu" Value="@Points(plan.MaxDeviationPoints)" IconName="pie"
+                     HelpHref="wskazniki-struktura.html#najwieksze-odchylenie" HelpText="Największa różnica w punktach procentowych między obecnym a docelowym udziałem klasy aktywów">
+                <span class="muted">@(plan.MaxDeviationPoints < 1m ? "portfel jest przy celu" : plan.MaxDeviationPoints < 5m ? "niewielkie - rebalansowanie nie jest pilne" : "warto wyrównać")</span>
+            </KpiCard>
+            <KpiCard Label="Do kupienia" Small="true" Value="@Fmt.Money(plan.Lines.Where(l => l.TradePln > 0 && l.Class != AllocationClasses.Cash).Sum(l => l.TradePln), decimals: 0)" IconName="trending-up">
+                <span class="muted">@(plan.Contribution > 0 ? $"w tym dopłata {Fmt.Money(plan.Contribution, decimals: 0)}" : "z gotówki ponad cel" + (plan.WithSales ? " i ze sprzedaży" : ""))</span>
+            </KpiCard>
+            <KpiCard Label="@(plan.WithSales ? "Podatek od sprzedaży (szacunek)" : "Sprzedaż")" Small="true" IconName="receipt"
+                     Value="@(!plan.WithSales ? "bez sprzedaży" : hasPro ? Fmt.Money(plan.TaxPln, decimals: 0) : "FinTeczka Plus")">
+                <span class="muted">@(!plan.WithSales ? "tylko zakupy - bez podatku" : hasPro ? $"sprzedaż {Fmt.Money(plan.Sales.Sum(s => s.AmountPln), decimals: 0)}, wynik na kontach opodatkowanych {Fmt.SignedMoney(plan.TaxableGainPln)}" : "szacunek podatku i wybór pozycji w planie Plus")</span>
+            </KpiCard>
+        </div>
+
+        <div class="card flush mb-2">
+            <div class="card-header">
+                <h3><Icon Name="exchange" Size="18" /> Plan rebalansowania</h3>
+                <div class="flex gap-1 flex-wrap">
+                    <button class="tab-btn btn-sm @(withSales ? "" : "active")" title="Dopłata i gotówka ponad cel idą na klasy poniżej celu - nic nie sprzedajesz" @onclick="() => SetModeAsync(false)">Tylko zakupy</button>
+                    @if (Licenses.IsPlusInstalled)
+                    {
+                        <button class="tab-btn btn-sm @(withSales ? "active" : "")" title="Każda klasa dokładnie do celu - nadwyżki do sprzedaży" @onclick="() => SetModeAsync(true)">Ze sprzedażą @if (!hasPro) { <span class="pro-stamp pro-stamp-sm">PLUS</span> }</button>
+                    }
+                </div>
+            </div>
+            <div style="padding: 0 16px 8px; max-width: 320px">
+                <NumberField TValue="decimal?" Value="contribution" ValueChanged="@((decimal? value) => SetContributionAsync(value))" Min="0" Decimals="2" Format="n2"
+                             Label="Dopłata do portfela (zł)" ShowSpinButton="false" />
+            </div>
+            <div class="table-wrap">
+                <table class="simple fixed-cols" style="min-width:820px">
+                    <colgroup><col style="width:190px" /><col style="width:140px" /><col style="width:100px" /><col style="width:90px" /><col style="width:120px" /><col style="width:180px" /></colgroup>
+                    <thead><tr><th>Klasa aktywów</th><th class="num">Wartość</th><th class="num">Udział</th><th class="num">Cel</th><th class="num">Odchylenie</th><th>Do zrobienia</th></tr></thead>
+                    <tbody>
+                        @foreach (var line in plan.Lines)
+                        {
+                            <tr>
+                                <td>@AllocationClasses.Label(line.Class)
+                                    @if (line.ViaFundsPln > 0)
+                                    {
+                                        <div class="muted small" title="Fundusze i ETF-y z podanym składem liczą się do klas swoich składników">w tym przez fundusze i ETF-y @Fmt.Money(line.ViaFundsPln, decimals: 0)</div>
+                                    }
+                                </td>
+                                <td class="num">@Fmt.Money(line.ValuePln, decimals: 0)</td>
+                                <td class="num">@Percent(line.SharePercent)</td>
+                                <td class="num">@(line.TargetPercent is { } target ? Percent(target) : "—")</td>
+                                <td class="num @(Math.Abs(line.DeviationPoints ?? 0m) >= 5m ? "neg" : "")">@(line.DeviationPoints is { } deviation ? Points(deviation, signed: true) : "poza planem")</td>
+                                <td>
+                                    @if (line.TradePln >= 0.01m)
+                                    {
+                                        <span class="chip pos">@(line.Class == AllocationClasses.Cash ? "zostaw" : "kup") @Fmt.Money(line.TradePln, decimals: 0)</span>
+                                    }
+                                    else if (line.TradePln <= -0.01m)
+                                    {
+                                        <span class="chip @(line.Class == AllocationClasses.Cash ? "" : "warn")">@(line.Class == AllocationClasses.Cash ? "wydaj" : "sprzedaj") @Fmt.Money(-line.TradePln, decimals: 0)</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="muted small">—</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <p class="muted small" style="padding: 0 16px 12px">Cele liczą się od wartości klas objętych planem@(plan.Contribution > 0 ? " razem z dopłatą" : "") (@Fmt.Money(plan.ManagedPln, decimals: 0));
+                udział - w całym portfelu dla wybranych kont. Co kupić w ramach klasy, wybierasz samodzielnie.</p>
+        </div>
+
+        @if (plan.Sales.Count > 0)
+        {
+            @if (hasPro)
+            {
+            <div class="card flush mb-2">
+                <div class="card-header"><h3><Icon Name="receipt" Size="18" /> Podpowiedź sprzedaży</h3><span class="card-sub">najpierw pozycje o najniższym podatku</span></div>
+                <div class="table-wrap">
+                    <table class="simple fixed-cols" style="min-width:760px">
+                        <colgroup><col style="width:130px" /><col style="width:200px" /><col style="width:150px" /><col style="width:140px" /><col style="width:140px" /></colgroup>
+                        <thead><tr><th>Walor</th><th>Konto</th><th class="num">Sprzedaż</th><th class="num">Wynik</th><th class="num">Podatek 19%</th></tr></thead>
+                        <tbody>
+                            @foreach (var sale in plan.Sales)
+                            {
+                                <tr>
+                                    <td><SymbolLink Id="sale.InstrumentId" Text="@sale.Symbol" /></td>
+                                    <td><div class="clamp2 small">@sale.Account</div></td>
+                                    <td class="num">@Fmt.Money(sale.AmountPln, decimals: 0)</td>
+                                    <td class="num @Fmt.Sign(sale.GainPln)">@Fmt.SignedMoney(sale.GainPln)</td>
+                                    <td class="num">@(sale.Taxable ? Fmt.SignedMoney(MoneyMath.Round2(sale.GainPln * Rebalancer.TaxRate)) : "bez podatku")</td>
+                                </tr>
+                            }
+                            <tr class="row-total">
+                                <td colspan="2">Razem</td>
+                                <td class="num">@Fmt.Money(plan.Sales.Sum(s => s.AmountPln), decimals: 0)</td>
+                                <td class="num">@Fmt.SignedMoney(plan.Sales.Sum(s => s.GainPln))</td>
+                                <td class="num">@Fmt.Money(plan.TaxPln)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="muted small" style="padding: 0 16px 12px">Wynik liczony po partiach od najstarszej (FIFO); strata na koncie zwykłym obniża podatek od pozostałych sprzedaży.
+                    Szacunek 19% bez prowizji, strat z lat ubiegłych i opłaty za przedterminowy wykup obligacji skarbowych - dokładne wyliczenie pokaże Symulator podatkowy.</p>
+            </div>
+            }
+            else if (Licenses.IsPlusInstalled && PlusUi.ProGateComponent is { } proGate)
+            {
+                <div class="mb-2">
+                    <DynamicComponent Type="proGate" Parameters="@TaxImpactGateParameters" />
+                </div>
+            }
+        }
+    }
+
+    @* Skład funduszy i ETF-ów (Opis.txt pkt 66): z podanym składem fundusz liczy się do klas swoich składników, bez składu - jako „ETF” / „Fundusz”. *@
+    @if (data.Funds.Count > 0)
+    {
+        <div class="card flush mb-2">
+            <div class="card-header">
+                <h3><Icon Name="briefcase" Size="18" /> Skład funduszy i ETF-ów</h3>
+                <span class="card-sub">z podanym składem fundusz liczy się do akcji, obligacji, surowców… zamiast do klasy „ETF”</span>
+            </div>
+            <div class="table-wrap">
+                <table class="simple fixed-cols" style="min-width:760px">
+                    <colgroup><col style="width:240px" /><col style="width:130px" /><col style="width:260px" /><col style="width:130px" /></colgroup>
+                    <thead><tr><th>Fundusz</th><th class="num">Wartość</th><th>Skład</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var fund in data.Funds)
+                        {
+                            <tr>
+                                <td><a href="@($"instruments/{fund.Instrument.Id}")"><b>@fund.Instrument.Symbol</b></a> <span class="chip chip-xs">@fund.Instrument.Type.DisplayName()</span>
+                                    <div class="muted small clamp2" title="@fund.Instrument.Name">@fund.Instrument.Name</div></td>
+                                <td class="num">@Fmt.Money(fund.ValuePln, decimals: 0)</td>
+                                <td>
+                                    @if (fund.Composition is { Count: > 0 } composition)
+                                    {
+                                        @string.Join(", ", composition.OrderByDescending(c => c.Value).Select(c => $"{AllocationClasses.Label(c.Key)} {Percent(c.Value)}"))
+                                    }
+                                    else
+                                    {
+                                        <span class="muted">bez składu - liczy się jako „@fund.Instrument.Type.DisplayName()”</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (CanEdit)
+                                    {
+                                        <EditLock><button class="btn btn-sm" @onclick="() => OpenFund(fund)"><Icon Name="edit" Size="15" /> Skład</button></EditLock>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+
+    <div class="card">
+        <div class="card-header"><h3><Icon Name="pie" Size="18" /> Docelowa struktura</h3><span class="card-sub">@(data.Targets.Count == 0 ? "nie ustawiono" : "udziały klas aktywów - razem 100%")</span></div>
+        @if (CanEdit)
+        {
+            <EditLock>
+                <div class="form-grid">
+                    @foreach (var key in AllocationClasses.All)
+                    {
+                        var k = key;
+                        <div class="field">
+                            <NumberField TValue="decimal?" Value="@form.GetValueOrDefault(k)" ValueChanged="@((decimal? value) => form[k] = value)" Min="0" Max="100" Decimals="2" Format="0.##"
+                                         Label="@($"{AllocationClasses.Label(k)} (%)")" ShowSpinButton="false" />
+                        </div>
+                    }
+                </div>
+                <div class="flex gap-1 flex-wrap mt-2" style="align-items:center">
+                    <button class="btn btn-primary" @onclick="SaveAsync">Zapisz cele</button>
+                    @if (data.Targets.Count > 0)
+                    {
+                        <button class="btn" @onclick="ClearAsync">Usuń plan</button>
+                    }
+                    <span class="@(Math.Abs(FormSum - 100m) <= 0.01m ? "pos" : "muted") small">Razem: @Percent(FormSum)</span>
+                </div>
+            </EditLock>
+            <p class="muted small mt-2">Puste pole zostawia klasę poza planem (bez zmian); 0% oznacza, że klasy ma nie być. Klasy to rodzaje walorów z Portfela i gotówka na kontach maklerskich.
+                Fundusze i ETF-y, którym podasz skład, liczą się do klas składników (np. „Akcje”, „Obligacje”), a klasa „ETF” obejmuje tylko te bez składu.</p>
+        }
+        else if (data.Targets.Count == 0)
+        {
+            <EmptyState IconName="pie" Title="Brak docelowej struktury" Text="Właściciel portfela nie ustawił docelowych udziałów klas aktywów." />
+        }
+        else
+        {
+            @foreach (var target in data.Targets)
+            {
+                <div class="stat-line"><span>@AllocationClasses.Label(target.Key)</span><b>@Percent(target.Value)</b></div>
+            }
+        }
+    </div>
+}
+
+<AppDialog @bind-Visible="fundDialog" Width="560px" IsModal="true" ShowCloseIcon="true">
+    <Header>Skład: @editedFund?.Instrument.Symbol</Header>
+    <Content>
+        <p class="muted small">Co fundusz ma w środku - w procentach, razem 100%. Wartość funduszu liczy się potem do tych klas w planie rebalansowania.</p>
+        <div class="flex gap-1 flex-wrap mb-2">
+            <button class="btn btn-sm" @onclick="@(() => FillFund("Stock"))">Akcje 100%</button>
+            <button class="btn btn-sm" @onclick="@(() => FillFund("Bond"))">Obligacje 100%</button>
+            <button class="btn btn-sm" @onclick="@(() => FillFund("Commodity"))">Surowce 100%</button>
+            <button class="btn btn-sm" disabled="@suggesting" @onclick="SuggestFundAsync" title="Podział na akcje, obligacje i gotówkę według źródła notowań - do sprawdzenia przed zapisem">
+                <Icon Name="download" Size="15" /> @(suggesting ? "Pobieram…" : "Ze źródła notowań")</button>
+        </div>
+        <div class="form-grid">
+            @foreach (var key in AllocationClasses.Components)
+            {
+                var k = key;
+                <div class="field">
+                    <NumberField TValue="decimal?" Value="@fundForm.GetValueOrDefault(k)" ValueChanged="@((decimal? value) => fundForm[k] = value)" Min="0" Max="100" Decimals="2" Format="0.##"
+                                 Label="@($"{AllocationClasses.Label(k)} (%)")" ShowSpinButton="false" />
+                </div>
+            }
+        </div>
+        <div class="@(Math.Abs(FundSum - 100m) <= 0.01m ? "pos" : "muted") small mt-2">Razem: @Percent(FundSum)</div>
+    </Content>
+    <FooterTemplate>
+        @if (editedFund?.Composition is { Count: > 0 })
+        {
+            <button class="btn" @onclick="() => StoreFundAsync(new Dictionary<string, decimal>())">Usuń skład</button>
+        }
+        <button class="btn" @onclick="() => fundDialog = false">Anuluj</button>
+        <button class="btn btn-primary" @onclick="SaveFundAsync">Zapisz</button>
+    </FooterTemplate>
+</AppDialog>
+
+@code {
+    private RebalanceReport? data;
+    private bool fundDialog, suggesting;
+    private FundHolding? editedFund;
+    private Dictionary<string, decimal?> fundForm = [];
+
+    private decimal FundSum => fundForm.Values.Sum(v => v ?? 0m);
+
+    private void OpenFund(FundHolding fund)
+    {
+        editedFund = fund;
+        fundForm = AllocationClasses.Components.ToDictionary(k => k, k => fund.Composition is { } c && c.TryGetValue(k, out var value) ? value : (decimal?)null);
+        fundDialog = true;
+    }
+
+    private void FillFund(string component) => fundForm = AllocationClasses.Components.ToDictionary(k => k, k => k == component ? 100m : (decimal?)null);
+
+    private async Task SuggestFundAsync()
+    {
+        if (editedFund is null || suggesting)
+        {
+            return;
+        }
+
+        suggesting = true;
+        try
+        {
+            if (await Analytics.SuggestFundCompositionAsync(editedFund.Instrument.Id) is { Count: > 0 } suggested)
+            {
+                fundForm = AllocationClasses.Components.ToDictionary(k => k, k => suggested.TryGetValue(k, out var value) ? value : (decimal?)null);
+            }
+            else
+            {
+                Toast.Info("Źródło notowań nie podaje składu tego funduszu - wpisz go ręcznie.");
+            }
+        }
+        finally
+        {
+            suggesting = false;
+        }
+    }
+
+    private Task SaveFundAsync() => StoreFundAsync(fundForm.Where(f => f.Value is > 0).ToDictionary(f => f.Key, f => f.Value!.Value));
+
+    private async Task StoreFundAsync(Dictionary<string, decimal> composition)
+    {
+        if (editedFund is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await Analytics.SaveFundCompositionAsync(Request.ViewerId, editedFund.Instrument.Id, composition);
+            fundDialog = false;
+            await LoadAsync();
+            Toast.Success(composition.Count > 0 ? "Zapisano skład funduszu." : "Usunięto skład funduszu.");
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+        {
+            Toast.Error(ex.Message);
+        }
+    }
+
+    private decimal? contribution;
+    private bool withSales;
+    private Dictionary<string, decimal?> form = [];
+    /// <summary>Właściciel, którego cele wypełniły formularz - kolejne przeładowania nie nadpisują niezapisanych zmian.</summary>
+    private Guid? formOwner;
+
+    private bool CanEdit => Request.ViewerId == Request.OwnerId;
+
+    private decimal FormSum => form.Values.Sum(v => v ?? 0m);
+
+    private static string Percent(decimal value) => value.ToString("0.#", Fmt.Pl) + "%";
+
+    private static string Points(decimal value, bool signed = false) => (signed && value > 0 ? "+" : "") + value.ToString("0.#", Fmt.Pl) + " pp";
+
+    private bool hasPro = true;
+
+    protected override async Task LoadAsync()
+    {
+        hasPro = await Licenses.HasProAsync(Request.OwnerId, ProFeature.RebalanceTaxImpact);
+        data = await Analytics.GetRebalanceAsync(Request, contribution ?? 0m, withSales);
+        if (formOwner != Request.OwnerId)
+        {
+            (formOwner, form) = (Request.OwnerId, AllocationClasses.All.ToDictionary(k => k, k => data.Targets.TryGetValue(k, out var value) ? value : (decimal?)null));
+        }
+    }
+
+    private Task SetModeAsync(bool sales)
+    {
+        withSales = sales;
+        return ReloadAsync();
+    }
+
+    private Task SetContributionAsync(decimal? value)
+    {
+        contribution = value;
+        return ReloadAsync();
+    }
+
+    private async Task ReloadAsync()
+    {
+        try
+        {
+            await LoadAsync();
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+        {
+            Toast.Error(ex.Message);
+        }
+    }
+
+    private Task SaveAsync() => StoreAsync(form.Where(f => f.Value is not null).ToDictionary(f => f.Key, f => f.Value!.Value), "Zapisano docelową strukturę.");
+
+    private async Task ClearAsync()
+    {
+        form = AllocationClasses.All.ToDictionary(k => k, _ => (decimal?)null);
+        await StoreAsync(new Dictionary<string, decimal>(), "Usunięto docelową strukturę.");
+    }
+
+    private async Task StoreAsync(Dictionary<string, decimal> targets, string message)
+    {
+        try
+        {
+            await Analytics.SaveTargetAllocationAsync(Request.ViewerId, targets);
+            await LoadAsync();
+            Toast.Success(message);
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+        {
+            Toast.Error(ex.Message);
+        }
+    }
+
+    private static readonly Dictionary<string, object?> TaxImpactGateParameters = new()
+    {
+        ["Title"] = "Podpowiedź sprzedaży ze skutkiem podatkowym",
+        ["Description"] = "Wybór konkretnych pozycji o najniższym podatku (FIFO) i szacunek podatku od sprzedaży w rebalansowaniu są dostępne w planie FinTeczka Plus.",
+    };
+}

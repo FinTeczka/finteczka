@@ -1,0 +1,129 @@
+@using FinTeczka.Domain.Instruments
+@using FinTeczka.Domain.Tax
+
+<div class="grid grid-4 mb-2">
+    <KpiCard Hero="true" Label="@($"Podatek OKI za {Estimate.Result.Year}{(Estimate.FullYear ? "" : " (szacunek)")}")" Value="@Fmt.Money(Estimate.Result.Tax, decimals: 0)" IconName="receipt"
+             HelpHref="podatki.html#kafelek-oki-podatek" HelpText="Roczny podatek od średniej wartości aktywów na rachunku OKI ponad limit zwolnienia">
+        <span class="muted">do zapłaty do @Fmt.Date(Estimate.Result.DueDate)</span>
+    </KpiCard>
+    <KpiCard Label="Średnia wartość aktywów" Value="@Fmt.Money(Estimate.Result.AverageTotal, decimals: 0)" IconName="wallet"
+             HelpHref="podatki.html#kafelek-oki-srednia" HelpText="Średnia wartość aktywów na rachunkach OKI w badanym okresie"
+             SubText="@($"dni {Fmt.Date(Estimate.From)} – {Fmt.Date(Estimate.To)}")" />
+    <KpiCard Label="Zwolnienie" Value="@Fmt.Money(Estimate.Result.SavingsExemption + Estimate.Result.DomesticExemption, decimals: 0)" IconName="shield"
+             HelpHref="podatki.html#kafelek-oki-zwolnienie" HelpText="Kwota wolna od podatku OKI (do 25 000 zł oszczędności, łącznie do 100 000 zł; waloryzowana od 2030 r.)"
+             SubText="@($"do {Estimate.Result.SavingsLimit:N0} zł oszczędności, łącznie do {Estimate.Result.TotalLimit:N0} zł")" />
+    <KpiCard Label="Podstawa i stawka" Value="@Fmt.Money(Estimate.Result.TaxBase, decimals: 0)" IconName="percent"
+             HelpHref="podatki.html#kafelek-oki-podstawa" HelpText="Nadwyżka ponad zwolnienie oraz stawka podatku OKI (0,85% w 2027 r., od 2028 r. 19% stopy referencyjnej NBP z 31.10)"
+             SubText="@($"stawka {Estimate.Result.Rate:P2}{(Estimate.Result.RateKnown ? "" : " (szacunkowa)")} · próg vs Belka > {Estimate.Result.BreakEvenReturn:P2}/rok")" />
+</div>
+<div class="card flush">
+    <div class="card-header"><h3><Icon Name="landmark" Size="18" /> Średnie wartości aktywów OKI</h3><span class="card-sub">w grupach zwolnienia (art. 26, oki.gov.pl)</span></div>
+    <div class="table-wrap">
+        <table class="simple fixed-cols" style="width:900px">
+            <colgroup><col style="width:240px" /><col style="width:80px" /><col style="width:150px" /><col style="width:150px" /><col style="width:140px" /><col style="width:140px" /></colgroup>
+            <thead><tr><th>Rachunek</th><th class="num">Dni</th><th class="num" title="OKI do 25 000 zł: bankowe OKI i lokaty złotowe, obligacje skarbowe oszczędnościowe, bony skarbowe, fundusze SRI 1">Oszczędnościowe</th>
+                <th class="num" title="OKI do 100 000 zł: akcje i obligacje w złotych polskich spółek, kwalifikowane fundusze/ETF-y (≥ 70%), złotówki na rachunku maklerskim">Krajowe</th>
+                <th class="num" title="OKI bez zwolnienia: waluty obce, akcje zagraniczne i spółki z kapitałem w walucie obcej, pozostałe fundusze">Bez zwolnienia</th><th class="num">Razem</th></tr></thead>
+            <tbody>
+                @foreach (var a in Estimate.Accounts)
+                {
+                    <tr>
+                        <td>
+                            @if (a.IsBankAccount)
+                            {
+                                <a href="accounts">@a.Name</a> <span class="chip chip-xs">bankowe</span>
+                            }
+                            else
+                            {
+                                <a href="accounts/@a.AccountId">@a.Name</a>
+                            }
+                        </td>
+                        <td class="num">@a.Days</td>
+                        @foreach (var value in a.Averages) { <td class="num">@Fmt.Money(value, decimals: 0)</td> }
+                        <td class="num">@Fmt.Money(a.Total, decimals: 0)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p class="muted small" style="padding: 0 16px 12px">
+        Zyski na OKI są poza PIT-38; zamiast tego płaci się co roku podatek od sumy średnich wartości aktywów ze wszystkich OKI ponad zwolnienie
+        (ustawa z 3.07.2026 o osobistych kontach inwestycyjnych, od 2027 r., oki.gov.pl). Średnia rachunku to suma wycen z każdego dnia posiadania rachunku
+        (z wpłatami dnia do wysokości wypłat tego dnia), podzielona przez liczbę tych dni. Zwolnienie: najpierw grupa oszczędnościowa do @($"{Estimate.Result.SavingsLimit:N0}") zł,
+        potem krajowa — razem najwyżej @($"{Estimate.Result.TotalLimit:N0}") zł (progi waloryzowane od 2030 r.). Instytucje przekazują informację <b>OKI-IN</b> do końca lutego
+        (przy późniejszym wysłaniu lub korekcie — także podatnikowi w 14 dni), a zeznanie <b>OKI-ZR</b> składasz w e-Urzędzie Skarbowym od 15 marca do 31 maja
+        (brak zmian skutkuje automatyczną akceptacją 31 maja). <b>Uwaga:</b> podatek trzeba zapłacić do 31 maja nawet wtedy, gdy nie sprzedałeś żadnego waloru albo portfel miał stratę.
+        Dla nadwyżki ponad limit OKI jest korzystniejsze niż 19% Belki przy rocznej stopie zwrotu powyżej ok. @Estimate.Result.BreakEvenReturn.ToString("P2", Fmt.Pl).
+    </p>
+</div>
+@if (Estimate.InstrumentRows.Count > 0)
+{
+    <div class="card flush mt-2">
+        <div class="card-header">
+            <h3><Icon Name="list" Size="18" /> Walory na rachunkach OKI — grupy zwolnienia</h3>
+            <span class="card-sub">zgodnie z 3 oznaczeniami na oki.gov.pl (możesz nadpisać ręcznie, np. fundusz SRI 1 albo spółkę GPW z kapitałem w walucie obcej)</span>
+        </div>
+        <div class="table-wrap">
+            <table class="simple fixed-cols" style="width:900px">
+                <colgroup><col style="width:260px" /><col style="width:100px" /><col style="width:70px" /><col style="width:190px" /><col style="width:280px" /></colgroup>
+                <thead><tr><th>Walor</th><th>Rodzaj</th><th>Waluta</th><th>Automatycznie</th><th>Grupa OKI</th></tr></thead>
+                <tbody>
+                    @foreach (var item in Estimate.InstrumentRows)
+                    {
+                        var row = item;
+                        <tr>
+                            <td>
+                                <a href="instruments/@row.InstrumentId"><b>@row.Symbol</b></a>
+                                <span class="muted small"> @row.Name</span>
+                                @if (row.Unsupported) { <span class="chip chip-xs warn">spoza katalogu OKI</span> }
+                            </td>
+                            <td class="muted">@row.Type.DisplayName()</td>
+                            <td>@row.Currency</td>
+                            <td class="muted small">@OkiTax.GroupLabel(row.AutoGroup)</td>
+                            <td>
+                                @if (CanEdit && row.Type != InstrumentType.TreasuryBond)
+                                {
+                                    <SelectField TValue="OkiAssetGroup?" TItem="OkiGroupChoice" DataSource="@OkiGroupChoices" Text="Label" ValueField="Value"
+                                                 Value="@row.ManualGroup" ValueChanged="@(group => OnGroupChanged.InvokeAsync((row.InstrumentId, group)))"
+                                                 Placeholder="@AutoOkiGroupLabel(row.AutoGroup)" ShowClearButton="true" />
+                                }
+                                else
+                                {
+                                    <span class="chip chip-xs @(row.EffectiveGroup == OkiAssetGroup.Other ? "warn" : "pos")">@OkiTax.GroupLabel(row.EffectiveGroup)</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+@if (Estimate.Warnings.Count > 0)
+{
+    <div class="alert alert-warn mt-2"><Icon Name="alert" Size="18" /><div><ul>@foreach (var w in Estimate.Warnings) { <li>@w</li> }</ul></div></div>
+}
+
+@code {
+    [Parameter, EditorRequired] public OkiTaxEstimate Estimate { get; set; } = default!;
+    [Parameter] public bool CanEdit { get; set; }
+    [Parameter] public EventCallback<(Guid InstrumentId, OkiAssetGroup? Group)> OnGroupChanged { get; set; }
+
+    public sealed record OkiGroupChoice(OkiAssetGroup? Value, string Label);
+
+    private static readonly List<OkiGroupChoice> OkiGroupChoices =
+    [
+        new(OkiAssetGroup.Savings, "OKI do 25 000 zł (oszczędnościowe / SRI 1)"),
+        new(OkiAssetGroup.Domestic, "OKI do 100 000 zł (inwestycyjne)"),
+        new(OkiAssetGroup.Other, "OKI bez zwolnienia"),
+    ];
+
+    private static string ShortOkiGroup(OkiAssetGroup g) => g switch
+    {
+        OkiAssetGroup.Savings => "do 25 000 zł",
+        OkiAssetGroup.Domestic => "do 100 000 zł",
+        _ => "bez zwolnienia",
+    };
+
+    private static string AutoOkiGroupLabel(OkiAssetGroup auto) => $"Automatycznie ({ShortOkiGroup(auto)})";
+}

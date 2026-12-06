@@ -1,0 +1,107 @@
+@* Kalendarz dywidend (Opis.txt pkt 61): nadchodzące dni ustalenia prawa i wypłaty ze źródła notowań, prognoza na 12 miesięcy i stopa
+   dywidendy od ceny zakupu - dla walorów posiadanych na wybranych kontach. *@
+@inject CorporateCalendarService Calendar
+@inject UserContext Ctx
+
+@if (calendar is { Rows.Count: > 0 } c)
+{
+    <div class="card mt-2">
+        <div class="card-header">
+            <h3><Icon Name="calendar" Size="18" /> Kalendarz dywidend - prognoza na 12 miesięcy</h3>
+            <span class="card-sub">brutto @Fmt.Money(c.YearGrossPln, decimals: 0) · według dni ustalenia prawa: ostatnie kwoty na akcję × liczba akcji dziś</span>
+        </div>
+        <RadzenChart Style="height:240px">
+            <RadzenLegend Visible="false" />
+            <RadzenColumnOptions Radius="3" />
+            <RadzenCategoryAxis LabelAutoRotation="0" />
+            <RadzenValueAxis Formatter="@ChartLabels.Amount" TickDistance="@ChartLabels.ValueTickDistance" StrokeWidth="0">
+                <RadzenGridLines Visible="true" />
+            </RadzenValueAxis>
+            <RadzenColumnSeries Data="@Bars" CategoryProperty="Label" ValueProperty="Value" Title="Dywidendy brutto" Fill="@Ctx.Colors.Accent">
+                <TooltipTemplate Context="bar">@bar.Label: <b>@ChartLabels.Money(bar.Value)</b></TooltipTemplate>
+            </RadzenColumnSeries>
+        </RadzenChart>
+    </div>
+
+    <div class="card flush mt-2">
+        <div class="card-header">
+            <h3>Dywidendy posiadanych walorów</h3>
+            <span class="card-sub">daty ze źródła notowań - orientacyjne@(c.UpdatedAtUtc is { } at ? $", stan z {at.ToLocalTime():dd.MM.yyyy}" : "")</span>
+        </div>
+        <div class="table-wrap">
+            <table class="simple fixed-cols" style="min-width:1110px">
+                <colgroup>
+                    <col style="width:190px" /><col style="width:90px" /><col style="width:150px" /><col style="width:110px" /><col style="width:130px" />
+                    <col style="width:120px" /><col style="width:110px" /><col style="width:100px" /><col style="width:110px" />
+                </colgroup>
+                <thead>
+                    <tr>
+                        <th>Walor</th><th class="num">Akcje</th><th>Bez prawa do dywidendy od</th><th>Wypłata</th><th class="num">Na akcję</th>
+                        <th class="num">Najbliższa brutto</th><th class="num">12 mies. brutto</th><th class="num" title="Dywidenda roczna na akcję do średniej ceny zakupu">Od ceny zakupu</th>
+                        <th class="num" title="Dywidenda roczna na akcję do bieżącego kursu">Od kursu</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in c.Rows)
+                    {
+                        <tr>
+                            <td><a href="@($"instruments/{row.Instrument.Id}")"><b>@row.Instrument.Symbol</b></a><div class="muted small clamp2" title="@row.Instrument.Name">@row.Instrument.Name</div></td>
+                            <td class="num">@Fmt.Qty(row.Quantity)</td>
+                            <td>
+                                @if (row.NextExDate is { } ex)
+                                {
+                                    @Fmt.Date(ex)
+                                    <span class="chip chip-xs @(row.NextAnnounced ? "pos" : "")" title="@(row.NextAnnounced ? "Termin podany przez źródło notowań" : "Rok po zeszłorocznej wypłacie - spółka jeszcze jej nie ogłosiła")">@(row.NextAnnounced ? "ogłoszona" : "prognoza")</span>
+                                }
+                                else
+                                {
+                                    <span class="muted">—</span>
+                                }
+                            </td>
+                            <td>@(row.NextPayDate is { } pay ? Fmt.Date(pay) : "—")</td>
+                            <td class="num">@(row.NextPerShare is { } per ? $"{Fmt.Num(per, 4)} {row.Instrument.Currency}" : "—")</td>
+                            <td class="num">@(row.NextGrossPln is { } gross ? Fmt.Money(gross) : "—")</td>
+                            <td class="num"><b>@Fmt.Money(row.ExpectedYearPln)</b></td>
+                            <td class="num">@Pct(row.YieldOnCost)</td>
+                            <td class="num">@Pct(row.CurrentYield)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="muted small" style="padding: 8px 16px 12px">Żeby dostać dywidendę, akcje trzeba mieć najpóźniej dzień przed pierwszym dniem notowań bez prawa do niej.
+            Kwoty brutto, przed podatkiem u źródła; prognoza powtarza zeszłoroczne wypłaty - spółka może je zmienić albo wstrzymać.</div>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public PerformanceRequest Request { get; set; } = default!;
+
+    private DividendCalendar? calendar;
+    private PerformanceRequest? loadedFor;
+
+    private sealed record Bar(string Label, double Value);
+
+    private List<Bar> Bars => calendar!.Months
+        .Select(m => new Bar(new DateOnly(m.Year, m.Month, 1).ToString("MM.yyyy", Fmt.Pl), (double)Math.Round(m.GrossPln))).ToList();
+
+    private static string Pct(decimal? value) => value is { } v ? (v * 100m).ToString("N2", Fmt.Pl) + "%" : "—";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (ReferenceEquals(loadedFor, Request))
+        {
+            return;
+        }
+
+        loadedFor = Request;
+        try
+        {
+            calendar = await Calendar.GetDividendCalendarAsync(Request.ViewerId, Request.OwnerId, Request.AccountIds);
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+        {
+            calendar = null; // kalendarz jest dodatkiem do zakładki - brak dostępu pokaże już sama zakładka
+        }
+    }
+}

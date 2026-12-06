@@ -1,0 +1,140 @@
+@inherits FinTeczkaComponentBase
+@inject DataSourceMonitor Monitor
+@inject IAppClock Clock
+
+@* Stan zewnętrznych źródeł danych i dziennik awarii (Opis.txt pkt 71) - dla administratora. *@
+<div class="card span-2" id="zrodla-danych">
+    <div class="card-header">
+        <h3><Icon Name="activity" Size="18" /> Źródła danych</h3>
+        <span class="chip @(Failing > 0 ? "neg" : report is { Sources.Count: > 0 } ? "pos" : "")">@(Failing > 0 ? $"awaria: {Failing}" : report is { Sources.Count: > 0 } ? "działają" : "brak danych")</span>
+    </div>
+    <p class="muted small">Każde odświeżenie notowań, historii i danych spółek zapisuje się tutaj. Gdy źródło (np. Yahoo po zmianie interfejsu) nie odpowiada
+        dłużej niż podany czas, administratorzy z włączonym kanałem i rodzajem „Awarie źródeł danych” (Ustawienia → Powiadomienia) dostają powiadomienie,
+        a drugie - gdy źródło znów działa. Powiadomienia wychodzą między 8 a 21.</p>
+
+    @if (report is not null)
+    {
+        @if (report.Sources.Count == 0)
+        {
+            <p class="muted small">Jeszcze nic nie pobierano.</p>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="simple fixed-cols" style="width:760px">
+                    <colgroup><col style="width:210px" /><col style="width:180px" /><col style="width:130px" /><col style="width:240px" /></colgroup>
+                    <thead><tr><th>Źródło</th><th>Stan</th><th>Ostatni sukces</th><th>Ostatni błąd</th></tr></thead>
+                    <tbody>
+                        @foreach (var (source, state) in report.Sources)
+                        {
+                            <tr @key="source">
+                                <td><div class="clamp2"><b>@state.Provider</b> - @DataSourceMonitor.Name(source)</div></td>
+                                <td>
+                                    @if (state.IsFailing)
+                                    {
+                                        <span class="neg">awaria od @Short(state.FailingSinceUtc!.Value)</span>
+                                        <div class="muted small">@state.Failures @(state.Failures == 1 ? "próba" : "prób")@(state.AlertSentUtc is not null ? " · powiadomiono" : "")</div>
+                                    }
+                                    else
+                                    {
+                                        <span class="pos">działa</span>
+                                    }
+                                </td>
+                                <td class="nowrap">@(state.LastSuccessUtc is { } ok ? Short(ok) : "—")</td>
+                                <td class="muted small"><div class="clamp2" title="@state.LastError">@(state.LastError is { Length: > 0 } && state.LastFailureUtc is { } at ? $"{Short(at)}: {state.LastError}" : "—")</div></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        <div class="flex gap-1 flex-wrap mt-2" style="align-items:flex-end">
+            <div class="field" style="width:320px">
+                <NumberField TValue="int" @bind-Value="alertHours" Min="1" Max="@DataSourceMonitor.MaxAlertHours" Format="n0"
+                             Label="Powiadom po tylu godzinach awarii" />
+            </div>
+            <button class="btn btn-primary" disabled="@busy" @onclick="SaveAsync">Zapisz</button>
+            <button class="btn btn-ghost" disabled="@busy" @onclick="LoadSafeAsync"><Icon Name="refresh" Size="16" /> Odśwież</button>
+        </div>
+
+        <h4 class="mt-2">Dziennik</h4>
+        @if (report.Log.Count == 0)
+        {
+            <p class="muted small">Bez awarii.</p>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="simple fixed-cols" style="width:860px">
+                    <colgroup><col style="width:150px" /><col style="width:150px" /><col style="width:150px" /><col style="width:350px" /><col style="width:60px" /></colgroup>
+                    <thead><tr><th>Kiedy</th><th>Źródło</th><th>Zdarzenie</th><th>Opis</th><th class="num">Razy</th></tr></thead>
+                    <tbody>
+                        @foreach (var entry in report.Log.Take(showAll ? report.Log.Count : 15))
+                        {
+                            <tr>
+                                <td>
+                                    <div class="nowrap">@Short(entry.AtUtc)</div>
+                                    @if (entry.Count > 1)
+                                    {
+                                        <div class="muted small nowrap">do @Until(entry.AtUtc, entry.LastAtUtc)</div>
+                                    }
+                                </td>
+                                <td><div class="clamp2">@DataSourceMonitor.Name(entry.Source)</div></td>
+                                <td class="@(entry.Kind == DataSourceEventKind.Failure ? "neg" : entry.Kind == DataSourceEventKind.Recovered ? "pos" : "")">@KindName(entry.Kind)</td>
+                                <td class="muted small"><div class="clamp2" title="@entry.Message">@entry.Message</div></td>
+                                <td class="num">@entry.Count</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (report.Log.Count > 15)
+            {
+                <button class="btn btn-sm btn-ghost mt-1" @onclick="() => showAll = !showAll">@(showAll ? "Pokaż ostatnie 15" : $"Pokaż wszystkie ({report.Log.Count})")</button>
+            }
+        }
+    }
+</div>
+
+@code {
+    private DataSourceReport? report;
+    private int alertHours;
+    private bool busy, showAll;
+
+    protected override bool ReloadOnMarketData => true;
+
+    private int Failing => report?.Sources.Count(s => s.State.IsFailing) ?? 0;
+
+    protected override async Task LoadAsync()
+    {
+        report = await Monitor.GetAsync();
+        alertHours = report.AlertHours;
+    }
+
+    private async Task SaveAsync()
+    {
+        busy = true;
+        if (await RunAsync(() => Monitor.SetAlertHoursAsync(Ctx.UserId, alertHours)))
+        {
+            Toast.Success($"Powiadomienie przyjdzie po {alertHours} h awarii źródła.");
+            await LoadSafeAsync();
+        }
+
+        busy = false;
+    }
+
+    private string Short(DateTime utc) => Fmt.DateTimeShort(Clock.ToLocal(utc));
+
+    /// <summary>Koniec powtarzającego się błędu - sama godzina, gdy to ten sam dzień.</summary>
+    private string Until(DateTime fromUtc, DateTime toUtc) =>
+        Clock.ToLocal(fromUtc).Date == Clock.ToLocal(toUtc).Date ? Clock.ToLocal(toUtc).ToString("HH:mm", Fmt.Pl) : Short(toUtc);
+
+    private static string KindName(DataSourceEventKind kind) => kind switch
+    {
+        DataSourceEventKind.Failure => "błąd pobierania",
+        DataSourceEventKind.Recovered => "działa ponownie",
+        DataSourceEventKind.AlertSent => "powiadomienie o awarii",
+        _ => "powiadomienie o powrocie",
+    };
+}

@@ -58,10 +58,10 @@ echo "Sprawdzam sumę kontrolną SHA-256..."
 )
 
 tar -xzf "${TMP}/${ASSET}" -C "$TMP"
-PKG_DIR="$(find "$TMP" -maxdepth 2 -name FinTeczka.Web -type f -printf '%h\n' | head -n1)"
-[ -n "$PKG_DIR" ] && [ -f "${PKG_DIR}/FinTeczka.Web" ] || { echo "Nieprawidłowa zawartość paczki ${ASSET}." >&2; exit 1; }
+PKG_DIR="$(find "$TMP" -maxdepth 2 \( -name FinTeczka.Plus.Host -o -name FinTeczka.Web \) -type f -printf '%h\n' -quit)"
+[ -n "$PKG_DIR" ] && { [ -f "${PKG_DIR}/FinTeczka.Plus.Host" ] || [ -f "${PKG_DIR}/FinTeczka.Web" ]; } || { echo "Nieprawidłowa zawartość paczki ${ASSET}." >&2; exit 1; }
 
-if [ -x /opt/finteczka/FinTeczka.Web ]; then
+if [ -x /opt/finteczka/FinTeczka.Plus.Host ] || [ -x /opt/finteczka/FinTeczka.Web ]; then
   echo "Wykryto istniejącą instalację - uruchamiam bezpieczną aktualizację (z kopią danych i rollbackiem)..."
   bash "${PKG_DIR}/update.sh"
 else

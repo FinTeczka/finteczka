@@ -1,0 +1,82 @@
+@inherits AnalyticsTabBase
+
+@if (Loading || data is null)
+{
+    <div class="page-loading"><div class="loader"></div></div>
+}
+else
+{
+    var m = data.Metrics;
+    <div class="grid grid-4">
+        <KpiCard Label="Zmienność (roczna)" Value="@(m.VolatilityAnnualized is null ? "—" : Fmt.Pct(m.VolatilityAnnualized).TrimStart('+'))" IconName="activity"
+                 HelpHref="wskazniki.html#zmiennosc-roczna-kafelek" HelpText="Skala wahań wartości portfela w ujęciu rocznym (im niższa, tym spokojniejszy portfel)">
+            <span class="muted">odchylenie dziennych stóp × √252</span>
+        </KpiCard>
+        <KpiCard Label="Wskaźnik Sortino" Value="@Ratio(m.Sortino)" IconName="shield"
+                 HelpHref="wskazniki.html#sortino" HelpText="Zysk ponad stopę wolną od ryzyka w przeliczeniu na zmienność samych spadków (im wyższy, tym lepiej)">
+            <span class="muted">zysk ponad stopę wolną od ryzyka na jednostkę spadków · Sharpe @Ratio(m.Sharpe) (okres ≥ 1 roku)</span>
+        </KpiCard>
+        <KpiCard Label="Wskaźnik Calmar" Value="@Ratio(m.Calmar)" IconName="trending-up"
+                 HelpHref="wskazniki.html#calmar" HelpText="Roczna stopa zwrotu podzielona przez największe obsunięcie kapitału">
+            <span class="muted">roczna stopa / największe obsunięcie (okres ≥ 1 roku)</span>
+        </KpiCard>
+        <KpiCard Label="Maksymalne obsunięcie" Value="@Fmt.Pct(m.MaxDrawdown)" ValueClass="neg" IconName="trending-down"
+                 HelpHref="wskazniki.html#maksymalne-obsuniecie-kafelek" HelpText="Największy procentowy spadek wartości portfela od szczytu do dołka">
+            <span class="muted">@(m.MaxDrawdownPeak is null ? "" : $"{Fmt.Date(m.MaxDrawdownPeak)} → {Fmt.Date(m.MaxDrawdownTrough)}")</span>
+        </KpiCard>
+    </div>
+
+    <div class="card mt-2">
+        <div class="card-header"><h3>Stopa i zmienność z ostatnich 12 miesięcy</h3><span class="card-sub">ruchome okno, punkt co tydzień</span></div>
+        <p class="muted small">
+            Stopa (TWR) za 12 miesięcy kończących się danego dnia i roczna zmienność z tego okna. Wysoka zmienność przy niskiej stopie - okres ryzykowny
+            bez nagrody; spadek zmienności - spokojniejszy portfel.
+        </p>
+        @if (data.Rolling.Count == 0)
+        {
+            <EmptyState IconName="activity" Title="Za krótka historia" Text="Ruchome okno 12 miesięcy wymaga co najmniej roku historii portfela." />
+        }
+        else
+        {
+            @* Stopa 12 mies. na lewej osi, zmienność na prawej (od zera) - jak druga oś SfChart z OpposedPosition. *@
+            <ChartZoomArea Context="zoom" Key="@ZoomKey">
+            <RadzenChart Style="height:340px">
+                <RadzenChartTooltipOptions Shared="true" />
+                <RadzenLegend Position="LegendPosition.Top" />
+                <RadzenCategoryAxis Formatter="@ChartLabels.Date("MMM yy")" TickDistance="@ChartLabels.DateTickDistance">
+                    <RadzenAxisCrosshair Visible="true" />
+                </RadzenCategoryAxis>
+                <RadzenValueAxis Formatter="@ChartLabels.Percent" TickDistance="@ChartLabels.ValueTickDistance" StrokeWidth="0">
+                    <RadzenGridLines Visible="true" />
+                    <RadzenAxisTitle Text="stopa 12 mies." />
+                </RadzenValueAxis>
+                <RadzenValueAxis Name="vol" Min="0" Formatter="@ChartLabels.Percent" TickDistance="@ChartLabels.ValueTickDistance" StrokeWidth="0">
+                    <RadzenAxisTitle Text="zmienność" />
+                </RadzenValueAxis>
+                <RadzenAreaSeries Data="@zoom.Slice(Points, p => p.Date, p => p.Return)" CategoryProperty="Date" ValueProperty="Return" Title="Stopa 12 mies." Fill="@ChartColors.Fade(Ctx.Colors.Accent, 0.25)" Stroke="@Ctx.Colors.Accent" StrokeWidth="1.8">
+                    <TooltipTemplate Context="point"><ChartTip Color="@Ctx.Colors.Accent" Label="Stopa 12 mies." Value="@ChartLabels.PercentText(point.Return)" /></TooltipTemplate>
+                </RadzenAreaSeries>
+                <RadzenLineSeries Data="@zoom.Slice(VolatilityPoints, p => p.Date, p => p.Volatility ?? 0)" CategoryProperty="Date" ValueProperty="Volatility" Title="Zmienność 12 mies." ValueAxisName="vol" Stroke="@Ctx.Colors.Neg" StrokeWidth="1.6">
+                    <TooltipTemplate Context="point"><ChartTip Color="@Ctx.Colors.Neg" Label="Zmienność 12 mies." Value="@ChartLabels.PercentText(point.Volatility)" /></TooltipTemplate>
+                </RadzenLineSeries>
+            </RadzenChart>
+            </ChartZoomArea>
+        }
+    </div>
+}
+
+@code {
+    private readonly SeriesMemo memo = new(); // dane serii wykresów liczone raz dla danych źródłowych
+    private RiskReport? data;
+
+    private sealed record Point(DateTime Date, double Return, double? Volatility);
+
+    private List<Point> Points => memo.Get(data, nameof(Points),
+        () => data!.Rolling.Select(p => new Point(At(p.Date), Math.Round(p.Return * 100, 2), p.Volatility is { } v ? Math.Round(v * 100, 2) : null)).ToList());
+
+    private List<Point> VolatilityPoints => memo.Get(data, nameof(VolatilityPoints), () => Points.Where(p => p.Volatility is not null).ToList());
+
+    private static string Ratio(double? value) => value is null ? "—" : value.Value.ToString("N2", Fmt.Pl);
+
+    protected override async Task LoadAsync() => data = await Analytics.GetRiskAsync(Request);
+}

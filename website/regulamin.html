@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zasady korzystania z FinTeczki i planu Plus - FinTeczka</title>
+<meta name="description" content="Zasady korzystania z programu FinTeczka i planu FinTeczka Plus: wersja Podstawowa, zakres funkcji Plus, wymagania techniczne, pomocniczy charakter wyliczeń i kontakt.">
+<link rel="canonical" href="https://finteczka.pl/regulamin.html">
+<link rel="license" href="instrukcja/#prawa">
+<meta name="color-scheme" content="dark light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/manual.css">
+<script src="js/doc.js" defer></script>
+</head>
+<body class="m-doc-page">
+<a class="skip" href="#tresc">Przejdź do treści</a>
+<header class="m-top">
+    <a class="m-brand" href="./" aria-label="FinTeczka - strona programu"><img src="img/logo.svg" width="30" height="30" alt=""><span>Fin<b>Teczka</b></span></a>
+    <span class="m-title">Zasady i regulamin</span>
+    <div class="m-tools">
+        <a class="m-btn" href="./">Strona programu</a>
+        <a class="m-btn" href="prywatnosc.html">Polityka prywatności</a>
+        <a class="m-btn" href="instrukcja/">Instrukcja</a>
+    </div>
+</header>
+<div class="m-layout m-single">
+<main class="m-doc" id="tresc">
+    <p class="m-crumb">Dokumenty · Zasady programu</p>
+    <h1>Zasady korzystania z FinTeczki i planu Plus</h1>
+    <p class="lead">Zasady korzystania z programu <b>FinTeczka</b> oraz opis zakresu wersji Podstawowej i planu <b>FinTeczka Plus</b>. Napisane prostym językiem - bez ukrytych gwiazdek. Obowiązuje od 6&nbsp;grudnia&nbsp;2026.</p>
+
+    <div class="box note">
+        <p class="box-title">W skrócie</p>
+        <p>Rdzeń programu (wersja Podstawowa) jest bezpłatny na zawsze, a jego kod źródłowy jest dostępny jako open source na licencji <b>GNU AGPL-3.0</b>. Do <b>31&nbsp;grudnia&nbsp;2026</b> w oficjalnych wydaniach także wszystkie funkcje FinTeczka Plus działają bezpłatnie bez wpisywania klucza. <b>Obecnie nie prowadzimy udostępniania ani aktywacji nowych kluczy FinTeczka Plus.</b> Program działa lokalnie na Twoim serwerze, a jego wyliczenia mają charakter pomocniczy.</p>
+    </div>
+
+    <section id="strony">
+        <h2>§ 1. Informacje ogólne</h2>
+        <ol>
+            <li><b>Projekt FinTeczka:</b> niezależny, niekomercyjny program do monitorowania finansów osobistych udostępniany na stronie <a href="https://finteczka.pl/">finteczka.pl</a>. Zgłoszenia błędów i pytania dotyczące programu przyjmowane są na <a href="https://github.com/FinTeczka/finteczka/issues" target="_blank" rel="noopener">GitHub Issues</a>.</li>
+            <li>Korzystanie ze strony <code>finteczka.pl</code> i pobieranie programu nie wymaga rejestracji, zakładania konta ani podawania danych płatniczych.</li>
+            <li>Zasady korzystania z oprogramowania określają dwie odrębne licencje (model <i>open-core</i>): kod źródłowy wersji Podstawowej (Core) w repozytorium GitHub udostępniany jest na licencji <a href="https://github.com/FinTeczka/finteczka/blob/main/LICENSE" target="_blank" rel="noopener">GNU AGPL-3.0</a>, natomiast oficjalne skompilowane wydania (paczki z Releases oraz obraz Dockera zawierające moduł FinTeczka Plus) określa <a href="https://github.com/FinTeczka/finteczka/blob/main/LICENSE.md" target="_blank" rel="noopener">Licencja FinTeczki do użytku osobistego</a>. Niniejszy dokument uzupełnia ją w zakresie podziału funkcji na wersję Podstawową i plan FinTeczka Plus (§&nbsp;5 Licencji).</li>
+        </ol>
+    </section>
+
+    <section id="zakres">
+        <h2>§ 2. Wersja Podstawowa i zakres planu FinTeczka Plus</h2>
+        <ol>
+            <li><b>Wersja Podstawowa (bezpłatna na zawsze, kod źródłowy open source na GNU AGPL-3.0):</b> obejmuje rdzeń programu bez limitu rachunków, operacji, lat historii i kont domowników - w tym import, szyfrowanie, kopie zapasowe, 2FA/passkeys, eksport CSV/Excel, obligacje skarbowe, wydatki, nieruchomości, cele, OKI, podatek spadkowy w USA, składy ETF, analizę AI na własnym kluczu, czerwoną teczkę, powiadomienia e&#8209;mail i Pushover, własne źródła notowań oraz ręczne pobieranie z Interactive Brokers.</li>
+            <li><b>Otwarty okres próbny do 31&nbsp;grudnia&nbsp;2026:</b> do końca 2026&nbsp;roku wszystkie funkcje planu FinTeczka Plus są otwarte bezpłatnie dla każdego użytkownika bez wpisywania klucza.</li>
+            <li><b>Brak aktywacji nowych kluczy Plus:</b> plan FinTeczka Plus pozostaje wydzielonym zakresem funkcji programu, jednak obecnie nie ma możliwości jego włączenia ani pozyskania nowego klucza. Po zakończeniu okresu otwartego wszystkie dane, historia transakcji i wcześniej wygenerowane pliki zostają nietknięte na serwerze użytkownika, a program działa dalej w bezpłatnej wersji Podstawowej.</li>
+            <li><b>Podział funkcji w programie:</b>
+                <div class="tbl"><table>
+                    <thead><tr><th>Wersja</th><th>Zakres funkcji</th></tr></thead>
+                    <tbody>
+                        <tr><td><b>FinTeczka Plus · Solo</b><br>(1&nbsp;konto)</td><td>Odblokowuje: pomocnicze zestawienia do PIT-38 i PIT/ZG (PDF bez znaku wodnego i XLSX), zestawienie XLSX dla księgowego, kalkulator PIT-38, listę pozycji w symulatorze podatkowym i plan odliczania strat, samoczynne codzienne pobieranie raportów Interactive Brokers (Flex), roczny raport portfela w PDF, skutek podatkowy w rebalansowaniu, przekroje sprzedaży z wynikiem zrealizowanym w tabeli przestawnej oraz kalkulator wykupu i nowej serii obligacji skarbowych.</td></tr>
+                        <tr><td><b>FinTeczka Plus · Rodzina</b><br>(do 5&nbsp;kont)</td><td>Wszystkie funkcje wariantu Solo dla właściciela klucza oraz maksymalnie <b>4 wskazanych kont domowników</b> (łącznie do 5&nbsp;kont) w tej samej instalacji serwera.</td></tr>
+                    </tbody>
+                </table></div>
+            </li>
+            <li><b>Użytek osobisty dla oficjalnych wydań (Core + Plus):</b> oficjalne skompilowane paczki i obrazy Dockera (obejmujące moduł FinTeczka Plus) są udostępniane na podstawie <a href="https://github.com/FinTeczka/finteczka/blob/main/LICENSE.md" target="_blank" rel="noopener">Licencji do użytku osobistego</a> wyłącznie do zarządzania finansami własnymi i domowników prowadzących wspólne gospodarstwo domowe (bez zastosowań komercyjnych, działalności biur rachunkowych ani udostępniania osobom trzecim jako usługi). Sam kod źródłowy wersji Podstawowej (Core) w repozytorium GitHub podlega warunkom licencji <a href="https://github.com/FinTeczka/finteczka/blob/main/LICENSE" target="_blank" rel="noopener">GNU AGPL-3.0</a>; nazwa „FinTeczka” oraz logo nie wchodzą w zakres licencji AGPL-3.0.</li>
+            <li><b>Zewnętrzne źródła notowań:</b> dostępność bezpłatnych, publicznych źródeł notowań giełdowych i kursów zależy wyłącznie od ich dostawców (program obsługuje też własny klucz Eulerpool, własne źródła plików z kursami i ręczne wpisywanie cen).</li>
+        </ol>
+    </section>
+
+    <section id="wymagania">
+        <h2>§ 3. Wymagania techniczne</h2>
+        <p>Do korzystania z programu FinTeczka potrzebne są:</p>
+        <ul>
+            <li>własny serwer, mini&#8209;PC, NAS albo maszyna wirtualna z systemem Linux (architektura x64 lub ARM64) - środowisko Docker/Podman albo Debian 12/13 (w tym kontener LXC na Proxmoxie),</li>
+            <li>aktualna przeglądarka internetowa z obsługą WebSocketów (za serwerem pośredniczącym typu Caddy, nginx lub Traefik wymagane jest przekazywanie WebSocketów).</li>
+        </ul>
+    </section>
+
+    <section id="odpowiedzialnosc">
+        <h2>§ 4. Pomocniczy charakter wyliczeń i odpowiedzialność</h2>
+        <ol>
+            <li>FinTeczka <b>nie stanowi doradztwa inwestycyjnego, finansowego ani podatkowego</b>. Wszelkie zestawienia - w szczególności PIT-38, PIT/ZG, symulacje podatkowe, wyliczenia obligacji i analizy AI - mają charakter pomocniczy i mogą zawierać uproszczenia.</li>
+            <li>Przed złożeniem zeznania podatkowego albo podjęciem decyzji finansowej sprawdź wyliczenia samodzielnie (w szczególności porównując je z dokumentami od brokerów, np. PIT-8C) albo z wykwalifikowanym doradcą.</li>
+            <li>Program działa na Twoim sprzęcie - za wykonywanie kopii zapasowych, bezpieczeństwo serwera, hasło oraz kod odzyskiwania odpowiada użytkownik (lub administrator instalacji).</li>
+        </ol>
+    </section>
+
+    <section id="kontakt">
+        <h2>§ 5. Kontakt i zgłaszanie uwag</h2>
+        <ol>
+            <li>Pytania, uwagi do działania programu oraz zgłoszenia błędów można dodawać w publicznym rejestrze zgłoszeń projektu: <a href="https://github.com/FinTeczka/finteczka/issues" target="_blank" rel="noopener">github.com/FinTeczka/finteczka/issues</a>.</li>
+            <li>Zgłoszenia na GitHubie są publiczne - nigdy nie zamieszczaj w nich prawdziwych danych finansowych ani osobowych. Jeżeli dzielisz się przykładowym plikiem do obsługi nowego formatu importu, zostaw wyłącznie nagłówki i kilka wierszy ze zmyślonymi kwotami, bez imienia, nazwiska, PESEL-u i numeru rachunku.</li>
+        </ol>
+    </section>
+
+    <section id="koncowe">
+        <h2>§ 6. Postanowienia końcowe</h2>
+        <ol>
+            <li>Niniejsze zasady mogą zostać zaktualizowane wraz z rozwojem programu. Aktualna wersja jest zawsze dostępna pod adresem <code>https://finteczka.pl/regulamin.html</code>.</li>
+            <li>Zasady ochrony prywatności opisuje <a href="prywatnosc.html">Polityka prywatności</a>, warunki korzystania z kodu źródłowego Core - <a href="https://github.com/FinTeczka/finteczka/blob/main/LICENSE" target="_blank" rel="noopener">GNU AGPL-3.0</a>, a warunki dla oficjalnych wydań skompilowanych - <a href="https://github.com/FinTeczka/finteczka/blob/main/LICENSE.md" target="_blank" rel="noopener">Licencja FinTeczki</a>.</li>
+        </ol>
+    </section>
+</main>
+<aside class="m-toc" aria-label="Na tej stronie">
+    <p class="g">Na tej stronie</p>
+    <a href="#strony">§ 1. Informacje ogólne</a>
+    <a href="#zakres">§ 2. Wersja Podstawowa i Plus</a>
+    <a href="#wymagania">§ 3. Wymagania techniczne</a>
+    <a href="#odpowiedzialnosc">§ 4. Charakter wyliczeń</a>
+    <a href="#kontakt">§ 5. Kontakt i uwagi</a>
+    <a href="#koncowe">§ 6. Postanowienia końcowe</a>
+</aside>
+</div>
+<footer class="m-foot">
+    <p><a href="./">Strona programu</a> · <a href="instrukcja/">Instrukcja użytkownika</a> · <a href="prywatnosc.html">Polityka prywatności</a> · <a href="instrukcja/#prawa">Zasady korzystania</a></p>
+    <p>FinTeczka nie jest doradztwem inwestycyjnym ani podatkowym - wyliczenia są pomocnicze, a za decyzje i treść zeznań odpowiada użytkownik.</p>
+    <p>Niezależny, niekomercyjny projekt hobbystyczny. Ta strona nie używa ciasteczek, statystyk ani zewnętrznych skryptów. © 2026 FinTeczka</p>
+</footer>
+</body>
+</html>

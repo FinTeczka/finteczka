@@ -1,0 +1,52 @@
+@page "/teczka/jestem/{Token}"
+@attribute [AllowAnonymous]
+@attribute [ExcludeFromInteractiveRouting]
+@layout PublicLayout
+@inject RedFolderAlertService Alerts
+
+<PageTitle>Wszystko w porządku · FinTeczka</PageTitle>
+
+@if (done)
+{
+    <h1>Dziękuję</h1>
+    <p>Licznik został wyzerowany - czerwona teczka nie zostanie wysłana. Kolejne ostrzeżenie przyjdzie dopiero po następnym okresie bez aktywności.</p>
+}
+else if (owner is null)
+{
+    <h1>Link jest nieaktualny</h1>
+    <p class="muted">Link pochodzi ze starszego ostrzeżenia albo teczka została już wysłana. Zaloguj się do aplikacji - samo wejście zeruje licznik,
+        a po wysłaniu teczki unieważnisz tam linki.</p>
+}
+else
+{
+    <h1>Wszystko w porządku?</h1>
+    <p>@owner, potwierdź, że wszystko w porządku - licznik powiadomienia zacznie się od nowa, a czerwona teczka nie zostanie wysłana.</p>
+    @* Potwierdzenie tylko przyciskiem: samo otwarcie linku (np. przez skaner poczty) niczego nie zmienia. *@
+    <form method="post" @formname="red-folder-check-in" @onsubmit="ConfirmAsync" class="auth-form">
+        <AntiforgeryToken />
+        <button type="submit" class="btn btn-primary btn-block">Potwierdzam - wszystko w porządku</button>
+    </form>
+}
+
+@code {
+    [Parameter] public string Token { get; set; } = string.Empty;
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+
+    private string? owner;
+    private bool done;
+
+    protected override async Task OnInitializedAsync()
+    {
+        RedFolderClient.ProtectTokenPage(HttpContext);
+        owner = await Alerts.GetCheckInOwnerAsync(Token);
+    }
+
+    private async Task ConfirmAsync()
+    {
+        done = await Alerts.CheckInAsync(Token);
+        if (!done)
+        {
+            owner = await Alerts.GetCheckInOwnerAsync(Token); // np. teczka wysłana w międzyczasie - „Link jest nieaktualny” zamiast przycisku
+        }
+    }
+}

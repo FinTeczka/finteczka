@@ -1,0 +1,195 @@
+@inject ImportRulesService RulesService
+@inject ToastService Toast
+
+@* Reguły importu („co na co się importuje”): domyślne importera albo własny zestaw użytkownika - edycja, usuwanie i kolejność bez zmian w programie. *@
+<div class="card mt-2 import-rules">
+    <div class="card-header">
+        <h3><Icon Name="settings" Size="18" /> Reguły importu: co na co się importuje</h3>
+        <div class="flex gap-1">
+            <span class="chip @(isCustom ? "accent" : "")">@(isCustom ? "Twój zestaw reguł" : "reguły domyślne")</span>
+            <button class="btn btn-sm btn-ghost" @onclick="() => expanded = !expanded">
+                <Icon Name="@(expanded ? "chevron-down" : "chevron-right")" Size="15" /> @(expanded ? "Zwiń" : $"Pokaż ({rules.Count})")
+            </button>
+        </div>
+    </div>
+    @if (expanded)
+    {
+        <p class="muted small">
+            Reguły sprawdzają pole <b>@Importer.RuleFieldName</b> operacji gotówkowych - po kolei, wygrywa pierwsza pasująca.
+            Operacja bez pasującej reguły jest nierozpoznana i nie zostanie zaimportowana. Kilka wariantów tekstu oddziel znakiem „|”.
+            Zmienione reguły są zapisywane dla Ciebie, osobno dla tego formatu.
+        </p>
+
+        @if (rules.Count == 0)
+        {
+            <p class="muted small">Brak reguł - wszystkie operacje gotówkowe będą nierozpoznane.</p>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="simple rules-table">
+                    <thead><tr><th>#</th><th>Wł.</th><th>Warunek</th><th>Tekst w polu „@Importer.RuleFieldName”</th><th>Kwota</th><th>Importuj jako</th><th></th></tr></thead>
+                    <tbody>
+                        @for (var n = 0; n < rules.Count; n++)
+                        {
+                            var rule = rules[n];
+                            var index = n;
+                            <tr class="@(rule.Enabled ? "" : "muted")">
+                                <td class="muted">@(index + 1)</td>
+                                <td><input type="checkbox" checked="@rule.Enabled" @onchange="e => { rule.Enabled = e.Value is true; dirty = true; }" title="Reguła włączona" /></td>
+                                <td class="rule-match">
+                                    <select class="input input-sm" value="@rule.Match" @onchange="e => { rule.Match = Enum.Parse<ImportRuleMatch>((string)e.Value!); dirty = true; }">
+                                        @foreach (var m in Enum.GetValues<ImportRuleMatch>()) { <option value="@m">@ImportRules.MatchName(m)</option> }
+                                    </select>
+                                </td>
+                                <td class="rule-pattern">
+                                    <input class="input input-sm" value="@rule.Pattern" disabled="@(rule.Match == ImportRuleMatch.Any)"
+                                           @onchange="e => { rule.Pattern = (string?)e.Value ?? string.Empty; dirty = true; }" placeholder="np. PRZELEW|ZASILENIE" />
+                                </td>
+                                <td class="rule-sign">
+                                    <select class="input input-sm" value="@rule.Sign" @onchange="e => { rule.Sign = Enum.Parse<ImportRuleSign>((string)e.Value!); dirty = true; }">
+                                        <option value="@ImportRuleSign.Any">dowolna</option>
+                                        <option value="@ImportRuleSign.Positive">dodatnia (wpływ)</option>
+                                        <option value="@ImportRuleSign.Negative">ujemna (obciążenie)</option>
+                                    </select>
+                                </td>
+                                <td class="rule-action">
+                                    <select class="input input-sm" value="@rule.Action" @onchange="e => { rule.Action = Enum.Parse<ImportRuleAction>((string)e.Value!); dirty = true; }">
+                                        @foreach (var a in Enum.GetValues<ImportRuleAction>()) { <option value="@a">@ImportRules.ActionName(a)</option> }
+                                    </select>
+                                </td>
+                                <td class="right rule-buttons">
+                                    <button class="btn btn-sm btn-ghost" title="Wyżej (sprawdzana wcześniej)" disabled="@(index == 0)" @onclick="() => Move(index, -1)">↑</button>
+                                    <button class="btn btn-sm btn-ghost" title="Niżej (sprawdzana później)" disabled="@(index == rules.Count - 1)" @onclick="() => Move(index, 1)">↓</button>
+                                    <button class="btn btn-sm btn-ghost" title="Usuń regułę" @onclick="() => Remove(index)"><Icon Name="trash" Size="15" /></button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        <div class="flex gap-1 mt-1 flex-wrap">
+            <button class="btn btn-sm" @onclick="() => Add(new ImportRule())"><Icon Name="plus" Size="15" /> Dodaj regułę (na początku)</button>
+            <button class="btn btn-sm btn-primary" @onclick="SaveAsync" disabled="@(!dirty || saving)"><Icon Name="check" Size="15" /> @(CanReparse ? "Zapisz i przelicz podgląd" : "Zapisz reguły")</button>
+            <button class="btn btn-sm" @onclick="ResetAsync" disabled="@(!isCustom && !dirty || saving)"><Icon Name="refresh" Size="15" /> Przywróć domyślne</button>
+            @if (dirty) { <span class="chip warn">niezapisane zmiany</span> }
+        </div>
+
+        @if (Importer.FixedRules.Count > 0)
+        {
+            <h4>Stałe zasady importera (bez edycji)</h4>
+            <div class="table-wrap">
+                <table class="simple">
+                    <thead><tr><th>Warunek</th><th>Importowane jako</th></tr></thead>
+                    <tbody>
+                        @foreach (var r in Importer.FixedRules)
+                        {
+                            <tr><td>@r.Condition</td><td>@r.Result</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    }
+</div>
+<ConfirmDialog @ref="confirm" />
+
+@code {
+    [Parameter, EditorRequired] public ITransactionImporter Importer { get; set; } = null!;
+    [Parameter, EditorRequired] public Guid UserId { get; set; }
+    /// <summary>Czy po zapisie można przeliczyć wczytane pliki (podgląd).</summary>
+    [Parameter] public bool CanReparse { get; set; }
+    [Parameter] public EventCallback OnSaved { get; set; }
+
+    private List<ImportRule> rules = [];
+    private bool isCustom;
+    private bool expanded;
+    private bool dirty;
+    private bool saving;
+    private string? loadedFor;
+    private ConfirmDialog? confirm;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (loadedFor == Importer.Key)
+        {
+            return;
+        }
+
+        loadedFor = Importer.Key;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        var set = await RulesService.GetAsync(UserId, Importer);
+        rules = set.Rules.Select(r => r.Clone()).ToList();
+        isCustom = set.IsCustom;
+        dirty = false;
+    }
+
+    /// <summary>Dodaje regułę na początku listy (przed ogólnymi) i rozwija panel - zapis po kliknięciu „Zapisz”.</summary>
+    public void Add(ImportRule rule)
+    {
+        rules.Insert(0, rule);
+        expanded = true;
+        dirty = true;
+        StateHasChanged();
+    }
+
+    private void Remove(int index)
+    {
+        rules.RemoveAt(index);
+        dirty = true;
+    }
+
+    private void Move(int index, int step)
+    {
+        (rules[index + step], rules[index]) = (rules[index], rules[index + step]);
+        dirty = true;
+    }
+
+    private async Task SaveAsync()
+    {
+        saving = true;
+        try
+        {
+            await RulesService.SaveAsync(UserId, Importer.RulesKey, rules);
+            isCustom = true;
+            dirty = false;
+            Toast.Success("Zapisano reguły importu.");
+            await OnSaved.InvokeAsync();
+        }
+        catch (DomainException ex)
+        {
+            Toast.Error(ex.Message);
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private async Task ResetAsync()
+    {
+        if (confirm is null || !await confirm.AskAsync("Przywrócić reguły domyślne?",
+                $"Twoje zmiany reguł dla formatu „{Importer.DisplayName}” zostaną usunięte - wrócą reguły domyślne importera.", "Przywróć"))
+        {
+            return;
+        }
+
+        saving = true;
+        try
+        {
+            await RulesService.ResetAsync(UserId, Importer.RulesKey);
+            await LoadAsync();
+            Toast.Success("Przywrócono reguły domyślne.");
+            await OnSaved.InvokeAsync();
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+}

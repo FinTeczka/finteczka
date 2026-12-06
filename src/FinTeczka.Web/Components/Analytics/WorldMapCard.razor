@@ -1,0 +1,158 @@
+@* Kraje portfela (Opis.txt pkt 67) - jedna karta z przełącznikiem „Mapa | Tabela” (jak na atlasETF) zamiast długiej listy pasków i osobnej mapy:
+   mapa z największymi udziałami obok, a pełna lista w tabeli z sortowaniem i filtrem. Mapa to własny SVG (WorldShapes, rzut Mercatora jak SfMaps):
+   im większy udział kraju emitenta, tym mocniejszy kolor; przybliżanie i przesuwanie w przeglądarce (finteczka.worldMap w app.js). Małe terytoria,
+   których nie ma na mapie w tej skali (np. Hongkong, Singapur, Jersey), i papiery bez kraju są wypisane pod mapą. *@
+@using FinTeczka.Domain.Portfolio.Analytics
+@inject UserContext Ctx
+@inject IWebHostEnvironment Environment
+@inject IJSRuntime JS
+
+<div class="card mt-2">
+    <div class="card-header">
+        <div>
+            <h3><Icon Name="globe" Size="18" /> Kraje</h3>
+            <div class="card-sub">kraj emitenta (z karty instrumentu albo ISIN); fundusze ze znanym składem - kraje ich pozycji</div>
+        </div>
+        @if (rows.Count > 0)
+        {
+            <div class="tabs-bar mb-0" role="group" aria-label="Widok krajów">
+                <button class="tab-btn btn-sm @(table ? null : "active")" aria-pressed="@(!table)" @onclick="() => table = false"><Icon Name="map" Size="15" /> Mapa</button>
+                <button class="tab-btn btn-sm @(table ? "active" : null)" aria-pressed="@table" @onclick="() => table = true"><Icon Name="table" Size="15" /> Tabela</button>
+            </div>
+        }
+    </div>
+    @if (rows.Count == 0)
+    {
+        <p class="muted small">Brak danych.</p>
+    }
+    else if (table)
+    {
+        <AppGrid TItem="Row" Data="@rows" SettingsKey="Wskazniki.Kraje" AllowSorting="true" AllowFiltering="true" AllowPaging="@(rows.Count > PageSize)" PageSize="PageSize"
+                 PageSizes="@(new object[] { PageSize, 30, "All" })">
+            <Columns>
+                <AppColumn Property="@nameof(Row.Name)" Title="Kraj" Width="240px" Filter="ColumnFilter.Text">
+                    <Template Context="r">@r.Name <span class="muted small">@r.Code</span></Template>
+                </AppColumn>
+                <AppColumn Property="@nameof(Row.ValuePln)" Title="Wartość" Width="160px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                    <Template Context="r">@Fmt.Money(r.ValuePln)</Template>
+                </AppColumn>
+                <AppColumn Property="@nameof(Row.Percent)" Title="Udział" Width="280px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition" SortOrder="Radzen.SortOrder.Descending">
+                    <Template Context="r">
+                        <div class="share-cell"><div class="progress"><span style="width:@Width(r.Percent);background:@BarColor"></span></div><b>@PercentText(r.Percent)</b></div>
+                    </Template>
+                </AppColumn>
+            </Columns>
+        </AppGrid>
+    }
+    else
+    {
+        <div class="country-map">
+            @* Największe udziały obok mapy - najechanie na kraj z listy podświetla go na mapie. *@
+            <div class="country-top">
+                <div class="muted small mb-1">Największe udziały</div>
+                @foreach (var row in rows.Take(TopCount))
+                {
+                    <div class="list-row" data-code="@row.Code">
+                        <div class="grow">
+                            <div class="flex gap-1"><span class="grow">@row.Name</span><span class="muted">@Fmt.Money(row.ValuePln, decimals: 0)</span><b>@PercentText(row.Percent)</b></div>
+                            <div class="progress mt-1"><span style="width:@Width(row.Percent);background:@BarColor"></span></div>
+                        </div>
+                    </div>
+                }
+                @if (rows.Count > TopCount)
+                {
+                    <button class="link-btn small mt-1" @onclick="() => table = true">
+                        i jeszcze @Fmt.Count(rows.Count - TopCount, "kraj", "kraje", "krajów") (@PercentText(rows.Skip(TopCount).Sum(r => r.Percent))) - tabela
+                    </button>
+                }
+            </div>
+            <div class="fm-map" @ref="mapRef">
+                <div class="fm-map-zoom">
+                    <button type="button" class="icon-btn" title="Przybliż" data-map-action="in"><Icon Name="plus" Size="16" /></button>
+                    <button type="button" class="icon-btn" title="Oddal" data-map-action="out"><Icon Name="minus" Size="16" /></button>
+                    <button type="button" class="icon-btn" title="Cała mapa" data-map-action="reset"><Icon Name="refresh" Size="16" /></button>
+                </div>
+                <svg class="fm-map-svg" viewBox="@ViewBox" role="img" aria-label="Mapa udziału krajów emitentów w wartości papierów" preserveAspectRatio="xMidYMid meet">
+                    @foreach (var (iso, path) in WorldShapes.All(Environment.WebRootFileProvider))
+                    {
+                        if (iso is not null && byCode.TryGetValue(iso, out var row))
+                        {
+                            <path d="@path" fill="@Color(row.Percent)" data-code="@row.Code" data-tip="@row.Tip" />
+                        }
+                        else
+                        {
+                            <path d="@path" fill="@Empty" />
+                        }
+                    }
+                </svg>
+                <div class="fm-map-tip" hidden></div>
+            </div>
+        </div>
+        @* Własna legenda - ta sama czcionka i kolory co reszta strony. *@
+        <div class="map-legend" aria-label="Legenda mapy">
+            @for (var i = 0; i < Scale.Length; i++)
+            {
+                <span><i style="background:@Scale[i]"></i>@Ranges[i]</span>
+            }
+            <span><i style="background:@Empty"></i>brak papierów</span>
+        </div>
+        @if (outside.Count > 0)
+        {
+            <div class="muted small mt-1">Poza mapą: @string.Join(", ", outside.Select(o => $"{o.Name} {o.Percent.ToString("0.#", Fmt.Pl)}%")).</div>
+        }
+    }
+</div>
+
+@code {
+    /// <summary>Udziały według kodu kraju emitenta (pusty kod - kraj nieustalony).</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<ExposureSlice> Countries { get; set; } = [];
+
+    /// <summary>Kraj w karcie: nazwa, kod ISO, wartość, udział w procentach i podpowiedź mapy.</summary>
+    public sealed record Row(string Name, string Code, decimal ValuePln, double Percent, string Tip);
+
+    private const int TopCount = 8;
+    private const int PageSize = 15;
+    private static readonly string ViewBox = string.Create(CultureInfo.InvariantCulture, $"0 0 {WorldShapes.Width:0} {WorldShapes.Height:0.#}");
+
+    private ElementReference mapRef;
+    private bool table;
+    private List<Row> rows = [];
+    private Dictionary<string, Row> byCode = [];
+    private List<(string Name, double Percent)> outside = [];
+
+    protected override void OnParametersSet()
+    {
+        rows = Countries.Where(c => c.Label.Length > 0).OrderByDescending(c => c.Share)
+            .Select(c => new Row(Domain.Common.Countries.PolishName(c.Label), c.Label, c.ValuePln, c.Share * 100,
+                $"{Domain.Common.Countries.PolishName(c.Label)}: {(c.Share * 100).ToString("0.#", Fmt.Pl)}% ({Fmt.Money(c.ValuePln, decimals: 0)})"))
+            .ToList();
+        var onMap = WorldShapes.Codes(Environment.WebRootFileProvider);
+        byCode = rows.Where(r => onMap.Contains(r.Code)).ToDictionary(r => r.Code);
+        outside = Countries.Where(c => !onMap.Contains(c.Label))
+            .Select(c => (c.Label.Length == 0 ? "kraj nieustalony" : Domain.Common.Countries.PolishName(c.Label), c.Share * 100)).ToList();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Przybliżanie i przesuwanie mapy - po każdym pokazaniu mapy (po przełączeniu z tabeli to nowy SVG); drugie wywołanie dla tego samego nic nie robi.
+        if (rows.Count > 0 && !table)
+        {
+            await JS.InvokeVoidAsync("finteczka.worldMap.init", mapRef);
+        }
+    }
+
+    private double Max => rows.Count == 0 ? 0 : rows.Max(r => r.Percent);
+
+    private string Width(double percent) => (Max > 0 ? percent / Max * 100 : 0).ToString("0.#", CultureInfo.InvariantCulture) + "%";
+
+    private static string PercentText(double percent) => percent.ToString("0.0", Fmt.Pl) + "%";
+
+    private string BarColor => Ctx.Colors.At(2);
+
+    private string Color(double percent) => Scale[percent >= 30 ? 3 : percent >= 10 ? 2 : percent >= 2 ? 1 : 0];
+
+    /// <summary>Skala od jasnego do pełnego koloru akcentu - osobno dla jasnego i ciemnego motywu.</summary>
+    private string[] Scale => Ctx.IsDark ? ["#2A3F5F", "#3E6299", "#6A9AE0", "#B4D2FF"] : ["#D3E0F4", "#9DB8E2", "#5580C2", "#1D3B6E"];
+    private static readonly string[] Ranges = ["do 2%", "2-10%", "10-30%", "ponad 30%"];
+    private string Empty => Ctx.IsDark ? "#343434" : "#E9E7E1";
+}

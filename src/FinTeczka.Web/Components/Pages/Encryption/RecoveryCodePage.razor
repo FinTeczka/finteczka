@@ -1,0 +1,66 @@
+@page "/szyfrowanie/kod"
+@inherits FinTeczkaComponentBase
+@inject FinTeczka.Application.Security.UserKeyService Keys
+@inject IJSRuntime JS
+
+<PageTitle>Kod odzyskiwania · FinTeczka</PageTitle>
+<PageHeader Title="Kod odzyskiwania danych" Subtitle="Jedyny sposób na otwarcie Twoich danych bez hasła" IconName="shield" />
+
+<div class="card recovery-card">
+    @if (recoveryCode is null)
+    {
+        <p>Kod był już pokazany albo jego czas minął. Nowy kod (poprzedni przestanie wtedy działać) wygenerujesz w
+            <a href="settings">Ustawieniach</a> na karcie <b>Szyfrowanie Twoich danych</b>.</p>
+        <button class="btn btn-primary" @onclick="Continue">Dalej</button>
+    }
+    else
+    {
+        <p>Twoje dane w FinTeczce są szyfrowane kluczem, który otwiera tylko Twoje hasło. Gdy je zapomnisz albo administrator ustawi Ci nowe hasło,
+            dane otworzy wyłącznie ten kod. Bez niego są nie do odzyskania, także dla administratora.</p>
+        <div class="recovery-code" translate="no">@recoveryCode</div>
+        <ul class="muted small recovery-hints">
+            <li>Wydrukuj go albo zapisz w menedżerze haseł. Dobre miejsce to papierowa czerwona teczka.</li>
+            <li>Nie zapisuj go w FinTeczce ani obok kopii serwera.</li>
+            <li>Kod widzisz tylko teraz. Nowy wygenerujesz w Ustawieniach (po podaniu hasła).</li>
+        </ul>
+        <div class="flex gap-1 flex-wrap no-print">
+            <button class="btn" @onclick="PrintAsync"><Icon Name="printer" Size="16" /> Wydrukuj</button>
+            <button class="btn" @onclick="CopyAsync"><Icon Name="file" Size="16" /> Kopiuj</button>
+        </div>
+        <label class="check mt-2 no-print"><input type="checkbox" @bind="saved" /> Kod jest zapisany w bezpiecznym miejscu</label>
+        <button class="btn btn-primary mt-1 no-print" disabled="@(!saved)" @onclick="Continue">Dalej</button>
+    }
+</div>
+
+@code {
+    [SupplyParameterFromQuery] private string? ReturnUrl { get; set; }
+
+    private string? recoveryCode;
+    private bool saved;
+
+    protected override bool ReloadOnMarketData => false;
+
+    protected override Task LoadAsync()
+    {
+        recoveryCode = Keys.PeekPendingRecoveryCode(Ctx.UserId);
+        return Task.CompletedTask;
+    }
+
+    private string Target => SignInFlow.SafeReturnUrl(ReturnUrl);
+
+    private async Task PrintAsync() => await JS.InvokeVoidAsync("finteczka.print");
+
+    private async Task CopyAsync()
+    {
+        if (recoveryCode is not null && await JS.InvokeAsync<bool>("finteczka.copyText", recoveryCode))
+        {
+            Toast.Success("Kod skopiowany - wklej go do menedżera haseł.");
+        }
+    }
+
+    private void Continue()
+    {
+        Keys.TakePendingRecoveryCode(Ctx.UserId);
+        Nav.NavigateTo(Target);
+    }
+}

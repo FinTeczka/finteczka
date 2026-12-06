@@ -1,0 +1,113 @@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+@* Okno (zamiennik SfDialog): @bind-Visible, nagłówek, treść i stopka jak w <DialogTemplates>, wygląd jak w motywie Syncfusion (app.css,
+   „.app-dialog”). Treść jest w DOM także przy zamkniętym oknie (jak w SfDialog) - komponenty w środku zachowują stan między otwarciami.
+   Esc i przycisk zamknięcia zamykają okno, Tab nie wychodzi poza okno, po zamknięciu fokus wraca tam, skąd otwarto (app.js, finteczka.dialog).
+   Na telefonie (do 680 px) okno zajmuje cały ekran. *@
+<div class="app-dialog-overlay @(IsModal ? null : "app-dialog-modeless")" style="@OverlayStyle" hidden="@(!Visible)">
+    <div @ref="element" class="app-dialog @(AllowDragging ? "app-dialog-draggable" : null) @CssClass" style="@DialogStyle"
+         role="dialog" aria-modal="@(IsModal ? "true" : "false")" aria-labelledby="@titleId" tabindex="-1">
+        @if (Header is not null || ShowCloseIcon)
+        {
+            <div class="app-dialog-header">
+                <div class="app-dialog-title" id="@titleId">@Header</div>
+                @if (ShowCloseIcon)
+                {
+                    <button type="button" class="app-dialog-close" title="Zamknij" aria-label="Zamknij okno" @onclick="CloseAsync"><Icon Name="x" Size="16" /></button>
+                }
+            </div>
+        }
+        <div class="app-dialog-content">@(Content ?? ChildContent)</div>
+        @if (FooterTemplate is not null)
+        {
+            <div class="app-dialog-footer">@FooterTemplate</div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public bool Visible { get; set; }
+    [Parameter] public EventCallback<bool> VisibleChanged { get; set; }
+    /// <summary>Szerokość okna (CSS, np. „560px”); na telefonie okno i tak zajmuje cały ekran.</summary>
+    [Parameter] public string? Width { get; set; }
+    [Parameter] public bool IsModal { get; set; } = true;
+    [Parameter] public bool ShowCloseIcon { get; set; } = true;
+    [Parameter] public bool CloseOnEscape { get; set; } = true;
+    /// <summary>Przesuwanie okna za nagłówek.</summary>
+    [Parameter] public bool AllowDragging { get; set; }
+    /// <summary>Warstwa okna nad innymi (okno otwierane z okna); domyślnie warstwa okien z app.css.</summary>
+    [Parameter] public int? ZIndex { get; set; }
+    [Parameter] public string? CssClass { get; set; }
+    [Parameter] public RenderFragment? Header { get; set; }
+    [Parameter] public RenderFragment? Content { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public RenderFragment? FooterTemplate { get; set; }
+    /// <summary>Po zamknięciu oknem (Esc, przycisk zamknięcia) - jak zdarzenie OnClose w SfDialog.</summary>
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private ElementReference element;
+    private DotNetObjectReference<AppDialog>? self;
+    private readonly string titleId = $"dlg-{Guid.NewGuid():N}";
+    private bool shown;
+
+    private string? OverlayStyle => ZIndex is { } z ? $"z-index:{z}" : null;
+    private string? DialogStyle => string.IsNullOrEmpty(Width) ? null : $"width:{Width}";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (Visible == shown)
+        {
+            return;
+        }
+
+        shown = Visible;
+        try
+        {
+            if (Visible)
+            {
+                self ??= DotNetObjectReference.Create(this);
+                await JS.InvokeVoidAsync("finteczka.dialog.open", element, self, CloseOnEscape, AllowDragging);
+            }
+            else
+            {
+                await JS.InvokeVoidAsync("finteczka.dialog.close", element);
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+    }
+
+    /// <summary>Esc w oknie (app.js).</summary>
+    [JSInvokable]
+    public Task CloseFromScript() => CloseAsync();
+
+    private async Task CloseAsync()
+    {
+        if (!Visible)
+        {
+            return;
+        }
+
+        Visible = false;
+        await VisibleChanged.InvokeAsync(false);
+        await OnClose.InvokeAsync();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (shown)
+        {
+            try
+            {
+                await JS.InvokeVoidAsync("finteczka.dialog.close", element);
+            }
+            catch (JSDisconnectedException)
+            {
+            }
+        }
+
+        self?.Dispose();
+    }
+}

@@ -1,0 +1,1133 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Media i fotowoltaika - Instrukcja FinTeczki</title>
+<meta name="description" content="Liczniki prądu, gazu, wody i ciepła, odczyty i zużycie w FinTeczce oraz rachunek zwrotu z fotowoltaiki i magazynu energii - krok po kroku.">
+<link rel="canonical" href="https://finteczka.pl/instrukcja/media.html">
+<link rel="license" href="./#prawa">
+<meta name="color-scheme" content="dark light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="icon" href="../img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/manual.css">
+<script src="../js/manual.js" defer></script>
+</head>
+<body data-chapter="media">
+<a class="skip" href="#tresc">Przejdź do treści</a>
+<header class="m-top">
+    <a class="m-brand" href="../" aria-label="FinTeczka - strona programu"><img src="../img/logo.svg" width="30" height="30" alt=""><span>Fin<b>Teczka</b></span></a>
+    <a class="m-title" href="./">Instrukcja</a>
+    <div class="m-tools"><a class="m-btn" href="../">Strona programu</a></div>
+</header>
+<div class="m-layout">
+<nav class="m-side" aria-label="Rozdziały"><a href="./">Początek</a><div class="g">Na start</div><a href="pierwsze-kroki.html">Pierwsze kroki</a><a href="bezpieczenstwo.html">Logowanie i ochrona danych</a><div class="g">Przegląd</div><a href="pulpit.html">Pulpit i kalendarz</a><a href="konta.html">Konta i instytucje</a><a href="majatek-i-cele.html">Majątek i cele</a><div class="g">Inwestycje</div><a href="portfel.html">Portfel i transakcje</a><a href="obligacje.html">Obligacje skarbowe</a><div class="g">Rynek</div><a href="rynek.html">Notowania i instrumenty</a><div class="g">Analiza</div><a href="wskazniki.html">Wskaźniki: wyniki i ryzyko</a><a href="wskazniki-struktura.html">Wskaźniki: struktura i dochód</a><a href="podatki.html">Podatki i symulator podatkowy</a><div class="g">Dom i budżet</div><a href="wydatki.html">Wydatki</a><a href="nieruchomosci.html">Nieruchomości</a><a href="media.html" aria-current="page">Media i fotowoltaika</a><div class="g">Dla bliskich</div><a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a><div class="g">Dane</div><a href="import.html">Import, eksport i raporty</a><a href="ustawienia.html">Ustawienia</a><a href="administracja.html">Instalacja i administracja</a><div class="g">Na koniec</div><a href="slownik.html">Słownik pojęć</a></nav>
+<main class="m-doc" id="tresc">
+    <p class="m-crumb">Instrukcja · Dom i budżet</p>
+    <h1>Media i fotowoltaika</h1>
+    <p class="lead">Ta część FinTeczki pilnuje liczników w Twoim domu albo mieszkaniu: prądu, gazu, wody i ciepła. Wpisujesz stany liczników,
+        a program liczy zużycie w latach, kwartałach i miesiącach. Jeśli masz panele słoneczne, policzy też, kiedy instalacja się zwróci
+        i czy opłaca się do niej magazyn energii.</p>
+
+    <section id="podstawy">
+        <h2>Od zera: licznik, odczyt, zużycie</h2>
+        <p>Zanim otworzysz program, kilka pojęć. Są proste, a bez nich reszta rozdziału byłaby niejasna.</p>
+
+        <div class="ind" id="medium-i-licznik">
+            <h3>Medium i licznik</h3>
+            <p class="plain"><b>Prostymi słowami:</b> medium to to, co płynie do domu rurą albo kablem i za co płacisz według zużycia. Licznik to
+                urządzenie, które to zużycie liczy.</p>
+            <p>FinTeczka zna pięć rodzajów mediów: <span class="ui">Prąd</span>, <span class="ui">Gaz</span>, <span class="ui">Woda</span>,
+                <span class="ui">Ciepło</span> i <span class="ui">Inne</span>. Każdy licznik w programie ma nazwę, którą nadajesz
+                samodzielnie (np. „Prąd dzień”, „Gaz”, „Woda ogród”), i należy do jednej nieruchomości.</p>
+        </div>
+
+        <div class="ind" id="odczyt-i-zuzycie">
+            <h3>Odczyt i zużycie</h3>
+            <p class="plain"><b>Prostymi słowami:</b> <a class="term" href="slownik.html#odczyt-licznika">odczyt</a> to liczba spisana z licznika
+                w danym dniu. Zużycie to różnica między dwoma odczytami.</p>
+            <p>Licznik działa jak licznik kilometrów w samochodzie: pokazuje stan <b>narastająco</b>, od chwili montażu. Sam stan nic nie mówi
+                o tym, ile wyniosło zużycie w tym roku. Dopiero dwa stany z różnych dni dają zużycie między tymi dniami.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>31.12.2024 licznik gazu pokazywał 1&nbsp;000&nbsp;m³. 31.12.2025 pokazuje
+                1&nbsp;600&nbsp;m³. Zużycie w 2025 roku to 1&nbsp;600&nbsp;-&nbsp;1&nbsp;000&nbsp;=&nbsp;600&nbsp;m³.</p></div>
+            <p class="read"><b>Jak czytać:</b> do policzenia zużycia program potrzebuje co najmniej dwóch odczytów tego samego licznika. Im częściej
+                spisujesz stany, tym dokładniejsze są miesiące i kwartały. Przy jednym odczycie w roku dokładny jest tylko rok.</p>
+        </div>
+
+        <div class="ind" id="jednostki">
+            <h3>Jednostki: kWh, m³, GJ</h3>
+            <p class="plain"><b>Prostymi słowami:</b> jednostka mówi, w czym licznik liczy. Prąd liczy się w kilowatogodzinach, gaz i wodę
+                w metrach sześciennych, ciepło w gigadżulach.</p>
+            <p><a class="term" href="slownik.html#kwh">Kilowatogodzina (kWh)</a> to ilość prądu, jaką zużywa urządzenie o mocy 1&nbsp;kilowata
+                przez godzinę. Czajnik o mocy 2&nbsp;kW włączony na pół godziny zużyje 1&nbsp;kWh. Za każdą kWh płacisz cenę z cennika sprzedawcy.</p>
+            <p>Program podpowiada jednostkę do medium: prąd - <span class="ui">kWh</span>, gaz i woda - <span class="ui">m³</span>, ciepło -
+                <span class="ui">GJ</span>. Możesz wpisać inną (np. gdy ciepłomierz liczy w kWh). Jednostka jest tylko podpisem - program niczego
+                nie przelicza między jednostkami.</p>
+        </div>
+
+        <div class="ind" id="taryfa-i-strefy">
+            <h3>Taryfa i strefy (dzień i noc)</h3>
+            <p class="plain"><b>Prostymi słowami:</b> <a class="term" href="slownik.html#taryfa">taryfa</a> to cennik prądu. W taryfie jednostrefowej
+                kWh kosztuje tyle samo o każdej porze. W dwustrefowej jest drożej w „szczycie” i taniej w „pozaszczycie”.</p>
+            <p>Przy taryfie dwustrefowej licznik pokazuje dwa osobne stany: jeden dla strefy droższej (potocznie „dzień”), drugi dla tańszej
+                („noc”). W FinTeczce zakładasz wtedy <b>dwa liczniki</b>, np. „Prąd dzień” i „Prąd noc”. Program doda je do siebie i pokaże
+                też sumę.</p>
+            <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Strefę licznika program rozpoznaje <b>po nazwie</b>. Licznik, który ma
+                w nazwie „noc”, „pozaszczyt”, „weekend” albo „T2”, liczy się jako pozaszczyt. Każdy inny - jako szczyt. Ma to znaczenie w zakładce
+                <span class="ui">Zwrot PV</span>, gdzie każda strefa ma swoją cenę. Nazywaj więc liczniki porządnie: „Prąd dzień”, „Prąd noc”.</p></div>
+        </div>
+
+        <div class="ind" id="fotowoltaika-pojecia">
+            <h3>Fotowoltaika: pobór, oddanie, produkcja, autokonsumpcja</h3>
+            <p class="plain"><b>Prostymi słowami:</b> <a class="term" href="slownik.html#fotowoltaika">fotowoltaika</a> (w skrócie PV) to panele,
+                które robią prąd ze słońca. Prąd z paneli najpierw zasila dom. Czego dom w tej chwili nie zużyje, płynie do sieci. Gdy słońca
+                brakuje, dom bierze prąd z sieci.</p>
+            <p>Stąd cztery liczby, które przewijają się przez cały rozdział:</p>
+            <ul>
+                <li><b>Pobór</b> - prąd wzięty z sieci. Liczy go licznik dostawcy.</li>
+                <li><b>Oddanie</b> - nadwyżka z paneli wysłana do sieci. Też liczy ją licznik dostawcy. Licznik, który liczy osobno pobór
+                    i oddanie, nazywa się <a class="term" href="slownik.html#licznik-dwukierunkowy">dwukierunkowym</a>.</li>
+                <li><b>Produkcja</b> - cały prąd wytworzony przez panele. Liczy ją <a class="term" href="slownik.html#falownik">falownik</a>,
+                    czyli skrzynka, która zamienia prąd z paneli na taki, jaki jest w gniazdkach. Stan produkcji zobaczysz na wyświetlaczu
+                    falownika albo w jego aplikacji.</li>
+                <li><b><a class="term" href="slownik.html#autokonsumpcja">Autokonsumpcja</a></b> - prąd z paneli zużyty od razu w domu.
+                    Licznik dostawcy go nie widzi, bo ten prąd nigdy nie trafił do sieci. Liczy się go tak: produkcja minus oddanie.</li>
+            </ul>
+            <figure><svg viewBox="0 0 720 230" role="img" aria-label="Schemat przepływu prądu: z paneli do domu (autokonsumpcja), z paneli do sieci (oddanie) i z sieci do domu (pobór)">
+                <rect x="20" y="90" width="150" height="70" rx="8" fill="none" stroke="var(--accent)" stroke-width="2"/>
+                <text x="95" y="121" text-anchor="middle" font-size="16" fill="currentColor">Panele</text>
+                <text x="95" y="143" text-anchor="middle" font-size="14" fill="currentColor">produkcja</text>
+                <rect x="290" y="90" width="140" height="70" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+                <text x="360" y="121" text-anchor="middle" font-size="16" fill="currentColor">Dom</text>
+                <text x="360" y="143" text-anchor="middle" font-size="14" fill="currentColor">zużycie</text>
+                <rect x="550" y="90" width="150" height="70" rx="8" fill="none" stroke="var(--mut)" stroke-width="2"/>
+                <text x="625" y="121" text-anchor="middle" font-size="16" fill="currentColor">Sieć</text>
+                <text x="625" y="143" text-anchor="middle" font-size="14" fill="currentColor">licznik dostawcy</text>
+                <line x1="170" y1="125" x2="278" y2="125" stroke="var(--green)" stroke-width="2.5"/>
+                <polygon points="278,118 290,125 278,132" fill="var(--green)"/>
+                <text x="230" y="112" text-anchor="middle" font-size="14" fill="currentColor">autokonsumpcja</text>
+                <line x1="550" y1="125" x2="442" y2="125" stroke="var(--red)" stroke-width="2.5"/>
+                <polygon points="442,118 430,125 442,132" fill="var(--red)"/>
+                <text x="490" y="112" text-anchor="middle" font-size="14" fill="currentColor">pobór</text>
+                <path d="M95 90 C 95 22, 625 22, 625 78" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+                <polygon points="618,78 625,90 632,78" fill="var(--accent)"/>
+                <text x="360" y="28" text-anchor="middle" font-size="14" fill="currentColor">oddanie do sieci (nadwyżka)</text>
+                <text x="360" y="200" text-anchor="middle" font-size="14" fill="currentColor">Licznik dostawcy liczy tylko pobór i oddanie. Autokonsumpcji nie widzi.</text>
+            </svg><figcaption>Dokąd płynie prąd w domu z panelami. Zużycie domu to autokonsumpcja plus pobór z sieci.</figcaption></figure>
+            <div class="box example"><p class="box-title">Przykład</p><p>Panele wyprodukowały w roku 5&nbsp;000&nbsp;kWh. Licznik pokazał, że do
+                sieci trafiło 3&nbsp;500&nbsp;kWh. Autokonsumpcja to 5&nbsp;000&nbsp;-&nbsp;3&nbsp;500&nbsp;=&nbsp;1&nbsp;500&nbsp;kWh. Jeśli pobór
+                z sieci wyniósł 3&nbsp;000&nbsp;kWh, to dom zużył razem 1&nbsp;500&nbsp;+&nbsp;3&nbsp;000&nbsp;=&nbsp;4&nbsp;500&nbsp;kWh.</p></div>
+        </div>
+
+        <div class="ind" id="podlicznik-pojecie">
+            <h3>Podlicznik</h3>
+            <p class="plain"><b>Prostymi słowami:</b> <a class="term" href="slownik.html#podlicznik">podlicznik</a> to dodatkowy licznik zamontowany
+                za licznikiem głównym. Pokazuje, jaka część zużycia poszła na jeden cel, np. wodę do podlewania ogrodu.</p>
+            <p>Woda do ogrodu przeszła już przez licznik główny, więc podlicznika <b>nie dodaje się</b> do sumy - inaczej ta sama woda byłaby
+                policzona dwa razy. Program pokazuje za to podział: ile poszło na ogród, a ile na resztę domu.</p>
+        </div>
+
+        <div class="ind" id="wymiana-licznika-pojecie">
+            <h3>Wymiana licznika</h3>
+            <p class="plain"><b>Prostymi słowami:</b> nowy licznik zaczyna liczyć od innego stanu niż stary (zwykle od zera albo kilku jednostek).
+                Program musi o wymianie wiedzieć, żeby nie uznał spadku stanu za błąd.</p>
+            <p>W dniu wymiany wpisujesz dwie liczby: ostatni stan starego licznika i początkowy stan nowego. Zużycie do dnia wymiany liczy się
+                ze starego licznika, a po wymianie - od stanu nowego. Jak to wpisać, opisuje sekcja o <a href="#odczyty">odczytach</a>.</p>
+        </div>
+    </section>
+
+    <section id="gdzie">
+        <h2>Gdzie są media w programie</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dom i budżet → Nieruchomości</span>, kafelek nieruchomości, zakładka <span class="ui">Media</span></p>
+        <p>Liczniki zawsze należą do nieruchomości. Dlatego najpierw potrzebujesz nieruchomości - domu, mieszkania albo działki. Jak ją dodać,
+            opisuje rozdział <a href="nieruchomosci.html">Nieruchomości</a>. Na liście nieruchomości każdy kafelek pokazuje wiersz
+            <span class="ui">Liczniki mediów</span> z liczbą liczników. Kliknij kafelek, a potem zakładkę <span class="ui">Media</span>.
+            Gdy nieruchomość ma już liczniki, jej strona otwiera się od razu na tej zakładce.</p>
+        <p>Zakładka <span class="ui">Media</span> ma własny pasek pięciu zakładek:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Zakładka</th><th>Do czego służy</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Zużycie</span></td><td>Wykres i tabela zużycia w latach, kwartałach albo miesiącach. Przy fotowoltaice także bilans energii pobranej i oddanej.</td></tr>
+                <tr><td><span class="ui">Odczyty</span></td><td>Wszystkie wpisane stany liczników, dzień po dniu. Tu je poprawiasz i usuwasz.</td></tr>
+                <tr><td><span class="ui">Liczniki</span></td><td>Lista liczników. Tu je dodajesz, zmieniasz i usuwasz.</td></tr>
+                <tr><td><span class="ui">Zwrot PV</span></td><td>Rachunek, kiedy zwróci się fotowoltaika i magazyn energii.</td></tr>
+                <tr><td><span class="ui">Import</span></td><td>Wczytanie odczytów z arkusza Excela.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Po prawej stronie paska, niezależnie od zakładki, są dwa przyciski: <span class="ui">Eksport do Excela</span> (pobiera skoroszyt
+            ze wszystkimi odczytami i zużyciem tej nieruchomości) i <span class="ui">Dodaj odczyt</span> (otwiera okno nowego odczytu; jest
+            nieaktywny, dopóki nie ma żadnego licznika).</p>
+
+        <h3 id="pierwsze-uruchomienie">Pierwsze uruchomienie krok po kroku</h3>
+        <ol class="steps">
+            <li>Otwórz <span class="ui">Dom i budżet → Nieruchomości</span> i kliknij kafelek nieruchomości. Jeśli jeszcze żadnej nie masz, dodaj ją przyciskiem <span class="ui">Nowa nieruchomość</span>.</li>
+            <li>Przejdź do zakładki <span class="ui">Media</span>, a w niej do <span class="ui">Liczniki</span>.</li>
+            <li>Kliknij <span class="ui">Dodaj licznik</span> i załóż po jednym liczniku na każdy stan, który spisujesz (np. „Prąd dzień”, „Prąd noc”, „Gaz”, „Woda”).</li>
+            <li>Kliknij <span class="ui">Dodaj odczyt</span>, wybierz dzień i wpisz stany liczników. To Twój punkt startu.</li>
+            <li>Przy następnym spisaniu liczników znów kliknij <span class="ui">Dodaj odczyt</span>. Od drugiego odczytu zakładka <span class="ui">Zużycie</span> pokaże pierwsze liczby.</li>
+        </ol>
+        <div class="box tip"><p class="box-title">Wskazówka</p><p>Masz stare stany liczników w zeszycie albo w arkuszu? Wpisz je z dawnymi datami
+            albo wczytaj arkusz w zakładce <span class="ui">Import</span>. Program policzy zużycie wstecz, a przy fotowoltaice dane sprzed
+            montażu paneli przydadzą się do oszacowania autokonsumpcji.</p></div>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Na <a class="term" href="slownik.html#konto-demonstracyjne">koncie
+            demonstracyjnym</a> przyciski zmian są widoczne, ale wyłączone - można tylko oglądać. Gdy oglądasz portfel udostępniony przez inną
+            osobę, w Nieruchomościach nadal widzisz własne nieruchomości i liczniki, nie cudze.</p></div>
+        <figure><a href="../img/instrukcja/media.webp"><img src="../img/instrukcja/media.webp" width="1600" height="1000" loading="lazy" alt="Panel mediów nieruchomości: pasek zakładek, przyciski eksportu i dodawania odczytu, wykres zużycia w latach"></a><figcaption>Zakładka „Media” z wykresem zużycia.</figcaption></figure>
+    </section>
+
+    <section id="liczniki">
+        <h2>Zakładka Liczniki</h2>
+        <p class="path"><b>Gdzie</b> <span class="ui">Dom i budżet → Nieruchomości</span>, nieruchomość, zakładka <span class="ui">Media</span>, w niej <span class="ui">Liczniki</span></p>
+        <p>Tu zakładasz liczniki nieruchomości. Zasada jest jedna: <b>jeden licznik w programie to jeden stan, który spisujesz</b>. Jeśli
+            urządzenie na ścianie pokazuje dwa stany (np. pobór w strefie dziennej i nocnej), w programie będą to dwa liczniki.</p>
+
+        <h3 id="role-licznikow">Rodzaj medium i rola licznika</h3>
+        <p>Każdy licznik ma medium (<span class="ui">Prąd</span>, <span class="ui">Gaz</span>, <span class="ui">Woda</span>,
+            <span class="ui">Ciepło</span>, <span class="ui">Inne</span>) i rolę. Rola mówi programowi, co zrobić z liczbami z tego licznika.
+            Ról jest pięć:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Rola na liście wyboru</th><th>W tabeli liczników</th><th>Co znaczy</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Zużycie (liczy się do sumy medium)</span></td><td><span class="ui">zużycie</span></td>
+                    <td>Zwykły licznik. Liczniki zużycia jednego medium dodają się do siebie (np. prąd dzień + prąd noc = prąd razem). Przy fotowoltaice to licznik <b>poboru</b> z sieci.</td></tr>
+                <tr><td><span class="ui">Energia oddana do sieci (np. fotowoltaika)</span></td><td><span class="ui">oddana do sieci</span></td>
+                    <td>Stan „oddanie” z licznika dwukierunkowego. Nie zmniejsza zużycia - jest pokazywany osobno i służy do bilansu fotowoltaiki oraz rachunku zwrotu.</td></tr>
+                <tr><td><span class="ui">Podlicznik (część licznika głównego, np. ogród)</span></td><td><span class="ui">podlicznik</span></td>
+                    <td>Licznik za licznikiem głównym. Nie dodaje się do sumy - pokazuje, jaka część zużycia poszła na jeden cel.</td></tr>
+                <tr><td><span class="ui">Produkcja z fotowoltaiki (stan narastająco z falownika)</span></td><td><span class="ui">produkcja PV</span></td>
+                    <td>Stan produkcji z falownika. Poza sumą zużycia. Z niego i z energii oddanej program liczy autokonsumpcję.</td></tr>
+                <tr><td><span class="ui">Rozładowanie magazynu energii (stan narastająco z falownika)</span></td><td><span class="ui">rozładowanie magazynu</span></td>
+                    <td>Ile energii magazyn oddał do domu od swojego uruchomienia. Poza sumą zużycia. Potrzebny tylko przy działającym magazynie energii - do rachunku jego zwrotu.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="nowy-licznik">Okno „Nowy licznik”</h3>
+        <p>Przycisk <span class="ui">Dodaj licznik</span> otwiera okno <span class="ui">Nowy licznik</span>. To samo okno (z tytułem
+            <span class="ui">Licznik</span>) otwiera ikona ołówka <span class="ui">Edytuj</span> przy liczniku na liście.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Nazwa (np. Prąd dzień)</span></td><td>Od 2 do 60 znaków. W jednej nieruchomości nazwy nie mogą się powtarzać (wielkość liter nie ma znaczenia). Przy prądzie w taryfie dwustrefowej nazwa decyduje o strefie: „noc”, „pozaszczyt”, „weekend” albo „T2” w nazwie oznacza strefę tańszą.</td></tr>
+                <tr><td><span class="ui">Medium</span></td><td><span class="ui">Prąd</span>, <span class="ui">Gaz</span>, <span class="ui">Woda</span>, <span class="ui">Ciepło</span> albo <span class="ui">Inne</span>.</td></tr>
+                <tr><td><span class="ui">Jednostka</span></td><td>Program wpisuje jednostkę typową dla medium (kWh, m³, GJ) i zmienia ją razem z medium, dopóki nie wpiszesz własnej. Puste pole przy zapisie dostanie jednostkę typową.</td></tr>
+                <tr><td><span class="ui">Rola</span></td><td>Jedna z pięciu ról z tabeli wyżej. Nowy licznik ma rolę zużycia.</td></tr>
+                <tr><td><span class="ui">Rozliczana z licznikiem</span></td><td>Tylko przy roli energii oddanej. Wybierz licznik zużycia tego samego medium, z którym ta energia się rozlicza (np. „Prąd oddany dzień” z „Prąd dzień”). Pozycja <span class="ui">— bez bilansu —</span> zostawia licznik bez pary - wtedy nie trafi do bilansu fotowoltaiki ani do rachunku zwrotu.</td></tr>
+                <tr><td><span class="ui">Współczynnik opustu</span></td><td>Tylko przy roli energii oddanej. Liczba większa od 0 i nie większa niż 1: ile kWh można odebrać za 1 kWh oddaną w systemie opustów. Pod polem podpowiedź: <span class="ui">0,8 do 10 kW, 0,7 powyżej</span>. Puste pole to 0,8. Pojęcie tłumaczy sekcja o <a href="#systemy-rozliczen">systemach rozliczeń</a>.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Przy rolach produkcji i rozładowania magazynu okno pokazuje dodatkowe objaśnienie. Najważniejsze: te liczniki też wpisuje się
+            <b>stanem narastająco</b>, a pierwszy odczyt to 0 w dniu uruchomienia instalacji albo magazynu. Szczegóły są w sekcji
+            o <a href="#odczyt-produkcji">odczytach produkcji</a>.</p>
+        <p>Okno zamykają przyciski <span class="ui">Anuluj</span> i <span class="ui">Zapisz</span>. Po zapisie zobaczysz komunikat
+            <span class="ui">Zapisano licznik.</span></p>
+
+        <h3 id="tabela-licznikow">Tabela liczników</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td>(ikony)</td><td>Ołówek <span class="ui">Edytuj</span> i kosz <span class="ui">Usuń licznik z odczytami</span>.</td></tr>
+                <tr><td><span class="ui">Licznik</span></td><td>Nazwa licznika.</td></tr>
+                <tr><td><span class="ui">Medium</span></td><td>Rodzaj medium.</td></tr>
+                <tr><td><span class="ui">Jednostka</span></td><td>Jednostka licznika.</td></tr>
+                <tr><td><span class="ui">Rola</span></td><td>Rola licznika. Przy energii oddanej także para i współczynnik, np. „z: Prąd dzień · opust 0,8” albo „bez pary · opust 0,8”.</td></tr>
+                <tr><td><span class="ui">Odczytów</span></td><td>Ile odczytów ma licznik.</td></tr>
+                <tr><td><span class="ui">Okres</span></td><td>Daty pierwszego i ostatniego odczytu.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Usunięcie licznika kasuje też wszystkie jego odczyty. Program najpierw pyta: <span class="ui">Usunąć licznik?</span> i podaje,
+            ile odczytów zniknie. Jeśli usuwany licznik był parą dla licznika energii oddanej, ten drugi zostaje „bez pary”.</p>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Usunięcia licznika nie da się cofnąć. Jeśli chcesz zachować dane, najpierw pobierz
+            je przyciskiem <span class="ui">Eksport do Excela</span>. Usunięcie całej nieruchomości usuwa także jej liczniki z odczytami.</p></div>
+
+        <h3 id="typowe-zestawy">Jakie liczniki założyć - typowe zestawy</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Sytuacja</th><th>Liczniki w programie</th></tr></thead>
+            <tbody>
+                <tr><td>Prąd w taryfie jednostrefowej, gaz, woda</td><td>„Prąd”, „Gaz”, „Woda” - wszystkie z rolą zużycia.</td></tr>
+                <tr><td>Prąd w taryfie dwustrefowej</td><td>„Prąd dzień” i „Prąd noc” - oba z rolą zużycia. Program pokaże je osobno i jako „Prąd razem”.</td></tr>
+                <tr><td>Woda z licznikiem ogrodowym</td><td>„Woda” (zużycie) i „Woda ogród” (podlicznik).</td></tr>
+                <tr><td>Fotowoltaika, taryfa jednostrefowa</td><td>„Prąd” (zużycie, czyli pobór), „Prąd oddany” (energia oddana, rozliczana z „Prąd”), „Produkcja PV” (produkcja).</td></tr>
+                <tr><td>Fotowoltaika, taryfa dwustrefowa</td><td>„Prąd dzień”, „Prąd noc” (zużycie), „Prąd oddany dzień” (rozliczana z „Prąd dzień”), „Prąd oddany noc” (rozliczana z „Prąd noc”), „Produkcja PV”.</td></tr>
+                <tr><td>Działający magazyn energii</td><td>Dodatkowo „Magazyn rozładowanie” z rolą rozładowania magazynu.</td></tr>
+            </tbody>
+        </table></div>
+
+        <div class="ind" id="podliczniki">
+            <h3>Jak program pokazuje podliczniki</h3>
+            <p class="plain"><b>Prostymi słowami:</b> gdy medium ma licznik główny i podlicznik, program rozbija zużycie na dwie części:
+                podlicznik i „resztę”, a obok pokazuje sumę z licznika głównego.</p>
+            <p>W zakładce <span class="ui">Zużycie</span> zobaczysz wtedy trzy kolumny: licznik główny „bez podliczników” (np.
+                <span class="ui">Woda bez podliczników</span>), podlicznik (<span class="ui">Woda ogród</span>) i sumę
+                (<span class="ui">Woda razem</span>).</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Licznik główny wody pokazał w roku 150&nbsp;m³, podlicznik ogrodowy
+                30&nbsp;m³. Program pokaże: „Woda bez podliczników” 120&nbsp;m³, „Woda ogród” 30&nbsp;m³, „Woda razem” 150&nbsp;m³.</p></div>
+        </div>
+        <figure><a href="../img/instrukcja/media-liczniki.webp"><img src="../img/instrukcja/media-liczniki.webp" width="1600" height="1000" loading="lazy" alt="Nieruchomość, zakładka Media → Liczniki: tabela trzech liczników - „Prąd” z rolą zużycie, „Prąd oddany” z rolą oddana do sieci i dopiskiem „z: Prąd · opust 0,8” oraz „Produkcja PV”"></a><figcaption>Liczniki domu z fotowoltaiką (dane zmyślone).</figcaption></figure>
+    </section>
+
+    <section id="odczyty">
+        <h2>Zakładka Odczyty</h2>
+        <p class="path"><b>Gdzie</b> <span class="ui">Dom i budżet → Nieruchomości</span>, nieruchomość, zakładka <span class="ui">Media</span>, w niej <span class="ui">Odczyty</span></p>
+        <p>Odczyt to stan licznika w wybranym dniu. Wpisujesz go przyciskiem <span class="ui">Dodaj odczyt</span> (u góry po prawej, widocznym
+            w każdej zakładce mediów), a zakładka <span class="ui">Odczyty</span> pokazuje wszystko, co już jest zapisane.</p>
+
+        <h3 id="nowy-odczyt">Okno „Nowy odczyt”</h3>
+        <p>Okno pozwala wpisać za jednym razem stany wszystkich liczników nieruchomości z jednego dnia - tak, jak spisuje się je podczas
+            obchodu domu.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole albo kolumna</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Data odczytu</span></td><td>Dzień, w którym stany zostały spisane. Program podpowiada dzisiejszy, ale możesz wybrać dowolny dzień wstecz.</td></tr>
+                <tr><td><span class="ui">Licznik</span></td><td>Nazwa licznika, jednostka i - jeśli jest wcześniejszy odczyt - poprzedni stan po słowie „poprz.”. To ściągawka: nowy stan nie może być niższy.</td></tr>
+                <tr><td><span class="ui">Stan</span></td><td>Liczba z licznika. Puste pole oznacza „bez odczytu tego licznika” - nie musisz wpisywać wszystkich naraz.</td></tr>
+                <tr><td><span class="ui">Wymiana</span></td><td>Zaznacz, jeśli tego dnia licznik został wymieniony na nowy.</td></tr>
+                <tr><td><span class="ui">Stan nowego</span></td><td>Pojawia się po zaznaczeniu wymiany. Wpisz stan, od którego startuje nowy licznik. Puste pole to 0.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Przycisk <span class="ui">Zapisz</span> zapisuje odczyty i pokazuje komunikat <span class="ui">Zapisano odczyty.</span> Jeśli dla
+            któregoś licznika jest już odczyt z tego samego dnia, nowy go zastępuje.</p>
+
+        <h3 id="zasady-odczytow">Czego program pilnuje przy zapisie</h3>
+        <ul>
+            <li>Stan nie może być ujemny.</li>
+            <li>Stan nie może być niższy niż w poprzednim odczycie tego licznika. Program pokaże wtedy komunikat z poprzednim stanem i jego
+                datą oraz podpowiedź: jeśli licznik wymieniono, zaznacz wymianę i podaj stan starego licznika w dniu wymiany oraz stan nowego.</li>
+            <li>Stan wpisany z datą wsteczną nie może być wyższy niż w następnym, późniejszym odczycie.</li>
+        </ul>
+        <p>Gdy którakolwiek liczba nie przejdzie kontroli, nie zapisuje się nic - popraw ją i zapisz jeszcze raz.</p>
+
+        <div class="ind" id="wymiana-licznika">
+            <h3>Jak wpisać wymianę licznika</h3>
+            <ol class="steps">
+                <li>Kliknij <span class="ui">Dodaj odczyt</span> i ustaw dzień wymiany.</li>
+                <li>W kolumnie <span class="ui">Stan</span> wpisz ostatni stan <b>starego</b> licznika (jest zwykle w protokole wymiany).</li>
+                <li>Zaznacz pole w kolumnie <span class="ui">Wymiana</span>.</li>
+                <li>W kolumnie <span class="ui">Stan nowego</span> wpisz stan początkowy <b>nowego</b> licznika.</li>
+                <li>Kliknij <span class="ui">Zapisz</span>. Kolejne odczyty wpisuj już normalnie, z nowego licznika.</li>
+            </ol>
+            <div class="box example"><p class="box-title">Przykład</p><p>31.12.2023 licznik gazu pokazywał 1&nbsp;000&nbsp;m³. 31.12.2024,
+                w dniu wymiany, stary licznik pokazywał 1&nbsp;600&nbsp;m³, a nowy startuje od 20&nbsp;m³. 31.12.2025 nowy licznik pokazuje
+                650&nbsp;m³. Zużycie w 2024 roku to 1&nbsp;600&nbsp;-&nbsp;1&nbsp;000&nbsp;=&nbsp;600&nbsp;m³, a w 2025 roku
+                650&nbsp;-&nbsp;20&nbsp;=&nbsp;630&nbsp;m³.</p></div>
+        </div>
+
+        <div class="ind" id="odczyt-produkcji">
+            <h3>Odczyty produkcji z falownika i rozładowania magazynu</h3>
+            <p class="plain"><b>Prostymi słowami:</b> te liczniki też wpisuje się stanem narastająco - sumą od uruchomienia - a nie ilością
+                za ostatni rok.</p>
+            <p>Pierwszy odczyt licznika produkcji to <b>0 w dniu uruchomienia instalacji</b>. Od niego program liczy produkcję. Każdy następny
+                stan to poprzedni stan plus energia wytworzona od poprzedniego odczytu. Większość falowników pokazuje taki licznik całkowitej
+                produkcji - wtedy wystarczy go przepisać. Tak samo działa licznik rozładowania magazynu: pierwszy odczyt 0 w dniu uruchomienia
+                magazynu, potem stan narastająco z falownika albo z aplikacji magazynu.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Instalacja ruszyła 1.01.2020 - wpisujesz odczyt 0 z tą datą. Do końca
+                2020 roku panele wytworzyły 4&nbsp;500&nbsp;kWh - odczyt z 31.12.2020 to 4&nbsp;500. W 2021 roku wytworzyły 4&nbsp;400&nbsp;kWh -
+                odczyt z 31.12.2021 to 4&nbsp;500&nbsp;+&nbsp;4&nbsp;400&nbsp;=&nbsp;8&nbsp;900.</p></div>
+        </div>
+
+        <h3 id="tabela-odczytow">Tabela odczytów</h3>
+        <p>Tabela ma jeden wiersz na każdy dzień z odczytem, od najnowszego. Kolumny:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Data</span></td><td>Dzień odczytu.</td></tr>
+                <tr><td>(po jednej kolumnie na licznik)</td><td>W nagłówku nazwa licznika i jednostka. W komórce stan z tego dnia albo puste miejsce, gdy licznik nie był wtedy spisany. Przy wymianie pod stanem starego licznika stoi dopisek „nowy:” ze stanem nowego.</td></tr>
+                <tr><td>(ikony)</td><td>Ołówek <span class="ui">Popraw odczyty z tego dnia</span> i kosz <span class="ui">Usuń odczyty z tego dnia</span>.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Dopóki nie ma żadnego odczytu, w miejscu tabeli stoi napis <span class="ui">Brak odczytów</span>.</p>
+
+        <h3 id="poprawianie-odczytow">Poprawianie i usuwanie</h3>
+        <p>Ołówek otwiera to samo okno z tytułem „Odczyty z” i datą, wypełnione zapisanymi stanami. Możesz w nim:</p>
+        <ul>
+            <li>zmienić liczbę - po zapisie zastąpi starą,</li>
+            <li>wyczyścić pole - odczyt tego licznika z tego dnia zniknie,</li>
+            <li>zmienić <span class="ui">Data odczytu</span> - odczyty przeniosą się na nowy dzień,</li>
+            <li>dopisać albo zdjąć wymianę licznika.</li>
+        </ul>
+        <p>Zmiany wchodzą razem: jeśli nowe liczby nie przejdą kontroli, stare odczyty zostają nietknięte. Kosz usuwa wszystkie odczyty
+            z danego dnia po potwierdzeniu w oknie <span class="ui">Usunąć odczyty?</span></p>
+    </section>
+
+    <section id="zuzycie">
+        <h2>Zakładka Zużycie</h2>
+        <p class="path"><b>Gdzie</b> <span class="ui">Dom i budżet → Nieruchomości</span>, nieruchomość, zakładka <span class="ui">Media</span>, w niej <span class="ui">Zużycie</span></p>
+        <p>To główny widok mediów: ile zużywasz i czy zużycie rośnie, czy maleje. Zakładka nie ma kafelków z liczbami - składa się
+            z przycisków wyboru, wykresu i tabeli, a przy fotowoltaice także z karty <span class="ui">Bilans fotowoltaiki</span>.</p>
+            <figure><a href="../img/instrukcja/media-zuzycie.webp"><img src="../img/instrukcja/media-zuzycie.webp" width="1600" height="1000" loading="lazy" alt="Zakładka Media → Zużycie dla prądu w widoku lat: słupki zużycia, linie „Prąd oddany” i „Produkcja PV” oraz tabela z kolumną każdego licznika i średnią na dzień"></a><figcaption>Zużycie prądu w domu z fotowoltaiką (dane zmyślone).</figcaption></figure>
+        <p>Bez liczników zobaczysz napis <span class="ui">Brak liczników</span>, a gdy wybrane medium ma mniej niż dwa odczyty -
+            <span class="ui">Za mało odczytów</span> z wyjaśnieniem, że zużycie liczy się z co najmniej dwóch odczytów licznika.</p>
+
+        <h3 id="wybor-okresu">Przyciski: okres i medium</h3>
+        <ul>
+            <li><span class="ui">Lata</span>, <span class="ui">Kwartały</span>, <span class="ui">Miesiące</span> - na jakie okresy podzielić
+                zużycie. W latach widać całą historię, w kwartałach ostatnie 12 kwartałów, w miesiącach ostatnie 24 miesiące.</li>
+            <li>Przyciski mediów (np. <span class="ui">Prąd</span>, <span class="ui">Gaz</span>, <span class="ui">Woda</span>) - które medium
+                oglądasz. Pojawiają się tylko te media, dla których nieruchomość ma liczniki.</li>
+        </ul>
+
+        <h3 id="wykres-zuzycia">Wykres zużycia</h3>
+        <p>Na osi poziomej są okresy, na pionowej zużycie w jednostce medium. Rysunek składa się z dwóch rodzajów znaków:</p>
+        <ul>
+            <li><b>Słupki</b> to części zużycia: liczniki z rolą zużycia (np. „Prąd dzień” i „Prąd noc”) albo licznik główny bez podliczników
+                i podliczniki. Słupki stoją jeden na drugim, więc wysokość całego słupka to zużycie razem.</li>
+            <li><b>Linie</b> to wszystko, co nie jest częścią sumy: zużycie razem (grubsza linia w kolorze wyróżnienia, gdy części jest więcej
+                niż jedna), energia oddana do sieci, produkcja z fotowoltaiki i rozładowanie magazynu.</li>
+        </ul>
+        <p>Legenda nad wykresem podpisuje kolory. Po najechaniu kursorem na okres pojawia się dymek z wartościami wszystkich serii. Jak
+            korzystać z wykresów, opisuje rozdział <a href="pierwsze-kroki.html">Pierwsze kroki</a>.</p>
+
+        <h3 id="tabela-zuzycia">Tabela zużycia</h3>
+        <p>Pod wykresem jest tabela z tymi samymi liczbami, od najnowszego okresu.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Okres</span></td><td>Rok (np. 2025), kwartał (np. „II kw. 2025”) albo miesiąc (np. „03.2025”). Dopisek „(trwa)” oznacza okres, który jeszcze się nie skończył.</td></tr>
+                <tr><td>(po jednej kolumnie na serię)</td><td>W nagłówku nazwa serii, jednostka i krótki opis: „oddana do sieci”, „produkcja z falownika”, „rozładowanie magazynu” albo sposób wyliczenia (np. „Prąd dzień + Prąd noc”, „Woda − Woda ogród”). W komórce zużycie w okresie, a pod nim mniejszym pismem średnia na dzień. Kolumna „razem” jest pogrubiona. Kreska oznacza brak danych.</td></tr>
+            </tbody>
+        </table></div>
+
+        <div class="ind" id="szacunek">
+            <h3>Znak ≈, czyli szacunek</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ≈ przed liczbą znaczy, że odczyty były rzadsze niż okres, więc program rozdzielił zużycie
+                po równo na dni.</p>
+            <p>Jeśli spisujesz licznik raz w roku, program zna dokładnie tylko zużycie roczne. Żeby pokazać miesiące, dzieli je proporcjonalnie
+                do liczby dni - tak, jakby każdego dnia zużycie było takie samo. To przybliżenie: zimą gaz idzie szybciej niż latem, a szacunek
+                tego nie widzi.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Między odczytami z 31.12.2023 i 31.12.2024 zużycie gazu wyniosło
+                600&nbsp;m³. Rok 2024 miał 366 dni, styczeń 31. W widoku miesięcy styczeń 2024 pokaże ≈&nbsp;50,8&nbsp;m³
+                (600&nbsp;×&nbsp;31&nbsp;/&nbsp;366), choć w rzeczywistości mogło to być dużo więcej.</p></div>
+            <p class="read"><b>Jak czytać:</b> liczba bez znaku ≈ pochodzi z odczytów zrobionych dokładnie na granicach okresu albo wewnątrz
+                niego. Liczba ze znakiem ≈ jest orientacyjna. Chcesz dokładnych miesięcy - spisuj liczniki co miesiąc.</p>
+        </div>
+
+        <div class="ind" id="srednia-dzienna">
+            <h3>Średnia na dzień i kolory wierszy</h3>
+            <p class="plain"><b>Prostymi słowami:</b> średnia na dzień to zużycie okresu podzielone przez liczbę jego dni. Dzięki niej da się
+                uczciwie porównać luty z marcem albo rok pełny z rokiem, który jeszcze trwa.</p>
+            <p>Program porównuje średnią dzienną każdego okresu z okresem <b>bezpośrednio poprzednim</b>: rok z poprzednim rokiem, kwartał
+                z poprzednim kwartałem, miesiąc z poprzednim miesiącem. Do porównania bierze kolumnę „razem”, a gdy jej nie ma - jedyną kolumnę
+                zużycia.</p>
+            <p class="read"><b>Jak czytać:</b> wiersz <b>zielony</b> - średnie zużycie dzienne było mniejsze niż w poprzednim okresie. Wiersz
+                <b>czerwony</b> - większe. Po najechaniu kursorem na wiersz zobaczysz szczegóły, np. „Dziennie 5,20&nbsp;kWh wobec
+                6,10&nbsp;kWh w okresie 2024 (−15%)”. Wiersz bez koloru nie ma z czym się porównać.</p>
+            <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Porównanie rok do roku daje tylko widok <span class="ui">Lata</span>.
+                W miesiącach i kwartałach kolor mówi o zmianie wobec poprzedniego miesiąca albo kwartału, więc przy ogrzewaniu jesienią wiersze
+                będą czerwone, a wiosną zielone - to pora roku, nie zmiana nawyków.</p></div>
+            <div class="box warn"><p class="box-title">Uwaga</p><p>W okresie z dopiskiem „(trwa)” program dzieli zużycie znane do ostatniego odczytu
+                przez liczbę dni od początku okresu do dziś. Im dawniej był ostatni odczyt, tym bardziej średnia dzienna trwającego okresu jest
+                zaniżona. Po świeżym odczycie liczba wraca na miejsce.</p></div>
+        </div>
+
+        <div class="ind" id="bilans-fotowoltaiki">
+            <h3>Karta „Bilans fotowoltaiki”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> karta odpowiada na pytanie, czy energia oddana do sieci pokryła to, co dom z sieci pobrał - licząc tak, jak rozliczana jest Twoja instalacja: w systemie opustów albo w net-billingu.</p>
+            <p>Karta pojawia się pod tabelą zużycia, gdy wybrane medium to <span class="ui">Prąd</span> i jest przynajmniej jeden licznik
+                energii oddanej <b>powiązany z licznikiem zużycia</b> (pole <span class="ui">Rozliczana z licznikiem</span>). Pokazuje tylko
+                okresy, w których są odczyty energii oddanej, czyli od uruchomienia instalacji. W nagłówku karty stoi przypomnienie zasady: w systemie opustów ze współczynnikami opustu każdej strefy, w net-billingu - że energia oddana jest sprzedawana. System rozliczeń program bierze z karty instalacji w zakładce <a href="#zwrot-pv">Zwrot PV</a>; dopóki instalacja nie jest tam opisana, karta liczy jak w systemie opustów.</p>
+            <p><b>System opustów.</b> Rachunek dla każdej strefy (każdej pary liczników) wygląda tak: energia oddana razy współczynnik opustu daje energię „do odebrania”. Bilans to energia pobrana minus energia do odebrania.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>W roku pobór z sieci w strefie dziennej wyniósł 1&nbsp;200&nbsp;kWh,
+                a do sieci trafiło 2&nbsp;000&nbsp;kWh. Przy współczynniku 0,8 do odebrania jest 2&nbsp;000&nbsp;×&nbsp;0,8&nbsp;=&nbsp;1&nbsp;600&nbsp;kWh.
+                Bilans: 1&nbsp;200&nbsp;-&nbsp;1&nbsp;600&nbsp;=&nbsp;-400&nbsp;kWh, czyli 400&nbsp;kWh nadwyżki.</p></div>
+            <p><b>Net-billing.</b> Energii oddanej nie odbiera się później - jest sprzedawana, a pieniądze pomniejszają rachunek. Dlatego karta nie stosuje współczynnika: bilans to po prostu energia pobrana minus energia oddana, a słupek i kolumna „do odebrania” znikają. Ile ta energia jest warta w złotych, pokazuje zakładka <a href="#zwrot-pv">Zwrot PV</a>.</p>
+            <figure><a href="../img/instrukcja/media-bilans.webp"><img src="../img/instrukcja/media-bilans.webp" width="1600" height="1000" loading="lazy" alt="Karta „Bilans fotowoltaiki” w net-billingu: słupki „Pobrana z sieci” i „Oddana do sieci”, linia „Bilans” oraz tabela z kolumnami „Pobrana”, „Oddana” i „Bilans razem”"></a><figcaption>Bilans w net-billingu: w każdym roku do sieci trafiło więcej energii, niż dom pobrał, więc bilans jest ujemny (nadwyżka).</figcaption></figure>
+            <p>Wykres karty ma dwa słupki na okres - <span class="ui">Pobrana z sieci</span> i <span class="ui">Do odebrania (oddana × opust)</span> (w net-billingu: <span class="ui">Oddana do sieci</span>) - oraz linię <span class="ui">Bilans</span>. Tabela pod nim:</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Okres</span></td><td>Rok, kwartał albo miesiąc - tak jak wybrano u góry zakładki. Dopisek „(trwa)” jak w tabeli zużycia.</td></tr>
+                    <tr><td>(po jednej kolumnie na strefę)</td><td>Nazwa licznika zużycia (np. „Prąd dzień”) i bilans tej strefy w kWh. Liczba ujemna, czyli nadwyżka, jest zielona.</td></tr>
+                    <tr><td><span class="ui">Pobrana</span></td><td>Energia pobrana z sieci we wszystkich strefach.</td></tr>
+                    <tr><td><span class="ui">Oddana</span></td><td>Energia oddana do sieci we wszystkich strefach.</td></tr>
+                    <tr><td><span class="ui">Do odebrania</span></td><td>Energia oddana razy współczynnik opustu. Tylko w systemie opustów - w net-billingu tej kolumny nie ma.</td></tr>
+                    <tr><td><span class="ui">Bilans razem</span></td><td>W systemie opustów: pobrana minus do odebrania. W net-billingu: pobrana minus oddana. Przy liczbie ujemnej dopisek „nadwyżka”.</td></tr>
+                </tbody>
+            </table></div>
+            <p class="read"><b>Jak czytać:</b> bilans <b>dodatni</b> to energia, za którą trzeba zapłacić ponad to, co pokryła energia oddana.
+                Bilans <b>ujemny</b> to nadwyżka: w systemie opustów można ją odebrać później, w ciągu 12 miesięcy, a w net-billingu znaczy tylko, że do sieci trafiło więcej energii, niż z niej pobrano. Znak ≈ ma to samo
+                znaczenie co w tabeli zużycia.</p>
+            <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Sprzedawca rozlicza opusty w okresie rozliczeniowym i przenosi nadwyżki
+                między miesiącami, dlatego liczby w miesiącach i kwartałach są orientacyjne. Karta liczy w kilowatogodzinach, według systemu rozliczeń Twojej instalacji. Rachunek w złotych dla obu systemów jest w zakładce
+                <a href="#zwrot-pv">Zwrot PV</a>.</p></div>
+        </div>
+
+        <details class="more"><summary>Dla dociekliwych: jak program dzieli zużycie na okresy</summary>
+            <p>Program bierze kolejne pary odczytów jednego licznika. Zużycie między nimi to różnica stanów (po wymianie licznika - od stanu
+                nowego licznika). To zużycie rozkłada po równo na dni od dnia po pierwszym odczycie do dnia drugiego odczytu włącznie. Potem
+                sumuje dni wpadające do każdego roku, kwartału albo miesiąca. Okres dostaje znak ≈, gdy trafiła do niego część przedziału, który
+                wychodzi poza ten okres.</p>
+            <p>Zużycie medium to suma liczników z rolą zużycia. Gdy medium ma podliczniki, seria „bez podliczników” to liczniki główne minus
+                podliczniki. Seria „razem” pojawia się, gdy liczników zużycia jest więcej niż jeden albo gdy jest podlicznik.</p>
+        </details>
+    </section>
+
+    <section id="zuzycie-a-wydatki">
+        <h2>Zużycie nałożone na wydatki</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dom i budżet → Wydatki</span>, zakładka <span class="ui">Analiza</span>, karta <span class="ui">Zużycie mediów a wydatki</span></p>
+        <p>Zużycie w kWh czy m³ to jedno, a rachunki w złotych to drugie. Ta karta zestawia je na jednym wykresie, żeby było widać, czy rachunek
+            rośnie przez większe zużycie, czy przez wyższe ceny.</p>
+        <p>Karta korzysta z liczników z rolą zużycia ze <b>wszystkich</b> Twoich nieruchomości razem i z operacji bankowych zaliczonych do
+            właściwej <a class="term" href="slownik.html#kategoria-wydatkow">kategorii wydatków</a>: prąd - „Energia elektryczna”, gaz - „Gaz”,
+            woda - „Woda i ścieki”, ciepło - „Ogrzewanie”. Medium <span class="ui">Inne</span> nie ma swojej kategorii, więc tu się nie pojawia.
+            Kategorie i import wyciągów opisuje rozdział <a href="wydatki.html">Wydatki</a>.</p>
+        <ul>
+            <li>Przyciski w nagłówku karty wybierają medium.</li>
+            <li><b>Słupki</b> (<span class="ui">Wydatki (zł)</span>, lewa oś) to suma wydatków z kategorii w okresie.</li>
+            <li><b>Linie</b> (prawa oś, w jednostce medium) to zużycie: części i razem. Energia oddana, produkcja i magazyn nie są tu pokazywane.</li>
+            <li>Okresy są takie jak w całej zakładce <span class="ui">Analiza</span>: ostatnie 24 miesiące, 12 kwartałów albo wszystkie lata.</li>
+        </ul>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna tabeli</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Okres</span></td><td>Okres, z dopiskiem „(trwa)” przy niezakończonym.</td></tr>
+                <tr><td>(serie zużycia)</td><td>Zużycie w jednostce medium, ze znakiem ≈ przy szacunku.</td></tr>
+                <tr><td><span class="ui">Wydatki</span></td><td>Suma wydatków z kategorii medium w okresie, w złotych.</td></tr>
+                <tr><td><span class="ui">Koszt za</span> jednostkę</td><td>Wydatki podzielone przez zużycie razem, np. złotych za 1 kWh. Kreska, gdy brakuje wydatków albo zużycia.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="box example"><p class="box-title">Przykład</p><p>W roku na gaz poszło 3&nbsp;000&nbsp;zł, a zużycie wyniosło 1&nbsp;000&nbsp;m³.
+            Koszt za m³ to 3,00&nbsp;zł. Jeśli rok wcześniej było to 2,50&nbsp;zł przy tym samym zużyciu, rachunek urósł przez cenę.</p></div>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Rachunki za media często są prognozami z rozliczeniem raz w roku, więc
+            koszt za jednostkę w miesiącach i kwartałach skacze. Wiarygodny jest dopiero w ujęciu rocznym.</p></div>
+    </section>
+
+    <section id="import-eksport">
+        <h2>Import i eksport odczytów</h2>
+
+        <h3 id="import-odczytow">Zakładka Import</h3>
+        <p class="path"><b>Gdzie</b> <span class="ui">Dom i budżet → Nieruchomości</span>, nieruchomość, zakładka <span class="ui">Media</span>, w niej <span class="ui">Import</span></p>
+        <p>Jeśli stany liczników są już zapisane w arkuszu, nie trzeba ich przepisywać ręcznie. Karta <span class="ui">Import odczytów
+            z arkusza</span> wczytuje plik Excela (<a class="term" href="slownik.html#xlsx">.xlsx</a> albo starszy .xls) o wielkości do 10&nbsp;MB.
+            Innych rodzajów plików (np. CSV) ten import nie przyjmuje.</p>
+        <p><b>Jak ma wyglądać arkusz.</b> W arkuszu musi być wiersz nagłówków z kolumną „Data”. Kolumny na prawo od niej to liczniki - nagłówek
+            kolumny staje się nazwą licznika. W wierszach pod spodem: data i stany liczników z tego dnia.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Data</th><th>Gaz</th><th>Prąd dzień</th><th>Prąd noc</th><th>Woda</th></tr></thead>
+            <tbody>
+                <tr><td>31.12.2024</td><td class="num">1&nbsp;000</td><td class="num">5&nbsp;200</td><td class="num">8&nbsp;100</td><td class="num">340</td></tr>
+                <tr><td>31.12.2025</td><td class="num">1&nbsp;600</td><td class="num">6&nbsp;900</td><td class="num">10&nbsp;400</td><td class="num">415</td></tr>
+            </tbody>
+        </table></div>
+        <p>Daty powinny być w arkuszu prawdziwymi datami (komórki w formacie daty) albo tekstem w zapisie rok-miesiąc-dzień, np. 2025-12-31.
+            Program przegląda wszystkie arkusze pliku. Sam rozpoznaje medium i rolę po nazwie kolumny:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Słowo w nazwie kolumny</th><th>Co program przyjmie</th></tr></thead>
+            <tbody>
+                <tr><td>„prąd”, „energia”</td><td>medium Prąd</td></tr>
+                <tr><td>„gaz”</td><td>medium Gaz</td></tr>
+                <tr><td>„woda”</td><td>medium Woda</td></tr>
+                <tr><td>„ciepło”, „ogrzewanie”</td><td>medium Ciepło</td></tr>
+                <tr><td>żadne z powyższych</td><td>medium Inne</td></tr>
+                <tr><td>„oddany”, „oddana”, „eksport”</td><td>rola: energia oddana do sieci</td></tr>
+                <tr><td>„ogród”, „podlicznik”</td><td>rola: podlicznik</td></tr>
+                <tr><td>„magazyn”, „rozładowanie”</td><td>rola: rozładowanie magazynu (zawsze prąd)</td></tr>
+                <tr><td>„produkcja”, „falownik”</td><td>rola: produkcja z fotowoltaiki (zawsze prąd)</td></tr>
+            </tbody>
+        </table></div>
+        <p>Pomijane są kolumny bez nazwy, kolumny „razem”, „uwagi”, kolumny o nazwie zaczynającej się od znaku % oraz druga i kolejna kolumna
+            o tej samej nazwie (w domowych arkuszach to zwykle wyliczone średnie). Jednostka w nawiasach kwadratowych na końcu nagłówka
+            (np. „Gaz [m³]”) nie wchodzi do nazwy.</p>
+
+        <h3 id="podglad-importu">Podgląd przed importem</h3>
+        <ol class="steps">
+            <li>W zakładce <span class="ui">Import</span> kliknij pole <span class="ui">Wybierz plik lub przeciągnij go tutaj</span> albo upuść na nie plik.</li>
+            <li>Poczekaj na podgląd (napis <span class="ui">Odczytuję plik…</span>). Niczego jeszcze nie zapisano.</li>
+            <li>Sprawdź tabelę podglądu i ewentualne ostrzeżenia pod nią.</li>
+            <li>Kliknij <span class="ui">Importuj … odczytów</span> (przycisk podaje liczbę nowych odczytów).</li>
+        </ol>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna podglądu</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Licznik z pliku</span></td><td>Nazwa kolumny z arkusza.</td></tr>
+                <tr><td><span class="ui">Medium</span></td><td>Medium rozpoznane po nazwie.</td></tr>
+                <tr><td><span class="ui">Rola</span></td><td>Rola rozpoznana po nazwie.</td></tr>
+                <tr><td><span class="ui">Odczytów</span></td><td>Ile odczytów tego licznika jest w pliku.</td></tr>
+                <tr><td><span class="ui">Wymian</span></td><td>Ile wymian licznika program wykrył.</td></tr>
+                <tr><td><span class="ui">Okres</span></td><td>Daty pierwszego i ostatniego odczytu z pliku.</td></tr>
+                <tr><td><span class="ui">W FinTeczce</span></td><td>„istniejący” - nieruchomość ma już licznik o tej nazwie i odczyty trafią do niego. „nowy licznik” - program go założy.</td></tr>
+                <tr><td><span class="ui">Nowych</span></td><td>Ile odczytów zostanie dopisanych (bez dni, które są już zapisane).</td></tr>
+            </tbody>
+        </table></div>
+        <p>Po imporcie zobaczysz podsumowanie: ile odczytów zaimportowano, ile powstało nowych liczników i ile odczytów pominięto, bo ich dni
+            były już zapisane. Dzięki temu ten sam plik - uzupełniony o nowe wiersze - można wczytywać wielokrotnie bez dublowania.</p>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Liczniki dopasowują się po nazwie w obrębie nieruchomości, bez
+            rozróżniania wielkich i małych liter. Zaimportowany licznik energii oddanej program od razu łączy w parę z licznikiem zużycia
+            o tej samej nazwie bez słowa „oddany” (np. „Prąd oddany dzień” z „Prąd dzień”), a gdy licznik zużycia prądu jest tylko jeden -
+            z nim. Rolę, medium i parę możesz potem poprawić w zakładce <span class="ui">Liczniki</span>.</p></div>
+
+        <details class="more"><summary>Dla dociekliwych: arkusz z zestawieniem rocznym i wymiany liczników</summary>
+            <p>Import rozumie też arkusz prowadzony „latami”: z kolumną „Rok”, wierszem ze stanem licznika na koniec roku i wierszem „Razem”
+                ze zużyciem rocznym. Z takich danych program odtwarza wymiany liczników: gdy stan na koniec roku jest niższy niż rok
+                wcześniej, przyjmuje wymianę, a nowy licznik startuje od stanu minus zużycie roczne. Gdy zużycie roczne jest większe niż stan
+                na koniec roku, przyjmuje wymianę w dniu stanu rocznego i wypisuje ostrzeżenie z prośbą o poprawienie dnia wymiany, jeśli go
+                znasz. Ostrzeżenie pojawia się także wtedy, gdy zużycie roczne z pliku nie zgadza się z różnicą stanów (program przyjmuje
+                wtedy stany liczników) albo gdy stan spadł, a zużycia rocznego brak (nowy licznik od zera).</p>
+            <p>Częstsze odczyty z pozostałych arkuszy uzupełniają lata, w których wymiany nie było. W arkuszu z samymi odczytami spadek stanu
+                bez żadnej adnotacji program traktuje jako wymianę licznika bez zużycia od poprzedniego odczytu i też to zgłasza.</p>
+        </details>
+
+        <h3 id="eksport-odczytow">Eksport do Excela</h3>
+        <p>Przycisk <span class="ui">Eksport do Excela</span> nad zakładkami pobiera skoroszyt z danymi mediów tej nieruchomości. Plik nazywa
+            się „media-zuzycie” z dzisiejszą datą i ma arkusze:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Arkusz</th><th>Co zawiera</th></tr></thead>
+            <tbody>
+                <tr><td>Odczyty</td><td>Data, kolumna na każdy licznik i kolumna „Uwagi” (m.in. zapis wymian liczników).</td></tr>
+                <tr><td>Zużycie roczne</td><td>Zużycie w latach w tych samych seriach co w programie, z kolumną „Szacunek” i wykresem liniowym dla każdego medium.</td></tr>
+                <tr><td>Zużycie miesięczne</td><td>To samo w miesiącach.</td></tr>
+                <tr><td>Średnie dzienne</td><td>Średnie zużycie na dzień między kolejnymi odczytami, z wykresami.</td></tr>
+                <tr><td>Bilans fotowoltaiki</td><td>Roczny bilans energii pobranej i oddanej w strefach - tylko gdy są powiązane liczniki energii oddanej.</td></tr>
+                <tr><td>Liczniki</td><td>Lista liczników: medium, jednostka, rola, para, współczynnik opustu, liczba odczytów.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Wyeksportowany plik da się z powrotem wczytać w zakładce <span class="ui">Import</span> - razem z wymianami liczników. To wygodny
+            sposób na przeniesienie odczytów do innej nieruchomości albo na własną kopię danych.</p>
+    </section>
+
+    <section id="systemy-rozliczen">
+        <h2>Fotowoltaika: skąd biorą się oszczędności</h2>
+        <p>Zanim przejdziemy do zakładki <span class="ui">Zwrot PV</span>, trzeba zrozumieć, na czym właściwie zarabia instalacja. Są dwa
+            źródła oszczędności: prąd zużyty od razu z paneli i prąd oddany do sieci. Pierwsze jest proste, drugie zależy od systemu
+            rozliczeń.</p>
+
+        <div class="ind" id="po-co-zwrot">
+            <h3>Po co liczyć zwrot</h3>
+            <p class="plain"><b>Prostymi słowami:</b> instalacja kosztuje raz, a potem co roku zmniejsza rachunki. „Zwrot” to dzień, w którym
+                suma tych oszczędności zrówna się z tym, co instalacja kosztowała.</p>
+            <p>Oferty instalatorów podają zwrot z założeń. FinTeczka liczy go z <b>Twoich odczytów liczników</b> i cen prądu rok po roku,
+                a lata, których jeszcze nie było, dolicza jako prognozę.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Instalacja kosztowała 20&nbsp;000&nbsp;zł. Dotacja wyniosła
+                3&nbsp;000&nbsp;zł, a ulga podatkowa zwróciła 2&nbsp;000&nbsp;zł - koszt netto to 15&nbsp;000&nbsp;zł. Jeśli panele oszczędzają
+                3&nbsp;000&nbsp;zł rocznie, zwrot następuje po 5 latach.</p></div>
+        </div>
+
+        <div class="ind" id="oszczednosc-z-autokonsumpcji">
+            <h3>Pierwsze źródło: autokonsumpcja</h3>
+            <p class="plain"><b>Prostymi słowami:</b> każda kWh z paneli zużyta od razu w domu to kWh, której nie trzeba kupić. Oszczędzasz
+                pełną cenę prądu.</p>
+            <p>To najcenniejsza część produkcji - niezależnie od systemu rozliczeń. Jeśli w roku autokonsumpcja wyniosła 1&nbsp;500&nbsp;kWh,
+                a kWh kosztuje 1,00&nbsp;zł, oszczędność to 1&nbsp;500&nbsp;zł.</p>
+            <p>Skąd program zna autokonsumpcję? Najlepiej z licznika z rolą produkcji: produkcja minus energia oddana. Bez niego program ją
+                <b>szacuje</b>: sprawdza, ile prądu dom zużywał średnio dziennie przez dwa lata przed montażem paneli, i przyjmuje, że
+                zużywa tyle samo - a to, czego nie pobrał z sieci, musiało pochodzić z paneli. Taki szacunek jest w tabelach oznaczony
+                znakiem ≈.</p>
+        </div>
+
+        <div class="ind" id="system-opustow">
+            <h3>Drugie źródło, wariant A: system opustów</h3>
+            <p class="plain"><b>Prostymi słowami:</b> w <a class="term" href="slownik.html#system-opustow">systemie opustów</a> sieć działa jak
+                magazyn z prowizją. Za każdą 1&nbsp;kWh oddaną do sieci można później odebrać 0,8&nbsp;kWh za darmo.</p>
+            <p>Dotyczy instalacji przyłączonych do 31.03.2022. Współczynnik wynosi 0,8 dla instalacji do 10&nbsp;kW i 0,7 dla większych -
+                w programie wpisuje się go przy liczniku energii oddanej (pole <span class="ui">Współczynnik opustu</span>). Energię trzeba
+                odebrać w ciągu 12 miesięcy. Za odebraną energię nie płaci się ani za sam prąd, ani opłat dystrybucyjnych zależnych od
+                ilości.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>W roku do sieci trafiło 2&nbsp;000&nbsp;kWh. Do odebrania jest
+                2&nbsp;000&nbsp;×&nbsp;0,8&nbsp;=&nbsp;1&nbsp;600&nbsp;kWh. Pobór z sieci wyniósł 1&nbsp;200&nbsp;kWh - cały jest pokryty.
+                Przy cenie 1,00&nbsp;zł za kWh to 1&nbsp;200&nbsp;zł oszczędności. Pozostałe 400&nbsp;kWh do odebrania nic już nie daje,
+                bo nie ma czego pokrywać.</p></div>
+            <p class="read"><b>Jak czytać:</b> w opustach liczy się ilość energii, nie jej cena rynkowa. Oszczędność rośnie razem z ceną prądu.
+                Oddawanie do sieci więcej, niż potem się odbiera, niczego nie dodaje.</p>
+        </div>
+
+        <div class="ind" id="net-billing">
+            <h3>Drugie źródło, wariant B: net-billing</h3>
+            <p class="plain"><b>Prostymi słowami:</b> w <a class="term" href="slownik.html#net-billing">net-billingu</a> energia oddana do sieci
+                jest <b>sprzedawana</b> po cenie rynkowej, a pieniądze trafiają na specjalne konto u sprzedawcy prądu. Z tego konta opłaca się
+                część rachunku za prąd pobrany.</p>
+            <p>Dotyczy instalacji przyłączonych od 1.04.2022. Kilka zasad, które program uwzględnia:</p>
+            <ul>
+                <li>To konto nazywa się <a class="term" href="slownik.html#depozyt-prosumencki">depozytem prosumenckim</a>
+                    (<a class="term" href="slownik.html#prosument">prosument</a> to ktoś, kto prąd jednocześnie zużywa i wytwarza). Środki
+                    w depozycie są ważne 12 miesięcy.</li>
+                <li>Cena rynkowa energii oddanej jest zwykle dużo niższa niż cena, po której kupujesz prąd. Ustala się ją co miesiąc (skrót
+                    RCEm), a w instalacjach uruchomionych od 1.07.2024 - co godzinę (skrót RCE). Cena ujemna liczy się jako zero.</li>
+                <li>Od 1.02.2025 wartość energii oddanej wpisywana do depozytu jest mnożona przez 1,23.</li>
+                <li>Depozyt pokrywa tylko część rachunku: opłatę za samą energię. Dystrybucję, czyli opłatę za dostarczenie prądu, płaci się
+                    od całej pobranej energii.</li>
+                <li>Niewykorzystany depozyt wraca na konto tylko w części: najwyżej do 20% wartości energii oddanej (przy cenie godzinowej
+                    od 1.02.2025 - do 30%). Reszta przepada.</li>
+            </ul>
+            <div class="box example"><p class="box-title">Przykład</p><p>W roku do sieci trafiło 2&nbsp;500&nbsp;kWh po 0,40&nbsp;zł - do depozytu
+                wpływa 1&nbsp;000&nbsp;zł (dla okrągłych liczb pomijamy mnożnik 1,23). Pobór z sieci wyniósł 1&nbsp;000&nbsp;kWh po 1,00&nbsp;zł,
+                razem 1&nbsp;000&nbsp;zł. Z tego opłata za samą energię to około 63%, czyli 630&nbsp;zł - tyle pokrywa depozyt. W depozycie
+                zostaje 370&nbsp;zł, ale wrócić może najwyżej 20% z 1&nbsp;000&nbsp;zł, czyli 200&nbsp;zł. Energia oddana dała więc
+                630&nbsp;+&nbsp;200&nbsp;=&nbsp;830&nbsp;zł. W systemie opustów te same liczby dałyby 1&nbsp;000&nbsp;zł, bo
+                2&nbsp;500&nbsp;×&nbsp;0,8&nbsp;=&nbsp;2&nbsp;000&nbsp;kWh pokrywa cały pobór.</p></div>
+            <p class="read"><b>Jak czytać:</b> w net-billingu oszczędność zależy od dwóch cen naraz: ceny zakupu prądu i ceny rynkowej energii
+                oddanej. Im większa różnica między nimi, tym bardziej opłaca się zużywać prąd z paneli od razu, zamiast go oddawać.</p>
+        </div>
+
+        <div class="ind" id="ktory-system">
+            <h3>Skąd wiadomo, który system dotyczy Twojej instalacji</h3>
+            <p>O systemie decyduje dzień przyłączenia instalacji: do 31.03.2022 - system opustów, od 1.04.2022 - net-billing. Kto jest
+                w opustach, może przejść na net-billing oświadczeniem u sprzedawcy, ale bez możliwości powrotu. Program podpowiada system
+                z pola <span class="ui">Dzień uruchomienia</span>: data przed 1.04.2022 daje system opustów, późniejsza - net-billing.
+                Jeśli u Ciebie jest inaczej (np. zgłoszenie instalacji zdążyło przed terminem albo nastąpiło przejście na net-billing),
+                wybierz system ręcznie w polu <span class="ui">System rozliczeń</span>. W razie wątpliwości sprawdź umowę albo fakturę od
+                sprzedawcy prądu.</p>
+            <p>Niezależnie od wyboru program pokazuje też rachunek w drugim systemie - w tabeli
+                <a href="#zwrot-w-obu-systemach">Zwrot w obu systemach rozliczeń</a>.</p>
+        </div>
+
+        <div class="ind" id="po-15-latach">
+            <h3>Co po 15 latach</h3>
+            <p class="plain"><b>Prostymi słowami:</b> każdy z dwóch systemów trwa 15 lat od pierwszego oddania energii do sieci. Co potem -
+                przepisy dziś nie mówią.</p>
+            <p>Program musi coś przyjąć, żeby policzyć dalsze lata. Przyjmuje ostrożnie: po 15 latach od dnia uruchomienia energia oddana jest
+                po prostu sprzedawana po cenie rynkowej (bez depozytu i bez mnożnika), a autokonsumpcja dalej oszczędza pełną cenę prądu.
+                Lata po końcu wsparcia mają w tabeli oznaczenie „bez wsparcia”.</p>
+        </div>
+    </section>
+
+    <section id="zwrot-pv">
+        <h2>Zakładka Zwrot PV</h2>
+        <p class="path"><b>Gdzie</b> <span class="ui">Dom i budżet → Nieruchomości</span>, nieruchomość, zakładka <span class="ui">Media</span>, w niej <span class="ui">Zwrot PV</span></p>
+        <p>Zakładka składa się z kart ułożonych od góry: <span class="ui">Instalacja fotowoltaiczna</span> z kafelkami wyników, ewentualne
+            uwagi, <span class="ui">Zwrot w latach</span>, <span class="ui">Magazyn energii</span> z kartą <span class="ui">Systemy
+            rozliczeń</span>, <span class="ui">Zwrot w obu systemach rozliczeń</span> i <span class="ui">Ceny prądu</span>.</p>
+        <p>Instalację i magazyn opisuje się osobno w każdej nieruchomości - dwa domy z panelami mają dwa rachunki zwrotu, każdy z licznikami
+            swojego domu. Ceny prądu i założony wzrost cen są wspólne dla wszystkich nieruchomości.</p>
+
+        <h3 id="co-potrzebne">Co przygotować</h3>
+        <ul>
+            <li><b>Liczniki zużycia prądu</b> (pobór z sieci) z odczytami po uruchomieniu instalacji. Bez nich rachunku nie będzie.</li>
+            <li><b>Liczniki energii oddanej</b> powiązane z licznikami zużycia. Bez nich program policzy tylko autokonsumpcję.</li>
+            <li><b>Licznik produkcji</b> z falownika - opcjonalny, ale daje dokładną autokonsumpcję zamiast szacunku.</li>
+            <li><b>Odczyty prądu sprzed montażu paneli</b> - przydają się, gdy licznika produkcji nie ma. Program szacuje wtedy autokonsumpcję
+                ze zużycia z dwóch lat przed uruchomieniem (potrzebuje odczytów obejmujących co najmniej 90 dni z tego czasu).</li>
+            <li><b>Dzień uruchomienia i koszt instalacji.</b> To jedyne dane, które trzeba wpisać w samej zakładce.</li>
+        </ul>
+        <ol class="steps">
+            <li>W zakładce <span class="ui">Liczniki</span> załóż liczniki prądu z właściwymi rolami i parami, a w <span class="ui">Odczyty</span> wpisz ich stany (albo użyj zakładki <span class="ui">Import</span>).</li>
+            <li>Otwórz <span class="ui">Zwrot PV</span> i wypełnij kartę <span class="ui">Instalacja fotowoltaiczna</span>.</li>
+            <li>Kliknij <span class="ui">Zapisz i przelicz</span>. Pojawi się komunikat <span class="ui">Zapisano - zwrot przeliczony.</span>, kafelki wyników i karta <span class="ui">Zwrot w latach</span>.</li>
+            <li>Sprawdź kartę <span class="ui">Ceny prądu</span> na dole. Jeśli Twoje rachunki mówią co innego, wpisz własne ceny i kliknij <span class="ui">Zapisz ceny i przelicz</span>.</li>
+        </ol>
+
+        <h3 id="instalacja">Karta „Instalacja fotowoltaiczna”</h3>
+        <p>W prawym rogu nagłówka karty widać, w jakim systemie liczony jest zwrot: „system opustów” albo „net-billing”.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Dzień uruchomienia</span></td><td>Dzień, od którego instalacja pracuje. Obowiązkowe; nie później niż dziś. Od tego dnia liczą się oszczędności i 15 lat wsparcia, z niego wynika domyślny system rozliczeń, a miesiąc uruchomienia wyznacza obligacje do porównania.</td></tr>
+                <tr><td><span class="ui">Koszt brutto (zł)</span></td><td>Pełna cena instalacji z montażem. Obowiązkowe, większe od zera.</td></tr>
+                <tr><td><span class="ui">Dotacja, np. Mój Prąd (zł)</span></td><td>Kwota otrzymanej dotacji. Obniża koszt.</td></tr>
+                <tr><td><span class="ui">Ulga termo - zwrot PIT (zł)</span></td><td>Kwota podatku odzyskana dzięki <a class="term" href="slownik.html#ulga-termomodernizacyjna">uldze termomodernizacyjnej</a> - czyli o ile mniejszy był podatek, a nie cały wydatek wpisany do ulgi. Obniża koszt.</td></tr>
+                <tr><td><span class="ui">System rozliczeń</span></td><td>Trzy pozycje: „Według dnia uruchomienia” (w nawiasie program dopisuje, który to system), „system opustów” albo „net-billing”.</td></tr>
+                <tr><td><span class="ui">Wzrost cen, % rocznie</span></td><td>O ile procent rocznie mają rosnąć ceny w latach, dla których tabela cen jest pusta, oraz jaka ma być <a class="term" href="slownik.html#inflacja">inflacja</a> w prognozie obligacji. Od -20 do 50. Puste pole - program bierze ostatni roczny odczyt inflacji z GUS (wartość widać w podpowiedzi pod polem).</td></tr>
+                <tr><td><span class="ui">Zapłacona gotówką - porównaj z obligacjami EDO</span></td><td>Zaznaczone - program dodatkowo porówna oszczędności z tym, ile te same pieniądze dałyby w obligacjach skarbowych. Odznacz, jeśli instalacja była np. na kredyt.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Koszt netto to koszt brutto minus dotacja i minus ulga. Pod polami jest krótkie przypomnienie, skąd biorą się oszczędności w Twoim
+            systemie. Bez wypełnionej karty w miejscu wyników stoi napis <span class="ui">Podaj dane instalacji</span>.</p>
+
+        <h3 id="kafelki-zwrotu">Cztery kafelki wyników</h3>
+
+        <div class="ind" id="koszt-netto">
+            <h3>Koszt netto</h3>
+            <p class="plain"><b>Prostymi słowami:</b> tyle instalacja kosztowała Cię naprawdę - po odjęciu dotacji i zwrotu podatku.</p>
+            <p>Pod kwotą stoi „koszt … - dotacja i ulga” z kosztem brutto albo „bez dotacji i ulgi”. To jest poprzeczka, którą oszczędności
+                mają przeskoczyć.</p>
+        </div>
+
+        <div class="ind" id="oszczednosci-do-dzis">
+            <h3>Oszczędności do dziś</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile złotych instalacja już zaoszczędziła - policzone z odczytów, od dnia uruchomienia do
+                ostatniego odczytu prądu.</p>
+            <p>Pod kwotą stoi „rocznie ok. …” - oszczędność w przeciętnym roku. To od niej program liczy prognozę na kolejne lata.</p>
+            <p class="read"><b>Jak czytać:</b> „do dziś” znaczy „do ostatniego odczytu”. Jeśli ostatni odczyt jest sprzed pół roku, ostatnie pół
+                roku nie jest jeszcze w tej kwocie - po wpisaniu świeżych stanów liczba wzrośnie.</p>
+        </div>
+
+        <div class="ind" id="zwrot-prosty">
+            <h3>Zwrot prosty</h3>
+            <p class="plain"><b>Prostymi słowami:</b> <a class="term" href="slownik.html#okres-zwrotu">dzień zwrotu</a> - data, w której suma
+                oszczędności zrównała się (albo zrówna) z kosztem netto.</p>
+            <p>Pod datą stoi zasada: „oszczędności = koszt netto”. Dopisek „prognoza” oznacza, że ten dzień dopiero nadejdzie i wynika
+                z prognozy, nie z odczytów.</p>
+            <p class="read"><b>Jak czytać:</b> im wcześniejsza data, tym szybciej instalacja się spłaciła. Kreska z podpisem „nie w ciągu
+                25 lat” znaczy, że w okresie, który program liczy (25 lat od uruchomienia), oszczędności nie dogonią kosztu.</p>
+        </div>
+
+        <div class="ind" id="zwrot-wobec-obligacji">
+            <h3>Zwrot wobec obligacji</h3>
+            <p class="plain"><b>Prostymi słowami:</b> surowszy sprawdzian. Pieniądze wydane na panele mogły zamiast tego leżeć
+                w <a class="term" href="slownik.html#obligacje-skarbowe">obligacjach skarbowych</a> i rosnąć. Ten kafelek pokazuje dzień,
+                w którym oszczędności dogonią nie sam koszt, ale to, ile ten koszt byłby wart w obligacjach.</p>
+            <p>Program bierze obligacje EDO - dziesięcioletnie obligacje oszczędnościowe, których oprocentowanie od drugiego roku zależy od
+                inflacji - z serii sprzedawanej w miesiącu uruchomienia instalacji. Liczy, ile byłby dziś wart koszt netto włożony w te
+                obligacje, gdyby je spieniężyć: po opłacie za <a class="term" href="slownik.html#przedterminowy-wykup">wcześniejszy wykup</a>
+                i po <a class="term" href="slownik.html#podatek-belki">podatku Belki</a> (podatku od zysków z oszczędności). Po 10 latach
+                przyjmuje wykup i zakup kolejnych obligacji EDO o tych samych parametrach. Jak działają obligacje, opisuje rozdział
+                <a href="obligacje.html">Obligacje skarbowe</a>.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Koszt netto to 15&nbsp;000&nbsp;zł, panele oszczędzają 3&nbsp;000&nbsp;zł
+                rocznie. Po 5 latach oszczędności wynoszą 15&nbsp;000&nbsp;zł - to zwrot prosty. Przyjmijmy, że te same 15&nbsp;000&nbsp;zł
+                w obligacjach byłoby po 5 latach warte 19&nbsp;000&nbsp;zł. Oszczędności muszą więc gonić dalej, a obligacje wciąż rosną.
+                Zwrot wobec obligacji wypadnie dopiero w siódmym albo ósmym roku.</p></div>
+            <p class="read"><b>Jak czytać:</b> ta data jest zawsze późniejsza niż zwrot prosty. Dopiero po niej można powiedzieć, że panele
+                dały więcej, niż dałyby obligacje. Pod datą stoi nazwa serii, np. „oszczędności = koszt w EDO0133 po podatku”. Podpis „nie
+                gotówką - bez porównania” oznacza odznaczone pole o zapłacie gotówką, a „porównanie niedostępne - zobacz uwagi” - że
+                programowi brakuje danych serii obligacji.</p>
+        </div>
+
+        <h3 id="uwagi-zwrotu">Uwagi pod kafelkami</h3>
+        <p>Gdy czegoś brakuje, pod kafelkami pojawia się żółta ramka z uwagami. Każda mówi, co poprawić:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Uwaga</th><th>Co zrobić</th></tr></thead>
+            <tbody>
+                <tr><td>Brak liczników zużycia prądu</td><td>Załóż w zakładce <span class="ui">Liczniki</span> licznik prądu z rolą zużycia.</td></tr>
+                <tr><td>Brak liczników energii oddanej powiązanych z licznikami zużycia</td><td>Załóż licznik energii oddanej i wskaż mu parę w polu <span class="ui">Rozliczana z licznikiem</span>. Bez tego oszczędność to tylko autokonsumpcja.</td></tr>
+                <tr><td>Brak odczytów prądu po uruchomieniu instalacji</td><td>Wpisz odczyt liczników prądu z dnia późniejszego niż dzień uruchomienia.</td></tr>
+                <tr><td>Brak odczytów produkcji i zużycia sprzed uruchomienia</td><td>Program nie ma z czego policzyć autokonsumpcji i ją pomija, więc zwrot wychodzi zaniżony. Dodaj licznik produkcji albo dawne odczyty prądu sprzed montażu paneli.</td></tr>
+                <tr><td>Brak cen prądu</td><td>Wpisz ceny w karcie <span class="ui">Ceny prądu</span>.</td></tr>
+                <tr><td>Brak oprocentowania pierwszego roku obligacji z miesiąca uruchomienia</td><td>Porównanie z obligacjami jest pominięte. Dane serii można uzupełnić w części <span class="ui">Obligacje skarbowe</span>.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="zwrot-w-latach">Karta „Zwrot w latach”</h3>
+        <p>Karta pokazuje drogę do zwrotu rok po roku: najpierw lata policzone z odczytów, potem prognozę.</p>
+        <p><b>Wykres</b> ma na osi poziomej lata, na pionowej złote. Linie:</p>
+        <ul>
+            <li><span class="ui">Oszczędności</span> - suma oszczędności narastająco, z odczytów (linia ciągła z punktami).</li>
+            <li><span class="ui">Oszczędności - prognoza</span> - dalszy ciąg tej samej linii, przerywany.</li>
+            <li><span class="ui">Koszt netto</span> - pozioma linia. Miejsce, w którym linia oszczędności ją przecina, to zwrot prosty.</li>
+            <li><span class="ui">Koszt w obligacjach EDO</span> - rosnąca linia wartości kosztu netto w obligacjach (tylko przy porównaniu z obligacjami). Jej przecięcie z oszczędnościami to zwrot wobec obligacji.</li>
+        </ul>
+        <p><b>Tabela</b> pod wykresem ma jeden wiersz na rok. Rok niepełny ma w nazwie granicę, np. „2026 (do 30.06)” dla części z odczytów
+            i „2026 (od 01.07)” dla prognozy reszty roku. Wiersze prognozy są wyszarzone.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Rok</span></td><td>Rok albo jego część.</td></tr>
+                <tr><td><span class="ui">Pobrana z sieci</span></td><td>Pobór z sieci w kWh, wszystkie strefy razem.</td></tr>
+                <tr><td><span class="ui">Oddana</span></td><td>Energia oddana do sieci w kWh.</td></tr>
+                <tr><td><span class="ui">Odebrana z opustów</span></td><td>W systemie opustów: ile kWh z energii oddanej pokryło pobór (najwyżej tyle, ile wyniósł pobór strefy). Kolumny nie ma, gdy żaden rok nie jest rozliczony w opustach.</td></tr>
+                <tr><td><span class="ui">Za energię oddaną</span></td><td>Ile złotych dała energia oddana: w net-billingu wykorzystany depozyt i zwrot nadwyżki, w latach „bez wsparcia” - wartość sprzedaży energii. Kreska w latach rozliczonych samymi opustami; kolumny nie ma, gdy takich kwot nie ma w żadnym roku.</td></tr>
+                <tr><td><span class="ui">Autokonsumpcja</span></td><td>Prąd z paneli zużyty od razu, w kWh. Znak ≈ oznacza szacunek ze zużycia sprzed uruchomienia; po najechaniu kursorem widać źródło liczby.</td></tr>
+                <tr><td><span class="ui">Cena szczyt / poza</span></td><td>Cena 1 kWh w strefie szczytowej i pozaszczytowej przyjęta dla tego roku, w złotych. Kreska przy strefie, której licznika nie masz.</td></tr>
+                <tr><td><span class="ui">Oszczędność</span></td><td>Oszczędność w tym roku w złotych.</td></tr>
+                <tr><td><span class="ui">Narastająco</span></td><td>Suma oszczędności od uruchomienia do końca tego roku.</td></tr>
+                <tr><td><span class="ui">W obligacjach</span></td><td>Ile na koniec tego okresu byłby wart koszt netto w obligacjach EDO. Kreska bez porównania.</td></tr>
+                <tr><td>(znaczek)</td><td>„prognoza” przy latach z prognozy albo nazwa zasady, gdy rok jest rozliczony inaczej niż system instalacji - np. „bez wsparcia” po 15 latach.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Prognoza kończy się w roku, w którym nastąpiły oba zwroty (prosty i wobec obligacji), a najpóźniej 25 lat po uruchomieniu.</p>
+        <figure><a href="../img/instrukcja/media-zwrot-pv.webp"><img src="../img/instrukcja/media-zwrot-pv.webp" width="1600" height="1000" loading="lazy" alt="Zakładka Media → Zwrot PV: karta „Instalacja fotowoltaiczna” z wypełnionymi polami, kafelki „Koszt netto”, „Oszczędności do dziś”, „Zwrot prosty” i „Zwrot wobec obligacji” oraz początek wykresu „Zwrot w latach”"></a><figcaption>Instalacja za 28&nbsp;000&nbsp;zł z dotacją 6&nbsp;000&nbsp;zł i ulgą 2&nbsp;640&nbsp;zł: koszt netto 19&nbsp;360&nbsp;zł.</figcaption></figure>
+
+        <details class="more"><summary>Dla dociekliwych: jak program liczy zwrot</summary>
+            <p><b>Lata z odczytów.</b> Dla każdego roku od uruchomienia do ostatniego odczytu program liczy w każdej strefie (dla każdego
+                licznika zużycia prądu) pobór, energię oddaną z powiązanych liczników i autokonsumpcję. Odczyty rzadsze niż rok rozkłada
+                na dni tak samo jak w zakładce <span class="ui">Zużycie</span>.</p>
+            <p><b>Autokonsumpcja.</b> Jeśli odczyty licznika produkcji obejmują co najmniej 90% dni okresu, autokonsumpcja to produkcja minus
+                energia oddana, podzielona między strefy w takich proporcjach jak energia oddana. W przeciwnym razie program bierze średnie
+                dzienne zużycie każdej strefy z dwóch lat przed uruchomieniem, mnoży przez liczbę dni okresu i odejmuje pobór. Gdy nie ma
+                ani jednego, ani drugiego, autokonsumpcję pomija.</p>
+            <p><b>System opustów.</b> W każdej strefie: energia odebrana to mniejsza z dwóch liczb - pobór albo energia oddana razy
+                współczynnik. Oszczędność strefy to cena strefy razy suma autokonsumpcji i energii odebranej. Nadwyżka energii do odebrania
+                nie przechodzi na kolejny rok.</p>
+            <p><b>Net-billing.</b> Wartość energii oddanej to energia oddana razy cena rynkowa roku z karty <span class="ui">Ceny prądu</span>;
+                dla energii oddanej od 1.02.2025 razy 1,23. Depozyt pokrywa tę część rachunku za pobór, która jest opłatą za samą energię:
+                program przyjmuje 63% ceny w strefie szczytowej i 82% w pozaszczytowej. Z niewykorzystanej reszty wraca najwyżej 20%
+                wartości rynkowej energii oddanej (30% dla instalacji uruchomionych od 1.07.2024, dla energii od 1.02.2025). Oszczędność to
+                cena razy autokonsumpcja plus wykorzystany depozyt i zwrot.</p>
+            <p><b>Po 15 latach.</b> Od piętnastej rocznicy dnia uruchomienia: cena razy autokonsumpcja plus energia oddana razy cena rynkowa.
+                Rok, w którym wypada rocznica, jest dzielony na dwie części według tego, jaka część rocznej produkcji paneli przypada przed
+                rocznicą i po niej.</p>
+            <p><b>Prognoza.</b> Podstawą jest przeciętny rok: średnia z dwóch ostatnich pełnych lat kalendarzowych z odczytów (albo z jednego,
+                gdy jest tylko jeden; bez pełnego roku - ostatni okres przeliczony na rok). Program powtarza go w kolejnych latach, zmieniając
+                tylko ceny. Resztę roku po ostatnim odczycie dolicza proporcjonalnie do dni.</p>
+            <p><b>Dzień zwrotu.</b> Program znajduje okres, w którym suma oszczędności przekracza próg (koszt netto albo jego wartość
+                w obligacjach), i wyznacza dzień wewnątrz tego okresu proporcjonalnie - tak, jakby oszczędności przybywały w nim równomiernie.</p>
+            <p><b>Obligacje.</b> Seria to EDO z miesiąca uruchomienia. Gdy program nie zna jej oprocentowania w pierwszym roku, bierze
+                parametry najbliższej znanej serii EDO sprzedawanej nie dalej niż 12 miesięcy od uruchomienia - nazwa serii ma wtedy dopisek
+                „(parametry …)”. Inflacja do dziś pochodzi z danych GUS, na przyszłość - z pola <span class="ui">Wzrost cen, % rocznie</span>.</p>
+        </details>
+    </section>
+
+    <section id="ceny-pradu">
+        <h2>Karta „Ceny prądu”</h2>
+        <p class="path"><b>Gdzie</b> zakładka <span class="ui">Zwrot PV</span>, karta <span class="ui">Ceny prądu</span> na samym dole</p>
+        <p>Oszczędność w złotych to kilowatogodziny razy cena. Ta karta pokazuje, jakie ceny program przyjął dla każdego roku, i pozwala je
+            zastąpić własnymi. Tabela ma wiersz na każdy rok - od 2017 (albo od roku uruchomienia, jeśli był wcześniej) do bieżącego.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje / co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Rok</span></td><td>Rok kalendarzowy.</td></tr>
+                <tr><td><span class="ui">Szczyt (wbud.)</span></td><td>Cena wbudowana w program dla strefy droższej, w złotych za 1 kWh. Tylko do odczytu.</td></tr>
+                <tr><td><span class="ui">Pozaszczyt (wbud.)</span></td><td>Cena wbudowana dla strefy tańszej. Tylko do odczytu.</td></tr>
+                <tr><td><span class="ui">Twoja: szczyt</span></td><td>Własna cena dla strefy droższej. Puste pole - obowiązuje wbudowana.</td></tr>
+                <tr><td><span class="ui">Twoja: pozaszczyt</span></td><td>Własna cena dla strefy tańszej. Puste pole - obowiązuje wbudowana.</td></tr>
+                <tr><td><span class="ui">Oddana (wbud.)</span></td><td>Wbudowana cena rynkowa 1 kWh energii oddanej do sieci - średnia z roku ważona produkcją paneli (więcej waży cena z miesięcy, w których panele produkują najwięcej). Tylko do odczytu.</td></tr>
+                <tr><td><span class="ui">Twoja: oddana</span></td><td>Własna cena 1 kWh energii oddanej, np. policzona z rozliczeń od sprzedawcy.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Własne ceny zapisuje przycisk <span class="ui">Zapisz ceny i przelicz</span> (to samo robi <span class="ui">Zapisz i przelicz</span>
+            w karcie instalacji). Program przyjmuje ceny prądu od 0 do 20&nbsp;zł za kWh i cenę energii oddanej od 0 do 5&nbsp;zł.</p>
+
+        <h3 id="ceny-wbudowane">Skąd są ceny wbudowane</h3>
+        <ul>
+            <li><b>Ceny prądu</b> to średnie roczne z taryfy dwustrefowej G12w jednego sprzedawcy (TAURON, bez obszaru gliwickiego), według
+                cenników zatwierdzonych przez urząd regulacji, bez promocji. Są to ceny brutto za 1 kWh i obejmują tylko składniki zależne od
+                zużycia: energię, zmienną część dystrybucji i opłaty doliczane do każdej kWh. W latach, w których ceny były ustawowo zamrożone
+                (2019, 2023-2025), program przyjmuje ceny zamrożone, obowiązujące w limicie zużycia. Rok 2026 - stan na listopad.</li>
+            <li><b>Strefy</b> w tej taryfie: szczyt to dni robocze w godzinach 6-13 i 15-22, pozaszczyt to pozostałe godziny i weekendy.</li>
+            <li><b>Cena energii oddanej</b> to cena rynkowa netto: dla lat 2017-2023 policzona z godzinowych cen giełdowych, od 2024 roku
+                z miesięcznej ceny rynkowej publikowanej przez operatora sieci (rok 2026 - do października). W net-billingu od niej liczy się
+                depozyt, a po 15 latach wsparcia - cena sprzedaży.</li>
+            <li><b>Lata bez ceny</b> (czyli przyszłe) dostają ostatnią znaną cenę powiększoną co roku o wartość z pola
+                <span class="ui">Wzrost cen, % rocznie</span>.</li>
+        </ul>
+        <div class="box example"><p class="box-title">Przykład</p><p>Ostatnia cena w tabeli to 1,00&nbsp;zł za kWh, a wzrost cen ustawiono na 5%
+            rocznie. Program przyjmie 1,05&nbsp;zł w następnym roku i około 1,10&nbsp;zł rok później.</p></div>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Ceny wbudowane pasują do jednej taryfy jednego sprzedawcy. Przy innym sprzedawcy,
+            innej taryfie albo cenie promocyjnej wpisz własne ceny z rachunków - inaczej zwrot będzie policzony z cudzych cen. Dotyczy to
+            zwłaszcza taryfy jednostrefowej: licznik bez słowa „noc” w nazwie liczy się po cenie z kolumny szczytu, która w taryfie
+            dwustrefowej jest wyraźnie wyższa niż zwykła cena całodobowa. Wpisz wtedy swoją cenę w kolumnie <span class="ui">Twoja: szczyt</span>.</p></div>
+        <p class="read"><b>Jak policzyć własną cenę:</b> weź z faktury wszystkie pozycje naliczane od kWh (energia, dystrybucja zmienna, opłaty
+            doliczane do kWh), dodaj je i - jeśli są netto - dolicz VAT. Opłat stałych, naliczanych za miesiąc, nie wliczaj: płacisz je
+            tak samo z panelami i bez nich.</p>
+    </section>
+
+    <section id="magazyn">
+        <h2>Magazyn energii</h2>
+        <p class="path"><b>Gdzie</b> zakładka <span class="ui">Zwrot PV</span>, karty <span class="ui">Magazyn energii</span>, <span class="ui">Systemy rozliczeń</span> i <span class="ui">Zwrot w obu systemach rozliczeń</span> (widoczne po zapisaniu danych instalacji)</p>
+        <p>Ta część odpowiada na dwa pytania: ile daje magazyn, który już pracuje, oraz ile dałby magazyn, którego jeszcze nie ma. W obu
+            przypadkach program liczy magazyn <b>osobno</b> od paneli - jako drugą inwestycję z własnym kosztem i własnym zwrotem.</p>
+
+        <div class="ind" id="co-robi-magazyn">
+            <h3>Co magazyn robi z prądem</h3>
+            <p class="plain"><b>Prostymi słowami:</b> <a class="term" href="slownik.html#magazyn-energii">magazyn energii</a> to duży akumulator.
+                W dzień zbiera nadwyżkę z paneli, która inaczej popłynęłaby do sieci, a wieczorem i w nocy oddaje ją do domu.</p>
+            <p>Zmienia więc trzy liczby naraz: <b>mniej</b> energii oddanej do sieci, <b>mniej</b> poboru z sieci i <b>więcej</b>
+                autokonsumpcji. Zużycie domu zostaje takie samo. Po drodze część energii ginie - o tym mówi sprawność.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>W słoneczny dzień panele dają 10&nbsp;kWh nadwyżki. Magazyn o pojemności
+                5&nbsp;kWh przyjmuje 5&nbsp;kWh, reszta płynie do sieci. Wieczorem magazyn o sprawności 90% oddaje do domu 4,5&nbsp;kWh.
+                Tego dnia do sieci trafiło o 5&nbsp;kWh mniej, a z sieci dom pobrał o 4,5&nbsp;kWh mniej.</p></div>
+        </div>
+
+        <div class="ind" id="magazyn-a-system">
+            <h3>Dlaczego wynik zależy od systemu rozliczeń</h3>
+            <p class="plain"><b>Prostymi słowami:</b> magazyn zarabia na różnicy między tym, ile jest warta kWh zużyta w domu, a tym, ile dałaby
+                ta sama kWh oddana do sieci. W systemie opustów ta różnica jest mała, w net-billingu - duża.</p>
+            <ul>
+                <li><b>System opustów.</b> Sieć i tak zwraca 0,8 z każdej oddanej kWh. Magazyn odzyskuje tylko brakujące 0,2 - i jeszcze traci
+                    część na sprawności. Jeśli energia do odebrania z opustów i tak pokrywa cały pobór, magazyn nie daje nic.</li>
+                <li><b>Net-billing.</b> Oddana kWh trafia do depozytu po niskiej cenie rynkowej, a zużyta w domu oszczędza pełną cenę prądu.
+                    Magazyn zarabia na tej różnicy.</li>
+            </ul>
+            <div class="box example"><p class="box-title">Przykład</p><p>Magazyn o sprawności 90% oddał w roku do domu 1&nbsp;000&nbsp;kWh; żeby to
+                zrobić, zabrał z nadwyżki około 1&nbsp;111&nbsp;kWh. Prąd kosztuje 1,00&nbsp;zł za kWh, energia oddana jest warta w depozycie
+                0,30&nbsp;zł razy 1,23, czyli około 0,37&nbsp;zł.<br>
+                <b>Net-billing:</b> dom nie kupił 1&nbsp;000&nbsp;kWh, czyli 1&nbsp;000&nbsp;zł, ale do depozytu nie trafiło
+                1&nbsp;111&nbsp;×&nbsp;0,37&nbsp;≈&nbsp;410&nbsp;zł. Zysk: około 590&nbsp;zł.<br>
+                <b>System opustów, gdy opust nie pokrywa poboru:</b> te 1&nbsp;111&nbsp;kWh oddane do sieci dałyby do odebrania 889&nbsp;kWh,
+                a magazyn dał 1&nbsp;000&nbsp;kWh. Zysk to różnica, 111&nbsp;kWh, czyli około 111&nbsp;zł.<br>
+                <b>System opustów, gdy opust pokrywa cały pobór:</b> zysk 0&nbsp;zł.</p></div>
+        </div>
+
+        <h3 id="pola-magazynu">Karta „Magazyn energii”</h3>
+        <p>W nagłówku karty stoi „symulacja” (magazynu jeszcze nie ma) albo „działa od” z datą.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Pojemność (kWh)</span></td><td>Pojemność <b>użytkowa</b> - ile energii magazyn naprawdę oddaje w jednym cyklu. Jest w karcie katalogowej; jeśli podana jest tylko pojemność nominalna, użytkowa to zwykle 90-95% jej wartości. Obowiązkowe, od 0,1 do 500.</td></tr>
+                <tr><td><span class="ui">Sprawność (%)</span></td><td>Jaka część energii włożonej do magazynu wraca do domu, razem ze stratami falownika. Od 50 do 100; program podpowiada 88 (typowo 85-92).</td></tr>
+                <tr><td><span class="ui">Koszt brutto (zł)</span></td><td>Cena magazynu z montażem. Obowiązkowe, większe od zera.</td></tr>
+                <tr><td><span class="ui">Dotacja (zł)</span></td><td>Kwota dotacji do magazynu. Obniża koszt.</td></tr>
+                <tr><td><span class="ui">Ulga termo (zł)</span></td><td>Kwota podatku odzyskana dzięki uldze termomodernizacyjnej (zwrot podatku, nie wydatek). Obniża koszt.</td></tr>
+                <tr><td><span class="ui">Dzień uruchomienia</span></td><td>Puste - magazynu jeszcze nie ma i program robi symulację. Wypełnione - magazyn działa od tego dnia. Nie później niż dziś. Data wcześniejsza niż uruchomienie paneli jest traktowana jak dzień uruchomienia paneli.</td></tr>
+                <tr><td><span class="ui">Ładuj z sieci w pozaszczycie i oddawaj w szczycie (taryfa dwustrefowa)</span></td><td>Zaznacz, jeśli magazyn ma dodatkowo ładować się tanim prądem nocnym i oddawać go w drogiej strefie. Opis niżej.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Pod polami jest ściągawka: typowe koszty i sprawności magazynów oraz zasady dotacji i ulgi znane w chwili wydania programu.
+            Przycisk <span class="ui">Zapisz i przelicz</span> zapisuje dane (komunikat <span class="ui">Zapisano - zwrot magazynu
+            przeliczony.</span>), a <span class="ui">Usuń magazyn</span> - widoczny, gdy magazyn jest zapisany - kasuje je. Koszt netto
+            magazynu to koszt brutto minus dotacja i minus ulga.</p>
+
+        <div class="ind" id="ladowanie-z-sieci">
+            <h3>Ładowanie z sieci w pozaszczycie</h3>
+            <p class="plain"><b>Prostymi słowami:</b> zimą i w pochmurne dni panele nie napełnią magazynu. Można go wtedy doładować w nocy tanim
+                prądem z sieci i zużyć ten prąd w dzień, gdy jest drogi.</p>
+            <p>Program liczy to tylko wtedy, gdy są liczniki zużycia w obu strefach (szczyt i pozaszczyt) i gdy to się opłaca po stratach: cena
+                w szczycie razy sprawność musi być wyższa niż cena w pozaszczycie. Przyjmuje dni robocze (w weekendy cała doba jest tania)
+                i tylko tę część pojemności, której nie wypełniły panele.</p>
+            <p class="read"><b>Jak czytać:</b> program włącza ładowanie z sieci osobno w każdym systemie i tylko tam, gdzie daje zysk. W systemie
+                opustów, gdy opust i tak pokrywa pobór w szczycie, ładowanie z sieci byłoby stratą - wtedy kolumna
+                <span class="ui">Z sieci (pozaszczyt)</span> pokaże dla tego systemu zero.</p>
+        </div>
+
+        <h3 id="scenariusze-magazynu">Scenariusze: symulacja i działający magazyn</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Wiersz w tabeli</th><th>Kiedy się pojawia</th><th>Co liczy</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Magazyn dodany dziś</span></td><td>Pole <span class="ui">Dzień uruchomienia</span> magazynu jest puste.</td><td>Magazyn kupiony dziś, przez następne 15 lat - na prognozie przepływów energii.</td></tr>
+                <tr><td><span class="ui">Gdyby magazyn był od uruchomienia PV</span></td><td>Zawsze, chyba że magazyn ruszył tego samego dnia co panele.</td><td>Magazyn zamontowany razem z panelami, przez 15 lat od ich uruchomienia. Pokazuje, ile dałby na latach, które już minęły.</td></tr>
+                <tr><td><span class="ui">Twój magazyn</span></td><td>Pole <span class="ui">Dzień uruchomienia</span> magazynu jest wypełnione.</td><td>Magazyn działający: od dnia uruchomienia przez 15 lat - lata minione z odczytów, dalsze z prognozy.</td></tr>
+            </tbody>
+        </table></div>
+
+        <div class="ind" id="twoj-magazyn">
+            <h3>Działający magazyn: licznik rozładowania albo szacunek</h3>
+            <p class="plain"><b>Prostymi słowami:</b> gdy magazyn już pracuje, odczyty liczników zawierają jego wpływ - pobór jest mniejszy,
+                oddanie też. Żeby policzyć osobno panele i osobno magazyn, program musi wiedzieć, ile energii przeszło przez magazyn.</p>
+            <p>Są dwie drogi:</p>
+            <ul>
+                <li><b>Licznik rozładowania.</b> Załóż w zakładce <span class="ui">Liczniki</span> licznik prądu z rolą
+                    <span class="ui">Rozładowanie magazynu energii (stan narastająco z falownika)</span> i wpisuj jego stany tak jak inne
+                    odczyty (pierwszy: 0 w dniu uruchomienia magazynu). Program weźmie pracę magazynu z tych odczytów.</li>
+                <li><b>Szacunek.</b> Bez takiego licznika program szacuje pracę magazynu z jego pojemności i z przepływów energii.</li>
+            </ul>
+            <p>Którą drogą poszedł program, mówi ostatnie zdanie pod tabelą porównania: „Twój magazyn: rozładowanie z licznika …” albo „Twój
+                magazyn: szacunek modelem (bez licznika rozładowania)”.</p>
+            <div class="box warn"><p class="box-title">Uwaga</p><p>Przy działającym magazynie kafelki i karta <span class="ui">Zwrot w latach</span>
+                pokazują fotowoltaikę <b>bez magazynu</b>. Dlatego pobór i energia oddana w tej tabeli będą większe niż w Twoich odczytach -
+                program dodał z powrotem to, co magazyn przesunął. To celowe: inaczej zasługa magazynu poszłaby na konto paneli.</p></div>
+        </div>
+
+        <h3 id="karta-systemy-rozliczen">Karta „Systemy rozliczeń”</h3>
+        <p>Obok karty magazynu jest krótka ściągawka w czterech punktach: zasady systemu opustów, zasady net-billingu, 15 lat trwania każdego
+            systemu i to, jak magazyn zarabia w każdym z nich. To te same zasady, które opisuje sekcja
+            <a href="#systemy-rozliczen">Fotowoltaika: skąd biorą się oszczędności</a>.</p>
+
+        <h3 id="zwrot-w-obu-systemach">Tabela „Zwrot w obu systemach rozliczeń”</h3>
+        <p>Tabela zestawia obok siebie ten sam rachunek w systemie opustów i w net-billingu - na tych samych odczytach i tych samych cenach.
+            Nagłówek karty przypomina, który system jest Twój. Tabela pojawia się, gdy są już odczyty po uruchomieniu instalacji i ceny.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td>(pierwsza kolumna)</td><td>Nazwa wiersza: <span class="ui">Sama fotowoltaika</span> z dniem uruchomienia albo scenariusz magazynu z datami początku i końca jego 15 lat.</td></tr>
+                <tr><td><span class="ui">Koszt netto</span></td><td>Koszt netto instalacji albo magazynu.</td></tr>
+                <tr><td><span class="ui">Opusty: rocznie</span></td><td>Oszczędność roczna w systemie opustów. Dla paneli - w przeciętnym roku. Dla magazynu - średnio na rok w ciągu jego 15 lat; po najechaniu kursorem widać sumę z całego okresu.</td></tr>
+                <tr><td><span class="ui">Opusty: zwrot</span></td><td>Miesiąc i rok, w którym oszczędności zrównają się z kosztem netto. Znak ✓ - ten miesiąc już minął. „nie zwraca się” - nie w okresie rachunku.</td></tr>
+                <tr><td><span class="ui">Net-billing: rocznie</span></td><td>To samo co „Opusty: rocznie”, w net-billingu.</td></tr>
+                <tr><td><span class="ui">Net-billing: zwrot</span></td><td>To samo co „Opusty: zwrot”, w net-billingu.</td></tr>
+                <tr><td><span class="ui">Przesunięta energia</span></td><td>Tylko magazyn: ile kWh z paneli magazyn średnio rocznie oddaje do domu.</td></tr>
+                <tr><td><span class="ui">Z sieci (pozaszczyt)</span></td><td>Tylko magazyn: ile kWh rocznie przechodzi przez magazyn z ładowania nocnego. Kreska - nic. Dwie liczby przez ukośnik to osobno system opustów i net-billing.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Dopóki nie ma danych magazynu, tabela ma tylko wiersz paneli i podpowiedź, żeby podać pojemność i koszt magazynu.</p>
+        <div class="box example"><p class="box-title">Przykład odczytania</p><p>Wiersz „Magazyn dodany dziś”: koszt netto 12&nbsp;000&nbsp;zł,
+            „Opusty: rocznie” 150&nbsp;zł i „nie zwraca się”, „Net-billing: rocznie” 1&nbsp;200&nbsp;zł i zwrot „06.2036”. Znaczy to: w systemie
+            opustów magazyn przez 15 lat dałby średnio 150&nbsp;zł rocznie i nie spłaciłby swojego kosztu; w net-billingu dawałby średnio
+            1&nbsp;200&nbsp;zł rocznie i spłaciłby się w czerwcu 2036 roku.</p></div>
+        <p class="read"><b>Jak czytać oszczędność magazynu:</b> to zawsze <b>różnica</b> - rachunek za prąd bez magazynu minus rachunek
+            z magazynem, w tym samym systemie i przy tych samych cenach. Oszczędności samych paneli w niej nie ma. Żeby ocenić całość, dodaj
+            wiersz paneli i wiersz magazynu.</p>
+        <figure><a href="../img/instrukcja/media-magazyn.webp"><img src="../img/instrukcja/media-magazyn.webp" width="1600" height="1000" loading="lazy" alt="Zakładka Media → Zwrot PV: karta „Magazyn energii” z pustymi polami, karta „Systemy rozliczeń” i tabela „Zwrot w obu systemach rozliczeń” z wierszem „Sama fotowoltaika”"></a><figcaption>Karta „Magazyn energii” przed wpisaniem magazynu - tabela niżej ma wtedy sam wiersz „Sama fotowoltaika”.</figcaption></figure>
+
+        <details class="more"><summary>Dla dociekliwych: jak program liczy magazyn</summary>
+            <p><b>Bez danych godzinowych.</b> Odczyty liczników są zwykle roczne albo miesięczne, a magazyn pracuje w rytmie doby. Program
+                używa więc modelu. Rok dzieli na miesiące: energię oddaną i autokonsumpcję rozkłada według typowego rozkładu produkcji paneli
+                w Polsce (najwięcej od maja do sierpnia, najmniej w grudniu i styczniu; dane dla środka kraju, paneli skierowanych na południe
+                pod kątem 35°), a zużycie domu - po równo na dni.</p>
+            <p><b>Dzień pracy.</b> W każdym dniu magazyn ładuje się nadwyżką, która inaczej trafiłaby do sieci. Program liczy to ostrożnie:
+                bierze pod uwagę, że w dni pochmurne nadwyżka jest mała i magazyn się nie napełni, a w słoneczne - że nie przyjmie więcej,
+                niż wynosi jego pojemność. Wieczorem i w nocy magazyn oddaje energię pomniejszoną o straty, ale nie więcej, niż dom dziennie
+                pobiera z sieci.</p>
+            <p><b>Starzenie.</b> Pojemność magazynu maleje w rachunku o 2% rocznie od dnia uruchomienia.</p>
+            <p><b>Okres rachunku.</b> 15 lat od uruchomienia magazynu. Oszczędność roczna w tabeli to suma z tego okresu podzielona przez
+                liczbę lat. Jeśli w tym czasie kończy się 15 lat wsparcia dla paneli, dalsze lata są liczone już według zasady „bez wsparcia” -
+                w systemie opustów magazyn zaczyna wtedy zarabiać podobnie jak w net-billingu.</p>
+            <p><b>Działający magazyn.</b> Program „cofa” magazyn z lat z odczytów: do poboru dodaje energię, którą magazyn oddał do domu,
+                a do energii oddanej - energię, którą magazyn zabrał (rozładowanie podzielone przez sprawność). Odczyty licznika rozładowania
+                są używane, gdy obejmują co najmniej 90% dni pracy magazynu w danym roku; w innym razie rok jest szacowany modelem. W szacunku
+                program nie uwzględnia ładowania z sieci, bo z odczytów nie da się go odróżnić.</p>
+        </details>
+    </section>
+
+    <section id="ograniczenia">
+        <h2>Ograniczenia, uproszczenia i prywatność</h2>
+        <p>Rachunek zwrotu to model oparty na Twoich odczytach, a nie kopia faktur od sprzedawcy. Warto wiedzieć, gdzie upraszcza.</p>
+
+        <h3 id="uproszczenia-zuzycie">Zużycie mediów</h3>
+        <ul>
+            <li>Zużycie między odczytami jest rozkładane po równo na dni. Przy rzadkich odczytach miesiące i kwartały są szacunkiem (znak ≈).</li>
+            <li>Program niczego nie pobiera od dostawców mediów - zna tylko to, co zostanie wpisane albo wczytane z arkusza.</li>
+            <li>Jednostka licznika jest podpisem. Program nie przelicza m³ gazu na kWh, a liczniki zużycia jednego medium dodaje wprost - powinny więc mieć tę samą jednostkę.</li>
+            <li>Karta <span class="ui">Bilans fotowoltaiki</span> liczy według systemu rozliczeń instalacji tej nieruchomości z zakładki Zwrot PV (bez opisanej instalacji - jak w opustach) i tylko dla liczników energii oddanej, które mają parę.</li>
+        </ul>
+
+        <h3 id="uproszczenia-zwrot">Zwrot z fotowoltaiki</h3>
+        <ul>
+            <li><b>Jedna instalacja na konto.</b> Dane instalacji, magazynu, własne ceny i wzrost cen są zapisane raz dla całego konta. Odczyty
+                program bierze z liczników tej nieruchomości, na której stronie otwarto zakładkę <span class="ui">Zwrot PV</span>.</li>
+            <li><b>Ceny wbudowane jednej taryfy.</b> Dla innego sprzedawcy albo innej taryfy trzeba wpisać własne ceny.</li>
+            <li><b>Tylko opłaty od kWh.</b> Opłaty stałe (miesięczne) nie wchodzą do rachunku.</li>
+            <li><b>Strefa z nazwy licznika.</b> Program nie zna godzin poboru - o strefie decyduje nazwa licznika.</li>
+            <li><b>Opusty rok po roku.</b> Energia do odebrania jest porównywana z poborem w obrębie roku i strefy; nadwyżka nie przechodzi
+                na następny rok.</li>
+            <li><b>Net-billing na cenie średniej.</b> Wartość energii oddanej to jedna średnia cena rynkowa na rok, a nie ceny z każdego miesiąca
+                albo godziny. Udział opłaty za energię w cenie prądu (63% w szczycie, 82% w pozaszczycie) jest stały i pochodzi z jednej taryfy.</li>
+            <li><b>Autokonsumpcja bez licznika produkcji to szacunek</b> - zakłada, że dom zużywa tyle samo prądu co przed montażem paneli.
+                Nowe duże odbiorniki (np. pompa ciepła, samochód elektryczny) zaburzają ten szacunek.</li>
+            <li><b>Prognoza powtarza przeciętny rok.</b> Nie uwzględnia stopniowego spadku wydajności paneli, kosztów serwisu ani wymiany
+                falownika. Zmieniają się w niej tylko ceny.</li>
+            <li><b>Po 15 latach - założenie.</b> Przepisy nie mówią, co będzie po okresie wsparcia; program przyjmuje sprzedaż po cenie
+                rynkowej. Okres 15 lat liczy od dnia uruchomienia wpisanego w karcie.</li>
+            <li><b>Porównanie z obligacjami</b> dotyczy tylko zakupu za gotówkę. Kosztu kredytu program nie liczy.</li>
+            <li><b>Magazyn to model</b> bez danych godzinowych, z typowym rozkładem produkcji dla środka Polski. Rzeczywisty wynik zależy od
+                tego, o jakich porach dom zużywa prąd.</li>
+        </ul>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Wyniki zakładki <span class="ui">Zwrot PV</span> są pomocnicze. Pokazują, co
+            wynika z Twoich odczytów i przyjętych założeń - nie są ofertą, wyceną ani poradą, czy kupić panele albo magazyn.</p></div>
+
+        <h3 id="prywatnosc">Prywatność</h3>
+        <p>Media i fotowoltaika są prywatne. Liczniki, odczyty i ustawienia zwrotu widzi tylko właściciel konta - także wtedy, gdy udostępnia
+            komuś swój portfel (opisuje to rozdział <a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a>). Nazwy liczników, odczyty
+            i ustawienia fotowoltaiki należą do danych, które program <a class="term" href="slownik.html#szyfrowanie">szyfruje</a> - więcej
+            w rozdziale <a href="bezpieczenstwo.html">Logowanie i ochrona danych</a>.</p>
+    </section>
+
+    <section id="pytania">
+        <h2>Najczęstsze pytania</h2>
+        <h3 id="pytanie-nizszy-stan">Program odrzuca odczyt, bo stan jest niższy niż poprzedni. Co teraz?</h3>
+        <p>Są dwie możliwości. Pierwsza: pomyłka w liczbie albo w dacie - sprawdź, czy przecinek stoi we właściwym miejscu i czy to ten licznik.
+            Druga: licznik został wymieniony. Wtedy w oknie odczytu wpisz ostatni stan starego licznika, zaznacz <span class="ui">Wymiana</span>
+            i podaj <span class="ui">Stan nowego</span>. Opisuje to sekcja <a href="#wymiana-licznika">Jak wpisać wymianę licznika</a>.</p>
+
+        <h3 id="pytanie-brak-bilansu">Dlaczego nie widać karty „Bilans fotowoltaiki”?</h3>
+        <p>Karta pojawia się w zakładce <span class="ui">Zużycie</span> po wybraniu medium <span class="ui">Prąd</span> i tylko wtedy, gdy licznik
+            energii oddanej jest powiązany z licznikiem zużycia oraz ma co najmniej dwa odczyty. Otwórz <span class="ui">Liczniki</span>,
+            wejdź w edycję licznika energii oddanej i wybierz parę w polu <span class="ui">Rozliczana z licznikiem</span>.</p>
+
+        <h3 id="pytanie-inna-taryfa">Taryfa jednostrefowa albo inny sprzedawca prądu - czy Zwrot PV zadziała?</h3>
+        <p>Tak, ale trzeba wpisać własne ceny w karcie <span class="ui">Ceny prądu</span>. Ceny wbudowane dotyczą jednej taryfy dwustrefowej.
+            Przy taryfie jednostrefowej wpisz swoją cenę w kolumnie <span class="ui">Twoja: szczyt</span> - po tej cenie liczy się każdy
+            licznik, który nie ma w nazwie słowa „noc”, „pozaszczyt”, „weekend” ani „T2”.</p>
+
+        <h3 id="pytanie-bez-produkcji">Nie ma licznika produkcji. Skąd program weźmie autokonsumpcję?</h3>
+        <p>Oszacuje ją ze średniego zużycia prądu z dwóch lat przed uruchomieniem instalacji - o ile są z tego czasu odczyty obejmujące co
+            najmniej 90 dni. Jeśli nie ma ani licznika produkcji, ani takich odczytów, program pominie autokonsumpcję i ostrzeże, że zwrot
+            jest zaniżony. Stan produkcji można zwykle odczytać z falownika i dopisać w każdej chwili: pierwszy odczyt 0 w dniu
+            uruchomienia, potem stany narastająco.</p>
+
+        <h3 id="pytanie-kreska-obligacje">Dlaczego kafelek „Zwrot wobec obligacji” pokazuje kreskę?</h3>
+        <p>Podpis pod kreską mówi, o który przypadek chodzi. „nie gotówką - bez porównania”: pole o zapłacie gotówką jest odznaczone.
+            „porównanie niedostępne - zobacz uwagi”: program nie zna oprocentowania serii obligacji z miesiąca uruchomienia ani żadnej serii
+            z sąsiednich miesięcy. „nie w ciągu 25 lat”: porównanie działa, ale oszczędności nie doganiają wartości obligacji w okresie
+            rachunku.</p>
+
+        <h3 id="pytanie-magazyn-opusty">Dlaczego w systemie opustów magazyn „nie zwraca się”?</h3>
+        <p>Bo w tym systemie sieć już pełni rolę magazynu: zwraca 0,8 z każdej oddanej kWh. Własny magazyn może odzyskać tylko brakujące 0,2,
+            pomniejszone o straty - a gdy energia z opustów i tak pokrywa cały pobór, nie odzyskuje nic. W net-billingu ten sam magazyn zarabia
+            na różnicy między ceną prądu a niską ceną rynkową energii oddanej, więc wynik bywa zupełnie inny.</p>
+
+        <h3 id="pytanie-inne-liczby">Dlaczego pobór i energia oddana w tabeli „Zwrot w latach” różnią się od moich odczytów?</h3>
+        <p>Tak jest przy działającym magazynie energii (wypełnione pole <span class="ui">Dzień uruchomienia</span> magazynu). Program pokazuje
+            wtedy fotowoltaikę tak, jakby magazynu nie było, żeby policzyć panele i magazyn osobno. Wynik magazynu jest w wierszu
+            <span class="ui">Twój magazyn</span> tabeli <span class="ui">Zwrot w obu systemach rozliczeń</span>.</p>
+
+
+        <h3 id="pytanie-kto-widzi">Czy inni użytkownicy widzą moje liczniki i odczyty?</h3>
+        <p>Nie. Media są prywatne - widzi je tylko właściciel konta, także wtedy, gdy udostępnia komuś swój portfel. Osoba, która ogląda
+            cudzy portfel, w Nieruchomościach nadal widzi wyłącznie własne dane.</p>
+    </section>
+</main>
+<aside class="m-toc" aria-label="Na tej stronie"></aside>
+</div>
+<footer class="m-foot">
+    <p>FinTeczka nie jest doradztwem inwestycyjnym ani podatkowym - wyliczenia są pomocnicze, a za decyzje i treść zeznań odpowiada użytkownik.</p>
+    <p>Instrukcja, jej rysunki i zrzuty ekranu są chronione prawem autorskim. Wolno je czytać i podawać do nich odnośniki; kopiowanie i publikowanie w innym miejscu wymaga zgody - <a href="./#prawa">zasady korzystania</a>.</p>
+    <p>Ta strona nie używa ciasteczek, statystyk ani zewnętrznych skryptów. © 2026 FinTeczka</p>
+</footer>
+</body>
+</html>

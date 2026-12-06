@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Obligacje skarbowe - Instrukcja FinTeczki</title>
+<meta name="description" content="Detaliczne obligacje skarbowe w FinTeczce: rodzaje obligacji, codzienna wycena każdej partii, wykres z prognozą, zakup, zamiana, wykup i kalkulator.">
+<link rel="canonical" href="https://finteczka.pl/instrukcja/obligacje.html">
+<link rel="license" href="./#prawa">
+<meta name="color-scheme" content="dark light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="icon" href="../img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/manual.css">
+<script src="../js/manual.js" defer></script>
+</head>
+<body data-chapter="obligacje">
+<a class="skip" href="#tresc">Przejdź do treści</a>
+<header class="m-top">
+    <a class="m-brand" href="../" aria-label="FinTeczka - strona programu"><img src="../img/logo.svg" width="30" height="30" alt=""><span>Fin<b>Teczka</b></span></a>
+    <a class="m-title" href="./">Instrukcja</a>
+    <div class="m-tools"><a class="m-btn" href="../">Strona programu</a></div>
+</header>
+<div class="m-layout">
+<nav class="m-side" aria-label="Rozdziały"><a href="./">Początek</a><div class="g">Na start</div><a href="pierwsze-kroki.html">Pierwsze kroki</a><a href="bezpieczenstwo.html">Logowanie i ochrona danych</a><div class="g">Przegląd</div><a href="pulpit.html">Pulpit i kalendarz</a><a href="konta.html">Konta i instytucje</a><a href="majatek-i-cele.html">Majątek i cele</a><div class="g">Inwestycje</div><a href="portfel.html">Portfel i transakcje</a><a href="obligacje.html" aria-current="page">Obligacje skarbowe</a><div class="g">Rynek</div><a href="rynek.html">Notowania i instrumenty</a><div class="g">Analiza</div><a href="wskazniki.html">Wskaźniki: wyniki i ryzyko</a><a href="wskazniki-struktura.html">Wskaźniki: struktura i dochód</a><a href="podatki.html">Podatki i symulator podatkowy</a><div class="g">Dom i budżet</div><a href="wydatki.html">Wydatki</a><a href="nieruchomosci.html">Nieruchomości</a><a href="media.html">Media i fotowoltaika</a><div class="g">Dla bliskich</div><a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a><div class="g">Dane</div><a href="import.html">Import, eksport i raporty</a><a href="ustawienia.html">Ustawienia</a><a href="administracja.html">Instalacja i administracja</a><div class="g">Na koniec</div><a href="slownik.html">Słownik pojęć</a></nav>
+<main class="m-doc" id="tresc">
+    <p class="m-crumb">Instrukcja · Inwestycje</p>
+    <h1>Obligacje skarbowe</h1>
+    <p class="lead">Ta część programu prowadzi Twoje detaliczne obligacje skarbowe - te kupowane w PKO BP albo w serwisie obligacjeskarbowe.pl. Obligacje nie mają kursu na giełdzie, więc FinTeczka sama wylicza co dzień, ile jest warta każda kupiona przez Ciebie partia, pokazuje, ile wyniósłby wykup dziś, i rysuje prognozę aż do dnia wykupu.</p>
+
+    <section id="podstawy">
+        <h2>Obligacje skarbowe od zera</h2>
+        <p>Jeśli obligacje znasz, przejdź od razu do sekcji o stronie programu. Jeśli nie - tutaj jest wszystko, czego potrzebujesz, żeby rozumieć liczby na ekranie.</p>
+
+        <div class="ind" id="co-to-jest-obligacja">
+            <h3>Czym jest obligacja skarbowa</h3>
+            <p class="plain"><b>Prostymi słowami:</b> pożyczasz pieniądze państwu, a ono po umówionym czasie oddaje je z odsetkami.</p>
+            <p><a class="term" href="slownik.html#obligacja">Obligacja</a> to potwierdzenie takiej pożyczki. <a class="term" href="slownik.html#obligacje-skarbowe">Detaliczne obligacje skarbowe</a> to obligacje państwa przeznaczone dla zwykłych osób. Nie handluje się nimi na giełdzie: kupujesz je u sprzedawcy (w programie rachunek tego rodzaju nazywa się <span class="ui">Obligacje skarbowe (PKO BP)</span>) i trzymasz do dnia, w którym państwo je odkupi. <a class="term" href="slownik.html#odsetki">Odsetki</a> to Twoje wynagrodzenie za pożyczenie pieniędzy.</p>
+            <p>Dla programu ważne jest to, że obligacja skarbowa <b>nie ma kursu</b>, który można gdzieś sprawdzić. Jej wartość na każdy dzień da się jednak dokładnie policzyć z zasad, na jakich została sprzedana - i właśnie to robi FinTeczka.</p>
+        </div>
+
+        <div class="ind" id="wartosc-nominalna">
+            <h3>Wartość nominalna: 100 zł</h3>
+            <p class="plain"><b>Prostymi słowami:</b> jedna obligacja to 100 zł pożyczki. Od tej kwoty liczą się odsetki.</p>
+            <p><a class="term" href="slownik.html#wartosc-nominalna">Wartość nominalna</a> (nominał) jednej obligacji skarbowej wynosi 100 zł. Kupujesz zawsze całe sztuki: 10 obligacji to 1&nbsp;000&nbsp;zł, 250 obligacji to 25&nbsp;000&nbsp;zł. Stąd w oknie zakupu pole <span class="ui">Liczba obligacji (po 100 zł)</span>.</p>
+        </div>
+
+        <div class="ind" id="seria-i-list-emisyjny">
+            <h3>Seria i list emisyjny</h3>
+            <p class="plain"><b>Prostymi słowami:</b> seria to „rocznik” obligacji - wszystkie sprzedawane w jednym miesiącu na tych samych warunkach. List emisyjny to dokument z tymi warunkami.</p>
+            <p><a class="term" href="slownik.html#seria-obligacji">Seria</a> ma kod złożony z trzech liter rodzaju oraz miesiąca i roku wykupu. <span class="ui">EDO0435</span> to obligacje EDO, które państwo odkupi w kwietniu 2035&nbsp;r. Ponieważ EDO trwają 10 lat, była to seria sprzedawana w kwietniu 2025&nbsp;r. Program sam układa kod serii z rodzaju i daty zakupu.</p>
+            <p><a class="term" href="slownik.html#list-emisyjny">List emisyjny</a> określa dla serii oprocentowanie w pierwszym okresie, marżę na kolejne okresy i opłatę za wcześniejsze wycofanie pieniędzy. FinTeczka trzyma te liczby w katalogu serii (zakładka <span class="ui">Serie</span>) i z nich liczy wszystko inne.</p>
+        </div>
+
+        <div class="ind" id="okres-odsetkowy">
+            <h3>Okres odsetkowy</h3>
+            <p class="plain"><b>Prostymi słowami:</b> odcinek czasu, za który nalicza się odsetki według jednej stopy. Zwykle rok, przy niektórych obligacjach miesiąc albo trzy miesiące.</p>
+            <p><a class="term" href="slownik.html#okres-odsetkowy">Okres odsetkowy</a> zaczyna się <b>w dniu Twojego zakupu</b>, a nie pierwszego dnia miesiąca. Po zakupie obligacji 10 września każdy kolejny roczny okres zaczyna się 10 września. Dlatego dwa zakupy tej samej serii z różnych dni mają różne daty okresów i różną wartość - program liczy każdy zakup osobno (taki pojedynczy zakup nazywa się <a class="term" href="slownik.html#partia">partią</a>).</p>
+        </div>
+
+        <div class="ind" id="oprocentowanie-i-marza">
+            <h3>Oprocentowanie: stałe, zmienne, indeksowane inflacją. Marża</h3>
+            <p class="plain"><b>Prostymi słowami:</b> oprocentowanie mówi, ile procent nominału dostaniesz za rok. Bywa znane z góry na cały czas albo zmienia się co okres.</p>
+            <ul>
+                <li><b>Stałe</b> - jedna stopa od zakupu do wykupu, znana w dniu zakupu.</li>
+                <li><b>Indeksowane inflacją</b> - w pierwszym okresie stopa z listu emisyjnego, a w każdym następnym: <a class="term" href="slownik.html#inflacja">inflacja</a> plus <a class="term" href="slownik.html#marza">marża</a>. Inflacja to wzrost cen w ciągu roku ogłaszany co miesiąc przez GUS (wskaźnik <a class="term" href="slownik.html#cpi">CPI</a>). Marża to stały dodatek ponad inflację, zapisany w liście emisyjnym.</li>
+                <li><b>Zmienne</b> - stopa zależy od <a class="term" href="slownik.html#stopa-referencyjna">stopy referencyjnej NBP</a>, czyli podstawowej stopy procentowej banku centralnego.</li>
+            </ul>
+            <p class="read"><b>Jak czytać:</b> stopa jest zawsze podana w skali roku. 6% przy okresie rocznym to 6 zł odsetek od jednej obligacji za rok. Przy obligacji trzymiesięcznej 6% w skali roku to 1,50 zł za cały, trzymiesięczny okres.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Obligacja indeksowana inflacją: pierwszy rok 6%, marża 1,5%. Inflacja brana do drugiego roku wyniosła 3%. Oprocentowanie w drugim roku to 3% + 1,5% = 4,5%. Gdyby ceny spadały (deflacja), program przyjmuje inflację 0% - w drugim roku byłaby sama marża, czyli 1,5%.</p></div>
+        </div>
+
+        <div class="ind" id="kapitalizacja-a-wyplata">
+            <h3>Odsetki dopisywane czy wypłacane</h3>
+            <p class="plain"><b>Prostymi słowami:</b> jedne obligacje dopisują odsetki do pożyczonej kwoty i oddają wszystko na końcu, inne wypłacają odsetki na bieżąco.</p>
+            <p><a class="term" href="slownik.html#kapitalizacja-odsetek">Kapitalizacja odsetek</a> znaczy, że po każdym okresie odsetki dopisują się do wartości obligacji i w następnym okresie same zaczynają „pracować”. To <a class="term" href="slownik.html#procent-skladany">procent składany</a>: odsetki od odsetek. Pieniądze dostajesz dopiero przy wykupie.</p>
+            <p>Przy obligacjach z wypłatą odsetek po każdym okresie na Twój rachunek trafia <a class="term" href="slownik.html#kupon">kupon</a> - tak nazywa się wypłata odsetek za jeden okres. Wartość obligacji wraca wtedy do 100 zł i liczenie zaczyna się od nowa.</p>
+            <figure><svg viewBox="0 0 720 290" role="img" aria-label="Wartość jednej obligacji przez cztery lata: przy dopisywaniu odsetek rośnie coraz wyżej, przy wypłacie odsetek co roku wraca do 100 zł">
+                <line x1="80" y1="230" x2="690" y2="230" stroke="var(--line-2)" stroke-width="1.5"/>
+                <line x1="80" y1="40" x2="80" y2="230" stroke="var(--line-2)" stroke-width="1.5"/>
+                <line x1="80" y1="200" x2="690" y2="200" stroke="var(--mut)" stroke-width="1" stroke-dasharray="4 4"/>
+                <text x="72" y="205" text-anchor="end" font-size="14" fill="currentColor">100 zł</text>
+                <polyline points="80,200 230,170 380,138 530,104 680,68" fill="none" stroke="var(--accent)" stroke-width="3"/>
+                <polyline points="80,200 230,170 230,200 380,170 380,200 530,170 530,200 680,170" fill="none" stroke="var(--green)" stroke-width="3"/>
+                <text x="80" y="254" text-anchor="middle" font-size="14" fill="currentColor">zakup</text>
+                <text x="230" y="254" text-anchor="middle" font-size="14" fill="currentColor">po roku</text>
+                <text x="380" y="254" text-anchor="middle" font-size="14" fill="currentColor">po 2 latach</text>
+                <text x="530" y="254" text-anchor="middle" font-size="14" fill="currentColor">po 3 latach</text>
+                <text x="668" y="254" text-anchor="middle" font-size="14" fill="currentColor">po 4 latach</text>
+                <line x1="100" y1="52" x2="136" y2="52" stroke="var(--accent)" stroke-width="3"/>
+                <text x="146" y="57" font-size="15" fill="currentColor">odsetki dopisywane - wartość rośnie do wykupu</text>
+                <line x1="100" y1="78" x2="136" y2="78" stroke="var(--green)" stroke-width="3"/>
+                <text x="146" y="83" font-size="15" fill="currentColor">odsetki wypłacane - po kuponie znów 100 zł</text>
+            </svg><figcaption>Wartość jednej obligacji w czasie. W pierwszym roku obie linie biegną razem. Potem obligacja z dopisywaniem odsetek rośnie dalej, a obligacja z kuponem wraca do 100 zł, bo odsetki zostały wypłacone.</figcaption></figure>
+        </div>
+
+        <div class="ind" id="wykup-i-przedterminowy-wykup">
+            <h3>Wykup i przedterminowy wykup</h3>
+            <p class="plain"><b>Prostymi słowami:</b> wykup to dzień, w którym państwo oddaje pożyczkę. Przedterminowy wykup to wycofanie pieniędzy wcześniej - za opłatą.</p>
+            <p><a class="term" href="slownik.html#wykup">Wykup</a> przypada dokładnie tyle lat (albo miesięcy) po dniu zakupu, ile trwa dany rodzaj obligacji. Program liczy tę datę sam i pokazuje ją w kolumnie <span class="ui">Wykup</span>.</p>
+            <p><a class="term" href="slownik.html#przedterminowy-wykup">Przedterminowy wykup</a> jest możliwy wcześniej, ale od każdej obligacji potrącana jest opłata zapisana w liście emisyjnym serii (na przykład 3 zł od sztuki). Dokładne zasady tej opłaty różnią się między rodzajami obligacji - opisuje je sekcja o rodzajach.</p>
+        </div>
+
+        <div class="ind" id="zamiana">
+            <h3>Zamiana</h3>
+            <p class="plain"><b>Prostymi słowami:</b> za pieniądze z kończących się obligacji od razu kupujesz nowe - zwykle odrobinę taniej niż za 100 zł.</p>
+            <p>Przy <a class="term" href="slownik.html#zamiana-obligacji">zamianie</a> (mówi się też „rolowanie”) nowa obligacja kosztuje mniej niż nominał, na przykład 99,90 zł. Program zapisuje taki zakup po cenie zamiany. Różnica do 100 zł staje się Twoim dodatkowym zyskiem - i przy wykupie jest opodatkowana razem z odsetkami.</p>
+        </div>
+
+        <div class="ind" id="podatek-od-odsetek">
+            <h3>Podatek od odsetek</h3>
+            <p class="plain"><b>Prostymi słowami:</b> od odsetek potrącane jest 19% podatku. Podatek potrąca ten, kto wypłaca odsetki - na rachunek trafia kwota już po podatku.</p>
+            <p>To tak zwany <a class="term" href="slownik.html#podatek-belki">podatek Belki</a>. Przy obligacjach z dopisywaniem odsetek pobierany jest raz, przy wykupie, od wszystkich odsetek naraz. Przy obligacjach z kuponem - od każdego kuponu. Program wszędzie pokazuje wartość obligacji <b>przed podatkiem</b>, a osobno - kwotę „na rękę”.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Masz 100 obligacji z kuponem 5% rocznie. Kupon to 100 × 5 zł = 500 zł. Podatek: 19% z 500 zł = 95 zł. Na rachunek trafia 405 zł.</p></div>
+            <p>Z tego powodu program nie wlicza obligacji skarbowych do wyliczenia <a class="term" href="slownik.html#pit-38">PIT-38</a> (rocznego zeznania z zysków z inwestycji) - szczegóły w rozdziale <a href="podatki.html">Podatki i symulator podatkowy</a>.</p>
+        </div>
+    </section>
+
+    <section id="rodzaje">
+        <h2>Rodzaje obligacji w programie</h2>
+        <p>FinTeczka obsługuje osiem rodzajów detalicznych obligacji skarbowych. Tabela pokazuje, jak program rozumie każdy z nich. Nazwy w drugiej kolumnie zobaczysz na liście <span class="ui">Rodzaj</span> w oknie zakupu i w kalkulatorze.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Skrót</th><th>Nazwa w programie</th><th>Na jak długo</th><th>Okres odsetkowy</th><th>Oprocentowanie</th><th>Odsetki</th></tr></thead>
+            <tbody>
+                <tr><td><b>OTS</b></td><td><span class="ui">3-miesięczne OTS</span></td><td>3 miesiące</td><td>jeden, 3 miesiące</td><td>stałe</td><td>wypłacane razem z kapitałem przy wykupie</td></tr>
+                <tr><td><b>ROR</b></td><td><span class="ui">roczne ROR</span></td><td>1 rok</td><td>miesiąc</td><td>zmienne (stopa referencyjna NBP)</td><td>wypłacane co miesiąc</td></tr>
+                <tr><td><b>DOR</b></td><td><span class="ui">2-letnie DOR</span></td><td>2 lata</td><td>miesiąc</td><td>zmienne (stopa referencyjna NBP)</td><td>wypłacane co miesiąc</td></tr>
+                <tr><td><b>TOS</b></td><td><span class="ui">3-letnie TOS</span></td><td>3 lata</td><td>rok</td><td>stałe</td><td>dopisywane co rok, wypłata przy wykupie</td></tr>
+                <tr><td><b>COI</b></td><td><span class="ui">4-letnie COI</span></td><td>4 lata</td><td>rok</td><td>indeksowane inflacją</td><td>wypłacane co rok</td></tr>
+                <tr><td><b>ROS</b></td><td><span class="ui">6-letnie rodzinne ROS</span></td><td>6 lat</td><td>rok</td><td>indeksowane inflacją</td><td>dopisywane co rok, wypłata przy wykupie</td></tr>
+                <tr><td><b>EDO</b></td><td><span class="ui">10-letnie emerytalne EDO</span></td><td>10 lat</td><td>rok</td><td>indeksowane inflacją</td><td>dopisywane co rok, wypłata przy wykupie</td></tr>
+                <tr><td><b>ROD</b></td><td><span class="ui">12-letnie rodzinne ROD</span></td><td>12 lat</td><td>rok</td><td>indeksowane inflacją</td><td>dopisywane co rok, wypłata przy wykupie</td></tr>
+            </tbody>
+        </table></div>
+        <p>Program nie sprawdza, czy masz prawo kupić dany rodzaj obligacji - zapisuje to, co naprawdę masz kupione.</p>
+
+        <h3 id="rodzaje-stale">Stałoprocentowe: OTS i TOS</h3>
+        <p>Jedna stopa na cały czas. <b>OTS</b> trwa trzy miesiące i ma jeden okres: stopa jest podana w skali roku, więc za cały okres dostajesz jedną czwartą rocznych odsetek. <b>TOS</b> trwa trzy lata, a odsetki po każdym roku dopisują się do wartości. Wartość tych obligacji nie zależy od inflacji.</p>
+
+        <h3 id="rodzaje-indeksowane">Indeksowane inflacją: COI, EDO, ROS i ROD</h3>
+        <p>W pierwszym roku obowiązuje stopa z listu emisyjnego. W każdym następnym: inflacja plus marża serii. <b>COI</b> wypłaca odsetki co rok jako kupon. <b>EDO</b>, <b>ROS</b> i <b>ROD</b> dopisują odsetki do wartości i wypłacają wszystko przy wykupie. Do wyceny tych obligacji program potrzebuje odczytów inflacji z GUS.</p>
+
+        <h3 id="rodzaje-zmienne">Zmienne: ROR i DOR</h3>
+        <p>Odsetki są wypłacane co miesiąc, więc wartość obligacji to zawsze 100 zł plus odsetki z bieżącego miesiąca.</p>
+        <div class="box warn"><p class="box-title">Uwaga: uproszczenie</p><p>Prawdziwe oprocentowanie ROR i DOR zmienia się po pierwszym miesiącu razem ze stopą referencyjną NBP. Program nie ma historii tej stopy, dlatego <b>wszystkie miesiące liczy stopą pierwszego miesiąca</b>. Pokazane przez program oprocentowanie i wyliczone kwoty odsetek mogą więc odbiegać od rzeczywistych. Prawdziwe wypłaty odsetek trafiają do programu z importu historii albo jako operacje wpisane ręcznie. Parametrów serii ROR i DOR program nie pobiera też sam z oferty - wpisuje je administrator w zakładce <span class="ui">Serie</span>.</p></div>
+
+        <h3 id="oplata-za-przedterminowy-wykup">Opłata za przedterminowy wykup</h3>
+        <p>Opłata od jednej obligacji jest zapisana przy każdej serii (kolumna <span class="ui">Opłata</span> w zakładce <span class="ui">Serie</span>). Gdy źródło jej nie podaje, program przyjmuje kwotę typową dla rodzaju i miesiąca sprzedaży serii:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Rodzaj</th><th>Serie sprzedawane od września 2024</th><th>Serie wcześniejsze</th></tr></thead>
+            <tbody>
+                <tr><td>OTS</td><td class="num">0,00 zł</td><td class="num">0,00 zł</td></tr>
+                <tr><td>ROR</td><td class="num">0,50 zł</td><td class="num">0,50 zł</td></tr>
+                <tr><td>DOR</td><td class="num">0,70 zł</td><td class="num">0,70 zł</td></tr>
+                <tr><td>TOS</td><td class="num">1,00 zł</td><td class="num">0,70 zł</td></tr>
+                <tr><td>COI</td><td class="num">2,00 zł</td><td class="num">0,70 zł</td></tr>
+                <tr><td>ROS</td><td class="num">2,00 zł</td><td class="num">0,70 zł</td></tr>
+                <tr><td>EDO</td><td class="num">3,00 zł</td><td class="num">2,00 zł</td></tr>
+                <tr><td>ROD</td><td class="num">3,00 zł</td><td class="num">2,00 zł</td></tr>
+            </tbody>
+        </table></div>
+        <p>To, ile opłaty zostanie naprawdę potrącone, zależy od rodzaju obligacji:</p>
+        <ul>
+            <li><b>Obligacje z dopisywaniem odsetek (EDO, ROS, ROD, TOS)</b> - opłata nigdy nie jest wyższa niż odsetki narosłe od zakupu. Dostajesz więc co najmniej 100 zł za obligację.</li>
+            <li><b>Obligacje z kuponem (COI, ROR, DOR)</b> - ta ochrona działa tylko w pierwszym okresie odsetkowym. W kolejnych opłata jest potrącana w całości, nawet gdy odsetki narosłe od ostatniego kuponu są mniejsze. Możesz wtedy dostać mniej niż 100 zł za obligację.</li>
+        </ul>
+        <div class="box example"><p class="box-title">Przykład: EDO tuż po zakupie</p><p>Dziesięć dni po zakupie obligacja EDO jest warta 100,20 zł. Opłata z listu emisyjnego to 3 zł, ale odsetek jest tylko 0,20 zł - potrącone zostanie więc 0,20 zł. Dostajesz równo 100 zł za sztukę, podatku nie ma.</p></div>
+        <div class="box example"><p class="box-title">Przykład: COI w drugim roku</p><p>Masz 100 obligacji COI z opłatą 2 zł. Dziesięć dni po wypłacie pierwszego kuponu każda jest warta 100,12 zł, razem 10&nbsp;012 zł. Opłata jest potrącana w całości: 100 × 2 zł = 200 zł. Dostajesz 9&nbsp;812 zł, czyli mniej, niż wynosiła wpłata (kupon za pierwszy rok był wypłacony już wcześniej).</p></div>
+    </section>
+
+    <section id="strona">
+        <h2>Strona „Obligacje skarbowe”</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Inwestycje → Obligacje skarbowe</span></p>
+        <p>Strona ma pięć zakładek: <span class="ui">Moje obligacje</span>, <span class="ui">Serie</span>, <span class="ui">Inflacja (CPI)</span>, <span class="ui">Kalkulator</span> i <span class="ui">Kalkulator wykupu i nowej serii</span>. Nad nimi, po prawej stronie nagłówka, są przyciski:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Przycisk</th><th>Co robi</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">CPI i oferta</span></td><td>Pobiera od razu najnowsze odczyty inflacji z GUS i bieżącą ofertę serii z obligacjeskarbowe.pl. Program robi to sam raz dziennie, więc przycisk przydaje się głównie wtedy, gdy czekasz na świeży odczyt. Po zakończeniu zobaczysz komunikat ze źródłem danych o inflacji i liczbą nowych lub uzupełnionych serii.</td></tr>
+                <tr><td><span class="ui">Zaksięguj kupony</span></td><td>Dopisuje do Twoich operacji należne, a jeszcze niezapisane kupony obligacji COI. Opis w sekcji o wykupie i kuponach.</td></tr>
+                <tr><td><span class="ui">Kup obligacje</span></td><td>Otwiera okno <span class="ui">Zakup obligacji</span>.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Przyciski <span class="ui">Zaksięguj kupony</span> i <span class="ui">Kup obligacje</span> oraz przyciski w wierszach tabeli widzisz tylko we własnym portfelu. Gdy oglądasz portfel, który ktoś Ci udostępnił, strona służy wyłącznie do podglądu. Na <a class="term" href="slownik.html#konto-demonstracyjne">koncie demonstracyjnym</a> niczego nie da się zapisać.</p>
+        <figure><a href="../img/instrukcja/obligacje.webp"><img src="../img/instrukcja/obligacje.webp" width="1600" height="1000" loading="lazy" alt="Strona Obligacje skarbowe: cztery kafelki, wykres wartości obligacji w czasie i początek tabeli partii"></a><figcaption>Zakładka „Moje obligacje” z wykresem wartości w czasie.</figcaption></figure>
+    </section>
+
+    <section id="moje-obligacje">
+        <h2>Zakładka „Moje obligacje”</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Inwestycje → Obligacje skarbowe</span>, zakładka <span class="ui">Moje obligacje</span></p>
+        <p>To główny widok: cztery kafelki z sumami, wykres i tabela wszystkich partii, które dziś masz.</p>
+
+        <h3 id="kafelki">Kafelki</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Kafelek</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Wartość obligacji</span></td><td>Ile dziś są warte wszystkie Twoje obligacje: nominał razem z odsetkami, które narosły i nie zostały jeszcze wypłacone. Kwota przed podatkiem. Pod spodem liczba sztuk i liczba serii.</td></tr>
+                <tr><td><span class="ui">Koszt zakupu</span></td><td>Ile kosztowały obligacje, które wciąż masz. Zwykle 100 zł za sztukę, przy zamianie mniej.</td></tr>
+                <tr><td><span class="ui">Narosłe odsetki</span></td><td>Różnica między wartością a kosztem zakupu, z dopiskiem <span class="ui">przed podatkiem Belki</span>. Nie obejmuje kuponów już wypłaconych - te są na rachunku pieniężnym.</td></tr>
+                <tr><td><span class="ui">Gdyby wykupić dziś (netto)</span></td><td>Ile trafiłoby na rachunek po wycofaniu dziś wszystkich obligacji: wartość minus opłaty za przedterminowy wykup i minus podatek (od obligacji na zwykłym rachunku). Obie potrącane kwoty są wypisane pod spodem.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="box example"><p class="box-title">Przykład</p><p>Masz 100 obligacji kupionych po 100 zł, każda jest dziś warta 104 zł. <span class="ui">Wartość obligacji</span>: 10&nbsp;400 zł. <span class="ui">Koszt zakupu</span>: 10&nbsp;000 zł. <span class="ui">Narosłe odsetki</span>: +400 zł. Opłata za wykup to 3 zł od sztuki, czyli 300 zł. Podatek liczy się od odsetek pomniejszonych o opłatę: 19% z (400 − 300) = 19 zł. <span class="ui">Gdyby wykupić dziś (netto)</span>: 10&nbsp;400 − 300 − 19 = 10&nbsp;081 zł.</p></div>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Podatek 19% program odejmuje tylko od obligacji na zwykłym rachunku. Obligacje na rachunku zwolnionym z podatku od zysków - przede wszystkim <a class="term" href="slownik.html#ike">IKE</a> (konto IKE-Obligacje), a także IKZE, PPK, PPE i OKI - mają w kwotach „netto” podatek równy zero: odejmowana jest tylko opłata za przedterminowy wykup.</p></div>
+        <p>Jeśli masz partie oznaczone jako „poza portfelem” (na przykład obligacje dziecka), pod kafelkami pojawia się karta <span class="ui">Poza portfelem</span> z sumą dla każdej osoby. Te partie nie liczą się do kafelków ani do wykresu - opisuje je osobna sekcja.</p>
+
+        <h3 id="tabela-partii">Tabela „Partie obligacji”</h3>
+        <p>Każdy wiersz to jedna partia, czyli jeden zakup. Nad tabelą przypomnienie: <span class="ui">Każdy zakup ma własne okresy odsetkowe liczone od dnia zakupu</span>. Tabelę można sortować, filtrować w nagłówkach i ustawiać w niej widoczne kolumny - tak jak każdą tabelę w programie (rozdział <a href="pierwsze-kroki.html">Pierwsze kroki</a>).</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td>(pole wyboru)</td><td>We własnym portfelu, przy partiach na zwykłym rachunku: zaznaczenie partii do przeniesienia wielu naraz poza portfel (<a href="#wiele-partii-poza-portfelem">Wiele partii naraz</a>).</td></tr>
+                <tr><td><span class="ui">Seria</span></td><td>Kod serii (kliknięcie otwiera stronę tej serii) i nazwa rachunku, na którym leży partia.</td></tr>
+                <tr><td><span class="ui">Dla kogo</span></td><td>Kolumna widoczna tylko wtedy, gdy masz partie poza portfelem. <span class="ui">Moje</span> albo etykieta osoby, dla której kupiono obligacje.</td></tr>
+                <tr><td><span class="ui">Zakup</span></td><td>Dzień zakupu, a pod nim cena jednej obligacji (100,00 zł albo cena zamiany).</td></tr>
+                <tr><td><span class="ui">Ilość</span></td><td>Liczba obligacji w partii.</td></tr>
+                <tr><td><span class="ui">Oprocentowanie</span></td><td>Stopa bieżącego okresu odsetkowego w skali roku i numer okresu. Gdy znana jest już stopa następnego okresu (GUS ogłosił potrzebny odczyt inflacji), pod spodem pojawia się druga linia: od którego dnia i ile procent.</td></tr>
+                <tr><td><span class="ui">Stopa zwrotu</span></td><td>Średni roczny zysk tej partii od dnia zakupu, przed podatkiem, razem z wypłaconymi kuponami. W dniu zakupu - kreska.</td></tr>
+                <tr><td><span class="ui">Wartość 1 szt.</span></td><td>Ile dziś jest warta jedna obligacja z tej partii: 100 zł plus narosłe, niewypłacone odsetki.</td></tr>
+                <tr><td><span class="ui">Wartość</span></td><td>Wartość całej partii, a pod nią odsetki narosłe ponad koszt zakupu.</td></tr>
+                <tr><td><span class="ui">Wykup dziś (netto)</span></td><td>Kwota „na rękę”, gdyby partię wykupić dziś: po opłacie i podatku (na IKE i innych rachunkach zwolnionych z podatku - tylko po opłacie).</td></tr>
+                <tr><td><span class="ui">Wykup</span></td><td>Dzień, w którym obligacje zostaną wykupione w terminie.</td></tr>
+                <tr><td>(bez tytułu)</td><td>Przycisk ze strzałkami w obie strony (przy partiach przed terminem wykupu) - porównanie wcześniejszego wykupu partii z kupnem serii z bieżącej oferty w zakładce <a href="#wykup-i-nowa-seria">Kalkulator wykupu i nowej serii</a>; jest także przy oglądaniu cudzego portfela, bo niczego nie zapisuje. We własnym portfelu dalej: przycisk z ikoną osób - przeniesienie partii poza portfel albo zmiana jej etykiety (tylko na zwykłym rachunku) i przycisk <span class="ui">Wykup</span> - zapisanie wykupu.</td></tr>
+            </tbody>
+        </table></div>
+
+        <div class="ind" id="stopa-zwrotu-partii">
+            <h3>Kolumna „Stopa zwrotu”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile procent rocznie zarabia średnio ta partia od dnia zakupu.</p>
+            <p><a class="term" href="slownik.html#stopa-zwrotu">Stopa zwrotu</a> pozwala porównać partie kupione w różnym czasie. Samo <span class="ui">Oprocentowanie</span> mówi tylko o bieżącym okresie. Stopa zwrotu uśrednia wszystkie okresy od zakupu.</p>
+            <p class="read"><b>Jak czytać:</b> w pierwszym roku stopa zwrotu jest praktycznie równa oprocentowaniu z dnia zakupu. Później zbliża się do średniej z kolejnych lat. Jest liczona przed podatkiem.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Obligacja EDO: pierwszy rok 6,55%, drugi 4,60%. Po dwóch latach jest warta 111,45 zł. Stopa zwrotu to 5,57% rocznie - bo 100 zł rosnące przez dwa lata o 5,57% rocznie daje właśnie 111,45 zł.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary>
+                <p>Program dzieli dzisiejszą wartość partii powiększoną o wypłacone kupony przez koszt zakupu. Wynik odnosi do liczby lat od zakupu (dni podzielone przez 365).</p>
+                <p>Przy obligacjach z dopisywaniem odsetek trzymanych co najmniej rok stopa jest liczona procentem składanym - tak, jakby co roku rosły o ten sam procent. Przy obligacjach z kuponem oraz w pierwszym roku każdej obligacji stopa jest prosta: łączny zysk podzielony przez liczbę lat, bo wypłacone kupony same już nie procentują.</p>
+                <p>W stopce tabeli jest średnia stóp wszystkich widocznych partii, ważona kosztem zakupu: duża partia wpływa na średnią mocniej niż mała.</p>
+            </details>
+        </div>
+
+        <h3 id="stopka-tabeli">Stopka z sumami</h3>
+        <p>Ostatni wiersz tabeli podsumowuje widoczne partie: liczbę partii, sumę w kolumnie <span class="ui">Ilość</span>, średnią w kolumnie <span class="ui">Stopa zwrotu</span>, sumę w kolumnie <span class="ui">Wartość</span> (z narosłymi odsetkami pod spodem) i sumę w kolumnie <span class="ui">Wykup dziś (netto)</span>. Podpis stopki mówi, czego dotyczy suma:</p>
+        <ul>
+            <li><span class="ui">Razem</span> - wszystkie partie;</li>
+            <li><span class="ui">Razem po filtrach</span> - tylko partie, które zostały po filtrach ustawionych w nagłówkach (na przykład jedna seria albo jeden rachunek);</li>
+            <li><span class="ui">Razem (z poza portfelem)</span> - suma obejmuje także partie poza portfelem, dlatego może być wyższa niż kafelki nad tabelą.</li>
+        </ul>
+
+        <h3 id="rozwiniecie-partii">Rozwinięcie wiersza: okresy odsetkowe</h3>
+        <p>Po rozwinięciu wiersza zobaczysz, skąd wzięła się wartość partii - listę jej okresów odsetkowych od zakupu do dziś. Bieżący okres jest wyróżniony.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Okres</span></td><td>Numer okresu odsetkowego, od 1.</td></tr>
+                <tr><td><span class="ui">Od</span>, <span class="ui">Do</span></td><td>Pierwszy dzień okresu i dzień, w którym zaczyna się następny.</td></tr>
+                <tr><td><span class="ui">Dni</span></td><td>Liczba dni okresu (365 albo 366 przy okresach rocznych).</td></tr>
+                <tr><td><span class="ui">CPI (miesiąc)</span></td><td>Odczyt inflacji, z którego wzięła się stopa okresu: miesiąc i wartość. Słowo <span class="ui">stała</span> oznacza stopę z listu emisyjnego (pierwszy okres i obligacje nieindeksowane). Dopisek <span class="ui">(szac.)</span> oznacza, że potrzebnego odczytu jeszcze nie ma i program przyjął ostatni dostępny.</td></tr>
+                <tr><td><span class="ui">Stopa</span></td><td>Oprocentowanie okresu w skali roku.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Przy obligacjach z kuponem pod tabelą jest wiersz <span class="ui">Wypłacone kupony</span> z dniem i kwotą każdego kuponu na jedną sztukę.</p>
+        <figure><a href="../img/instrukcja/obligacje-partia.webp"><img src="../img/instrukcja/obligacje-partia.webp" width="1600" height="1000" loading="lazy" alt="Tabela „Partie obligacji” z rozwiniętym wierszem partii COI: dwa okresy odsetkowe z dniami, kolumną „CPI (miesiąc)” i stopą, a pod nimi wiersz „Wypłacone kupony”"></a><figcaption>Rozwinięty wiersz partii COI: pierwszy okres ma stałą stopę 5,75%, drugi liczy się z inflacji z czerwca 2026 (2,5%); pod okresami widać wypłacony kupon.</figcaption></figure>
+
+        <h3 id="ostrzezenia-partii">Ostrzeżenia przy partii</h3>
+        <p>W rozwinięciu wiersza może pojawić się żółte ostrzeżenie:</p>
+        <ul>
+            <li><b>Brak parametrów serii</b> - w katalogu serii nie ma oprocentowania tej serii. Program nie umie wtedy policzyć odsetek: partia jest pokazana po koszcie zakupu, kilka kolumn ma kreski, a partii nie ma na wykresie. Program próbuje uzupełnić parametry sam przy każdym pobraniu oferty; gdy źródło ich nie podaje, wpisuje je administrator w zakładce <span class="ui">Serie</span>.</li>
+            <li><b>Brak wskaźnika CPI GUS</b> - do stopy bieżącego okresu potrzebny jest odczyt inflacji, którego program jeszcze nie ma. Przyjął ostatni dostępny odczyt, więc wartość jest szacunkowa. Po pobraniu właściwego odczytu ostrzeżenie zniknie, a wartość się poprawi.</li>
+        </ul>
+        <p>Gdy nie masz żadnych obligacji, zamiast tabeli jest komunikat <span class="ui">Brak obligacji</span> z przyciskiem <span class="ui">Kup obligacje</span>.</p>
+    </section>
+
+    <section id="wykres">
+        <h2>Wykres wartości obligacji</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Inwestycje → Obligacje skarbowe</span>, zakładka <span class="ui">Moje obligacje</span>, karta <span class="ui">Wartość obligacji w czasie</span></p>
+        <p>Wykres pokazuje, ile były warte Twoje dzisiejsze obligacje od pierwszego zakupu i ile będą warte aż do ostatniego wykupu. Lewa część, do dziś, jest policzona z prawdziwych odczytów inflacji. Prawa część, na podświetlonym pasie z napisem <span class="ui">prognoza przy inflacji …%</span>, to symulacja.</p>
+
+        <h3 id="tryby-wykresu">Trzy widoki</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Przycisk</th><th>Co widać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Wg serii</span></td><td>Serie ułożone jedna na drugiej jako kolorowe warstwy. Grubość warstwy to wartość jednej serii, górna krawędź - wartość wszystkich razem. Na szczycie biegnie przerywana linia <span class="ui">Łącznie</span>. Dobrze widać, z czego składa się całość. Gdy masz tylko jedną serię, ten widok wygląda jak <span class="ui">Łącznie</span>.</td></tr>
+                <tr><td><span class="ui">Osobno</span></td><td>Każda seria osobną linią, tylko w czasie, gdy ją masz. Dobrze widać, jak rośnie każda seria z osobna aż do swojego wykupu.</td></tr>
+                <tr><td><span class="ui">Łącznie</span></td><td>Jedna suma. Do dziś wypełnione pole <span class="ui">Wartość</span>, dalej przerywana linia <span class="ui">Prognoza</span>.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Wykres ma najwyżej 10 warstw (albo linii). Gdy masz więcej serii, program łączy je w grupy: najpierw według rodzaju obligacji i roku wykupu - np. warstwa <span class="ui">EDO 2035</span> to wszystkie Twoje serie EDO z wykupem w 2035 r. - a jeśli i takich grup jest ponad 10, według samego rodzaju (<span class="ui">EDO</span>, <span class="ui">COI</span>). Pod wykresem pojawia się wtedy zdanie z liczbą serii i sposobem ich połączenia. Linia <span class="ui">Łącznie</span> jest zawsze sumą wszystkich partii.</p>
+        <p>Po najechaniu kursorem na wykres pojawia się dymek z wartością każdej serii w danym dniu. Wykres można przybliżać i przesuwać tak jak inne wykresy czasowe w programie (rozdział <a href="pierwsze-kroki.html">Pierwsze kroki</a>).</p>
+
+        <h3 id="jak-czytac-wykres">Jak czytać kształt linii</h3>
+        <ul>
+            <li><b>Łagodny wzrost</b> - odsetki narastają z dnia na dzień.</li>
+            <li><b>Skok w górę</b> - dzień zakupu kolejnej partii.</li>
+            <li><b>Skok w dół</b> - dzień wykupu partii (po wykupie partia znika z wykresu) albo wypłata kuponu. Kupon nie jest stratą: pieniądze przeszły z wartości obligacji na rachunek pieniężny.</li>
+            <li><b>Zmiana nachylenia co rok</b> - początek nowego okresu odsetkowego z inną stopą.</li>
+        </ul>
+
+        <h3 id="zakladana-inflacja">Prognoza i pole „Zakładana inflacja (prognoza) %”</h3>
+        <p>Nikt nie zna przyszłej inflacji, więc program przyjmuje, że od dziś do wykupu będzie stała. Na początku wstawia ostatni odczyt GUS. Wpisz w pole <span class="ui">Zakładana inflacja (prognoza) %</span> inną wartość (od −5 do 30; strzałki zmieniają ją o pół punktu), a prawa część wykresu od razu się przeliczy.</p>
+        <p class="read"><b>Jak czytać:</b> wyższa zakładana inflacja podnosi prognozę obligacji indeksowanych (COI, EDO, ROS, ROD). Na pozostałe rodzaje nie wpływa. Wartość ujemna działa tak samo jak zero - przy deflacji obligacje indeksowane dostają samą marżę.</p>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Prognoza to rachunek „co by było, gdyby inflacja stała w miejscu”, a nie przewidywanie. Wpisana wartość nie jest zapamiętywana - po ponownym wejściu na stronę wraca ostatni odczyt GUS.</p></div>
+        <details class="more"><summary>Dla dociekliwych: co dokładnie jest na wykresie</summary>
+            <p>Wykres obejmuje partie, które masz dziś i które mają komplet parametrów serii. Nie ma na nim partii poza portfelem ani obligacji wykupionych w przeszłości. Partie tej samej serii są zsumowane w jedną linię, a przy ponad 10 seriach - partie całej grupy serii.</p>
+            <p>Punkty są liczone co tydzień (co dwa tygodnie, gdy cały zakres przekracza 10 lat), a dodatkowo na dziś i na ostatni dzień. Wartość w każdym punkcie to liczba obligacji razy wartość jednej sztuki z tego dnia.</p>
+            <p>W prognozie każdy miesiąc po ostatnim odczycie GUS dostaje zakładaną inflację. Stopy przyszłych okresów wychodzą z niej tak samo jak z prawdziwych odczytów: inflacja plus marża.</p>
+        </details>
+    </section>
+
+    <section id="wycena">
+        <h2>Jak program wycenia obligacje</h2>
+        <p><a class="term" href="slownik.html#wycena">Wycena</a> to odpowiedź na pytanie „ile to jest dziś warte”. Dla akcji odpowiedzią jest kurs z giełdy. Dla obligacji skarbowych kursu nie ma, więc program liczy wartość sam, każdego dnia od nowa, z trzech rzeczy:</p>
+        <ol class="steps">
+            <li><b>Dzień zakupu partii.</b> Od niego biegną okresy odsetkowe i od niego zależy dzień wykupu.</li>
+            <li><b>Parametry serii z listu emisyjnego:</b> oprocentowanie pierwszego okresu i marża. Program bierze je z katalogu serii.</li>
+            <li><b>Odczyty inflacji z GUS</b> - dla obligacji indeksowanych, od drugiego okresu.</li>
+        </ol>
+        <p>Wartość jednej obligacji to 100 zł plus odsetki, które narosły i nie zostały jeszcze wypłacone. W trakcie okresu odsetki przybywają równo, dzień po dniu.</p>
+        <div class="box example"><p class="box-title">Przykład: obligacja z dopisywaniem odsetek</p><p>Pierwszy rok 6%, marża 1,5%, inflacja do drugiego roku 3%. W dniu zakupu: 100 zł. W połowie pierwszego roku: około 103 zł. Po roku: 106 zł - odsetki dopisują się do wartości. Drugi rok biegnie już od 106 zł ze stopą 3% + 1,5% = 4,5%, więc po dwóch latach obligacja jest warta 106 zł × 1,045 = 110,77 zł.</p></div>
+        <div class="box example"><p class="box-title">Przykład: obligacja z kuponem</p><p>Te same stopy przy obligacji COI. Po roku wypłacany jest kupon 6 zł, a wartość wraca do 100 zł. W drugim roku narasta 4,5% od 100 zł, czyli do 104,50 zł tuż przed drugim kuponem.</p></div>
+
+        <h3 id="skad-inflacja">Który odczyt inflacji liczy się do okresu</h3>
+        <p>Do okresu odsetkowego bierze się inflację roczną ogłoszoną przez GUS w miesiącu poprzedzającym początek okresu. GUS ogłasza w danym miesiącu inflację za miesiąc poprzedni - w praktyce jest to więc odczyt <b>za miesiąc o dwa wcześniejszy niż początek okresu</b>.</p>
+        <div class="box example"><p class="box-title">Przykład</p><p>Okres zaczyna się 23 września. Liczy się inflacja za lipiec (ogłoszona w sierpniu). Jeśli wyniosła 3,1%, a marża serii to 1,5%, stopa okresu wynosi 4,6%.</p></div>
+        <p>Ponieważ odczyt jest znany kilka tygodni przed początkiem okresu, program potrafi pokazać stopę następnego okresu z wyprzedzeniem - to druga linia w kolumnie <span class="ui">Oprocentowanie</span>.</p>
+
+        <h3 id="skad-dane">Skąd program bierze dane i jak często je odświeża</h3>
+        <ul>
+            <li><b>Inflacja</b> - z GUS, raz dziennie w ramach codziennych zadań programu. Gdy nie ma połączenia z siecią, program korzysta z kopii odczytów dołączonej do instalacji. Stan widać w zakładce <span class="ui">Inflacja (CPI)</span>.</li>
+            <li><b>Parametry serii</b> - z bieżącej oferty na obligacjeskarbowe.pl, także raz dziennie. Program dopisuje serie, których jeszcze nie ma w katalogu, i uzupełnia te zapisane bez oprocentowania. Serii już kompletnych nie zmienia.</li>
+            <li><b>Na żądanie</b> - przycisk <span class="ui">CPI i oferta</span> w nagłówku strony albo <span class="ui">Pobierz bieżącą ofertę</span> w zakładce <span class="ui">Serie</span>.</li>
+        </ul>
+        <p>Codzienne zadania działają tylko wtedy, gdy administrator ich nie wyłączył (rozdział <a href="administracja.html">Instalacja i administracja</a>).</p>
+
+        <details class="more"><summary>Dla dociekliwych: dokładne zasady naliczania</summary>
+            <p>Program stosuje sposób liczenia z listów emisyjnych:</p>
+            <ul>
+                <li>Okresy odsetkowe liczą się od dnia zakupu. Rocznica zakupu z 29 lutego przypada w latach zwykłych na ostatni dzień lutego.</li>
+                <li>W trakcie okresu odsetki rosną proporcjonalnie do liczby dni, które minęły, w stosunku do rzeczywistej liczby dni okresu (365 albo 366 przy okresie rocznym).</li>
+                <li>Przy dopisywaniu odsetek podstawą kolejnego okresu jest wartość z końca poprzedniego. Przy kuponie podstawą jest zawsze 100 zł, a kupon to 100 zł razy stopa okresu.</li>
+                <li>Stopa okresu obligacji indeksowanej to inflacja (nie mniej niż 0%) plus marża.</li>
+                <li>Stopy są roczne. Za trzymiesięczny okres OTS nalicza się trzy dwunaste rocznych odsetek, za miesięczny okres ROR i DOR - jedną dwunastą.</li>
+                <li>Wartość jest zaokrąglana do grosza.</li>
+                <li>W dniu wykupu i później obligacja z dopisywaniem odsetek ma pełną wartość końcową, a obligacja z kuponem - 100 zł (ostatni kupon jest wypłacany osobno).</li>
+            </ul>
+            <p>Gdy brakuje odczytu inflacji potrzebnego do bieżącego okresu, program przyjmuje ostatni dostępny i oznacza wartość jako szacunkową. Gdy nie ma żadnych odczytów - liczy okres przy inflacji 0%. Szacunkowej stopy program nie utrwala: nie pozwala z nią zapisać wykupu ani kuponu.</p>
+        </details>
+    </section>
+
+    <section id="kupno">
+        <h2>Zakup obligacji</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Inwestycje → Obligacje skarbowe</span>, przycisk <span class="ui">Kup obligacje</span></p>
+        <p>Okno <span class="ui">Zakup obligacji</span> służy do zapisania zakupu dokonanego u sprzedawcy. Program niczego nie kupuje - tylko prowadzi ewidencję. Jeśli masz historię z serwisu obligacji w pliku, szybciej będzie ją zaimportować (patrz niżej).</p>
+
+        <h3 id="zanim-kupisz">Zanim zaczniesz: rachunek</h3>
+        <p>Obligacje muszą leżeć na jakimś <a class="term" href="slownik.html#rachunek-inwestycyjny">rachunku inwestycyjnym</a>. Jeśli nie masz żadnego, program podpowie: „Najpierw dodaj konto (np. „Obligacje skarbowe”)”. Rachunek zakładasz na stronie <span class="ui">Konta i instytucje</span> - opis w rozdziale <a href="konta.html">Konta i instytucje</a>. Rachunek potrzebuje części pieniężnej w złotych: z niej schodzą pieniądze na zakup i na nią wracają przy wykupie.</p>
+        <div class="box tip"><p class="box-title">Wskazówka</p><p>Zakup zmniejsza saldo pieniędzy na rachunku. Jeśli najpierw nie zapiszesz wpłaty, program ostrzeże, że saldo jest ujemne, i zapyta, czy nie brakuje wpłaty. Wpłatę dodajesz jak każdą operację - rozdział <a href="portfel.html">Portfel i transakcje</a>.</p></div>
+
+        <h3 id="obligacje-na-ike">Obligacje na IKE i innych rachunkach z ulgą</h3>
+        <p>Zakup możesz zapisać na rachunku dowolnego rodzaju - wybierasz go w polu <span class="ui">Konto</span>. Obligacje trzymane na IKE (konto IKE-Obligacje) program wycenia tak samo jak pozostałe, ale <b>nie odejmuje od nich podatku 19%</b>: w kafelku <span class="ui">Gdyby wykupić dziś (netto)</span>, w kolumnie <span class="ui">Wykup dziś (netto)</span> i w oknie wykupu podatek wynosi zero (w oknie zamiast kwoty jest napis <span class="ui">bez podatku (rachunek IKE)</span>), a kupon zapisany przyciskiem <span class="ui">Zaksięguj kupony</span> wpływa na rachunek w całości. Tak samo program traktuje pozostałe rachunki zwolnione z podatku od zysków: IKZE, PPK, PPE i OKI. Warunkiem jest właściwy rodzaj rachunku - ustawia się go w oknie rachunku (rozdział <a href="konta.html">Konta i instytucje</a>). Druga różnica: partii z takiego rachunku nie da się przenieść poza portfel. Jak program traktuje rachunki z ulgą w podatkach, opisuje rozdział <a href="podatki.html">Podatki i symulator podatkowy</a>.</p>
+
+        <h3 id="okno-zakupu">Pola okna „Zakup obligacji”</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Rodzaj</span></td><td>Rodzaj obligacji z listy, na przykład <span class="ui">EDO - 10-letnie emerytalne EDO</span>.</td></tr>
+                <tr><td><span class="ui">Data zakupu</span></td><td>Dzień zakupu obligacji. Od niego liczą się okresy odsetkowe i wykup, więc musi być dokładny.</td></tr>
+                <tr><td><span class="ui">Seria</span></td><td>Kod serii. Program wpisuje go sam z rodzaju i daty zakupu - sprawdź, czy zgadza się z potwierdzeniem zakupu. Podpis pod polem mówi, czy seria jest w katalogu (<span class="ui">W katalogu: …% / marża …%</span>), czy nie.</td></tr>
+                <tr><td><span class="ui">Liczba obligacji (po 100 zł)</span></td><td>Liczba kupionych sztuk.</td></tr>
+                <tr><td><span class="ui">Oprocentowanie I okresu %</span>, <span class="ui">Marża %</span></td><td>Pola widoczne tylko u administratora i tylko dla serii spoza katalogu. Wartości z listu emisyjnego serii.</td></tr>
+                <tr><td><span class="ui">Konto</span></td><td>Rachunek, na którym leżą obligacje. Program podpowiada rachunek obligacji skarbowych, jeśli taki masz.</td></tr>
+                <tr><td><span class="ui">Zakup w drodze zamiany</span></td><td>Zaznacz przy zakupie za pieniądze z wykupu poprzednich obligacji, po cenie zamiany.</td></tr>
+                <tr><td><span class="ui">Cena przy zamianie (zł)</span></td><td>Pole pojawia się po zaznaczeniu zamiany. Cena jednej obligacji z oferty zamiany. Program podpowiada cenę zapisaną w katalogu serii (zwykle 99,90 zł). Jeśli Twoja oferta była lepsza, na przykład 99,80 zł, wpisz ją. Cena musi być większa od zera i nie większa niż 100 zł.</td></tr>
+                <tr><td><span class="ui">Poza portfelem (np. dla dziecka)</span></td><td>Zaznacz, jeśli to obligacje kupione dla kogoś innego, które chcesz tylko mieć na oku.</td></tr>
+                <tr><td><span class="ui">Dla kogo (etykieta, np. Dziecko X)</span></td><td>Pole pojawia się po zaznaczeniu „poza portfelem”. Krótki opis, czyje to obligacje.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Pod polami program od razu pokazuje dwa wiersze: <span class="ui">Kwota zakupu</span> (liczba razy cena) i <span class="ui">Wykup</span> (dzień wykupu w terminie).</p>
+        <figure><a href="../img/instrukcja/obligacje-zakup.webp"><img src="../img/instrukcja/obligacje-zakup.webp" width="1600" height="1000" loading="lazy" alt="Okno „Zakup obligacji”: rodzaj EDO, seria, liczba obligacji, zaznaczone „Zakup w drodze zamiany”, pole „Cena przy zamianie (zł)” z ceną 99,90 oraz kwota zakupu i dzień wykupu"></a><figcaption>Zakup 30 obligacji w drodze zamiany: po 99,90&nbsp;zł zamiast 100&nbsp;zł, razem 2&nbsp;997&nbsp;zł.</figcaption></figure>
+
+        <h3 id="kupno-krok-po-kroku">Zakup krok po kroku</h3>
+        <ol class="steps">
+            <li>Otwórz <span class="ui">Inwestycje → Obligacje skarbowe</span> i kliknij <span class="ui">Kup obligacje</span>.</li>
+            <li>Wybierz <span class="ui">Rodzaj</span> i ustaw pole <span class="ui">Data zakupu</span>. Kod w polu <span class="ui">Seria</span> ustawi się sam.</li>
+            <li>Wypełnij pole <span class="ui">Liczba obligacji (po 100 zł)</span> i wybierz <span class="ui">Konto</span>.</li>
+            <li>Przy zamianie zaznacz <span class="ui">Zakup w drodze zamiany</span> i sprawdź cenę.</li>
+            <li>Sprawdź kwotę i dzień wykupu w podsumowaniu, a potem kliknij <span class="ui">Zapisz zakup</span>.</li>
+        </ol>
+        <p>Program zapisuje operację kupna z podaną datą i od tego dnia wycenia nową partię. Zobaczysz ją w tabeli <span class="ui">Partie obligacji</span>, na stronie <span class="ui">Portfel</span> i na liście <span class="ui">Transakcje</span>.</p>
+
+        <h3 id="seria-spoza-katalogu">Gdy serii nie ma w katalogu</h3>
+        <p>Katalog serii jest wspólny dla wszystkich użytkowników instalacji, bo od jego liczb zależy wycena u każdego. Dlatego:</p>
+        <ul>
+            <li><b>Zwykły użytkownik</b> nie wpisuje parametrów. Program pobiera je sam z karty serii na obligacjeskarbowe.pl. Jeśli serwis jest chwilowo niedostępny albo nie podaje kompletu danych, zakup i tak się zapisze, a Ty dostaniesz ostrzeżenie. Do czasu uzupełnienia parametrów partia jest wyceniana po koszcie zakupu.</li>
+            <li><b>Administrator</b> wpisuje oprocentowanie pierwszego okresu i marżę od razu w oknie zakupu. Bez oprocentowania zakup serii spoza katalogu nie zostanie zapisany.</li>
+        </ul>
+
+        <h3 id="zamiana-w-programie">Zamiana krok po kroku</h3>
+        <p>Zamiana to w ewidencji dwie operacje: wykup starych obligacji i zakup nowych. Okno zakupu zapisuje tylko zakup, więc przy ręcznym wpisywaniu:</p>
+        <ol class="steps">
+            <li>W wierszu starej partii kliknij <span class="ui">Wykup</span> i zaksięguj wykup z właściwą datą.</li>
+            <li>Kliknij <span class="ui">Kup obligacje</span>, zaznacz <span class="ui">Zakup w drodze zamiany</span>, sprawdź pole <span class="ui">Cena przy zamianie (zł)</span> i zapisz zakup.</li>
+        </ol>
+        <p>Cena zamiany liczy się potem wszędzie: w koszcie zakupu, w narosłych odsetkach i w podatku przy wykupie.</p>
+        <div class="box example"><p class="box-title">Przykład</p><p>Kupujesz w drodze zamiany 100 obligacji po 99,90 zł. Kwota zakupu to 9&nbsp;990 zł. Już w dniu zakupu obligacje są warte 10&nbsp;000 zł, więc <span class="ui">Narosłe odsetki</span> pokazują +10 zł.</p></div>
+
+        <h3 id="import-pko">Import historii z PKO BP</h3>
+        <p>Zamiast wpisywać operacje ręcznie, możesz wczytać plik „Historia dyspozycji” pobrany z serwisu obligacji. Import rozpoznaje zakupy, wykupy z odsetkami i podatkiem, przedterminowe wykupy z opłatą, zamiany (z ceną z kwoty dyspozycji) i kupony. Serie, których nie ma w katalogu, dopisuje sam. Jak to zrobić i na co uważać, opisuje rozdział <a href="import.html">Import, eksport i raporty</a>.</p>
+    </section>
+
+    <section id="wykup">
+        <h2>Wykup, przedterminowy wykup i kupony</h2>
+        <p>Program nie zapisuje wykupu sam. Gdy obligacje zostaną wykupione - w terminie albo wcześniej na Twoje życzenie - trzeba to zaksięgować: przyciskiem <span class="ui">Wykup</span> albo importem historii. Dopóki tego nie zrobisz, partia zostaje w tabeli. Po dniu wykupu jej wartość przestaje rosnąć.</p>
+
+        <h3 id="okno-wykupu">Okno „Wykup obligacji”</h3>
+        <p class="path"><b>Gdzie</b> zakładka <span class="ui">Moje obligacje</span>, przycisk <span class="ui">Wykup</span> w wierszu partii</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole albo wiersz</th><th>Co oznacza</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Liczba</span></td><td>Ile obligacji wykupujesz. Na początku cała partia; możesz wpisać mniej.</td></tr>
+                <tr><td><span class="ui">Data wykupu</span></td><td>Dzień wykupu. Na początku dzisiejszy; możesz wpisać dzień z przeszłości, jeśli wykup już się odbył.</td></tr>
+                <tr><td><span class="ui">Wartość (… szt. na …)</span></td><td>Wartość wykupywanych obligacji w podanym dniu, przed potrąceniami.</td></tr>
+                <tr><td><span class="ui">Opłata za wcześniejszy wykup</span></td><td>Opłata potrącana przy wykupie przed terminem. Przy wykupie w terminie - zero.</td></tr>
+                <tr><td><span class="ui">Podatek Belki 19%</span></td><td>Podatek od odsetek pomniejszonych o opłatę. Przy obligacjach na IKE i innych rachunkach zwolnionych z podatku wiersz nazywa się <span class="ui">Podatek Belki</span> i zamiast kwoty ma napis <span class="ui">bez podatku (rachunek IKE)</span> - z nazwą rodzaju rachunku.</td></tr>
+                <tr><td><span class="ui">Otrzymasz (netto)</span></td><td>Kwota, która trafi na część pieniężną rachunku.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Kwoty przeliczają się po każdej zmianie liczby albo daty. To, co widzisz w podglądzie, zostanie dokładnie tak zaksięgowane po kliknięciu <span class="ui">Zaksięguj wykup</span>. To samo okno służy do wykupu w terminie i przedterminowego - różni je tylko data.</p>
+        <ol class="steps">
+            <li>W tabeli <span class="ui">Partie obligacji</span> kliknij <span class="ui">Wykup</span> w wierszu partii.</li>
+            <li>Ustaw pola <span class="ui">Liczba</span> i <span class="ui">Data wykupu</span>.</li>
+            <li>Porównaj wiersz <span class="ui">Otrzymasz (netto)</span> z kwotą z potwierdzenia sprzedawcy.</li>
+            <li>Kliknij <span class="ui">Zaksięguj wykup</span>.</li>
+        </ol>
+        <p>Program zapisuje operację <span class="ui">Wykup obligacji</span> z wyliczoną wartością, opłatą i podatkiem. Pieniądze trafiają na część pieniężną rachunku, a partia znika z tabeli (albo maleje).</p>
+
+        <h3 id="ktora-partia">Z której partii schodzą obligacje</h3>
+        <p>Gdy masz kilka partii tej samej serii na jednym rachunku, wykup zdejmuje je po kolei, <b>od najstarszej</b>. Ta zasada nazywa się <a class="term" href="slownik.html#fifo">FIFO</a> („pierwsze weszło, pierwsze wyszło”). Możesz więc wpisać liczbę większą niż w jednym wierszu - program sięgnie po następną partię. Mówi o tym dopisek na dole okna.</p>
+        <p>Wyjątek: jeśli w tej serii na tym rachunku są także obligacje poza portfelem, wykup dotyczy <b>tylko partii z klikniętego wiersza</b>. Dzięki temu wykup własnych obligacji nie zdejmie przypadkiem obligacji dziecka. Wtedy liczba nie może być większa niż w tej partii.</p>
+
+        <h3 id="komunikaty-wykupu">Komunikaty w oknie wykupu</h3>
+        <ul>
+            <li><b>Nieprawidłowa liczba obligacji do wykupu</b> - liczba jest większa niż stan w podanym dniu albo nie jest dodatnia. Przy dacie wstecznej program bierze pod uwagę tylko obligacje posiadane tego dnia.</li>
+            <li><b>Brak odczytu CPI potrzebnego do stopy…</b> - program nie zapisze wykupu policzonego z szacunkowej stopy, bo błędna kwota zostałaby w ewidencji na stałe. Kliknij <span class="ui">CPI i oferta</span>, żeby pobrać odczyt, albo zapisz wykup ręcznie z kwotami z rozliczenia sprzedawcy.</li>
+            <li><b>Konto nie ma rachunku pieniężnego w PLN</b> - nie ma gdzie zapisać wypłaty; dodaj część pieniężną w złotych do rachunku.</li>
+        </ul>
+
+        <h3 id="wykup-recznie">Wykup zapisany ręcznie</h3>
+        <p>Jeśli kwoty z potwierdzenia różnią się od wyliczonych albo program nie może ich policzyć, dodaj operację ręcznie na stronie <span class="ui">Transakcje</span>: rodzaj <span class="ui">Wykup obligacji</span>, liczba, cena jednej obligacji w dniu wykupu, opłata i podatek. Okno operacji opisuje rozdział <a href="portfel.html">Portfel i transakcje</a>. Operację zapisaną przyciskiem <span class="ui">Wykup</span> możesz tam również poprawić albo usunąć.</p>
+
+        <div class="ind" id="kupony">
+            <h3>Kupony i przycisk „Zaksięguj kupony”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> jedno kliknięcie dopisuje do Twoich operacji wszystkie roczne wypłaty odsetek z obligacji COI, które już się należały, a których jeszcze nie ma w ewidencji.</p>
+            <p>Kupon to prawdziwa wypłata pieniędzy, więc w programie powinien być zapisany jako operacja <span class="ui">Odsetki</span> - inaczej saldo rachunku i dochód z odsetek będą zaniżone. Program liczy kupon dla każdej partii z jej okresów odsetkowych i zapisuje go z dniem rocznicy zakupu, razem z podatkiem 19% (na IKE i innych rachunkach zwolnionych z podatku - bez podatku, w pełnej kwocie).</p>
+            <p class="read"><b>Jak czytać komunikat:</b> „Zaksięgowano 2 kuponów” - dopisano dwie operacje. „Wszystkie należne kupony są już zaksięgowane” - nie było nic do zrobienia. Przycisk można klikać wielokrotnie, niczego nie zdubluje.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Masz 10 obligacji COI, pierwszy rok 6,20%. W rocznicę zakupu należy się kupon 10 × 6,20 zł = 62 zł. Program zapisuje odsetki 62 zł i podatek 11,78 zł; saldo rachunku rośnie o 50,22 zł.</p></div>
+            <details class="more"><summary>Dla dociekliwych: zasady księgowania kuponów</summary>
+                <ul>
+                    <li>Przycisk dotyczy tylko obligacji COI na Twoich własnych rachunkach. Miesięcznych odsetek ROR i DOR nie księguje - te trafiają do programu z importu albo jako operacje wpisane ręcznie.</li>
+                    <li>Kupon liczy się od liczby obligacji, które partia miała w dniu wypłaty. Uwzględnia też partie już wykupione - jeśli kupon należał się przed wykupem.</li>
+                    <li>Kupon uznaje się za już zapisany, gdy na rachunku jest operacja odsetek tej serii z tą samą datą albo z datą różniącą się najwyżej o 7 dni. Dzięki temu kupon z importu, zapisany z dniem księgowania u sprzedawcy, nie zostanie dopisany drugi raz.</li>
+                    <li>Kupon, którego stopa byłaby szacunkowa (brak odczytu inflacji), nie jest zapisywany - pojawi się przy następnym kliknięciu, gdy odczyt będzie dostępny.</li>
+                    <li>Rachunek musi mieć część pieniężną w złotych.</li>
+                </ul>
+            </details>
+        </div>
+    </section>
+
+    <section id="poza-portfelem">
+        <h2>Obligacje poza portfelem</h2>
+        <p>Bywa, że kupujesz obligacje na swoim rachunku, ale tak naprawdę dla kogoś innego - na przykład dla dziecka. Chcesz je widzieć i pilnować terminów, ale nie chcesz, żeby zawyżały Twój majątek i wyniki. Do tego służy oznaczenie partii jako „poza portfelem”.</p>
+
+        <h3 id="co-zmienia-poza-portfelem">Co się zmienia</h3>
+        <ul>
+            <li>Partia zostaje w tabeli <span class="ui">Partie obligacji</span>, z etykietą w kolumnie <span class="ui">Dla kogo</span>. Nad tabelą pojawia się karta <span class="ui">Poza portfelem</span> z liczbą sztuk i wartością dla każdej etykiety.</li>
+            <li>Partia <b>nie liczy się</b> do kafelków na stronie obligacji, do wykresu, do wartości portfela, wyników, wskaźników ani do szacunku podatku od odsetek przy wykupie.</li>
+            <li>Zakup takiej partii program traktuje jak wypłatę pieniędzy z portfela, a jej wykup i odsetki - jak wpłatę. Saldo pieniędzy na rachunku liczy się normalnie.</li>
+            <li>Na stronie <span class="ui">Portfel</span> partia jest w osobnej sekcji <span class="ui">Poza portfelem</span>, a w czerwonej teczce ma dopisek, dla kogo jest (rozdział <a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a>).</li>
+            <li>Terminy takiej partii (wykup, odsetki) nadal są na stronie <span class="ui">Kalendarz</span>.</li>
+        </ul>
+
+        <h3 id="jak-oznaczyc-poza-portfelem">Jak oznaczyć partię</h3>
+        <ol class="steps">
+            <li>Przy nowym zakupie: w oknie <span class="ui">Zakup obligacji</span> zaznacz <span class="ui">Poza portfelem (np. dla dziecka)</span> i wpisz etykietę.</li>
+            <li>Przy istniejącej partii: w tabeli <span class="ui">Partie obligacji</span> kliknij przycisk z ikoną osób. Otworzy się okno <span class="ui">Przenieś poza portfel</span>.</li>
+            <li>Wypełnij pole <span class="ui">Etykieta - dla kogo (np. Dziecko X)</span>. Jeśli masz już jakieś etykiety, pod polem są przyciski z nimi - wystarczy kliknąć.</li>
+            <li>Kliknij <span class="ui">Poza portfel</span>.</li>
+        </ol>
+        <p>Ten sam przycisk przy partii już oznaczonej otwiera okno <span class="ui">Partia poza portfelem</span>. Możesz w nim zmienić etykietę (<span class="ui">Zapisz etykietę</span>) albo cofnąć oznaczenie (<span class="ui">Wróć do portfela</span>). Etykieta może mieć najwyżej 60 znaków. Partia bez etykiety jest podpisana <span class="ui">Bez etykiety</span>.</p>
+        <h3 id="wiele-partii-poza-portfelem">Wiele partii naraz</h3>
+        <p>Gdy partii jest dużo (np. co miesiąc kupowane obligacje dziecka), nie trzeba otwierać okna przy każdej z osobna.</p>
+        <ol class="steps">
+            <li>W tabeli <span class="ui">Partie obligacji</span> zaznacz pola wyboru na początku wierszy. Najszybciej: ustaw filtr (np. kolumna <span class="ui">Seria</span> albo <span class="ui">Zakup</span>) i kliknij pole wyboru w nagłówku - zaznaczy wszystkie partie widoczne po filtrach.</li>
+            <li>Na dole okna pojawi się pasek <span class="ui">Zaznaczono: … partii</span>. Kliknij na nim <span class="ui">Poza portfel…</span>.</li>
+            <li>W oknie wpisz albo wybierz etykietę - będzie wspólna dla wszystkich zaznaczonych partii - i kliknij <span class="ui">Poza portfel</span>.</li>
+        </ol>
+        <p>Tak samo cofa się oznaczenie: zaznacz partie poza portfelem, kliknij <span class="ui">Poza portfel…</span>, a w oknie <span class="ui">Wróć do portfela</span>. Gdy wszystkie zaznaczone partie są już poza portfelem, główny przycisk okna nazywa się <span class="ui">Zapisz etykietę</span> i zmienia etykietę wszystkim naraz. Zmiana jest zapisywana dla wszystkich zaznaczonych partii albo dla żadnej. Jak działa zaznaczanie w tabelach, opisuje rozdział <a href="pierwsze-kroki.html#zaznaczanie-wierszy">Pierwsze kroki</a>.</p>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Poza portfel można przenieść tylko obligacje ze zwykłego rachunku. Na rachunkach z ulgą podatkową (<a class="term" href="slownik.html#ike">IKE</a>, IKZE, PPK, PPE, OKI) obligacje są zawsze Twoje, więc przycisku tam nie ma. Jeśli wycofasz import, z którego pochodził zakup, oznaczenie znika razem z nim - po ponownym imporcie trzeba oznaczyć partię jeszcze raz.</p></div>
+    </section>
+
+    <section id="serie">
+        <h2>Zakładka „Serie”: katalog serii</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Inwestycje → Obligacje skarbowe</span>, zakładka <span class="ui">Serie</span></p>
+        <p>Katalog serii to lista wszystkich serii znanych programowi, z liczbami z listów emisyjnych. Jest jeden dla całej instalacji: z tych samych parametrów liczy się wycena, wykup i kupony u każdego użytkownika, który ma daną serię.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Seria</span></td><td>Kod serii; kliknięcie otwiera jej stronę z wykresem jednej obligacji.</td></tr>
+                <tr><td><span class="ui">Rodzaj</span></td><td>Nazwa rodzaju obligacji.</td></tr>
+                <tr><td><span class="ui">Sprzedaż</span></td><td>Miesiąc i rok, w którym seria była sprzedawana. Program wylicza go z kodu serii.</td></tr>
+                <tr><td><span class="ui">I okres %</span></td><td>Oprocentowanie w pierwszym okresie odsetkowym, w skali roku.</td></tr>
+                <tr><td><span class="ui">Marża %</span></td><td>Dodatek ponad inflację od drugiego okresu. Ma znaczenie tylko dla obligacji indeksowanych.</td></tr>
+                <tr><td><span class="ui">Opłata</span></td><td>Opłata za przedterminowy wykup jednej obligacji, w złotych.</td></tr>
+                <tr><td><span class="ui">Źródło</span></td><td>Skąd pochodzą parametry: <span class="ui">obligacjeskarbowe.pl</span>, <span class="ui">Ręcznie</span> albo opis mówiący, że czegoś brakuje i trzeba to uzupełnić.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Przycisk <span class="ui">Pobierz bieżącą ofertę</span> pobiera serie sprzedawane w tym miesiącu. Może go kliknąć każdy. Program robi to także sam, raz dziennie. Z oferty pobierane są serie OTS, TOS, COI, EDO, ROS i ROD.</p>
+
+        <h3 id="serie-administrator">Dodawanie i poprawianie serii (administrator)</h3>
+        <p>Zmieniać katalog może tylko <a class="term" href="slownik.html#administrator">administrator</a>, bo każda zmiana działa od razu u wszystkich posiadaczy serii. Widzi on przycisk <span class="ui">Dodaj serię</span> oraz ikony edycji i usuwania w wierszach. Starsze serie, których nie ma już w ofercie, trzeba wpisać ręcznie - na przykład z potwierdzenia zakupu albo z listu emisyjnego. Okno <span class="ui">Seria obligacji</span> ma pola:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Kod serii, np. EDO0435</span></td><td>Trzy litery rodzaju oraz miesiąc i rok wykupu. Kodu istniejącej serii nie da się zmienić - inny kod to inna seria.</td></tr>
+                <tr><td><span class="ui">I okres %</span></td><td>Oprocentowanie pierwszego okresu. Wymagane.</td></tr>
+                <tr><td><span class="ui">Marża %</span></td><td>Marża od drugiego okresu. Wymagana dla obligacji indeksowanych inflacją.</td></tr>
+                <tr><td><span class="ui">Opłata za wykup (zł)</span></td><td>Opłata za przedterminowy wykup jednej obligacji. Program podpowiada kwotę typową dla rodzaju i miesiąca sprzedaży.</td></tr>
+                <tr><td><span class="ui">Cena przy zamianie</span></td><td>Cena jednej obligacji przy zakupie w drodze zamiany; domyślnie 99,90 zł.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Program pilnuje kilku rzeczy: oprocentowanie i marża nie mogą przekraczać 30% (ochrona przed literówką, na przykład 655 zamiast 6,55), a serii używanej w czyichkolwiek transakcjach nie da się usunąć.</p>
+    </section>
+
+    <section id="inflacja">
+        <h2>Zakładka „Inflacja (CPI)”</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Inwestycje → Obligacje skarbowe</span>, zakładka <span class="ui">Inflacja (CPI)</span></p>
+        <p>Tu sprawdzisz dane, z których program liczy oprocentowanie obligacji indeksowanych. CPI to skrót od angielskiej nazwy wskaźnika cen towarów i usług konsumpcyjnych - miary tego, o ile zdrożało życie. Program używa odczytu „rok do roku”: o ile procent ceny w danym miesiącu były wyższe niż w tym samym miesiącu rok wcześniej.</p>
+        <p class="read"><b>Jak czytać:</b> 3,0 w kolumnie marca znaczy, że w marcu ceny były o 3% wyższe niż w marcu poprzedniego roku. Wartość ujemna to deflacja, czyli spadek cen - do obligacji liczy się wtedy 0%.</p>
+        <p>W karcie <span class="ui">Inflacja r/r (CPI, GUS)</span> znajdziesz:</p>
+        <ul>
+            <li><b>Wiersz stanu</b> pod tytułem: <span class="ui">Ostatni odczyt</span> (rok i miesiąc najnowszych danych) oraz <span class="ui">aktualizacja z GUS</span> - kiedy program ostatnio pobrał dane.</li>
+            <li><b>Wykres słupkowy</b> - miesięczne odczyty z ostatnich kilku lat. Najechanie na słupek pokazuje miesiąc i wartość.</li>
+            <li><b>Tabelę</b> - ostatnie osiem lat w wierszach, miesiące od 1 do 12 w kolumnach. Puste komórki to miesiące, za które nie ma jeszcze odczytu.</li>
+        </ul>
+        <p>Pod wykresem jest przypomnienie zasady: stopa kolejnego okresu to marża plus inflacja ogłoszona w miesiącu poprzedzającym okres. Jeśli chcesz samodzielnie sprawdzić stopę swojej partii, znajdź w tabeli miesiąc o dwa wcześniejszy niż początek jej okresu i dodaj marżę serii.</p>
+    </section>
+
+    <section id="kalkulator">
+        <h2>Zakładka „Kalkulator”</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Inwestycje → Obligacje skarbowe</span>, zakładka <span class="ui">Kalkulator</span></p>
+        <p>Kalkulator liczy wartość dowolnej obligacji bez zapisywania czegokolwiek. Przydaje się, gdy chcesz sprawdzić wycenę przed wpisaniem zakupu, policzyć kwotę wykupu w wybranym dniu, albo porównać z potwierdzeniem od sprzedawcy.</p>
+
+        <h3 id="kalkulator-pola">Karta „Parametry”</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Rodzaj</span></td><td>Rodzaj obligacji.</td></tr>
+                <tr><td><span class="ui">Data zakupu</span></td><td>Dzień zakupu. Na początku: dwa lata temu.</td></tr>
+                <tr><td><span class="ui">Wycena na dzień</span></td><td>Dzień, na który liczysz wartość. Na początku: dziś.</td></tr>
+                <tr><td><span class="ui">I okres %</span></td><td>Oprocentowanie pierwszego okresu z listu emisyjnego.</td></tr>
+                <tr><td><span class="ui">Marża %</span></td><td>Marża serii (dla obligacji indeksowanych inflacją).</td></tr>
+                <tr><td><span class="ui">Liczba obligacji</span></td><td>Ile sztuk - do wyliczenia wartości pakietu i kwoty do wypłaty.</td></tr>
+                <tr><td><span class="ui">Opłata za wykup</span></td><td>Opłata za przedterminowy wykup jednej obligacji, w złotych.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Wynik przelicza się po każdej zmianie pola. Po zmianie rodzaju pozostałe pola nie zmieniają się same - wpisz stopę, marżę i opłatę właściwe dla serii, którą sprawdzasz (znajdziesz je w zakładce <span class="ui">Serie</span>).</p>
+
+        <h3 id="kalkulator-wyniki">Wyniki</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Wiersz</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Wartość 1 obligacji</span></td><td>Wartość jednej sztuki w dniu wyceny.</td></tr>
+                <tr><td><span class="ui">Bieżąca stopa (okres …)</span></td><td>Oprocentowanie okresu, w którym wypada dzień wyceny, i numer tego okresu.</td></tr>
+                <tr><td><span class="ui">Wartość pakietu</span></td><td>Wartość wszystkich podanych obligacji, przed potrąceniami.</td></tr>
+                <tr><td><span class="ui">Opłata za przedterminowy wykup</span></td><td>Opłata potrącana, gdy dzień wyceny wypada przed terminem wykupu. W dniu wykupu i później wiersz nazywa się <span class="ui">Opłata</span> i wynosi zero.</td></tr>
+                <tr><td><span class="ui">Podatek Belki</span></td><td>19% od odsetek pomniejszonych o opłatę.</td></tr>
+                <tr><td><span class="ui">Netto do wypłaty</span></td><td>Kwota po opłacie i podatku.</td></tr>
+                <tr><td><span class="ui">Wykup w terminie</span></td><td>Dzień wykupu wynikający z daty zakupu i rodzaju.</td></tr>
+                <tr><td><span class="ui">Wypłacone kupony (1 szt.)</span></td><td>Tylko dla obligacji z kuponem: suma kuponów wypłaconych do dnia wyceny na jedną sztukę.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Po lewej stronie karta <span class="ui">Wartość obligacji w czasie</span> rysuje wartość jednej obligacji od zakupu do dnia wyceny (najdalej do wykupu). Pod wykresem jest tabela okresów odsetkowych: <span class="ui">Okres</span>, <span class="ui">Od</span>, <span class="ui">Do</span>, <span class="ui">CPI</span> i <span class="ui">Stopa</span> - taka sama jak w rozwinięciu partii.</p>
+        <figure><a href="../img/instrukcja/obligacje-kalkulator.webp"><img src="../img/instrukcja/obligacje-kalkulator.webp" width="1600" height="1000" loading="lazy" alt="Kalkulator obligacji: wykres narastania wartości, tabela okresów i karta parametrów z wynikami"></a><figcaption>Zakładka „Kalkulator”.</figcaption></figure>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Kalkulator przyjmuje cenę zakupu 100 zł za sztukę. Korzysta tylko z prawdziwych odczytów inflacji: jeśli wpiszesz dzień wyceny tak odległy, że potrzebnego odczytu jeszcze nie ma, program przyjmie ostatni dostępny, oznaczy stopę dopiskiem <span class="ui">(szac.)</span> i pokaże ostrzeżenie. Prognozę przy własnej zakładanej inflacji znajdziesz na wykresie w zakładce <span class="ui">Moje obligacje</span>.</p></div>
+    </section>
+
+    <section id="wykup-i-nowa-seria">
+        <h2>Zakładka „Kalkulator wykupu i nowej serii”</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Inwestycje → Obligacje skarbowe</span>, zakładka <span class="ui">Kalkulator wykupu i nowej serii</span> - albo przycisk ze strzałkami w wierszu partii w zakładce <span class="ui">Moje obligacje</span>, albo przycisk <span class="ui">Kalkulator wykupu i nowej serii</span> na stronie serii</p>
+        <p class="plain"><b>Prostymi słowami:</b> sprawdzasz, ile zyskasz albo stracisz, jeśli posiadane obligacje oddasz wcześniej i za te pieniądze kupisz obligacje z dzisiejszej oferty.</p>
+        <div class="box note">
+            <p class="box-title">Dostępne w planie FinTeczka Plus</p>
+            <p>Zakładka <span class="ui">Kalkulator wykupu i nowej serii</span> należy do planu FinTeczka Plus (do końca 2026 r. jest otwarta dla wszystkich, jak pozostałe funkcje Plus). Bez klucza zakładka oraz przycisk na stronie serii mają znaczek <span class="ui">PLUS</span>, a po jej otwarciu widać kartę z informacją; wycena obligacji, katalog serii, inflacja CPI i standardowy <a href="#kalkulator">Kalkulator</a> działają bez klucza. Co obejmuje plan, opisuje rozdział <a href="ustawienia.html#plus-co-obejmuje">Ustawienia</a>.</p>
+        </div>
+        <p>Obligacje kupione kilka lat temu mogą mieć niższą <a class="term" href="slownik.html#marza">marżę</a> niż te sprzedawane dziś. Nowe mogą też mieć wyższe oprocentowanie w pierwszym roku. Z drugiej strony <a class="term" href="slownik.html#przedterminowy-wykup">przedterminowy wykup</a> kosztuje: od każdej sztuki potrącana jest opłata, a <a class="term" href="slownik.html#podatek-belki">podatek od odsetek</a> płacisz od razu - te pieniądze przestają pracować. Zakładka liczy obie drogi do tego samego dnia i pokazuje różnicę w złotych. Niczego nie zapisuje: wykup i zakup księgujesz jak zwykle, gdy je naprawdę zrobisz.</p>
+
+        <h3 id="wykup-nowa-wszystkie">Karta „Wszystkie posiadane obligacje”</h3>
+        <p>Gdy masz obligacje, na górze zakładki jest karta <span class="ui">Wszystkie posiadane obligacje</span>. Przycisk <span class="ui">Przeanalizuj wszystkie</span> liczy porównanie dla każdej partii przed terminem wykupu naraz - także dla partii poza portfelem. Każda partia jest porównana z wykupem dziś i kupnem serii z dzisiejszej oferty, na najpóźniejszy możliwy dzień porównania. Lista <span class="ui">Nowa seria</span> obok przycisku wybiera, z czym porównać: <span class="ui">Ten sam rodzaj co partia</span> (np. EDO z nowymi EDO) albo jeden rodzaj dla wszystkich partii. Zakładana inflacja jest z pola w części <span class="ui">Założenia</span> niżej; po jej zmianie kliknij <span class="ui">Przelicz</span>.</p>
+        <p>Nad tabelą jest jedno zdanie podsumowania: dla ilu partii wykup dziś i nowa seria dają więcej i ile razem. Tabela jest uporządkowana od największej różnicy na plus:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Seria</span>, <span class="ui">Zakup</span>, <span class="ui">Ilość</span>, <span class="ui">Wykup</span></td><td>Partia: kod serii z rachunkiem (albo etykietą partii poza portfelem), dzień zakupu, liczba obligacji i termin wykupu.</td></tr>
+                <tr><td><span class="ui">Teraz</span></td><td>Bieżące oprocentowanie partii i jej marża.</td></tr>
+                <tr><td><span class="ui">Nowa seria</span></td><td>Kod serii z oferty, jej oprocentowanie w pierwszym roku i marża.</td></tr>
+                <tr><td><span class="ui">Różnica na rękę</span></td><td>O ile więcej (albo mniej, ze znakiem minus) dają wykup dziś i nowa seria niż pozostawienie partii, a pod spodem dzień porównania.</td></tr>
+                <tr><td><span class="ui">Próg inflacji</span></td><td>Przy jakiej średniej inflacji wynik się odwraca, np. <span class="ui">nowa lepsza poniżej 0,9%</span>, albo <span class="ui">nowa lepsza zawsze</span> / <span class="ui">nowa gorsza zawsze</span> (w zakresie od 0 do 20%).</td></tr>
+                <tr><td><span class="ui">Najwięcej daje</span></td><td><span class="ui">wykup dziś</span>, <span class="ui">wykup</span> z dniem jednej z trzech kolejnych rocznic (przy ROR i DOR - początków kolejnych okresów odsetkowych) albo <span class="ui">pozostawienie</span> - gdy żaden z tych dni nie daje więcej niż pozostawienie partii.</td></tr>
+                <tr><td>(bez tytułu)</td><td>Przycisk <span class="ui">Szczegóły</span> - wybiera tę partię i tę samą nową serię w porównaniu niżej, z tymi samymi założeniami co analiza (wykup dziś, najpóźniejszy dzień porównania, zakładana inflacja z chwili analizy), i przewija do niego.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Partie, których nie da się porównać (brak parametrów serii albo brak serii danego rodzaju w ofercie - np. ROR i DOR, których parametrów program sam nie pobiera), są wypisane pod tabelą razem z powodem.</p>
+        <figure><a href="../img/instrukcja/obligacje-wykup-wszystkie.webp"><img src="../img/instrukcja/obligacje-wykup-wszystkie.webp" width="1600" height="1000" loading="lazy" alt="Karta Wszystkie posiadane obligacje po kliknięciu Przeanalizuj wszystkie: zdanie podsumowania, tabela sześciu partii z kolumnami Teraz, Nowa seria, Różnica na rękę, Próg inflacji i Najwięcej daje oraz ostrzeżenie o partii ROR bez porównania"></a><figcaption>Analiza wszystkich partii na koncie demonstracyjnym: przy zakładanej inflacji 2,5% (cel NBP) dla żadnej partii wykup dziś nie daje więcej niż jej pozostawienie.</figcaption></figure>
+
+        <h3 id="wykup-nowa-pola">Karta „Parametry”</h3>
+        <p>Karta ma trzy części. W <span class="ui">Posiadane obligacje</span> wybierasz partię z listy <span class="ui">Partia</span> - listę można przeszukiwać, wpisując fragment kodu serii, daty zakupu albo nazwy rachunku (lista pojawia się, gdy masz obligacje; na początku wybrana jest partia obligacji indeksowanych inflacją z najniższą marżą spośród tych, którym do wykupu został co najmniej rok). Po przejściu przyciskiem z wiersza partii wybrana jest ta partia, a ze strony serii - najstarsza partia tej serii (gdy jej nie masz, seria jest wpisana ręcznie, z dniem zakupu w pierwszym dniu jej sprzedaży). Dane partii program wpisuje sam - zmienić możesz tylko liczbę obligacji (np. żeby sprawdzić wykup części) i opłatę. Pozycja <span class="ui">Wpisz ręcznie</span> pozwala policzyć dowolne obligacje: po wybraniu rodzaju i daty zakupu program sam szuka parametrów tej serii w katalogu i w źródle. Gdy ich nie znajdzie, pola oprocentowania zostają puste, a zamiast wyniku jest prośba o ich wpisanie.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td colspan="2"><b>Posiadane obligacje</b></td></tr>
+                <tr><td><span class="ui">Partia</span></td><td>Partia z zakładki <span class="ui">Moje obligacje</span> albo <span class="ui">Wpisz ręcznie</span>. Po rozwinięciu listy wpisz fragment kodu serii, daty albo nazwy rachunku, żeby ją zawęzić.</td></tr>
+                <tr><td><span class="ui">Rodzaj</span>, <span class="ui">Data zakupu</span></td><td>Rodzaj obligacji i dzień zakupu - od niego biegną okresy odsetkowe.</td></tr>
+                <tr><td><span class="ui">Liczba obligacji</span></td><td>Ile sztuk chcesz oddać wcześniej.</td></tr>
+                <tr><td><span class="ui">I okres %</span>, <span class="ui">Marża %</span></td><td>Parametry serii z listu emisyjnego.</td></tr>
+                <tr><td><span class="ui">Cena zakupu (zł)</span></td><td>100 zł albo cena zamiany, jeśli obligacje były kupione w drodze zamiany.</td></tr>
+                <tr><td><span class="ui">Opłata za wykup (zł)</span></td><td>Opłata za przedterminowy wykup jednej sztuki - z katalogu serii.</td></tr>
+                <tr><td><span class="ui">Podatek Belki od odsetek (bez - na IKE)</span></td><td>Zaznaczone, gdy od odsetek potrącany jest podatek. Dla partii na <a class="term" href="slownik.html#ike">IKE</a> program odznacza to pole sam.</td></tr>
+                <tr><td colspan="2"><b>Nowa seria</b></td></tr>
+                <tr><td><span class="ui">Rodzaj</span></td><td>Jakie obligacje chcesz kupić. Na początku: ten sam rodzaj co posiadane - tak samo jak w analizie wszystkich partii.</td></tr>
+                <tr><td><span class="ui">I okres %</span>, <span class="ui">Marża %</span>, <span class="ui">Opłata za wykup (zł)</span></td><td>Parametry serii sprzedawanej w dniu wykupu - program wpisuje je z oferty. Pod polami jest kod serii i skąd są parametry. Gdy serii danego rodzaju nie ma w ofercie (np. ROR i DOR, których parametrów program sam nie pobiera), pola zostają puste, a zamiast wyniku jest prośba o oprocentowanie - wpisz je z listu emisyjnego.</td></tr>
+                <tr><td><span class="ui">Cena 1 szt. (zł)</span></td><td>100 zł. Niższa cena zamiany (np. 99,90 zł) dotyczy tylko obligacji oddawanych w dniu ich wykupu, nie przy wykupie wcześniejszym.</td></tr>
+                <tr><td colspan="2"><b>Założenia</b></td></tr>
+                <tr><td><span class="ui">Dzień wykupu</span></td><td>Dzień, w którym oddajesz posiadane obligacje i kupujesz nowe. Na początku: dziś. Gdy wybierzesz dzień w miesiącu, którego oferty jeszcze nie ma, program przyjmie parametry dzisiejszej serii i napisze o tym pod polami nowej serii.</td></tr>
+                <tr><td><span class="ui">Dzień porównania</span></td><td>Dzień, na który program porównuje obie drogi. Na początku i najpóźniej: termin wykupu posiadanych albo nowych obligacji - ten, który przypada wcześniej.</td></tr>
+                <tr><td><span class="ui">Zakładana inflacja (prognoza) %</span></td><td>Inflacja w miesiącach, dla których GUS nie podał jeszcze odczytu - ta sama dla wszystkich kolejnych lat. Na początku: <a class="term" href="slownik.html#cel-inflacyjny">cel inflacyjny</a> NBP, 2,5%. Przyciski pod polem wpisują <span class="ui">Cel NBP (2,5%)</span> albo <span class="ui">Ostatni odczyt GUS (…)</span> - inflację z najnowszego odczytu, z jego miesiącem. Możesz też wpisać własną liczbę.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="wykup-nowa-wyniki">Wyniki</h3>
+        <p>Trzy kafelki na górze: <span class="ui">Różnica na rękę</span> (o ile więcej - albo mniej, ze znakiem minus - dostaniesz w dniu porównania, jeśli wykupisz i kupisz nową serię), <span class="ui">Zostawiam do …</span> i <span class="ui">Wykup i nowa seria</span> - kwoty na rękę obu dróg. Pod nimi karta <span class="ui">Porównanie</span>:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Wiersz</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Oprocentowanie teraz</span></td><td>Stopa posiadanych obligacji w dniu wykupu (i następna, gdy jest znana) oraz stopa nowych w pierwszym roku. Dopisek <span class="ui">(z założenia)</span> oznacza stopę okresu, dla którego GUS nie podał jeszcze odczytu inflacji - wtedy liczy się z pola <span class="ui">Zakładana inflacja (prognoza) %</span>, tak jak kwoty porównania.</td></tr>
+                <tr><td><span class="ui">Marża w kolejnych latach</span></td><td>Z czego liczy się oprocentowanie od drugiego roku: inflacja plus marża.</td></tr>
+                <tr><td><span class="ui">Inflacja do oprocentowania - za miesiąc</span></td><td>Odczyt inflacji z którego miesiąca wyznacza oprocentowanie każdego kolejnego roku danej obligacji - opis niżej.</td></tr>
+                <tr><td><span class="ui">Wcześniejszy wykup …</span></td><td>Wartość posiadanych obligacji, opłata, podatek i to, ile całych nowych obligacji kupisz za kwotę na rękę.</td></tr>
+                <tr><td><span class="ui">Dzień porównania …</span></td><td>Dla obu dróg: wartość obligacji, opłata, podatek, kupony wypłacone po dniu wykupu (po podatku), reszta z wykupu i razem <span class="ui">Na rękę</span>.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Pod tabelą są dwa zdania. Pierwsze podaje <b>próg inflacji</b>: przy jakiej średniej inflacji w kolejnych latach obie drogi dają tyle samo. Nowa seria ma w pierwszym roku stałe oprocentowanie, a posiadane obligacje - inflację plus marżę, dlatego wynik zależy od tego, jak wysoka będzie inflacja. Gdy w zakresie od 0 do 20% któraś droga wygrywa zawsze, zdanie mówi to wprost. Drugie zdanie mówi, od kiedy nowa seria wychodzi na plus, licząc tak, jakby wszystko wykupić w danym dniu.</p>
+        <p>Wykres <span class="ui">Przewaga nowej serii w czasie</span> pokazuje tę różnicę co miesiąc: poniżej zera nowa seria przegrywa. Na początku prawie zawsze jest pod kreską - odsetki nowych obligacji zjada opłata za ich wcześniejszy wykup. Gdy dzień porównania to termin wykupu posiadanych obligacji, na samym końcu linia spada skokowo: posiadane wykupuje się wtedy bez opłaty, a nowe nadal z opłatą. Po najechaniu na wykres widać obie kwoty na rękę.</p>
+        <p>Tabela <span class="ui">Kiedy wykupić</span> powtarza rachunek dla wybranego dnia i trzech kolejnych rocznic zakupu posiadanych obligacji - w rocznicę zmienia się ich oprocentowanie (przy ROR i DOR, które mają miesięczne okresy odsetkowe - dla początków trzech kolejnych okresów). Kupony posiadanych obligacji wypłacone do tego dnia są wliczone. Najlepszy wiersz jest wyróżniony, jeśli daje więcej niż pozostawienie obligacji. Późniejsze dni są liczone z parametrami dzisiejszej oferty, bo kolejne ogłasza Ministerstwo Finansów co miesiąc.</p>
+        <figure><a href="../img/instrukcja/obligacje-wykup-nowa-seria.webp"><img src="../img/instrukcja/obligacje-wykup-nowa-seria.webp" width="1600" height="1000" loading="lazy" alt="Zakładka Kalkulator wykupu i nowej serii: u góry karta Wszystkie posiadane obligacje z przyciskiem, niżej trzy kafelki z kwotami na rękę, tabela Porównanie z wcześniejszym wykupem i dniem porównania oraz karta Parametry z wybraną partią EDO"></a><figcaption>Zakładka „Kalkulator wykupu i nowej serii” dla partii EDO z marżą 1% wobec bieżącej serii z marżą 2%: przy 3,5 roku do wykupu opłaty i wcześniej zapłacony podatek przeważają.</figcaption></figure>
+        <div class="box example"><p class="box-title">Przykład</p><p>Masz 100 obligacji EDO z marżą 1%. Dziś każda jest warta 105 zł. Opłata za wcześniejszy wykup to 2 zł od sztuki, a podatek to 19% od odsetek pomniejszonych o opłatę: (5 zł − 2 zł) × 19% = 0,57 zł od sztuki. Na rękę dostajesz (105 − 2 − 0,57) × 100 = 10&nbsp;243 zł - to 102 nowe obligacje i 43 zł reszty. Nowe EDO mają marżę 2%, więc przez kolejne lata rosną o jeden punkt procentowy szybciej. Program sprawdza, czy ta różnica odrobi opłatę, podatek zapłacony wcześniej i resztę, która nie procentuje - i podaje wynik w złotych.</p></div>
+        <div class="box note"><p class="box-title">Dlaczego na początku cel NBP, a nie ostatni odczyt</p><p>Porównanie sięga zwykle kilka lat naprzód. Dzisiejszy odczyt GUS mówi, jaka inflacja jest teraz, a nie jaka będzie średnio przez te lata - dlatego na początku program przyjmuje cel, do którego NBP sprowadza inflację: 2,5%. Ta liczba jest wpisana w program na stałe (cel nie zmienia się od 2004 roku) i program niczego po nią nie pobiera. Na wykresie w zakładce <span class="ui">Moje obligacje</span> prognoza dalej zaczyna od ostatniego odczytu GUS. Przy dużej różnicy między oboma założeniami sprawdź próg inflacji pod tabelą: jeśli leży daleko od obu liczb, wybór założenia nie zmienia wyniku.</p></div>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>W dniu porównania program zamienia obie drogi na gotówkę - nowe obligacje, jeśli to przed ich terminem wykupu, z opłatą. Wyższa marża nowej serii działa także po tym dniu, więc wynik jest ostrożny dla nowej serii. Kupony i reszta z wykupu w rachunku nie procentują. Wynik jest szacunkiem: zależy od przyszłej inflacji, której nikt nie zna - stąd próg inflacji pod tabelą.</p></div>
+
+        <h3 id="miesiac-zakupu">Czy miesiąc zakupu ma znaczenie?</h3>
+        <p>Oprocentowanie każdego kolejnego roku obligacji indeksowanej inflacją liczy się z odczytu <a class="term" href="slownik.html#inflacja">inflacji</a> za miesiąc o dwa miesiące wcześniejszy niż rocznica zakupu. Dla obligacji kupionej w marcu to zawsze styczeń, dla kupionej w październiku - sierpień. Wiersz <span class="ui">Inflacja do oprocentowania - za miesiąc</span> pokazuje ten miesiąc dla obu obligacji.</p>
+        <p>Nie ma jednak miesiąca, w którym inflacja byłaby zawsze najniższa. Odczyt GUS porównuje ceny z tym samym miesiącem rok wcześniej, więc zwykłe sezonowe zmiany cen (np. tańsze warzywa latem) się znoszą. W danych GUS od 2000 roku średnia inflacja dla poszczególnych miesięcy różni się o około 0,2 punktu procentowego. Ważniejsze jest, czy w chwili rocznicy inflacja akurat rośnie, czy spada - obligacja, której rocznica wypadła przy wysokiej inflacji, ma przez cały rok wysoką stopę. Dlatego zakładka porównuje także wykup w kolejnych rocznicach.</p>
+    </section>
+
+    <section id="powiazania">
+        <h2>Obligacje w innych częściach programu</h2>
+
+        <h3 id="obligacje-w-instrumentach">Katalog Instrumentów: „kurs” obligacji</h3>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Rynek → Instrumenty</span></p>
+        <p>Każda seria jest w programie osobnym <a class="term" href="slownik.html#walor">walorem</a> o nazwie w rodzaju „Obligacje 10-letnie emerytalne EDO”. W kolumnie <span class="ui">Kurs / zmiana</span> zamiast kursu z giełdy jest wyliczona wartość jednej obligacji, a pod nią zmiana od wczoraj.</p>
+        <ul>
+            <li><b>Seria, którą masz</b> - średnia wartość jednej sztuki z Twoich partii (każda liczona od swojego dnia zakupu; większa partia waży więcej).</li>
+            <li><b>Seria, której nie masz</b> - wartość obligacji kupionej w pierwszym dniu sprzedaży tej serii.</li>
+            <li><b>Zmiana</b> - odsetki narosłe od wczoraj. W dniu wypłaty kuponu wartość wraca do 100 zł, ale program nie pokazuje tego jako spadku - kupon nie jest stratą.</li>
+            <li><b>Brak kursu</b> - seria nie ma parametrów w katalogu serii.</li>
+        </ul>
+        <p>Serii przybywa co miesiąc, więc te, których nie masz, są w katalogu domyślnie ukryte. Pokazuje je przycisk <span class="ui">Nieposiadane obligacje (…)</span> nad tabelą - liczba w nawiasie mówi, ile ich jest. Program pamięta Twój wybór. Resztę katalogu opisuje rozdział <a href="rynek.html">Notowania i instrumenty</a>.</p>
+
+        <h3 id="strona-serii">Strona serii</h3>
+        <p class="path"><b>Gdzie</b> kliknięcie kodu serii w dowolnym miejscu programu</p>
+        <p>Strona serii wygląda jak strona każdego waloru, ale ma własne kafelki i własny wykres:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kafelek</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Wartość 1 obligacji</span></td><td>Dzisiejsza wartość jednej sztuki, z dopiskiem <span class="ui">nominał 100,00 zł</span>.</td></tr>
+                <tr><td><span class="ui">Wartość nominalna</span></td><td>Liczba Twoich obligacji tej serii razy 100 zł.</td></tr>
+                <tr><td><span class="ui">Narosłe odsetki</span></td><td>O ile wartość Twoich obligacji tej serii przewyższa ich nominał, przed podatkiem.</td></tr>
+                <tr><td><span class="ui">Twoja pozycja</span></td><td>Łączna wartość Twoich obligacji tej serii, liczba sztuk i zysk wobec kosztu zakupu.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Karta <span class="ui">Notowania</span> ma podpis <span class="ui">Wartość wyliczana z listu emisyjnego</span> i dwa przyciski:</p>
+        <ul>
+            <li><span class="ui">Moje obligacje</span> - łączna wartość Twoich partii tej serii od zakupu do wykupu (przycisk nieaktywny, gdy tej serii nie masz);</li>
+            <li><span class="ui">1 obligacja (100 zł)</span> - droga jednej sztuki od 100 zł do wykupu. Gdy masz tę serię, liczona od dnia Twojego pierwszego zakupu; gdy nie masz - od pierwszego dnia sprzedaży serii.</li>
+        </ul>
+        <p>Tak jak na stronie obligacji, część do dziś to wartość policzona, a dalej przerywana linia <span class="ui">Prognoza</span> na podświetlonym pasie. Tutaj prognoza zawsze przyjmuje ostatni odczyt inflacji z GUS. Obligacje skarbowe nie mają notowań, więc na stronie serii nie ma alertu cenowego ani ręcznego wpisywania kursu. Także strona <span class="ui">Kursy na dziś</span> pomija obligacje skarbowe.</p>
+        <p>Przycisk <span class="ui">Kalkulator wykupu i nowej serii</span> w nagłówku strony serii (do miesiąca przed jej wykupem) otwiera zakładkę <a href="#wykup-i-nowa-seria">Kalkulator wykupu i nowej serii</a> z tą serią: z najstarszą Twoją partią tej serii, a gdy jej nie masz - z serią wpisaną ręcznie.</p>
+        <p>Przyciski <span class="ui">Kup</span> i <span class="ui">Sprzedaj</span> otwierają tu ogólne okno operacji, opisane w rozdziale <a href="portfel.html">Portfel i transakcje</a>. Okna na stronie <span class="ui">Obligacje skarbowe</span> same wyliczają cenę, opłatę i podatek, więc zakup i wykup obligacji skarbowych prościej zapisać tam.</p>
+
+        <h3 id="obligacje-w-kalendarzu">Kalendarz terminów</h3>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Kalendarz</span>, grupa <span class="ui">Obligacje</span></p>
+        <p>Program sam wpisuje do kalendarza terminy każdej partii:</p>
+        <ul>
+            <li><span class="ui">Wykup: …</span> - dzień wykupu w terminie, dla każdego rodzaju obligacji;</li>
+            <li><span class="ui">Odsetki: …</span> - rocznice okresów obligacji z kuponem (COI co rok, ROR i DOR co miesiąc); przy kuponie już wypłaconym jest też kwota;</li>
+            <li><span class="ui">Nowy okres odsetkowy: …</span> - dzień, w którym obligacja z dopisywaniem odsetek indeksowana inflacją (EDO, ROS, ROD) dostaje nową stopę.</li>
+        </ul>
+        <p>Obligacje stałoprocentowe TOS i OTS mają w kalendarzu tylko wykup, bo rocznice niczego w nich nie zmieniają. Partie tej samej serii z tym samym terminem są połączone w jeden wpis z łączną liczbą sztuk. Kliknięcie wpisu prowadzi na stronę obligacji. Więcej w rozdziale <a href="pulpit.html">Pulpit i kalendarz</a>. O zbliżającym się wykupie program może też powiadomić e-mailem albo przez Pushover - włącza się to w ustawieniach (rozdział <a href="ustawienia.html">Ustawienia</a>).</p>
+
+        <h3 id="obligacje-w-portfelu">Pulpit, Portfel i Podatki</h3>
+        <ul>
+            <li><b>Pulpit</b> - do wyboru jest kafelek <span class="ui">Obligacje skarbowe</span> z łączną wartością, narosłymi odsetkami i liczbą serii.</li>
+            <li><b>Portfel</b> - obligacje są zwykłymi pozycjami, wycenianymi tak samo jak na stronie obligacji (nie po cenie zakupu). Liczą się do wartości portfela i wskaźników. Rozdział <a href="portfel.html">Portfel i transakcje</a>.</li>
+            <li><b>Podatki</b> - obligacje skarbowe nie wchodzą do wyliczenia PIT-38, bo podatek od odsetek jest potrącany przy wypłacie. Rozdział <a href="podatki.html">Podatki i symulator podatkowy</a>.</li>
+        </ul>
+    </section>
+
+    <section id="pytania">
+        <h2>Najczęstsze pytania</h2>
+
+        <h3 id="pytanie-inna-wartosc">Wartość w programie różni się od tej u sprzedawcy. Co sprawdzić?</h3>
+        <p>Po kolei: czy <b>data zakupu</b> partii jest dokładna co do dnia (od niej biegną okresy); czy <b>parametry serii</b> w zakładce <span class="ui">Serie</span> zgadzają się z listem emisyjnym; czy w rozwinięciu partii nie ma dopisku <span class="ui">(szac.)</span>; czy przy zamianie wpisana jest właściwa cena. Przy obligacjach ROR i DOR różnica może wynikać z uproszczenia: program liczy wszystkie miesiące stopą pierwszego.</p>
+
+        <h3 id="pytanie-szacunek">Co oznacza dopisek „(szac.)” i ostrzeżenie o braku CPI?</h3>
+        <p>Zaczął się nowy okres odsetkowy, a program nie ma jeszcze odczytu inflacji, z którego liczy się jego stopa. Przyjął ostatni dostępny odczyt, więc wartość jest przybliżona. Kliknij <span class="ui">CPI i oferta</span>. Jeśli GUS opublikował już dane, ostrzeżenie zniknie. Do tego czasu program nie pozwoli zaksięgować wykupu ani kuponu policzonego z takiej stopy.</p>
+
+        <h3 id="pytanie-spadek-po-kuponie">Dlaczego wartość moich COI nagle spadła?</h3>
+        <p>W rocznicę zakupu wypłacany jest kupon i wartość obligacji wraca do 100 zł. Pieniądze nie zniknęły - są na rachunku. Jeśli nie widzisz ich w saldzie, kliknij <span class="ui">Zaksięguj kupony</span> albo zaimportuj historię od sprzedawcy.</p>
+
+        <h3 id="pytanie-po-terminie">Obligacje zostały już wykupione, a nadal są w tabeli. Dlaczego?</h3>
+        <p>Program nie księguje wykupu sam. Kliknij <span class="ui">Wykup</span> w wierszu partii, ustaw datę wykupu i zatwierdź - albo zaimportuj historię dyspozycji. Po zapisaniu partia zniknie, a pieniądze pojawią się na rachunku.</p>
+
+        <h3 id="pytanie-brak-parametrow">Przy partii jest komunikat „Brak parametrów serii”. Co zrobić?</h3>
+        <p>W katalogu serii brakuje oprocentowania tej serii, więc program pokazuje partię po koszcie zakupu. Kliknij <span class="ui">CPI i oferta</span> - program spróbuje pobrać parametry z obligacjeskarbowe.pl. Jeśli to nie pomoże (starsza seria albo ROR i DOR), parametry musi wpisać administrator w zakładce <span class="ui">Serie</span>, na podstawie listu emisyjnego.</p>
+
+        <h3 id="pytanie-sumy">Dlaczego kafelki pokazują mniej niż stopka tabeli?</h3>
+        <p>Kafelki i wykres liczą tylko Twoje obligacje. Stopka tabeli z podpisem <span class="ui">Razem (z poza portfelem)</span> sumuje także partie oznaczone jako „poza portfelem”, na przykład obligacje dzieci. Ustaw filtr w kolumnie <span class="ui">Dla kogo</span> na <span class="ui">Moje</span>, a stopka pokaże to samo co kafelki.</p>
+
+        <h3 id="pytanie-katalog">Nie widzę serii obligacji w katalogu Instrumentów. Gdzie są?</h3>
+        <p>Serie, których nie masz, są tam domyślnie ukryte. Kliknij przycisk <span class="ui">Nieposiadane obligacje (…)</span> nad tabelą. Pełną listę serii z parametrami zawsze znajdziesz też w zakładce <span class="ui">Serie</span> na stronie obligacji.</p>
+
+        <h3 id="pytanie-wykup-nowa-seria">Czy opłaca się wcześniej wykupić stare obligacje i kupić nowe?</h3>
+        <p>To zależy od marży i oprocentowania obu serii, liczby lat do wykupu, opłaty, podatku i przyszłej inflacji. Wpisz swoje dane w zakładce <span class="ui">Kalkulator wykupu i nowej serii</span> - program policzy różnicę w złotych i próg inflacji, od którego wynik się odwraca. Decyzja należy do Ciebie: program nie zna przyszłej inflacji ani kolejnych ofert.</p>
+
+        <h3 id="pytanie-prognoza">Czy prognoza na wykresie mówi, ile naprawdę dostanę?</h3>
+        <p>Nie. Dla obligacji indeksowanych inflacją prognoza zakłada, że inflacja do samego wykupu będzie taka, jak wpisano w polu <span class="ui">Zakładana inflacja (prognoza) %</span>. Rzeczywiste stopy kolejnych okresów będą znane dopiero po ogłoszeniu kolejnych odczytów przez GUS. Wykres pokazuje też wartość przed podatkiem.</p>
+    </section>
+
+</main>
+<aside class="m-toc" aria-label="Na tej stronie"></aside>
+</div>
+<footer class="m-foot">
+    <p>FinTeczka nie jest doradztwem inwestycyjnym ani podatkowym - wyliczenia są pomocnicze, a za decyzje i treść zeznań odpowiada użytkownik.</p>
+    <p>Instrukcja, jej rysunki i zrzuty ekranu są chronione prawem autorskim. Wolno je czytać i podawać do nich odnośniki; kopiowanie i publikowanie w innym miejscu wymaga zgody - <a href="./#prawa">zasady korzystania</a>.</p>
+    <p>Ta strona nie używa ciasteczek, statystyk ani zewnętrznych skryptów. © 2026 FinTeczka</p>
+</footer>
+</body>
+</html>

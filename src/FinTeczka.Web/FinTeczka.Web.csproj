@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <RootNamespace>FinTeczka.Web</RootNamespace>
+    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+    <UserSecretsId>finteczka-web</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FinTeczka.Application\FinTeczka.Application.csproj" />
+    <ProjectReference Include="..\FinTeczka.Infrastructure\FinTeczka.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Radzen.Blazor" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Ustawienia deweloperskie (dane demonstracyjne) nie trafiają do paczek produkcyjnych. -->
+    <Content Update="appsettings.Development.json" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
+  <ItemGroup Condition="Exists('..\..\website\instrukcja')">
+    <!-- Lokalna instrukcja użytkownika (jedno źródło w website/ - kopiowana do katalogu manual/ obok programu, działa w dev, LXC i Dockerze bez sieci). -->
+    <Content Include="..\..\website\instrukcja\*.html" Link="manual\instrukcja\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\website\regulamin.html;..\..\website\prywatnosc.html" Link="manual\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\website\css\manual.css" Link="manual\css\manual.css" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\website\js\doc.js;..\..\website\js\manual.js;..\..\website\js\manual-index.js" Link="manual\js\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\website\img\logo.svg" Link="manual\img\logo.svg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\website\img\instrukcja\**" Link="manual\img\instrukcja\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

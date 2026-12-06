@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FinTeczka.Application/FinTeczka.Application.csproj" />
+    <Project Path="src/FinTeczka.Domain/FinTeczka.Domain.csproj" />
+    <Project Path="src/FinTeczka.Infrastructure/FinTeczka.Infrastructure.csproj" />
+    <Project Path="src/FinTeczka.Web/FinTeczka.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FinTeczka.Application.Tests/FinTeczka.Application.Tests.csproj" />
+    <Project Path="tests/FinTeczka.Domain.Tests/FinTeczka.Domain.Tests.csproj" />
+    <Project Path="tests/FinTeczka.Infrastructure.Tests/FinTeczka.Infrastructure.Tests.csproj" />
+    <Project Path="tests/FinTeczka.Web.Tests/FinTeczka.Web.Tests.csproj" />
+  </Folder>
+</Solution>

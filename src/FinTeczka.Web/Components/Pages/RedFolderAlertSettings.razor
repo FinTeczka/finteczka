@@ -1,0 +1,520 @@
+@page "/red-folder/alert"
+@inherits FinTeczkaComponentBase
+@inject RedFolderAlertService Alerts
+@inject IAppClock Clock
+@using FinTeczka.Domain.RedFolder
+
+<PageTitle>Powiadomienie bliskich · FinTeczka</PageTitle>
+
+<PageHeader Title="Powiadomienie bliskich" Subtitle="Czerwona teczka trafi do zaufanych osób, gdy przez dłuższy czas nie będzie Cię w aplikacji" IconName="shield">
+    <Actions>
+        <a class="btn" href="red-folder"><Icon Name="arrow-left" Size="18" /> Czerwona teczka</a>
+        @if (view is not null && Ctx.ShowEditControls)
+        {
+            <EditLock>
+                <button class="btn btn-primary" @onclick="() => OpenRecipient(null)" disabled="@(view.Recipients.Count >= 10)"><Icon Name="plus" Size="18" /> Dodaj osobę</button>
+            </EditLock>
+        }
+    </Actions>
+</PageHeader>
+
+@if (Ctx.IsViewingShared)
+{
+    <div class="alert alert-info"><Icon Name="info" Size="18" /><span>Powiadomienie dotyczy Twojej własnej teczki - przełącz się na swój portfel, żeby je ustawić.</span></div>
+}
+else if (view is null)
+{
+    @if (Loading) { <div class="page-loading"><div class="loader"></div></div> }
+}
+else
+{
+    <div class="grid grid-2">
+        <div class="card">
+            <div class="card-header">
+                <h3><Icon Name="activity" Size="18" /> Stan</h3>
+                @if (view.TriggeredAtUtc is not null) { <span class="chip neg">teczka wysłana</span> }
+                else if (view.Enabled) { <span class="chip pos">włączone</span> }
+                else { <span class="chip">wyłączone</span> }
+            </div>
+            @if (view.TriggeredAtUtc is { } triggered)
+            {
+                <div class="alert alert-warn small"><Icon Name="alert" Size="16" /><span>Teczka została wysłana @When(triggered). Jeśli to pomyłka, unieważnij linki -
+                    osoby nie otworzą już teczki, a odliczanie zacznie się od nowa.</span></div>
+                <EditLock><button class="btn" @onclick="RevokeAsync"><Icon Name="x" Size="16" /> Unieważnij linki i wznów odliczanie</button></EditLock>
+            }
+            <div class="stat-line"><span>Ostatnia aktywność</span><span>@When(view.LastActivityUtc)</span></div>
+            @if (view.DeadlineUtc is { } deadline)
+            {
+                <div class="stat-line"><span>Wysłanie teczki, jeśli nic się nie zmieni</span><span>@When(deadline)</span></div>
+            }
+            @if (view.LastWarningAtUtc is { } warned)
+            {
+                <div class="stat-line"><span>Ostatnie ostrzeżenie do Ciebie</span><span>@When(warned)</span></div>
+            }
+            @if (view.Encrypted && view.Enabled && view.TriggeredAtUtc is null)
+            {
+                <div class="stat-line"><span>Teczka dla bliskich przygotowana</span><span>@(view.PreparedAtUtc is { } prepared ? When(prepared) : "jeszcze nie")</span></div>
+                <p class="muted small mt-1">Twoje dane są zaszyfrowane, więc teczkę dla każdej osoby przygotowujemy zawczasu, gdy korzystasz z aplikacji:
+                    po zmianach i raz na dobę. Wyjdzie z danymi z tego dnia, nawet gdy nie będzie Cię długo.</p>
+            }
+            @foreach (var problem in Problems())
+            {
+                <p class="warn small mt-1"><Icon Name="alert" Size="14" /> @problem</p>
+            }
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h3><Icon Name="info" Size="18" /> Jak to działa</h3></div>
+            <ol class="small steps-list">
+                <li>Każde logowanie i każde użycie aplikacji (kliknięcie, dotknięcie albo naciśnięcie klawisza) zeruje licznik. Sama otwarta karta przeglądarki, w której nic się nie dzieje, się nie liczy.</li>
+                <li>14, 7 i 1 dzień przed terminem dostajesz e-mail z przyciskiem „wszystko w porządku” - kliknięcie zeruje licznik bez logowania.</li>
+                <li>Po terminie, i co najmniej dobę po ostatnim ostrzeżeniu, zaufane osoby dostają wiadomość: osobisty link albo zaszyfrowany PDF.</li>
+                <li>Teczkę otwierają odpowiedzi na trzy pytania ustalone przez Ciebie. Po @RedFolderAlertRules.AttemptsPerLock błędnych próbach link blokuje się na dobę.</li>
+                <li>Każde otwarcie jest zapisywane; o otwarciu dowiadujesz się Ty i pozostałe osoby, które dostały teczkę.</li>
+            </ol>
+            <p class="muted small">Gdy serwer jest wyłączony, nic nie zostanie wysłane - powiadomienie działa, dopóki działa aplikacja.</p>
+        </div>
+    </div>
+
+    <div class="card mt-2">
+        <div class="card-header"><h3><Icon Name="settings" Size="18" /> Ustawienia</h3></div>
+        <EditLock>
+            <div class="form-grid">
+                <div class="field full"><CheckField @bind-Checked="form.Enabled" Label="Włącz powiadomienie bliskich" /></div>
+                <div class="field">
+                    <NumberField TValue="int" @bind-Value="form.InactivityDays" Min="RedFolderAlertRules.MinInactivityDays" Max="RedFolderAlertRules.MaxInactivityDays" Format="n0"
+                                 Label="Dni bez aktywności" />
+                    <div class="hint">Pierwsze ostrzeżenie przyjdzie 14 dni przed terminem.</div>
+                </div>
+                <div class="field">
+                    <SelectField TValue="int" TItem="GraceOption" DataSource="@GraceOptions" @bind-Value="form.GraceHours" Enabled="@(form.Delivery == RedFolderDelivery.Link)"
+                                 Label="Karencja po poprawnych odpowiedziach" Text="Label" ValueField="Hours" />
+                    <div class="hint">W tym czasie dostajesz e-mail z przyciskiem „zablokuj” (tylko przy linku).</div>
+                </div>
+                <div class="field full">
+                    <span class="field-label">Jak bliscy dostaną teczkę</span>
+                    <div class="tabs-bar mb-0">
+                        <button class="tab-btn @(form.Delivery == RedFolderDelivery.Link ? "active" : "")" @onclick="() => form.Delivery = RedFolderDelivery.Link">Link do strony z pytaniami</button>
+                        <button class="tab-btn @(form.Delivery == RedFolderDelivery.Attachment ? "active" : "")" @onclick="() => form.Delivery = RedFolderDelivery.Attachment">Zaszyfrowany PDF w załączniku</button>
+                    </div>
+                    <div class="hint">
+                        @(form.Delivery == RedFolderDelivery.Link
+                            ? "Wymaga aplikacji dostępnej z internetu. PDF otwiera się hasłem z odpowiedzi i ma dane z Twojej ostatniej wizyty w programie - odświeża się, gdy z niego korzystasz."
+                            : "Działa także bez dostępu z internetu. PDF ma dane z dnia wysyłki i zostaje w skrzynce - otwiera się hasłem z odpowiedzi, pytania są w wiadomości.")
+                    </div>
+                </div>
+                <div class="field full"><TextField @bind-Value="form.Message" Multiline="true" Label="Osobista wiadomość do bliskich (opcjonalnie)" FloatAuto="true" /></div>
+            </div>
+            <button class="btn btn-primary mt-2" @onclick="SaveSettingsAsync">Zapisz ustawienia</button>
+        </EditLock>
+    </div>
+
+    <div class="card mt-2">
+        <div class="card-header"><h3><Icon Name="users" Size="18" /> Zaufane osoby</h3><span class="card-sub">@view.Recipients.Count z 10</span></div>
+        @if (view.Recipients.Count == 0)
+        {
+            <EmptyState IconName="users" Title="Brak zaufanych osób" Text="Dodaj osobę, ustal z nią trzy pytania z jednowyrazowymi odpowiedziami i wyślij jej wiadomość powitalną." />
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="simple fixed-cols" style="width:1040px">
+                    <colgroup><col style="width:210px" /><col style="width:330px" /><col style="width:220px" /><col style="width:280px" /></colgroup>
+                    <thead><tr><th>Osoba</th><th>Pytania</th><th>Stan</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var r in view.Recipients)
+                        {
+                            <tr @key="r.Id">
+                                <td><b class="clamp2" title="@r.Name">@r.Name</b><div class="muted small clamp2" title="@r.Email">@r.Email</div></td>
+                                <td class="small">
+                                    <div class="clamp2" title="@r.Question1">1. @r.Question1</div>
+                                    <div class="clamp2" title="@r.Question2">2. @r.Question2</div>
+                                    <div class="clamp2" title="@r.Question3">3. @r.Question3</div>
+                                </td>
+                                <td class="small">
+                                    @foreach (var (text, css) in States(r))
+                                    {
+                                        <div><span class="chip @css">@text</span></div>
+                                    }
+                                </td>
+                                <td>
+                                    <EditLock>
+                                        <div class="flex gap-1 flex-wrap">
+                                            <button class="btn btn-sm" @onclick="() => OpenRecipient(r)" title="Edytuj"><Icon Name="edit" Size="14" /></button>
+                                            <button class="btn btn-sm" @onclick="() => WelcomeAsync(r)" title="Wiadomość bez linku: wskazano Cię jako zaufaną osobę">Powitanie</button>
+                                            <button class="btn btn-sm" @onclick="() => TestAsync(r)" title="Ta sama wiadomość co dla tej osoby, wysłana do Ciebie">Próba do mnie</button>
+                                            <button class="btn btn-sm" @onclick="() => OpenTestDialog(r)" title="Pusta teczka próbna do tej osoby w wybranym dniu i godzinie">Teczka próbna</button>
+                                            @if (r.PermanentlyLocked || r.LockedUntilUtc is not null)
+                                            {
+                                                <button class="btn btn-sm" @onclick="() => UnlockAsync(r)">Odblokuj</button>
+                                            }
+                                            <button class="btn btn-sm" @onclick="() => DeleteRecipientAsync(r)" title="Usuń"><Icon Name="trash" Size="14" /></button>
+                                        </div>
+                                    </EditLock>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (testLink is not null)
+            {
+                <div class="alert alert-info small mt-1"><Icon Name="link" Size="16" /><span>Link próbny z wysłanej wiadomości (ważny 24 godziny) - gdyby filtr poczty ją zatrzymał,
+                    sprawdzisz drogę od razu: <a href="@testLink" target="_blank" rel="noreferrer" class="wrap">@testLink</a></span></div>
+            }
+            <p class="muted small">„Próba do mnie” wysyła Ci dokładnie tę wiadomość, którą dostanie osoba - z linkiem ważnym 24 godziny albo z zaszyfrowanym PDF - żeby sprawdzić
+                całą drogę z jej odpowiedziami.</p>
+        }
+    </div>
+
+    <div class="card mt-2">
+        <div class="card-header"><h3><Icon Name="list" Size="18" /> Dziennik</h3><span class="card-sub">ostatnie @view.Events.Count</span></div>
+        @if (view.Events.Count == 0)
+        {
+            <p class="muted small">Brak zdarzeń.</p>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="simple fixed-cols" style="width:960px">
+                    <colgroup><col style="width:140px" /><col style="width:290px" /><col style="width:170px" /><col style="width:360px" /></colgroup>
+                    <thead><tr><th>Kiedy</th><th>Zdarzenie</th><th>Osoba</th><th>Szczegóły</th></tr></thead>
+                    <tbody>
+                        @foreach (var e in view.Events)
+                        {
+                            <tr @key="e.Id">
+                                <td class="nowrap">@Short(e.AtUtc)</td>
+                                <td>@e.Kind.DisplayName()</td>
+                                <td><div class="clamp2">@(view.Recipients.FirstOrDefault(r => r.Id == e.RecipientId)?.Name ?? "—")</div></td>
+                                <td class="muted small"><div class="clamp2" title="@e.Detail">@e.Detail</div></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+}
+
+<AppDialog @bind-Visible="recipientVisible" Width="640px" IsModal="true" ShowCloseIcon="true">
+    <Header>@(editingId is null ? "Nowa zaufana osoba" : "Zaufana osoba")</Header>
+    <Content>
+        <div class="form-grid">
+            <div class="field"><TextField @bind-Value="recipient.Name" Label="Imię" /></div>
+            <div class="field"><TextField @bind-Value="recipient.Email" Label="E-mail" /></div>
+            <div class="field full"><TextField @bind-Value="recipient.Question1" Label="Pytanie 1" /></div>
+            <div class="field full"><TextField @bind-Value="recipient.Answer1" Label="@AnswerPlaceholder" /></div>
+            <div class="field full"><TextField @bind-Value="recipient.Question2" Label="Pytanie 2" /></div>
+            <div class="field full"><TextField @bind-Value="recipient.Answer2" Label="@AnswerPlaceholder" /></div>
+            <div class="field full"><TextField @bind-Value="recipient.Question3" Label="Pytanie 3" /></div>
+            <div class="field full"><TextField @bind-Value="recipient.Answer3" Label="@AnswerPlaceholder" /></div>
+        </div>
+        <div class="alert alert-info mt-2 small"><Icon Name="lock" Size="16" /><span>Odpowiedź to jedno słowo, które zna tylko ta osoba i Ty (wielkość liter i polskie znaki
+            nie mają znaczenia). Odpowiedzi są zapisywane zaszyfrowane i nie są tu później pokazywane - złożone razem są też hasłem do PDF.</span></div>
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => recipientVisible = false">Anuluj</button>
+        <button class="btn btn-primary" @onclick="SaveRecipientAsync" disabled="@saving">Zapisz</button>
+    </FooterTemplate>
+</AppDialog>
+<AppDialog @bind-Visible="testVisible" Width="560px" IsModal="true" ShowCloseIcon="true">
+    <Header>Teczka próbna@(testFor is { } person ? $" - {person.Name}" : "")</Header>
+    <Content>
+        <p class="small">W wybranej chwili @(testFor?.Name) dostanie tę samą wiadomość co prawdziwa (@(view?.Delivery == RedFolderDelivery.Link ? "link do strony z pytaniami" : "zaszyfrowany PDF w załączniku"),
+            te same pytania), ale wyraźnie oznaczoną jako próba - „nic się nie stało”. Teczka w niej jest pusta: same nagłówki sekcji, bez Twoich danych,
+            a plik otwiera się odpowiedziami tej osoby jak prawdziwy.</p>
+        @if (view is not null && form.Delivery != view.Delivery)
+        {
+            <p class="muted small">Sposób wysyłki z zapisanych ustawień - zmiana w formularzu obowiązuje dopiero po zapisaniu.</p>
+        }
+        <div class="field mt-1"><DateField TValue="DateTime?" @bind-Value="testWhen" Min="@Clock.LocalNow" Format="dd.MM.yyyy HH:mm" MinutesStep="15"
+                                           Label="Dzień i godzina wysyłki" ShowTime="true" /></div>
+        @if (testFor?.TestScheduledAtUtc is { } planned)
+        {
+            <p class="muted small mt-1">Zaplanowana już na @Short(planned) - nowa data ją zastąpi.</p>
+        }
+    </Content>
+    <FooterTemplate>
+        @if (testFor?.TestScheduledAtUtc is not null)
+        {
+            <button class="btn" @onclick="CancelTestAsync" disabled="@saving">Odwołaj próbę</button>
+        }
+        <button class="btn" @onclick="() => testVisible = false">Zamknij</button>
+        <button class="btn btn-primary" @onclick="ScheduleTestAsync" disabled="@saving">Zaplanuj</button>
+    </FooterTemplate>
+</AppDialog>
+<ConfirmDialog @ref="confirm" />
+
+@code {
+    private RedFolderAlertView? view;
+    private SettingsForm form = new();
+    private RecipientForm recipient = new();
+    private Guid? editingId;
+    private string? testLink;
+    private bool recipientVisible;
+    private bool saving;
+    private ConfirmDialog? confirm;
+
+    public sealed record GraceOption(int Hours, string Label);
+    private static readonly List<GraceOption> GraceOptions = [new(0, "Bez karencji - od razu"), new(24, "24 godziny"), new(48, "48 godzin"), new(168, "7 dni")];
+
+    private sealed class SettingsForm
+    {
+        public bool Enabled { get; set; }
+        public int InactivityDays { get; set; } = RedFolderAlertRules.DefaultInactivityDays;
+        public RedFolderDelivery Delivery { get; set; }
+        public int GraceHours { get; set; }
+        public string? Message { get; set; }
+    }
+
+    private sealed class RecipientForm
+    {
+        public string Name { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string Question1 { get; set; } = string.Empty;
+        public string Question2 { get; set; } = string.Empty;
+        public string Question3 { get; set; } = string.Empty;
+        public string? Answer1 { get; set; }
+        public string? Answer2 { get; set; }
+        public string? Answer3 { get; set; }
+    }
+
+    private bool editingNeedsAnswers;
+    private string AnswerPlaceholder => editingId is null || editingNeedsAnswers ? "Odpowiedź (jedno słowo)" : "Nowa odpowiedź (puste - bez zmian)";
+
+    protected override bool ReloadOnMarketData => false;
+
+    protected override async Task LoadAsync()
+    {
+        if (Ctx.IsViewingShared)
+        {
+            view = null;
+            return;
+        }
+
+        view = await Alerts.GetAsync(Ctx.UserId);
+        form = new SettingsForm
+        {
+            Enabled = view.Enabled, InactivityDays = view.InactivityDays, Delivery = view.Delivery, GraceHours = view.GraceHours, Message = view.Message,
+        };
+    }
+
+    private IEnumerable<string> Problems()
+    {
+        if (view is null)
+        {
+            yield break;
+        }
+
+        if (!view.MailConfigured)
+        {
+            yield return "Administrator nie ustawił poczty wychodzącej (Ustawienia → Serwer i poczta) - bez niej nic nie zostanie wysłane.";
+        }
+
+        if (view.Recipients.Any(r => r.AnswersNeeded))
+        {
+            yield return "Odpowiedzi części osób przepadły razem z kluczami - wpisz je ponownie u osób oznaczonych „wpisz ponownie odpowiedzi” (Edytuj). "
+                         + "Do tego czasu ich teczka się nie odświeża i dostaną wersję przygotowaną wcześniej, jeśli jest.";
+        }
+
+        if (!FinTeczka.Application.Common.EmailAddresses.IsValid(view.OwnerEmail))
+        {
+            yield return "Wpisz swój poprawny adres e-mail w Ustawienia → Profil - na niego przyjdą ostrzeżenia.";
+        }
+
+        if (form.Delivery == RedFolderDelivery.Link && !view.PublicUrlSet)
+        {
+            yield return "Link wymaga adresu aplikacji z internetu (Ustawienia → Serwer i poczta) - bez niego wybierz zaszyfrowany załącznik.";
+        }
+    }
+
+    private IEnumerable<(string Text, string Css)> States(RedFolderRecipientView r)
+    {
+        if (r.AnswersNeeded)
+        {
+            yield return ("wpisz ponownie odpowiedzi", "warn");
+        }
+
+        if (r.TestScheduledAtUtc is { } scheduled)
+        {
+            yield return ($"teczka próbna {Short(scheduled)}", "accent");
+        }
+        else if (r.TestSentAtUtc is { } testSent)
+        {
+            yield return ($"próba wysłana {Short(testSent)}", "");
+        }
+
+        if (r.PermanentlyLocked)
+        {
+            yield return ("zablokowany - błędne odpowiedzi", "neg");
+        }
+        else if (r.LockedUntilUtc is { } until)
+        {
+            yield return ($"zablokowany do {Short(until)}", "neg");
+        }
+
+        if (r.AccessRequestedAtUtc is not null)
+        {
+            yield return ("prosi o dostęp (karencja)", "warn");
+        }
+
+        if (r.LastOpenedAtUtc is { } opened)
+        {
+            yield return ($"otwarto {Short(opened)}", "accent");
+        }
+
+        if (r.NotifiedAtUtc is { } notified)
+        {
+            yield return ($"teczka wysłana {Short(notified)}", "warn");
+        }
+        else if (r.HasLink && r.LinkIsTest)
+        {
+            yield return ("link próbny aktywny", "");
+        }
+
+        if (r.WelcomeSentAtUtc is { } welcome)
+        {
+            yield return ($"powitanie {Short(welcome)}", "pos");
+        }
+        else
+        {
+            yield return ("bez powitania", "");
+        }
+    }
+
+    private async Task SaveSettingsAsync()
+    {
+        var input = new RedFolderAlertInput(form.Enabled, form.InactivityDays, form.Delivery, form.GraceHours, form.Message);
+        if (await RunAsync(() => Alerts.SaveSettingsAsync(Ctx.UserId, input), form.Enabled ? "Zapisano - powiadomienie jest włączone." : "Zapisano ustawienia."))
+        {
+            await LoadSafeAsync();
+        }
+    }
+
+    private void OpenRecipient(RedFolderRecipientView? r)
+    {
+        editingId = r?.Id;
+        editingNeedsAnswers = r?.AnswersNeeded == true;
+        var last = view?.Recipients.LastOrDefault();
+        recipient = r is null
+            // Pytania z poprzedniej osoby jako podpowiedź - odpowiedzi zawsze od nowa.
+            ? new RecipientForm { Question1 = last?.Question1 ?? "", Question2 = last?.Question2 ?? "", Question3 = last?.Question3 ?? "" }
+            : new RecipientForm { Name = r.Name, Email = r.Email, Question1 = r.Question1, Question2 = r.Question2, Question3 = r.Question3 };
+        recipientVisible = true;
+    }
+
+    private async Task SaveRecipientAsync()
+    {
+        if (saving)
+        {
+            return;
+        }
+
+        saving = true;
+        try
+        {
+            var input = new RedFolderRecipientInput(recipient.Name, recipient.Email, recipient.Question1, recipient.Question2, recipient.Question3,
+                recipient.Answer1, recipient.Answer2, recipient.Answer3);
+            if (await RunAsync(() => Alerts.SaveRecipientAsync(Ctx.UserId, editingId, input), "Zapisano osobę."))
+            {
+                recipientVisible = false;
+                await LoadSafeAsync();
+            }
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private async Task DeleteRecipientAsync(RedFolderRecipientView r)
+    {
+        if (await confirm!.AskAsync("Usunąć osobę?", $"{r.Name} nie dostanie czerwonej teczki, a jej link (jeśli był) przestanie działać.", "Usuń")
+            && await RunAsync(() => Alerts.DeleteRecipientAsync(Ctx.UserId, r.Id), "Usunięto osobę."))
+        {
+            await LoadSafeAsync();
+        }
+    }
+
+    private async Task WelcomeAsync(RedFolderRecipientView r)
+    {
+        if (await confirm!.AskAsync("Wysłać powitanie?", $"{r.Name} ({r.Email}) dostanie wiadomość o wskazaniu jako zaufana osoba - bez linku i bez danych teczki.", "Wyślij", danger: false)
+            && await RunAsync(() => Alerts.SendWelcomeAsync(Ctx.UserId, r.Id), $"Wysłano powitanie do {r.Email}."))
+        {
+            await LoadSafeAsync();
+        }
+    }
+
+    private async Task TestAsync(RedFolderRecipientView r)
+    {
+        string? link = null;
+        if (await RunAsync(async () => link = await Alerts.SendTestAsync(Ctx.UserId, r.Id), $"Wysłano wiadomość próbną na {view?.OwnerEmail} - tak dostanie ją {r.Name}."))
+        {
+            testLink = link;
+            await LoadSafeAsync();
+        }
+    }
+
+    // ---------------------------------------------------------------- teczka próbna dla osoby
+
+    private RedFolderRecipientView? testFor;
+    private DateTime? testWhen;
+    private bool testVisible;
+
+    private void OpenTestDialog(RedFolderRecipientView r)
+    {
+        testFor = r;
+        // Domyślnie jutro wieczorem - pora, o której bliscy zwykle mają czas zajrzeć do poczty.
+        testWhen = r.TestScheduledAtUtc is { } planned ? Clock.ToLocal(planned) : Clock.LocalNow.Date.AddDays(1).AddHours(18);
+        testVisible = true;
+    }
+
+    private async Task ScheduleTestAsync()
+    {
+        if (testFor is not { } r || testWhen is not { } when)
+        {
+            Toast.Error("Wybierz dzień i godzinę wysyłki.");
+            return;
+        }
+
+        saving = true;
+        if (await RunAsync(() => Alerts.ScheduleTestAsync(Ctx.UserId, r.Id, when), $"Teczka próbna dla osoby {r.Name} wyjdzie {when:dd.MM.yyyy} o {when:HH:mm}."))
+        {
+            testVisible = false;
+            await LoadSafeAsync();
+        }
+
+        saving = false;
+    }
+
+    private async Task CancelTestAsync()
+    {
+        if (testFor is { } r && await RunAsync(() => Alerts.CancelTestAsync(Ctx.UserId, r.Id), "Odwołano teczkę próbną."))
+        {
+            testVisible = false;
+            await LoadSafeAsync();
+        }
+    }
+
+    private async Task UnlockAsync(RedFolderRecipientView r)
+    {
+        if (await RunAsync(() => Alerts.UnlockRecipientAsync(Ctx.UserId, r.Id), "Odblokowano link."))
+        {
+            await LoadSafeAsync();
+        }
+    }
+
+    private async Task RevokeAsync()
+    {
+        if (await confirm!.AskAsync("Unieważnić linki?", "Osoby nie otworzą już teczki z otrzymanych linków, a odliczanie zacznie się od teraz.", "Unieważnij")
+            && await RunAsync(() => Alerts.RevokeAsync(Ctx.UserId), "Linki unieważnione - odliczanie od nowa."))
+        {
+            await LoadSafeAsync();
+        }
+    }
+
+    private string When(DateTime utc) => Clock.ToLocal(utc).ToString("d MMMM yyyy, HH:mm", Fmt.Pl);
+
+    /// <summary>Data w tabelach i etykietach - krótko, żeby mieściła się w kolumnie.</summary>
+    private string Short(DateTime utc) => Fmt.DateTimeShort(Clock.ToLocal(utc));
+}

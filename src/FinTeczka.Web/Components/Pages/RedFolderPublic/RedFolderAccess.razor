@@ -1,0 +1,133 @@
+@page "/teczka/{Token}"
+@attribute [AllowAnonymous]
+@attribute [ExcludeFromInteractiveRouting]
+@layout PublicLayout
+@using System.ComponentModel.DataAnnotations
+@using FinTeczka.Domain.RedFolder
+@inject RedFolderAlertService Alerts
+@inject IAppClock Clock
+
+<PageTitle>Czerwona teczka · FinTeczka</PageTitle>
+
+@if (outcome?.Result == RedFolderAnswerResult.Granted)
+{
+    <h1>Czerwona teczka</h1>
+    <p>Odpowiedzi są poprawne. Teczka otworzy się jako plik PDF zabezpieczony hasłem - to te same odpowiedzi, jedna po drugiej:</p>
+    <div class="secret-box">@outcome.Password</div>
+    <a class="btn btn-primary btn-block" href="@($"teczka/{Uri.EscapeDataString(Token)}/pdf?t={Uri.EscapeDataString(outcome.Ticket!)}")" target="_blank" rel="noreferrer">
+        Otwórz czerwoną teczkę (PDF)
+    </a>
+    <p class="muted small mt-2">Przycisk działa przez 30 minut - później wystarczy znów odpowiedzieć na pytania. Zapisany plik też otwiera się tylko tym hasłem.
+        Nie przekazuj linku ani hasła dalej.</p>
+}
+else if (access.State == RedFolderAccessState.Invalid)
+{
+    <h1>Link jest nieaktualny</h1>
+    <p class="muted">@(Expired ? "Czas na otwarcie pliku minął - otwórz link z wiadomości jeszcze raz i ponownie odpowiedz na pytania."
+        : "Ten link wygasł, został unieważniony albo jest niepełny. Sprawdź, czy otwierasz go w całości z wiadomości e-mail.")</p>
+}
+else if (access.State == RedFolderAccessState.Locked)
+{
+    <h1>Link chwilowo zablokowany</h1>
+    <p>Po kilku błędnych odpowiedziach dostęp został zablokowany@(access.Until is { } until ? $" do {When(until)}" : "")
+        @(access.Until is null ? " - może go odblokować tylko właściciel teczki." : ". Spróbuj ponownie później.")</p>
+    <p class="muted small">O blokadzie dowiaduje się właściciel teczki.</p>
+}
+else if (Unavailable || outcome?.Result == RedFolderAnswerResult.Unavailable)
+{
+    <h1>Teczka chwilowo niedostępna</h1>
+    @if (Unavailable)
+    {
+        <p>Odpowiedzi są poprawne, ale pliku teczki nie da się teraz otworzyć: @access.OwnerName szyfruje swoje dane, a plik dla Ciebie
+            nie został przygotowany zawczasu.</p>
+    }
+    else
+    {
+        <p>Odpowiedzi nie da się teraz sprawdzić - na serwerze aplikacji brakuje danych potrzebnych do ich porównania. Ta próba nie została policzona.</p>
+    }
+    <p class="muted small">Spróbuj otworzyć link z wiadomości ponownie później. Jeśli teczka nadal będzie niedostępna, skontaktuj się z osobą,
+        która opiekuje się serwerem aplikacji FinTeczka.</p>
+}
+else if (access.State == RedFolderAccessState.Waiting || outcome?.Result == RedFolderAnswerResult.Waiting)
+{
+    <h1>Dostęp wkrótce</h1>
+    <p>Odpowiedzi są poprawne. Dostęp do czerwonej teczki otworzy się <b>@When((outcome?.Until ?? access.Until)!.Value)</b> -
+        do tego czasu @access.OwnerName może go zablokować, jeśli wszystko jest w porządku.</p>
+    <p class="muted small">Dostaniesz wiadomość, gdy dostęp się otworzy. Wtedy otwórz ten sam link i ponownie odpowiedz na pytania.</p>
+}
+else
+{
+    <h1>Czerwona teczka</h1>
+    <p>@access.RecipientName, @access.OwnerName wskazuje Cię jako zaufaną osobę. Żeby otworzyć teczkę, odpowiedz na trzy pytania - odpowiedzią na każde jest jedno słowo
+        (wielkość liter i polskie znaki nie mają znaczenia).</p>
+    @if (access.IsEmptyTest)
+    {
+        <div class="alert alert-info"><span>To tylko próba - nic się nie stało. Link działa przez 7 dni, a teczka jest pusta - ma tylko nagłówki sekcji.</span></div>
+    }
+    else if (access.IsTest)
+    {
+        <div class="alert alert-info"><span>To link próbny z wiadomości do właściciela teczki - działa przez 24 godziny.</span></div>
+    }
+
+    @if (outcome?.Result == RedFolderAnswerResult.Wrong)
+    {
+        <div class="alert alert-error">Co najmniej jedna odpowiedź jest błędna. Do blokady zostało prób: @outcome.AttemptsLeft.</div>
+    }
+
+    <EditForm Model="Input" method="post" OnValidSubmit="SubmitAsync" FormName="red-folder-answers" class="auth-form">
+        <DataAnnotationsValidator />
+        <label>@access.Questions[0]
+            <InputText @bind-Value="Input.Answer1" class="input" autocomplete="off" autofocus />
+        </label>
+        <label>@access.Questions[1]
+            <InputText @bind-Value="Input.Answer2" class="input" autocomplete="off" />
+        </label>
+        <label>@access.Questions[2]
+            <InputText @bind-Value="Input.Answer3" class="input" autocomplete="off" />
+        </label>
+        <ValidationSummary class="validation" />
+        <button type="submit" class="btn btn-primary btn-block">Otwórz teczkę</button>
+    </EditForm>
+    <p class="muted small mt-2">Link jest osobisty. Próby są liczone - po @RedFolderAlertRules.AttemptsPerLock błędnych link blokuje się na dobę.</p>
+}
+
+@code {
+    [Parameter] public string Token { get; set; } = string.Empty;
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+    [SupplyParameterFromForm] private AnswersInput Input { get; set; } = default!;
+    [SupplyParameterFromQuery(Name = "wygaslo")] private int? ExpiredFlag { get; set; }
+    /// <summary>Bilet był ważny, ale pliku teczki nie ma skąd wziąć (dane właściciela zaszyfrowane, PDF nieprzygotowany) - zamiast pytań wyjaśnienie.</summary>
+    [SupplyParameterFromQuery(Name = "niedostepna")] private int? UnavailableFlag { get; set; }
+
+    private RedFolderAccessPage access = RedFolderAccessPage.Invalid;
+    private RedFolderAnswerOutcome? outcome;
+    private bool Expired => ExpiredFlag == 1;
+    private bool Unavailable => UnavailableFlag == 1;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Input ??= new();
+        RedFolderClient.ProtectTokenPage(HttpContext);
+        access = await Alerts.GetAccessPageAsync(Token);
+    }
+
+    private async Task SubmitAsync()
+    {
+        outcome = await Alerts.VerifyAnswersAsync(Token, Input.Answer1, Input.Answer2, Input.Answer3, RedFolderClient.Describe(HttpContext));
+        if (outcome.Result is RedFolderAnswerResult.Locked or RedFolderAnswerResult.Invalid)
+        {
+            access = await Alerts.GetAccessPageAsync(Token);
+        }
+
+        Input = new();
+    }
+
+    private string When(DateTime utc) => Clock.ToLocal(utc).ToString("d MMMM yyyy 'o' HH:mm", Fmt.Pl);
+
+    private sealed class AnswersInput
+    {
+        [Required(ErrorMessage = "Odpowiedz na pierwsze pytanie.")] public string? Answer1 { get; set; }
+        [Required(ErrorMessage = "Odpowiedz na drugie pytanie.")] public string? Answer2 { get; set; }
+        [Required(ErrorMessage = "Odpowiedz na trzecie pytanie.")] public string? Answer3 { get; set; }
+    }
+}

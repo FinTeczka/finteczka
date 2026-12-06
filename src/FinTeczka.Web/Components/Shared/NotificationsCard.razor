@@ -1,0 +1,180 @@
+@inherits FinTeczkaComponentBase
+@inject NotificationService Notifications
+
+@* Powiadomienia e-mail i Pushover (Opis.txt pkt 55): kanały, rodzaje, wyprzedzenie i lista alertów cenowych. *@
+<div class="card" id="powiadomienia">
+    <div class="card-header">
+        <h3><Icon Name="bell" Size="18" /> Powiadomienia</h3>
+        <div class="flex gap-1 items-center">
+            <span class="chip @(saved.AnyChannel ? "pos" : "")">@ChannelsLabel</span>
+        </div>
+    </div>
+    <p class="muted small">Alerty cenowe, terminy (wykup obligacji, przeglądy i ubezpieczenia nieruchomości, ryczałt od najmu, zeznanie PIT) i podsumowanie miesiąca -
+        e-mailem na adres z profilu albo przez Pushover. Terminy są przygotowywane z Twoich danych, podczas Twojej sesji w programie i wysyłane w ciągu dnia także później;
+        treść przechodzi przez serwer poczty albo Pushover.</p>
+
+    <div class="muted small mt-2">Którędy</div>
+    <div class="check-list mt-1">
+        <CheckField @bind-Checked="email" Label="E-mail - na adres z profilu" />
+        <CheckField @bind-Checked="pushover" Label="Pushover - powiadomienia na telefon" />
+    </div>
+    @if (pushover)
+    {
+        <div class="field mt-1">
+            <TextField @bind-Value="token" Password="true" Label="Token aplikacji" autocomplete="off" />
+        </div>
+        <div class="field mt-1">
+            <TextField @bind-Value="userKey" Password="true" Label="Klucz użytkownika" autocomplete="off" />
+        </div>
+        @if (SavedKeys is { } hint)
+        {
+            <p class="muted small">@hint</p>
+        }
+        <p class="muted small">Na <a href="https://pushover.net" target="_blank" rel="noopener noreferrer">pushover.net</a>: klucz użytkownika (User Key) jest na stronie konta,
+            a token dostaniesz, tworząc aplikację (Create an Application/API Token). Oba mają po 30 znaków i są zapisywane zaszyfrowane - nie wracają do przeglądarki.</p>
+    }
+
+    <div class="muted small mt-2">O czym powiadamiać</div>
+    <div class="check-list mt-1">
+        <CheckField @bind-Checked="priceAlerts" Label="Alerty cenowe (dodajesz je na stronie waloru)" />
+        <CheckField @bind-Checked="bondMaturities" Label="Wykup obligacji skarbowych" />
+        <CheckField @bind-Checked="estateDeadlines" Label="Nieruchomości: przeglądy i koniec ubezpieczenia" />
+        <CheckField @bind-Checked="rentalTax" Label="Ryczałt od najmu - termin wpłaty" />
+        <CheckField @bind-Checked="taxReturn" Label="Roczne zeznanie PIT (do 30 kwietnia) i podatek OKI-ZR (do 31 maja)" />
+        <CheckField @bind-Checked="monthlySummary" Label="Podsumowanie miesiąca (wartość portfela i wynik) - pierwszego dnia kolejnego" />
+        @if (Ctx.IsAdmin)
+        {
+            <CheckField @bind-Checked="sourceAlerts" Label="Awarie źródeł danych (np. Yahoo) i ich koniec - dla administratora; próg w Ustawieniach → Źródła danych" />
+        }
+    </div>
+
+    <div class="check-list mt-2">
+        <CheckField @bind-Checked="withoutAmounts" Label="Treść bez kwot i liczby sztuk - sama informacja o terminie (kursy w alertach zostają)" />
+    </div>
+    <div class="field mt-2">
+        <NumberField TValue="int" @bind-Value="leadDays" Min="0" Max="@NotificationService.MaxLeadDays" Format="0" Label="Ile dni przed terminem powiadomić" />
+        <div class="hint">Drugie powiadomienie przychodzi w dniu terminu; 0 - tylko wtedy. Terminy i podsumowanie wychodzą między 8 a 21, alerty cenowe od razu.</div>
+    </div>
+
+    <div class="flex gap-1 flex-wrap mt-2">
+        <button class="btn btn-primary" disabled="@busy" @onclick="SaveAsync">Zapisz</button>
+        <button class="btn" disabled="@(busy || !saved.AnyChannel)" title="@(saved.AnyChannel ? "Wiadomość próbna zapisanymi kanałami" : "Najpierw włącz i zapisz kanał")" @onclick="TestAsync">
+            <Icon Name="bell" Size="16" /> Wyślij próbne
+        </button>
+    </div>
+
+    @if (alerts.Count > 0)
+    {
+        <div class="muted small mt-2">Alerty cenowe (@alerts.Count)</div>
+        <div class="table-wrap mt-1">
+            <table class="simple fixed-cols" style="min-width:520px">
+                <colgroup><col style="width:84px" /><col style="width:150px" /><col style="width:170px" /><col style="width:116px" /></colgroup>
+                <thead><tr><th></th><th>Walor</th><th>Warunek</th><th>Stan</th></tr></thead>
+                <tbody>
+                    @foreach (var item in alerts)
+                    {
+                        var alert = item;
+                        <tr>
+                            <td class="nowrap">
+                                @if (!alert.Armed)
+                                {
+                                    <button class="icon-btn" title="Włącz ponownie" disabled="@busy" @onclick="() => RearmAsync(alert)"><Icon Name="refresh" Size="16" /></button>
+                                }
+                                <button class="icon-btn" title="Usuń alert" disabled="@busy" @onclick="() => DeleteAsync(alert)"><Icon Name="trash" Size="16" /></button>
+                            </td>
+                            <td>
+                                @if (alert.Instrument is { } instrument)
+                                {
+                                    <a href="@($"instruments/{instrument.Id}")">@instrument.Symbol</a>
+                                }
+                                else
+                                {
+                                    <span class="muted">usunięty walor</span>
+                                }
+                            </td>
+                            <td>@alert.Condition</td>
+                            <td><span class="chip @(alert.Armed ? "" : "pos")">@(alert.Armed ? "czeka" : "zadziałał")</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@code {
+    protected override bool ReloadOnMarketData => false;
+
+    private NotificationSettings saved = new();
+    private IReadOnlyList<PriceAlertView> alerts = [];
+    private bool email, pushover, priceAlerts, bondMaturities, estateDeadlines, rentalTax, taxReturn, monthlySummary, sourceAlerts, withoutAmounts, busy;
+    private string? token, userKey;
+    private int leadDays;
+
+    private string ChannelsLabel => (saved.Email, saved.PushoverReady) switch
+    {
+        (true, true) => "e-mail i Pushover",
+        (true, false) => "e-mail",
+        (false, true) => "Pushover",
+        _ => "wyłączone",
+    };
+
+    /// <summary>Zapisane klucze nie wracają do pól - widać tylko ich końcówki, a puste pola je zostawiają.</summary>
+    private string? SavedKeys => (saved.PushoverToken, saved.PushoverUser) is ({ Length: > 4 } savedToken, { Length: > 4 } savedUser)
+        ? $"Zapisane: token …{savedToken[^4..]}, klucz …{savedUser[^4..]} - puste pola je zostawiają."
+        : null;
+
+    protected override async Task LoadAsync()
+    {
+        saved = await Notifications.GetSettingsAsync(Ctx.UserId);
+        alerts = await Notifications.GetAlertsAsync(Ctx.UserId);
+        (email, pushover, leadDays, withoutAmounts) = (saved.Email, saved.Pushover, saved.LeadDays, saved.WithoutAmounts);
+        (priceAlerts, bondMaturities, estateDeadlines, rentalTax, taxReturn, monthlySummary, sourceAlerts) =
+            (saved.PriceAlerts, saved.BondMaturities, saved.EstateDeadlines, saved.RentalTax, saved.TaxReturn, saved.MonthlySummary, saved.SourceAlerts);
+        (token, userKey) = (null, null);
+    }
+
+    private Task SaveAsync() => ChangeAsync(() => Notifications.SaveSettingsAsync(Ctx.UserId, new NotificationSettings
+    {
+        Email = email, Pushover = pushover,
+        PushoverToken = string.IsNullOrWhiteSpace(token) ? saved.PushoverToken : token,
+        PushoverUser = string.IsNullOrWhiteSpace(userKey) ? saved.PushoverUser : userKey,
+        PriceAlerts = priceAlerts, BondMaturities = bondMaturities, EstateDeadlines = estateDeadlines, RentalTax = rentalTax, TaxReturn = taxReturn,
+        MonthlySummary = monthlySummary, SourceAlerts = sourceAlerts, LeadDays = leadDays, WithoutAmounts = withoutAmounts,
+    }), "Zapisano ustawienia powiadomień.");
+
+    private async Task TestAsync()
+    {
+        var channels = string.Empty;
+        await ChangeAsync(async () => channels = await Notifications.SendTestAsync(Ctx.UserId));
+        if (channels.Length > 0)
+        {
+            Toast.Success($"Wysłano powiadomienie próbne: {channels}.");
+        }
+    }
+
+    private Task RearmAsync(PriceAlertView alert) => ChangeAsync(() => Notifications.RearmAlertAsync(Ctx.UserId, alert.Alert.Id));
+
+    private Task DeleteAsync(PriceAlertView alert) => ChangeAsync(() => Notifications.DeleteAlertAsync(Ctx.UserId, alert.Alert.Id));
+
+    private async Task ChangeAsync(Func<Task> change, string? message = null)
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            if (await RunAsync(change, message))
+            {
+                await LoadSafeAsync();
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

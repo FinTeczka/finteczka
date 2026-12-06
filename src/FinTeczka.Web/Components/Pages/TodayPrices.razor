@@ -1,0 +1,209 @@
+@page "/prices/today"
+@inherits FinTeczkaComponentBase
+@inject TodayPricesService PriceList
+@inject PriceFileService PriceFiles
+@inject IAppClock Clock
+
+<PageTitle>Kursy na dziś · FinTeczka</PageTitle>
+
+@* Kursy posiadanych walorów na jeden dzień wpisywane naraz - gdy nie przychodzą ze źródła notowań. Zapis jak kurs wpisany przy walorze (własne kursy użytkownika, u administratora walora z bazy głównej - historia). *@
+<PageHeader Title="Kursy na dziś" Subtitle="Kursy posiadanych walorów wpisane naraz - gdy nie przychodzą ze źródła notowań" IconName="edit" HelpHref="rynek.html#kursy-na-dzis">
+    <Actions>
+        <EditLock>
+            <button class="btn btn-primary" disabled="@(busy || Changes.Count == 0)" @onclick="SaveAsync"><Icon Name="check" Size="18" /> Zapisz kursy (@Changes.Count)</button>
+        </EditLock>
+    </Actions>
+</PageHeader>
+
+@if (Ctx.IsViewingShared)
+{
+    <div class="alert alert-info mb-2"><Icon Name="info" Size="18" /><span>Kursy wpisuje się do własnego portfela - tu widzisz swoje pozycje, nie właściciela udostępnionego portfela.</span></div>
+}
+
+<EditLock>
+    <div class="card mb-2">
+        <div class="card-header"><h3><Icon Name="upload" Size="18" /> Kursy z pliku</h3><span class="card-sub">CSV albo arkusz XLSX</span></div>
+        <p class="muted small">Kolumny: dzień; symbol albo ISIN; kurs; waluta (opcjonalnie) - z nagłówkiem (np. „Data;Symbol;Kurs;Waluta”) albo w tej
+            kolejności bez niego. Kursy zapisują się jak wpisane ręcznie, także dla walorów spoza portfela; najpierw podgląd.</p>
+        <InputFile OnChange="ReadFileAsync" accept=".csv,.txt,.xlsx" disabled="@busy" />
+        @if (preview is not null)
+        {
+            <div class="table-wrap mt-1">
+                <table class="simple fixed-cols" style="min-width:820px">
+                    <colgroup><col style="width:70px" /><col style="width:110px" /><col style="width:150px" /><col style="width:130px" /><col style="width:80px" /><col style="width:300px" /></colgroup>
+                    <thead><tr><th class="num">Wiersz</th><th>Dzień</th><th>Walor w pliku</th><th class="num">Kurs</th><th>Waluta</th><th>Walor w programie / uwagi</th></tr></thead>
+                    <tbody>
+                        @foreach (var line in preview.Lines)
+                        {
+                            <tr>
+                                <td class="num">@line.Line</td>
+                                <td>@Fmt.Date(line.Date)</td>
+                                <td>@line.Key</td>
+                                <td class="num">@(line.Price is { } price ? Fmt.Price(price) : "—")</td>
+                                <td>@(line.Currency ?? "—")</td>
+                                <td>
+                                    @if (line.Problem is { } problem)
+                                    {
+                                        <span class="neg small clamp2" title="@problem">@problem</span>
+                                    }
+                                    else if (line.InstrumentId is { } id)
+                                    {
+                                        <SymbolLink Id="id" Text="@(line.Symbol ?? line.Key)" />
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="flex gap-1 flex-wrap mt-1" style="align-items:center">
+                <button class="btn btn-primary" disabled="@(busy || preview.ReadyCount == 0)" @onclick="ApplyFileAsync">Zapisz kursy z pliku (@preview.ReadyCount)</button>
+                <button class="btn" disabled="@busy" @onclick="() => preview = null">Anuluj</button>
+                @if (preview.ReadyCount < preview.Lines.Count)
+                {
+                    <span class="muted small">Wiersze z uwagami (@(preview.Lines.Count - preview.ReadyCount)) zostaną pominięte.</span>
+                }
+            </div>
+        }
+    </div>
+</EditLock>
+
+@if (rows is null)
+{
+    <div class="card"><div class="skeleton" style="height:240px"></div></div>
+}
+else if (rows.Count == 0)
+{
+    <div class="card">
+        <EmptyState IconName="edit" Title="Nie masz otwartych pozycji"
+                    Text="Lista obejmuje walory, które masz w portfelu (bez obligacji skarbowych - ich wartość liczy program). Dodaj operacje albo zaimportuj je z pliku brokera." />
+    </div>
+}
+else
+{
+    <div class="card">
+        <div class="flex gap-1 flex-wrap" style="align-items:flex-end">
+            <div class="field" style="width:180px">
+                <DateField TValue="DateOnly" Value="date" ValueChanged="OnDateChangedAsync" Max="@Clock.Today.ToDateTime(TimeOnly.MinValue)" Format="dd.MM.yyyy" Label="Dzień kursu"
+ />
+            </div>
+            <div class="field" style="width:260px">
+                <TextField @bind-Value="filter" Label="Filtr (symbol albo nazwa)" ShowClearButton="true" />
+            </div>
+        </div>
+        <p class="muted small">Wpisany kurs zastępuje notowanie z tego dnia tylko u Ciebie (Twoje własne kursy) - w wycenie portfela, historii i wykresach.
+            Puste pole - bez zmian; kurs z innego dnia zmienisz też przy walorze („Kurs ręcznie”).</p>
+        <div class="table-wrap">
+            <table class="simple fixed-cols" style="min-width:820px">
+                <colgroup><col style="width:110px" /><col style="width:240px" /><col style="width:110px" /><col style="width:150px" /><col style="width:110px" /><col style="width:170px" /></colgroup>
+                <thead><tr><th>Walor</th><th>Nazwa</th><th class="num">Ilość</th><th class="num">Ostatni kurs</th><th>Z dnia</th><th class="num">Kurs na @Fmt.Date(date)</th></tr></thead>
+                <tbody>
+                    @foreach (var row in Visible)
+                    {
+                        var r = row;
+                        <tr>
+                            <td><SymbolLink Id="r.InstrumentId" Text="@r.Symbol" /></td>
+                            <td><span class="clamp2" title="@r.Name">@r.Name</span></td>
+                            <td class="num">@Fmt.Qty(r.Quantity)</td>
+                            <td class="num">@(r.LastPrice is { } price ? $"{Fmt.Price(price)} {r.Currency}" : "—")</td>
+                            <td class="@(r.LastPriceDate is { } day && day < date ? "neg" : "")">@Fmt.Date(r.LastPriceDate)</td>
+                            <td>
+                                <NumberField TValue="decimal?" Value="@entered.GetValueOrDefault(r.InstrumentId)" ValueChanged="@((decimal? value) => entered[r.InstrumentId] = value)"
+                                             Min="0" Decimals="6" Format="0.######" ShowSpinButton="false" Placeholder="@r.Currency" Readonly="@Ctx.IsReadOnly" />
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (rows.Any(r => r.LastPriceDate is { } day && day < date))
+        {
+            <p class="muted small">Dzień na czerwono - kurs starszy niż wybrany dzień.</p>
+        }
+    </div>
+}
+
+@code {
+    private IReadOnlyList<TodayPriceRow>? rows;
+    private readonly Dictionary<Guid, decimal?> entered = [];
+    private DateOnly date;
+    private string? filter;
+    private bool busy;
+
+    protected override async Task OnInitializedAsync()
+    {
+        date = Clock.Today;
+        await base.OnInitializedAsync();
+    }
+
+    protected override async Task LoadAsync()
+    {
+        rows = await PriceList.GetAsync(Ctx.UserId, date);
+        entered.Clear();
+        foreach (var row in rows.Where(r => r.OwnPrice is not null))
+        {
+            entered[row.InstrumentId] = row.OwnPrice;
+        }
+    }
+
+    private IEnumerable<TodayPriceRow> Visible => string.IsNullOrWhiteSpace(filter)
+        ? rows ?? []
+        : (rows ?? []).Where(r => r.Symbol.Contains(filter.Trim(), StringComparison.CurrentCultureIgnoreCase)
+                                  || r.Name.Contains(filter.Trim(), StringComparison.CurrentCultureIgnoreCase));
+
+    /// <summary>Kursy wpisane albo zmienione względem zapisanych na ten dzień.</summary>
+    private Dictionary<Guid, decimal> Changes => (rows ?? [])
+        .Where(r => entered.GetValueOrDefault(r.InstrumentId) is > 0 and var value && value != r.OwnPrice)
+        .ToDictionary(r => r.InstrumentId, r => entered[r.InstrumentId]!.Value);
+
+    private async Task OnDateChangedAsync(DateOnly value)
+    {
+        date = value;
+        await LoadAsync();
+    }
+
+    private PriceFilePreview? preview;
+    private const long MaxFileBytes = 5 * 1024 * 1024;
+
+    private async Task ReadFileAsync(InputFileChangeEventArgs e)
+    {
+        busy = true;
+        await RunAsync(async () =>
+        {
+            if (e.File.Size > MaxFileBytes)
+            {
+                throw new DomainException($"Plik jest za duży (limit {MaxFileBytes / (1024 * 1024)} MB).");
+            }
+
+            var content = new byte[e.File.Size];
+            await using var stream = e.File.OpenReadStream(MaxFileBytes);
+            await stream.ReadExactlyAsync(content);
+            preview = await PriceFiles.PreviewAsync(Ctx.UserId, content);
+        });
+        busy = false;
+    }
+
+    private async Task ApplyFileAsync()
+    {
+        busy = true;
+        if (preview is { } ready && await RunAsync(async () => Toast.Success($"Zapisano kursy z pliku: {await PriceFiles.ApplyAsync(Ctx.UserId, ready)}.")))
+        {
+            preview = null;
+            await LoadAsync();
+        }
+
+        busy = false;
+    }
+
+    private async Task SaveAsync()
+    {
+        busy = true;
+        var changes = Changes;
+        if (await RunAsync(() => PriceList.SaveAsync(Ctx.UserId, date, changes), $"Zapisano kursy: {changes.Count}."))
+        {
+            await LoadAsync();
+        }
+
+        busy = false;
+    }
+}

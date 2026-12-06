@@ -1,0 +1,94 @@
+@inject FundProfileService FundProfiles
+@inject UserContext Ctx
+@inject ToastService Toast
+@using FinTeczka.Domain.Market
+
+@if (profile is { HasMetadata: true } || !string.IsNullOrWhiteSpace(Instrument.Isin))
+{
+    <div class="card mt-2">
+        <div class="card-header">
+            <div>
+                <h3><Icon Name="pie" Size="18" /> Parametry ETF <HelpTip Href="rynek.html#parametry-etf" Text="Roczny koszt zarządzania (TER), aktywa funduszu (AUM), emitent, domicyl i śledzony indeks" /></h3>
+                <div class="card-sub">Koszt roczny (TER), aktywa, emitent i śledzony indeks@(profile?.UpdatedAtUtc is { } u && u > DateTime.MinValue ? $" · stan z {Fmt.Date(DateOnly.FromDateTime(u.ToLocalTime()))}" : "")</div>
+            </div>
+            @if (!Ctx.IsReadOnly)
+            {
+                <button class="btn btn-sm" disabled="@refreshing" @onclick="RefreshAsync" title="Pobierz aktualne parametry i skład funduszu">
+                    <Icon Name="refresh" Size="15" /> @(refreshing ? "Pobieram…" : "Odśwież")
+                </button>
+            }
+        </div>
+        @if (profile is { HasMetadata: true })
+        {
+            <div class="info-columns">
+                <div class="stat-line"><span>Koszt roczny (TER)</span><b>@(profile.ExpenseRatioPercent is { } ter ? $"{Fmt.Num(ter, 2)}%" : "—")</b></div>
+                <div class="stat-line"><span>Aktywa (AUM)</span><b>@FormatAum(profile.Aum, profile.AumCurrency)</b></div>
+                <div class="stat-line"><span>Emitent</span><span>@(profile.Issuer ?? "—")</span></div>
+                <div class="stat-line"><span>Domicyl</span><span>@(profile.Domicile is { Length: > 0 } dom ? FormatCountry(dom) : "—")</span></div>
+                <div class="stat-line"><span>Stopa dywidendy</span><span>@(profile.DividendYieldPercent is { } dy ? $"{Fmt.Num(dy, 2)}%" : "—")</span></div>
+                <div class="stat-line"><span>Data uruchomienia</span><span>@Fmt.Date(profile.InceptionDate)</span></div>
+                <div class="stat-line"><span>Indeks śledzony</span><span class="wrap">@(profile.TrackingIndex ?? "—")</span></div>
+                @if (profile.IsLeveraged || profile.IsInverse)
+                {
+                    <div class="stat-line"><span>Charakterystyka</span><span class="chip warn chip-xs">@(profile.IsLeveraged ? "Lewarowany" : "") @(profile.IsInverse ? "Odwrotny (short)" : "")</span></div>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="muted small">Brak pobranych parametrów ETF (TER, AUM). Kliknij „Odśwież” powyżej (wymagany darmowy klucz Eulerpool w Ustawieniach).</p>
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public Instrument Instrument { get; set; } = default!;
+
+    private FundProfile? profile;
+    private bool refreshing;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var all = await FundProfiles.GetForOwnerAsync(Ctx.OwnerId);
+        profile = all.GetValueOrDefault(Instrument.Id);
+    }
+
+    private async Task RefreshAsync()
+    {
+        refreshing = true;
+        try
+        {
+            var ok = await FundProfiles.RefetchAsync(Ctx.UserId, Instrument.Id);
+            var all = await FundProfiles.GetForOwnerAsync(Ctx.OwnerId);
+            profile = all.GetValueOrDefault(Instrument.Id);
+            if (ok && profile?.HasMetadata == true)
+            {
+                Toast.Success("Zaktualizowano parametry ETF.");
+            }
+            else
+            {
+                Toast.Info("Nie znaleziono dodatkowych parametrów ETF w dostępnych źródłach.");
+            }
+        }
+        catch (Exception ex) when (ex is DomainException or ApiQuotaExhaustedException or ApiKeyRejectedException)
+        {
+            Toast.Error(ex.Message);
+        }
+        finally
+        {
+            refreshing = false;
+        }
+    }
+
+    private static string FormatAum(decimal? aum, string? currency)
+    {
+        if (aum is not > 0 and not null || aum is null) return "—";
+        var v = aum.Value;
+        var suffix = string.IsNullOrWhiteSpace(currency) ? "" : " " + currency;
+        return v >= 1_000_000_000m ? $"{Fmt.Num(v / 1_000_000_000m, 2)} mld{suffix}"
+            : v >= 1_000_000m ? $"{Fmt.Num(v / 1_000_000m, 1)} mln{suffix}"
+            : $"{Fmt.Num(v, 0)}{suffix}";
+    }
+
+    private static string FormatCountry(string code) => Countries.ToIso(code) is { } iso ? Countries.PolishName(iso) : code;
+}

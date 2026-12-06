@@ -1,0 +1,3117 @@
+@page "/expenses"
+@inherits FinTeczkaComponentBase
+@inject BankService Bank
+@inject RedFolderService RedFolder
+@inject RecurringChargeService RecurringCharges
+@inject UtilityService Media
+@using FinTeczka.Domain.Budget
+@using FinTeczka.Domain.Utilities
+@inject IAppClock Clock
+
+<PageTitle>Wydatki · FinTeczka</PageTitle>
+
+<PageHeader Title="Wydatki" Subtitle="Konta bankowe i wyciągi - średnie miesięczne wydatki do zasady 3% i 4%" IconName="banknote" HelpHref="wydatki.html">
+    <Actions>
+        <EditLock><button class="btn btn-primary" @onclick="() => OpenManual(null)" title="Operacja spoza wyciągów, np. wydatek gotówką"><Icon Name="plus" Size="18" /> Dodaj operację</button></EditLock>
+    </Actions>
+</PageHeader>
+
+@if (Ctx.IsViewingShared)
+{
+    <div class="alert alert-info mb-2"><Icon Name="info" Size="18" /><span>Wydatki są prywatne - tu widzisz własne konta bankowe, nie konta właściciela udostępnionego portfela.</span></div>
+}
+
+<div class="tabs-bar">
+    @foreach (var t in Tabs)
+    {
+        <button class="tab-btn @(tab == t ? "active" : "")" @onclick="() => tab = t">
+            @t@if (t == ReviewTab && suggestions.Count > 0) { <span class="tab-count">@suggestions.Count</span> }
+            @if (t == RecurringTab && recurring is { IsManaged: true, NewDetected: > 0 }) { <span class="tab-count" title="Nowe stałe obciążenia wykryte w operacjach">@recurring.NewDetected</span> }
+        </button>
+    }
+</div>
+
+@if (summary is null)
+{
+    <div class="page-loading"><div class="loader"></div></div>
+}
+else if (tab == "Podsumowanie")
+{
+    @if (summary.Operations == 0)
+    {
+        <div class="card"><EmptyState IconName="banknote" Title="Brak operacji" Text="Dodaj wyciąg z banku w zakładce Import - konta bankowe utworzą się same, a przelewy między własnymi kontami i na rachunki inwestycyjne nie będą liczone jako wydatki. Operacje spoza wyciągów (np. wydatki gotówką) wpiszesz przyciskiem Dodaj operację." /></div>
+    }
+    else
+    {
+        var last = summary.LastTwelveMonths;
+        @if (suggestions.Count > 0)
+        {
+            <div class="alert alert-warn mb-2">
+                <Icon Name="alert" Size="18" />
+                <span class="grow">Analizator znalazł @suggestions.Count @(suggestions.Count == 1 ? "podpowiedź" : "podpowiedzi") do sprawdzenia - operacje, które mogą być przelewami
+                    między Twoimi kontami. Dopóki ich nie sprawdzisz, liczą się jako wydatki i wpływy.</span>
+                <button class="btn btn-sm" @onclick="() => tab = ReviewTab">Sprawdź</button>
+            </div>
+        }
+        <div class="grid grid-4">
+            <KpiCard Hero="true" Label="Średnie wydatki / mies." Value="@(last is null ? "—" : Fmt.Money(last.AverageExpenses))" IconName="wallet"
+                     HelpHref="wydatki.html#srednia-miesieczna" HelpText="Średnia miesięcznych wydatków z ostatnich 12 pełnych miesięcy (bez przelewów własnych i zwrotów)">
+                <span>@(last is null ? "brak pełnych miesięcy" : $"ostatnie 12 mies. ({last.Months} z danymi)")@(categoryFilter.IsActive ? " · tylko zaznaczone kategorie" : "")</span>
+            </KpiCard>
+            <KpiCard Label="Średnie wpływy / mies." Value="@(last is null ? "—" : Fmt.Money(last.AverageIncome))" IconName="trending-up" Small="true" />
+            <KpiCard Label="Zostaje / mies." Value="@(last is null ? "—" : Fmt.Money(last.AverageIncome - last.AverageExpenses))" IconName="coins" Small="true"
+                     ValueClass="@(last is null ? null : Fmt.Sign(last.AverageIncome - last.AverageExpenses))" />
+            <KpiCard Label="Operacje" Value="@summary.Operations.ToString("N0", Fmt.Pl)" IconName="list" Small="true"
+                     HelpHref="wydatki.html#przelew-wlasny" HelpText="Przelewy własne, operacje pominięte i zwroty nie zawyżają sumy wydatków ani wpływów">
+                <span>@transactions.Count(t => t.Kind == BankTransactionKind.Transfer) przelewów własnych, @transactions.Count(t => t.Kind == BankTransactionKind.Excluded) pominiętych i @transactions.Count(t => t.Kind == BankTransactionKind.Refund) zwrotów zakupów - poza sumami</span>
+            </KpiCard>
+        </div>
+
+        <div class="card mt-2">
+            <div class="card-header">
+                <h3><Icon Name="activity" Size="18" /> Wydatki i wpływy @(chartYears ? "w latach" : "w miesiącach")</h3>
+                <div class="flex gap-1 flex-wrap">
+                    <button class="btn btn-sm @(chartYears ? "" : "btn-primary")" @onclick="() => chartYears = false">Miesiące</button>
+                    <button class="btn btn-sm @(chartYears ? "btn-primary" : "")" @onclick="() => chartYears = true">Lata</button>
+                    @if (chartYears)
+                    {
+                        <select class="input input-sm" style="width:170px" value="@(chartYearAverage ? "avg" : "sum")" @onchange="SetChartYearMode">
+                            <option value="sum">Suma w roku</option>
+                            <option value="avg">Średnio na miesiąc</option>
+                        </select>
+                    }
+                    else
+                    {
+                        <select class="input input-sm" style="width:150px" value="@chartMonths" @onchange="SetChartMonths">
+                            <option value="24">24 miesiące</option>
+                            <option value="36">36 miesięcy</option>
+                            <option value="60">5 lat</option>
+                            <option value="0">Cały okres</option>
+                        </select>
+                    }
+                    <label class="check-inline small"><input type="checkbox" checked="@chartTrend" @onchange="e => chartTrend = e.Value is true" /> Linia trendu</label>
+                </div>
+            </div>
+            <p class="card-sub" style="margin-top:-6px">w złotych · bez przelewów własnych, pominiętych, zwrotów i części pokrytych przez innych</p>
+            @{ var chart = ChartData(); }
+            @{ var expensesTrend = chart.Where(r => r.ExpensesTrend is not null).ToList(); var incomeTrend = chart.Where(r => r.IncomeTrend is not null).ToList(); }
+            <RadzenChart Style="height:320px;--fm-dash:6 4">
+                <RadzenChartTooltipOptions Shared="true" />
+                <RadzenLegend Position="LegendPosition.Top" />
+                <RadzenColumnOptions CategoryGap="0.3" Margin="0" />
+                <RadzenCategoryAxis LabelAutoRotation="0" />
+                <RadzenValueAxis Formatter="@ChartLabels.Amount" TickDistance="@ChartLabels.ValueTickDistance" StrokeWidth="0">
+                    <RadzenGridLines Visible="true" />
+                </RadzenValueAxis>
+                <RadzenColumnSeries Data="@chart" CategoryProperty="Label" ValueProperty="Expenses" Title="Wydatki" Fill="@Ctx.Colors.Neg" Stroke="@Ctx.Colors.Neg">
+                    <TooltipTemplate Context="row"><ChartTip Color="@Ctx.Colors.Neg" Label="Wydatki" Value="@ChartLabels.Money(row.Expenses)" /></TooltipTemplate>
+                </RadzenColumnSeries>
+                <RadzenColumnSeries Data="@chart" CategoryProperty="Label" ValueProperty="Income" Title="Wpływy" Fill="@Ctx.Colors.Pos" Stroke="@Ctx.Colors.Pos">
+                    <TooltipTemplate Context="row"><ChartTip Color="@Ctx.Colors.Pos" Label="Wpływy" Value="@ChartLabels.Money(row.Income)" /></TooltipTemplate>
+                </RadzenColumnSeries>
+                @if (chartTrend && expensesTrend.Count > 0)
+                {
+                    <RadzenLineSeries Data="@expensesTrend" CategoryProperty="Label" ValueProperty="ExpensesTrend" Title="Trend wydatków" Stroke="@Ctx.Colors.Neg" StrokeWidth="2"
+                                      LineType="LineType.Dashed">
+                        <TooltipTemplate Context="row"><ChartTip Color="@Ctx.Colors.Neg" Label="Trend wydatków" Value="@ChartLabels.Money(row.ExpensesTrend ?? 0)" /></TooltipTemplate>
+                    </RadzenLineSeries>
+                    <RadzenLineSeries Data="@incomeTrend" CategoryProperty="Label" ValueProperty="IncomeTrend" Title="Trend wpływów" Stroke="@Ctx.Colors.Pos" StrokeWidth="2"
+                                      LineType="LineType.Dashed">
+                        <TooltipTemplate Context="row"><ChartTip Color="@Ctx.Colors.Pos" Label="Trend wpływów" Value="@ChartLabels.Money(row.IncomeTrend ?? 0)" /></TooltipTemplate>
+                    </RadzenLineSeries>
+                }
+            </RadzenChart>
+            @if (chartTrend && ChartTrendText(chart) is { } trendText)
+            {
+                <p class="small">@trendText</p>
+            }
+            <p class="muted small">Wszystkie sumy i średnie są w złotych. Operacje w walutach (EUR, USD…) są przeliczane przy imporcie po średnim kursie NBP z dnia
+                roboczego przed operacją - kwotę w złotych widać w Operacjach pod kwotą w walucie; bank przelicza po swoim kursie, więc różnica rzędu 1-2% jest naturalna.
+                Operacja bez kursu NBP (rzadka waluta) nie wchodzi do sum - ma dopisek „brak kursu”. Zwrot zakupu pomniejsza zakup w jego miesiącu.</p>
+        </div>
+
+        <div class="card flush mt-2">
+                <div class="card-header"><h3><Icon Name="calendar" Size="18" /> Średnie miesięczne</h3><span class="card-sub">z miesięcy, w których są operacje@(categoryFilter.IsActive ? " · tylko zaznaczone kategorie" : "")</span></div>
+                <div class="table-wrap">
+                    <table class="simple budget-years">
+                        <thead><tr><th>Okres</th><th class="num">Miesięcy</th><th class="num">Śr. wydatki</th><th class="num">Śr. wpływy</th><th class="num">Wydatki razem</th><th></th></tr></thead>
+                        <tbody>
+                            @if (last is not null)
+                            {
+                                @YearRow("Ostatnie 12 mies.", last)
+                            }
+                            @foreach (var y in summary.Years)
+                            {
+                                @YearRow(y.Year.ToString(CultureInfo.InvariantCulture), y)
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <p class="muted small" style="padding: 0 16px 12px">„Do zasady 3%” zapisuje średnią jako wydatki w Wskaźniki → Zasada 3% (w kolejnych latach aplikacja dolicza do niej inflację).</p>
+        </div>
+
+        var (categoryRows, categoryMonths) = Breakdown;
+        var categoryTotal = categoryRows.Sum(r => r.Total);
+        <div class="card flush mt-2">
+            <div class="card-header">
+                <h3><Icon Name="pie" Size="18" /> Na co @(breakdownKind == BankCategoryKind.Expense ? "wydaję" : "dostaję")</h3>
+                <div class="flex gap-1 flex-wrap">
+                    <button class="btn btn-sm @(breakdownKind == BankCategoryKind.Expense ? "btn-primary" : "")" @onclick="() => breakdownKind = BankCategoryKind.Expense">Wydatki</button>
+                    <button class="btn btn-sm @(breakdownKind == BankCategoryKind.Income ? "btn-primary" : "")" @onclick="() => breakdownKind = BankCategoryKind.Income">Wpływy</button>
+                    @if (IsMonthPeriod)
+                    {
+                        <button class="btn btn-sm" title="Poprzedni miesiąc" disabled="@(StepMonth(-1) is null)" @onclick="() => breakdownPeriod = StepMonth(-1)!"><Icon Name="arrow-left" Size="14" /></button>
+                    }
+                    <SelectField TValue="string" TItem="PeriodOption" DataSource="@PeriodChoices(custom: true)" Value="@breakdownPeriod" ValueChanged="SetBreakdownPeriod"
+                                 Text="Label" ValueField="Key" GroupBy="Group" Width="190px" PopupHeight="360px" aria-label="Okres zestawienia kategorii" />
+                    @if (IsMonthPeriod)
+                    {
+                        <button class="btn btn-sm" title="Następny miesiąc" disabled="@(StepMonth(1) is null)" @onclick="() => breakdownPeriod = StepMonth(1)!"><Icon Name="arrow-right" Size="14" /></button>
+                    }
+                    @if (breakdownPeriod == CustomPeriod)
+                    {
+                        <DateRangeField Placeholder="Od - do" Start="@customFrom" End="@customTo" Width="240px" Changed="OnCustomRangeChanged" />
+                    }
+                </div>
+            </div>
+            <p class="muted small" style="padding: 0 16px">Zaznaczone kategorie liczą się do sum i średnich powyżej (także do zasady 3%) - odznacz te, których nie chcesz liczyć. Wybór jest zapamiętany.
+                @{ var (shownFrom, shownTo) = PeriodRange(breakdownPeriod); }
+                Okres: @Fmt.Date(shownFrom) – @Fmt.Date(shownTo) · średnia z @categoryMonths @(categoryMonths == 1 ? "miesiąca" : "miesięcy") z operacjami.
+                Rozwiń kategorię, żeby zobaczyć jej operacje z tego okresu.</p>
+            @if (categoryRows.Count == 0)
+            {
+                <EmptyState IconName="pie" Title="Brak operacji w tym okresie" />
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="simple fixed-cols category-table" style="min-width:820px">
+                        <colgroup><col style="width:44px" /><col style="width:300px" /><col style="width:140px" /><col style="width:140px" /><col style="width:90px" /><col style="width:150px" /></colgroup>
+                        <thead><tr><th></th><th>Kategoria</th><th class="num">Śr. / mies.</th><th class="num">Razem</th><th class="num">Operacji</th><th>Udział</th></tr></thead>
+                        <tbody>
+                            @foreach (var g in categoryRows.GroupBy(r => r.Group))
+                            {
+                                var groupKeys = g.Select(r => r.Key).ToList();
+                                var groupTotal = g.Sum(r => r.Total);
+                                @if (g.Key != NoCategoryGroup)
+                                {
+                                <tr class="group-row">
+                                    <td><input type="checkbox" checked="@groupKeys.All(IsCounted)" disabled="@Ctx.IsDemo" title="Cała grupa" @onchange="e => SetCountedAsync(groupKeys, e.Value is true)" /></td>
+                                    <td><b>@g.Key</b></td>
+                                    <td class="num">@Fmt.Money(categoryMonths == 0 ? 0 : groupTotal / categoryMonths)</td>
+                                    <td class="num">@Fmt.Money(groupTotal, decimals: 0)</td>
+                                    <td class="num">@g.Sum(r => r.Count)</td>
+                                    <td class="small muted">@(categoryTotal == 0 ? "—" : (groupTotal / categoryTotal).ToString("P1", Fmt.Pl))</td>
+                                </tr>
+                                }
+                                @foreach (var r in g)
+                                {
+                                    var row = r;
+                                    var share = categoryTotal == 0 ? 0 : row.Total / categoryTotal;
+                                    <tr class="@(IsCounted(row.Key) ? "" : "row-off")">
+                                        <td><input type="checkbox" checked="@IsCounted(row.Key)" disabled="@Ctx.IsDemo" @onchange="e => SetCountedAsync([row.Key], e.Value is true)" /></td>
+                                        <td>
+                                            <button class="link-btn clamp2" style="@(row.Group == NoCategoryGroup ? "font-weight:600" : "padding-left:12px")" title="Pokaż operacje"
+                                                    @onclick="() => ToggleExpanded(row.Key)">
+                                                <Icon Name="@(expandedCategories.Contains(row.Key) ? "chevron-down" : "chevron-right")" Size="14" /> @row.Name
+                                            </button>
+                                        </td>
+                                        <td class="num">@Fmt.Money(categoryMonths == 0 ? 0 : row.Total / categoryMonths)</td>
+                                        <td class="num">@Fmt.Money(row.Total, decimals: 0)</td>
+                                        <td class="num">@row.Count</td>
+                                        <td><div class="share"><div class="progress"><span style="width:@((share * 100).ToString("0.#", CultureInfo.InvariantCulture))%"></span></div><span class="small">@share.ToString("P1", Fmt.Pl)</span></div></td>
+                                    </tr>
+                                    @if (expandedCategories.Contains(row.Key))
+                                    {
+                                        <tr class="detail-row"><td></td><td colspan="5">@CategoryOperations(row.Key)</td></tr>
+                                    }
+                                }
+                            }
+                        </tbody>
+                        <tfoot>
+                            @{
+                                var counted = categoryRows.Where(r => IsCounted(r.Key)).ToList();
+                                var countedTotal = counted.Sum(r => r.Total);
+                            }
+                            <tr class="total-row">
+                                <td></td>
+                                <td>@(counted.Count == categoryRows.Count ? "Razem" : "Razem zaznaczone")</td>
+                                <td class="num">@Fmt.Money(categoryMonths == 0 ? 0 : countedTotal / categoryMonths)</td>
+                                <td class="num">@Fmt.Money(countedTotal, decimals: 0)</td>
+                                <td class="num">@counted.Sum(r => r.Count)</td>
+                                <td class="small">@(categoryTotal == 0 ? "—" : (countedTotal / categoryTotal).ToString("P1", Fmt.Pl))</td>
+                            </tr>
+                            @if (counted.Count != categoryRows.Count)
+                            {
+                                <tr class="total-row muted">
+                                    <td></td>
+                                    <td>Wszystkie (także odznaczone)</td>
+                                    <td class="num">@Fmt.Money(categoryMonths == 0 ? 0 : categoryTotal / categoryMonths)</td>
+                                    <td class="num">@Fmt.Money(categoryTotal, decimals: 0)</td>
+                                    <td class="num">@categoryRows.Sum(r => r.Count)</td>
+                                    <td class="small">100%</td>
+                                </tr>
+                            }
+                        </tfoot>
+                    </table>
+                </div>
+                <EditLock>
+                    <div class="flex gap-1" style="padding: 10px 16px 14px">
+                        <button class="btn btn-sm" @onclick="() => SetCountedAsync(AllKeys(breakdownKind), true)">Zaznacz wszystkie</button>
+                        <button class="btn btn-sm" @onclick="() => SetCountedAsync(AllKeys(breakdownKind), false)">Odznacz wszystkie</button>
+                    </div>
+                </EditLock>
+            }
+        </div>
+
+        @* Skąd i dokąd (Sankey): kategorie wpływów → budżet → grupy wydatków (z kategoriami) i „Zostaje” albo „Z oszczędności”. *@
+        var flowChart = Flows;
+        <div class="card mt-2">
+            <div class="card-header">
+                <div>
+                    <h3><Icon Name="flows" Size="18" /> Skąd i dokąd</h3>
+                    <div class="card-sub">wpływy według kategorii, wydatki według grup@(categoryFilter.IsActive ? " · tylko zaznaczone kategorie" : "")</div>
+                </div>
+                <div class="flex gap-1 flex-wrap">
+                    <SelectField TValue="string" TItem="PeriodOption" DataSource="@PeriodChoices(custom: false)" Value="@flowPeriod" ValueChanged="SetFlowPeriod"
+                                 Text="Label" ValueField="Key" GroupBy="Group" Width="190px" PopupHeight="360px" aria-label="Okres przepływów" />
+                    <CheckField Checked="@flowCategories" CheckedChanged="SetFlowCategories" Label="Kategorie w grupach" />
+                </div>
+            </div>
+            @if (flowChart.Flows.Count == 0)
+            {
+                <EmptyState IconName="flows" Title="Brak operacji w tym okresie" />
+            }
+            else
+            {
+                @* W szerokiej karcie wykres, w wąskiej (telefon) lista z góry na dół - kolumny wykresu z podpisami nie mieszczą się w jej szerokości.
+                   CSS pokazuje jedno z dwojga według szerokości karty; z kategoriami w grupach (czwarta kolumna) wykres potrzebuje jej więcej. *@
+                <div class="flows" data-deep="@(flowCategories ? "1" : null)">
+                    <div class="flows-wide">
+                        <RadzenSankeyDiagram TItem="BudgetFlow" Data="@flowChart.Flows" SourceProperty="Source" TargetProperty="Target" ValueProperty="Value"
+                                             SourceLabelProperty="SourceLabel" TargetLabelProperty="TargetLabel" NodeFills="@flowNodeFills" LinkFills="@flowLinkFills"
+                                             NodeWidth="14" NodePadding="12" ValueFormatter="@FlowAmount" ValueText="Kwota"
+                                             Class="budget-flows" Style="@($"height:{FlowHeight(flowChart)}px")" />
+                    </div>
+                    <BudgetFlowList Chart="flowChart" Colors="flowColors" />
+                </div>
+                <p class="muted small">
+                    @PeriodText(flowPeriod): wpływy @Fmt.Money(flowChart.Income, decimals: 0), wydatki @Fmt.Money(flowChart.Expenses, decimals: 0),
+                    @(flowChart.Income >= flowChart.Expenses ? $"zostaje {Fmt.Money(flowChart.Income - flowChart.Expenses, decimals: 0)}" : $"z oszczędności {Fmt.Money(flowChart.Expenses - flowChart.Income, decimals: 0)}").
+                    Bez przelewów własnych, pominiętych, zwrotów i części pokrytych przez innych; drobne wpływy (poniżej 2%) razem jako „Inne wpływy”.
+                </p>
+            }
+        </div>
+    }
+}
+else if (tab == "Operacje")
+{
+    <div class="card">
+        <div class="grid-toolbar">
+            <TextField Placeholder="Szukaj w opisie…" @bind-Value="search" ShowClearButton="true" Width="240px" />
+            <span title="Bez znaku, w walucie operacji albo w złotych: 588,38 - dokładnie · 588 - cała złotówka · 100-200 - zakres · >500 albo <50">
+                <TextField Placeholder="Kwota, np. 588,38 · 100-200 · >500" @bind-Value="amountSearch" ShowClearButton="true" Width="230px"
+                           CssClass="@(!string.IsNullOrWhiteSpace(amountSearch) && BankAmountFilter.Parse(amountSearch) is null ? "fm-error" : "")" />
+            </span>
+            <SelectField TValue="Guid?" TItem="AccountOption" DataSource="@AccountOptions" @bind-Value="accountFilter" Placeholder="Wszystkie konta" ShowClearButton="true" Width="240px" Text="Label" ValueField="Id" />
+            <SelectField TValue="BankTransactionKind?" TItem="KindOption" DataSource="@KindOptions" @bind-Value="kindFilter" Placeholder="Wszystkie rodzaje" ShowClearButton="true" Width="200px" Text="Label" ValueField="Kind" />
+            <SelectField TValue="string" TItem="CategoryOption" DataSource="@CategoryOptions" @bind-Value="categoryKeyFilter" Placeholder="Wszystkie kategorie" ShowClearButton="true"
+                         AllowFiltering="true" Width="240px" Text="Label" ValueField="Key" GroupBy="Group" />
+            <DateRangeField Placeholder="Zakres dat" Start="@dateFrom" End="@dateTo" Width="240px" Changed="OnRangeChanged" />
+            <span class="spacer"></span>
+            @* Wiersze tabeli liczone raz na render - dla licznika, tabeli i kolumny zaznaczania (właściwość buduje listę przy każdym odczycie). *@
+            @{ var operationRows = OperationRows; var shownRows = opsShown.Or(operationRows); var shown = shownRows.Select(r => r.T).ToList(); }
+            <span class="muted small" title="Sumy w złotych - jak w podsumowaniu: bez przelewów własnych, pominiętych, zwrotów i części pokrytych przez innych albo zwróconych">
+                @Fmt.Count(shown.Count, "operacja", "operacje", "operacji") · wydatki @Fmt.Money(shown.Sum(t => BudgetCalculator.Spent(t) ?? 0m)) · wpływy @Fmt.Money(shown.Where(t => t.Kind == BankTransactionKind.Income).Sum(t => t.AmountPln ?? 0m))
+            </span>
+        </div>
+        @* Filtry w nagłówkach jak w każdej tabeli (GridFilters) - wiersze z nazwami konta, kategorii i rodzaju, bo wyszukiwarka filtra
+           szuka w tekście pola, a nie w wyświetlanej nazwie. *@
+        <AppGrid @ref="opsGrid" TItem="OperationRow" Data="@operationRows" SettingsKey="Wydatki.Operacje" AllowGrouping="true" AllowPaging="true" AllowSorting="true" AllowFiltering="true" PageSize="50" Shown="opsShown" ShownChanged="StateHasChanged">
+            <Columns>
+                @* Zaznaczanie operacji do działania na wielu naraz (pasek na dole okna): kategoria, rodzaj, skasowanie. *@
+                <SelectColumn TItem="OperationRow" Selection="opsSelection" Rows="@shownRows" />
+                <AppColumn Property="@nameof(OperationRow.Date)" Title="Data" Width="105px" FormatString="{0:dd.MM.yyyy}" Filter="ColumnFilter.Condition" />
+                <AppColumn Property="@nameof(OperationRow.Account)" Title="Konto" Width="160px">
+                    <Template Context="r"><div class="clamp2" title="@r.Account">@r.Account</div></Template>
+                </AppColumn>
+                <AppColumn Property="@nameof(OperationRow.Description)" Title="Opis" Width="280px" Filter="ColumnFilter.Text">
+                    <Template>
+                        @{ var t = context.T; }
+                        <div class="clamp2" title="@t.Description">@t.Description</div>
+                        @if (t.Counterparty is { } who) { <div class="muted small clamp2" title="@who">@who</div> }
+                        @if (t.IsManual) { <div class="muted small">wpisana ręcznie</div> }
+                        @if (t.Note is { } note) { <div class="small clamp2 tx-note" title="@note"><Icon Name="edit" Size="12" /> @note</div> }
+                    </Template>
+                </AppColumn>
+                <AppColumn Property="@nameof(OperationRow.Category)" Title="Kategoria" Width="210px">
+                    <Template>@CategorySelect(context.T)</Template>
+                </AppColumn>
+                <AppColumn Property="@nameof(OperationRow.Amount)" Title="Kwota" Width="155px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                    <Template>@AmountCell(context.T, pln: true)</Template>
+                </AppColumn>
+                <AppColumn Property="@nameof(OperationRow.Kind)" Title="Rodzaj" Width="165px">
+                    <Template>@KindSelect(context.T)</Template>
+                </AppColumn>
+                <AppColumn Title="" Width="135px" Align="ColumnAlign.Right" Filter="ColumnFilter.None" Sortable="false">
+                    <Template>@RowActions(context.T, rule: true)</Template>
+                </AppColumn>
+            </Columns>
+        </AppGrid>
+        <SelectionBar TItem="OperationRow" Selection="opsSelection" One="operacja" Few="operacje" Many="operacji">
+            <EditLock>
+                @* Klucz z numerem działania - po zmianie lista wraca do podpowiedzi („Kategoria…”), a nie zostaje z ostatnim wyborem. *@
+                <select @key="@($"kategoria-{bulkAction}")" class="input input-sm selection-select" aria-label="Kategoria dla zaznaczonych operacji"
+                        title="Kategoria dla zaznaczonych operacji - dokładnie dla nich, bez reguły dla podobnych" @onchange="AssignCategoryToSelectedAsync">
+                    <option value="" selected disabled hidden>Kategoria…</option>
+                    <option value="@BulkAuto">Auto - rozpoznawana automatycznie</option>
+                    @foreach (var g in categories.GroupBy(c => c.Kind == BankCategoryKind.Income ? $"Wpływy · {c.Group}" : c.Group))
+                    {
+                        <optgroup label="@g.Key">
+                            @foreach (var c in g)
+                            {
+                                <option value="@c.Key">@c.Name</option>
+                            }
+                        </optgroup>
+                    }
+                </select>
+                <select @key="@($"rodzaj-{bulkAction}")" class="input input-sm selection-select" aria-label="Rodzaj dla zaznaczonych operacji"
+                        title="Rodzaj dla zaznaczonych operacji" @onchange="SetKindOfSelectedAsync">
+                    <option value="" selected disabled hidden>Rodzaj…</option>
+                    <option value="@BulkAuto">Auto - rozpoznawany automatycznie</option>
+                    @foreach (var kind in Enum.GetValues<BankTransactionKind>())
+                    {
+                        <option value="@kind">@kind.DisplayName()</option>
+                    }
+                </select>
+                <button type="button" class="btn btn-sm btn-danger" title="Skasuj zaznaczone operacje" @onclick="DeleteSelectedAsync"><Icon Name="trash" Size="14" /> Skasuj</button>
+            </EditLock>
+        </SelectionBar>
+    </div>
+}
+else if (tab == "Analiza")
+{
+    var analysis = Analysis;
+    <div class="card">
+        <div class="grid-toolbar">
+            <button class="btn btn-sm @(analysisPeriod == BudgetPeriod.Month ? "btn-primary" : "")" @onclick="() => SetAnalysisPeriod(BudgetPeriod.Month)">Miesiące</button>
+            <button class="btn btn-sm @(analysisPeriod == BudgetPeriod.Quarter ? "btn-primary" : "")" @onclick="() => SetAnalysisPeriod(BudgetPeriod.Quarter)">Kwartały</button>
+            <button class="btn btn-sm @(analysisPeriod == BudgetPeriod.Year ? "btn-primary" : "")" @onclick="() => SetAnalysisPeriod(BudgetPeriod.Year)">Lata</button>
+            <select class="input input-sm" style="width:230px" value="@analysisGroup" @onchange="e => analysisGroup = e.Value as string ?? string.Empty">
+                <option value="">Wszystkie grupy wydatków</option>
+                @foreach (var g in BudgetCategories.Groups.Where(g => g != BudgetCategories.IncomeGroup).Append(NoCategoryGroup))
+                {
+                    <option value="@g">Kategorie: @g</option>
+                }
+            </select>
+            <CheckField @bind-Checked="analysisCountedOnly" Label="Tylko kategorie zaznaczone w podsumowaniu" />
+        </div>
+        @if (analysis.Periods.Count == 0)
+        {
+            <EmptyState IconName="activity" Title="Brak wydatków do porównania" />
+        }
+        else
+        {
+            <h4 class="tp-subtitle">@(analysisGroup.Length == 0 ? "Grupy wydatków" : $"Kategorie: {analysisGroup}") w czasie</h4>
+            <RadzenChart Style="height:340px">
+                <RadzenChartTooltipOptions />
+                <RadzenLegend Position="LegendPosition.Bottom" />
+                <RadzenColumnOptions CategoryGap="0.35" />
+                <RadzenCategoryAxis LabelAutoRotation="0" />
+                <RadzenValueAxis Formatter="@ChartLabels.Amount" TickDistance="@ChartLabels.ValueTickDistance" StrokeWidth="0">
+                    <RadzenGridLines Visible="true" />
+                </RadzenValueAxis>
+                @for (var i = 0; i < analysis.Series.Count; i++)
+                {
+                    var series = analysis.Series[i];
+                    var color = Ctx.Colors.At(i);
+                    <RadzenStackedColumnSeries Data="@series.Points" CategoryProperty="Label" ValueProperty="Value" Title="@series.Name" Fill="@color" Stroke="@color">
+                        <TooltipTemplate Context="point"><ChartTip Color="@color" Label="@series.Name" Value="@ChartLabels.Money(point.Value)" /></TooltipTemplate>
+                    </RadzenStackedColumnSeries>
+                }
+            </RadzenChart>
+
+            <div class="flex gap-1 flex-wrap mt-2" style="align-items:center">
+                <h4 class="tp-subtitle" style="margin:0">Porównanie</h4>
+                <select class="input input-sm" style="width:170px" value="@analysis.Reference.Label" @onchange="e => analysisReference = e.Value as string">
+                    @foreach (var period in analysis.Periods.AsEnumerable().Reverse())
+                    {
+                        <option value="@period.Label">@period.Label@(period.End >= Today ? " (trwa)" : "")</option>
+                    }
+                </select>
+                <span class="muted small">@ComparisonText(analysis.Reference)</span>
+            </div>
+            <RadzenChart Style="height:320px">
+                <RadzenChartTooltipOptions Shared="true" />
+                <RadzenLegend Position="LegendPosition.Top" />
+                <RadzenColumnOptions CategoryGap="0.25" Margin="0" />
+                <RadzenCategoryAxis LabelAutoRotation="0" />
+                <RadzenValueAxis Formatter="@ChartLabels.Amount" TickDistance="@ChartLabels.ValueTickDistance" StrokeWidth="0">
+                    <RadzenGridLines Visible="true" />
+                </RadzenValueAxis>
+                @for (var i = 0; i < analysis.Compared.Count; i++)
+                {
+                    var compared = analysis.Compared[i];
+                    var points = analysis.Series.Select(s => new AnalysisPoint(s.Name, s.Value(compared))).ToList();
+                    var color = i == 0 ? Ctx.Colors.Accent : ChartColors.Fade(Ctx.Colors.Muted, i == 1 ? 0.8 : 0.45);
+                    <RadzenColumnSeries Data="@points" CategoryProperty="Label" ValueProperty="Value" Title="@compared.Label" Fill="@color" Stroke="@color">
+                        <TooltipTemplate Context="point"><ChartTip Color="@color" Label="@compared.Label" Value="@ChartLabels.Money(point.Value)" /></TooltipTemplate>
+                    </RadzenColumnSeries>
+                }
+            </RadzenChart>
+            <div class="table-wrap mt-1">
+                <table class="simple fixed-cols" style="min-width:@(analysis.Compared.Count == 3 ? 900 : 700)px">
+                    <colgroup>
+                        <col style="width:260px" />
+                        @foreach (var _ in analysis.Compared) { <col style="width:130px" /> }
+                        <col style="width:110px" />
+                        @if (analysis.Compared.Count == 3) { <col style="width:110px" /> }
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th>@(analysisGroup.Length == 0 ? "Grupa" : "Kategoria")</th>
+                            @foreach (var c in analysis.Compared) { <th class="num">@c.Label</th> }
+                            <th class="num">Zmiana</th>
+                            @if (analysis.Compared.Count == 3) { <th class="num">Rok do roku</th> }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in analysis.Series.Append(analysis.Total))
+                        {
+                            <tr class="@(row == analysis.Total ? "group-row" : "")">
+                                <td><div class="clamp2">@(row == analysis.Total ? "Razem" : row.Name)</div></td>
+                                @foreach (var c in analysis.Compared) { <td class="num">@Fmt.Money(row.Value(c), decimals: 0)</td> }
+                                <td class="num">@ChangeCell(row.Value(analysis.Compared[0]), row.Value(analysis.Compared[1]))</td>
+                                @if (analysis.Compared.Count == 3) { <td class="num">@ChangeCell(row.Value(analysis.Compared[0]), row.Value(analysis.Compared[2]))</td> }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <p class="muted small">Wydatki w złotych bez przelewów własnych, operacji pominiętych i części pokrytych przez innych@(analysisCountedOnly && categoryFilter.IsActive ? "; tylko kategorie zaznaczone w podsumowaniu" : "").
+                Okres oznaczony „trwa” jest niepełny - porównanie z pełnym okresem zaniża zmianę.</p>
+        }
+    </div>
+
+    <div class="card mt-2">
+        <div class="card-header">
+            <h3><Icon Name="zap" Size="18" /> Zużycie mediów a wydatki</h3>
+            <div class="flex gap-1 flex-wrap">
+                @foreach (var m in OverlayMedia)
+                {
+                    var current = m;
+                    <button class="btn btn-sm @(OverlayMedium == current ? "btn-primary" : "")" @onclick="() => overlayMedium = current">@current.DisplayName()</button>
+                }
+            </div>
+        </div>
+        @if (OverlayMedium is not { } overlayOf)
+        {
+            <EmptyState IconName="zap" Title="Brak liczników mediów" Text="Dodaj liczniki i odczyty (albo zaimportuj arkusz) w zakładce Media swojej nieruchomości (menu Nieruchomości) - zużycie nałoży się tu na wydatki z kategorii prądu, gazu, wody i ogrzewania." />
+        }
+        else
+        {
+            var overlay = Overlay(overlayOf);
+            var unit = utilityMeters.FirstOrDefault(m => m.Medium == overlayOf)?.Unit ?? overlayOf.DefaultUnit();
+            var totalLine = overlay.Series.FirstOrDefault(x => x.Kind == UtilitySeriesKind.Total) ?? (overlay.Series.Count == 1 ? overlay.Series[0] : null);
+            <p class="muted small">Słupki - wydatki z kategorii „@CategoryName(overlayOf.CategoryKey())”, linie - zużycie (@unit): @string.Join(", ", overlay.Series.Select(x => x.Name)).
+                Koszt za jednostkę liczony od zużycia razem. Okresy jak wyżej (@(analysisPeriod switch { BudgetPeriod.Month => "miesiące", BudgetPeriod.Quarter => "kwartały", _ => "lata" })).</p>
+            var overlayExpenses = overlay.Periods.Select(p => new AnalysisPoint(p.Label, overlay.Expenses.GetValueOrDefault(p))).ToList();
+            // Bez wydatków z kategorii medium oś złotych miałaby zakres 0-1 co 0,2, a etykiety w pełnych złotych powtarzałyby się („0 0 1 1”).
+            object? expensesStep = overlayExpenses.Any(p => p.Value != 0) ? null : 1;
+            <RadzenChart Style="height:320px">
+                <RadzenChartTooltipOptions Shared="true" />
+                <RadzenLegend Position="LegendPosition.Top" />
+                <RadzenColumnOptions CategoryGap="0.4" Margin="0" />
+                <RadzenCategoryAxis LabelAutoRotation="0" />
+                <RadzenValueAxis Formatter="@ChartLabels.Amount" TickDistance="@ChartLabels.ValueTickDistance" StrokeWidth="0" Max="@expensesStep" Step="@expensesStep">
+                    <RadzenGridLines Visible="true" />
+                    <RadzenAxisTitle Text="zł" />
+                </RadzenValueAxis>
+                <RadzenValueAxis Name="usage" Min="0" Formatter="@ChartLabels.Amount" TickDistance="@ChartLabels.ValueTickDistance" StrokeWidth="0">
+                    <RadzenAxisTitle Text="@unit" />
+                </RadzenValueAxis>
+                <RadzenColumnSeries Data="@overlayExpenses" CategoryProperty="Label" ValueProperty="Value" Title="Wydatki (zł)" Fill="@ChartColors.Fade(Ctx.Colors.Neg, 0.75)" Stroke="@ChartColors.Fade(Ctx.Colors.Neg, 0.75)">
+                    <TooltipTemplate Context="point"><ChartTip Color="@Ctx.Colors.Neg" Label="Wydatki" Value="@ChartLabels.Money(point.Value)" /></TooltipTemplate>
+                </RadzenColumnSeries>
+                @for (var i = 0; i < overlay.Series.Count; i++)
+                {
+                    var line = overlay.Series[i];
+                    var points = overlay.Periods.Select(p => new AnalysisPoint(p.Label, line.Values.GetValueOrDefault(p).Amount)).ToList();
+                    var color = line.Kind == UtilitySeriesKind.Total ? Ctx.Colors.Accent : Ctx.Colors.At(i + 1);
+                    var title = $"{line.Name} ({unit})";
+                    <RadzenLineSeries Data="@points" CategoryProperty="Label" ValueProperty="Value" Title="@title" ValueAxisName="usage" Stroke="@color"
+                                      StrokeWidth="@(line.Kind == UtilitySeriesKind.Total ? 2.5 : 1.8)">
+                        <ChildContent><RadzenMarkers MarkerType="MarkerType.Circle" Size="6" Fill="@color" Stroke="@color" /></ChildContent>
+                        <TooltipTemplate Context="point"><ChartTip Color="@color" Label="@title" Value="@($"{point.Value.ToString("N0", Fmt.Pl)} {unit}")" /></TooltipTemplate>
+                    </RadzenLineSeries>
+                }
+            </RadzenChart>
+            <div class="table-wrap mt-1">
+                <table class="simple fixed-cols" style="width:@(140 + overlay.Series.Count * 150 + 320)px">
+                    <colgroup>
+                        <col style="width:140px" />
+                        @foreach (var _ in overlay.Series) { <col style="width:150px" /> }
+                        <col style="width:150px" /><col style="width:170px" />
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th>Okres</th>
+                            @foreach (var line in overlay.Series) { <th class="num" title="@line.Formula">@line.Name<div class="muted small">@unit</div></th> }
+                            <th class="num">Wydatki</th><th class="num">Koszt za @unit<div class="muted small">od zużycia razem</div></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var period in overlay.Periods.AsEnumerable().Reverse())
+                        {
+                            var spent = overlay.Expenses.GetValueOrDefault(period);
+                            var total = totalLine?.Values.TryGetValue(period, out var t) == true ? t.Amount : (decimal?)null;
+                            <tr>
+                                <td class="nowrap">@period.Label@(period.End >= Today ? " (trwa)" : "")</td>
+                                @foreach (var line in overlay.Series)
+                                {
+                                    <td class="num">@(line.Values.TryGetValue(period, out var v) ? (v.Estimated ? "≈ " : "") + v.Amount.ToString("N1", Fmt.Pl) : "—")</td>
+                                }
+                                <td class="num">@Fmt.Money(spent, decimals: 0)</td>
+                                <td class="num">@(total is > 0 && spent > 0 ? (spent / total.Value).ToString("N2", Fmt.Pl) + " zł" : "—")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <p class="muted small">≈ - zużycie szacowane z rzadszych odczytów (rozłożone proporcjonalnie do dni). Rachunki często są prognozami z rozliczeniem raz w roku,
+                więc koszt za jednostkę w miesiącach i kwartałach się waha - wiarygodny jest w ujęciu rocznym.</p>
+        }
+    </div>
+}
+else if (tab == RecurringTab)
+{
+    @if (recurring is not null)
+    {
+        <RecurringChargesPanel View="recurring" Transactions="transactions" Accounts="accounts" OnChanged="ReloadRecurringAsync" />
+    }
+}
+else if (tab == ReviewTab)
+{
+    <div class="card">
+        <div class="card-header"><h3><Icon Name="sparkles" Size="18" /> Analizator przelewów własnych</h3><span class="card-sub">uruchamiany po każdym imporcie</span></div>
+        <p class="muted small">Pewne przelewy między Twoimi kontami (ta sama kwota na innym koncie w ciągu @BankTransactionClassifier.PairDays dni, numer własnego rachunku,
+            „przelew własny”, rachunki maklerskie) analizator oznacza sam - tak samo zwroty zakupów ze słowem „zwrot”, „refund” itp. w opisie. Tu są przypadki
+            niepewne - zdecyduj, a decyzja zostanie zapamiętana (przy rachunkach - jako reguła także dla kolejnych importów).</p>
+        @if (suggestions.Count == 0)
+        {
+            <EmptyState IconName="check" Title="Nic do sprawdzenia" Text="Wszystkie operacje są rozpoznane albo sprawdzone." />
+        }
+    </div>
+    @foreach (var s in suggestions)
+    {
+        var suggestion = s;
+        var rows = suggestion.TransactionIds.Select(id => byId.GetValueOrDefault(id)).OfType<BankTransaction>().OrderBy(t => t.Date).ToList();
+        <div class="card mt-2" @key="suggestion.Key">
+            <div class="card-header">
+                <h3>@SuggestionTitle(suggestion.Type)</h3>
+                @if (suggestion.CounterpartyAccount is { } account)
+                {
+                    <span class="card-sub">@(suggestion.Counterparty is { } name ? $"{name} · " : "")rachunek @FormatAccount(account)</span>
+                }
+                else if (suggestion.Counterparty is { } name)
+                {
+                    <span class="card-sub">@name</span>
+                }
+            </div>
+            <p class="small">@suggestion.Reason</p>
+            <div class="table-wrap">
+                <table class="simple fixed-cols suggestion-table" style="min-width:755px">
+                    <colgroup><col style="width:105px" /><col style="width:170px" /><col style="width:340px" /><col style="width:140px" /></colgroup>
+                    <thead><tr><th>Data</th><th>Konto</th><th>Opis</th><th class="num">Kwota</th></tr></thead>
+                    <tbody>
+                        @foreach (var t in rows.Take(10))
+                        {
+                            <tr>
+                                <td class="nowrap">@Fmt.Date(t.Date)</td>
+                                <td><div class="clamp2">@AccountName(t.BankAccountId)</div></td>
+                                <td><div class="clamp2" title="@t.Description">@t.Description</div>@if (t.Counterparty is { } who) { <div class="muted small clamp2">@who</div> }</td>
+                                <td class="num nowrap @Fmt.Sign(t.Amount)">@Fmt.Money(t.Amount, t.Currency)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (rows.Count > 10) { <p class="muted small">… i @(rows.Count - 10) kolejnych operacji (decyzja obejmie wszystkie).</p> }
+            <EditLock>
+                <div class="flex gap-1 flex-wrap mt-1">
+                    @if (suggestion.Type == BankSuggestionType.Refund)
+                    {
+                        <button class="btn btn-sm btn-primary" @onclick="() => ConfirmRefundAsync(suggestion)"><Icon Name="check" Size="15" /> To zwrot tego zakupu</button>
+                        <button class="btn btn-sm" @onclick="() => NotRefundAsync(suggestion)">To zwykły wpływ</button>
+                    }
+                    else if (suggestion.Type == BankSuggestionType.OwnAccount)
+                    {
+                        <button class="btn btn-sm btn-primary" @onclick="() => AccountRuleAsync(suggestion, BankRuleAction.Transfer)"><Icon Name="check" Size="15" /> To moje konto - przelewy własne</button>
+                        <button class="btn btn-sm" @onclick="() => AccountRuleAsync(suggestion, BankRuleAction.Regular)">To nie moje konto</button>
+                    }
+                    else
+                    {
+                        <button class="btn btn-sm btn-primary" @onclick="() => ConfirmAsync(suggestion, true)"><Icon Name="check" Size="15" /> Przelew własny</button>
+                        @if (suggestion.Type == BankSuggestionType.OwnName && suggestion.CounterpartyAccount is not null)
+                        {
+                            <button class="btn btn-sm" title="Przelewy na ten rachunek i z niego - zawsze jako własne, także w kolejnych importach"
+                                    @onclick="() => AccountRuleAsync(suggestion, BankRuleAction.Transfer)">To moje konto (zapamiętaj)</button>
+                        }
+                        else if (suggestion.Type == BankSuggestionType.OwnName && suggestion.Counterparty is not null)
+                        {
+                            <button class="btn btn-sm" title="Operacje z tą nazwą - zawsze jako przelewy własne, także w kolejnych importach"
+                                    @onclick="() => NameRuleAsync(suggestion)">Zawsze dla tej nazwy</button>
+                        }
+                        <button class="btn btn-sm" @onclick="() => ConfirmAsync(suggestion, false)">To nie przelew własny</button>
+                    }
+                </div>
+            </EditLock>
+        </div>
+    }
+}
+else if (tab == "Kategorie")
+{
+    <div class="card flush">
+        <div class="card-header">
+            <h3><Icon Name="pie" Size="18" /> Kategorie</h3>
+            <EditLock><button class="btn btn-sm btn-primary" @onclick="() => OpenCategory(null)"><Icon Name="plus" Size="15" /> Dodaj kategorię</button></EditLock>
+        </div>
+        <p class="muted small" style="padding: 0 16px">Kategorie wbudowane według działów klasyfikacji spożycia COICOP (GUS, budżety gospodarstw domowych), z rozdzielonymi opłatami za mieszkanie
+            i łączność. Własne kategorie dodasz do dowolnej grupy. Kategorie przypisują się same (reguły kategorii, kategorie banku, znani sprzedawcy);
+            wybór kategorii przy operacji przenosi ją na podobne operacje.</p>
+        <div class="table-wrap">
+            <table class="simple fixed-cols" style="min-width:760px">
+                <colgroup><col style="width:80px" /><col style="width:300px" /><col style="width:120px" /><col style="width:110px" /><col style="width:150px" /></colgroup>
+                <thead><tr><th></th><th>Kategoria</th><th>Rodzaj</th><th class="num">Operacji</th><th class="num">Ostatnie 12 mies.</th></tr></thead>
+                <tbody>
+                    @{ var (yearFrom, yearTo) = PeriodRange(LastYearPeriod); }
+                    @foreach (var g in categories.GroupBy(c => c.Group))
+                    {
+                        <tr class="group-row"><td></td><td colspan="4"><b>@g.Key</b></td></tr>
+                        @foreach (var c in g)
+                        {
+                            var category = c;
+                            var used = transactions.Where(t => t.CategoryKey == category.Key).ToList();
+                            <tr>
+                                <td class="nowrap">
+                                    @if (!category.BuiltIn)
+                                    {
+                                        <EditLock>
+                                            <button class="icon-btn" title="Edytuj" @onclick="() => OpenCategory(category)"><Icon Name="edit" Size="16" /></button>
+                                            <button class="icon-btn" title="Usuń kategorię" @onclick="() => DeleteCategoryAsync(category)"><Icon Name="trash" Size="16" /></button>
+                                        </EditLock>
+                                    }
+                                </td>
+                                <td><div class="clamp2" style="padding-left:12px">@category.Name@if (!category.BuiltIn) { <span class="chip chip-xs">własna</span> }</div></td>
+                                <td class="small">@(category.Kind == BankCategoryKind.Expense ? "wydatki" : "wpływy")</td>
+                                <td class="num">@used.Count</td>
+                                <td class="num">@Fmt.Money(used.Where(t => t.Date >= yearFrom && t.Date <= yearTo).Sum(t => category.Kind == BankCategoryKind.Expense ? BudgetCalculator.Spent(t) ?? 0m : t.Kind == BankTransactionKind.Income ? t.AmountPln ?? 0m : 0m), decimals: 0)</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card flush mt-2">
+        <div class="card-header">
+            <h3><Icon Name="link" Size="18" /> Reguły kategorii</h3>
+            <EditLock><button class="btn btn-sm btn-primary" @onclick="() => OpenCategoryRule(null)"><Icon Name="plus" Size="15" /> Dodaj regułę</button></EditLock>
+        </div>
+        @if (categoryRules.Count == 0)
+        {
+            <EmptyState IconName="link" Title="Brak reguł kategorii" Text="Reguła powstaje sama, gdy wybierzesz kategorię przy operacji - podobne operacje (ten sam sprzedawca albo rachunek) dostaną tę samą kategorię." />
+        }
+        else
+        {
+            @* Filtry w nagłówkach jak w każdej tabeli (GridFilters). Operacje pasujące do wzorca - w okienku z własną tabelą: rozwinięty wiersz tabeli
+               Syncfusion zwijał się po każdej poprawce kategorii (poprawka przeładowuje dane), a okienka filtrów tabeli w tabeli były obcinane. *@
+            <AppGrid TItem="CategoryRuleRow" Data="@CategoryRuleRows" SettingsKey="Wydatki.RegulyKategorii" AllowPaging="true" AllowSorting="true" AllowFiltering="true" PageSize="25">
+                <Columns>
+                    <AppColumn Title="" Width="96px" Filter="ColumnFilter.None" Sortable="false">
+                        <Template>
+                            @{ var rule = context.Rule; }
+                            <EditLock>
+                                <button class="icon-btn" title="Edytuj" @onclick="() => OpenCategoryRule(rule)"><Icon Name="edit" Size="16" /></button>
+                                <button class="icon-btn" title="Usuń regułę" @onclick="() => DeleteCategoryRuleAsync(rule)"><Icon Name="trash" Size="16" /></button>
+                            </EditLock>
+                        </Template>
+                    </AppColumn>
+                    <AppColumn Property="@nameof(CategoryRuleRow.Match)" Title="Dopasowanie" Width="190px">
+                        <Template><span class="small clamp2">@(context.Match)</span></Template>
+                    </AppColumn>
+                    <AppColumn Property="@nameof(CategoryRuleRow.Pattern)" Title="Wzorzec" Width="260px" Filter="ColumnFilter.Text">
+                        <Template Context="r"><div class="clamp2" title="@r.Rule.Pattern">@r.Pattern</div></Template>
+                    </AppColumn>
+                    <AppColumn Property="@nameof(CategoryRuleRow.Category)" Title="Kategoria" Width="240px">
+                        <Template><div class="clamp2">@(context.Category)</div></Template>
+                    </AppColumn>
+                    <AppColumn Property="@nameof(CategoryRuleRow.Applied)" Title="Operacji" Width="130px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                        <Template Context="r">@MatchButton(r.Rule.Id, forCategory: true, r.Applied, r.Matched)</Template>
+                    </AppColumn>
+                </Columns>
+            </AppGrid>
+            <p class="muted small" style="padding: 0 16px 12px">Reguła ma pierwszeństwo przed kategorią banku i znanymi sprzedawcami, ale nie przed kategorią ustawioną ręcznie przy operacji.
+                Reguły rachunków działają przed regułami słów, a nowsza przed starszą. Kliknij liczbę operacji, żeby zobaczyć, co dokładnie pasuje do wzorca.</p>
+        }
+    </div>
+}
+else if (tab == "Konta i reguły")
+{
+    <div class="card flush">
+        <div class="card-header">
+            <h3><Icon Name="landmark" Size="18" /> Konta bankowe</h3>
+            <div class="flex gap-1">
+                <a class="btn btn-sm btn-ghost" href="accounts" title="Konta bankowe, lokaty, rachunki inwestycyjne i kredyty pogrupowane po instytucjach">Konta i instytucje →</a>
+                @if (accounts.Any(a => a.IsArchived))
+                {
+                    <button class="btn btn-sm" @onclick="() => showArchived = !showArchived">@(showArchived ? "Ukryj archiwalne" : $"Pokaż archiwalne ({accounts.Count(a => a.IsArchived)})")</button>
+                }
+                <EditLock><button class="btn btn-sm btn-primary" @onclick="() => OpenAccount(null)"><Icon Name="plus" Size="15" /> Dodaj konto</button></EditLock>
+            </div>
+        </div>
+        @if (accounts.Count == 0)
+        {
+            <EmptyState IconName="landmark" Title="Brak kont bankowych" Text="Konta tworzą się same przy pierwszym imporcie wyciągu - możesz je też dodać ręcznie, także konto bez wyciągów (np. lokacyjne) albo „Gotówka” na wydatki gotówką." />
+        }
+        else
+        {
+            @if (!showArchived && accounts.All(a => a.IsArchived))
+            {
+                <p class="muted" style="padding: 0 16px">Wszystkie konta są w archiwum - pokaże je przycisk „Pokaż archiwalne” nad listą.</p>
+            }
+            else
+            {
+                @* Filtry w nagłówkach jak w każdej tabeli (GridFilters); konto w archiwum - wiersz wyszarzony. *@
+                <AppGrid TItem="BankAccountRow" Data="@BankAccountRows" SettingsKey="Wydatki.Konta" AllowSorting="true" AllowFiltering="true" RowClass="@(ArchivedRow)">
+                    <Columns>
+                        <AppColumn Title="" Width="112px" Filter="ColumnFilter.None" Sortable="false">
+                            <Template>
+                                @{ var a = context.Account; }
+                                <EditLock>
+                                    @if (a.IsArchived)
+                                    {
+                                        <button class="icon-btn" title="Przywróć z archiwum" @onclick="() => ArchiveAccountAsync(a, false)"><Icon Name="undo" Size="16" /></button>
+                                    }
+                                    else
+                                    {
+                                        <button class="icon-btn" title="Edytuj konto, informacje dla bliskich i lokaty" @onclick="() => OpenAccount(a)"><Icon Name="edit" Size="16" /></button>
+                                        <button class="icon-btn" title="Przenieś do archiwum (konto zlikwidowane)" @onclick="() => ArchiveAccountAsync(a, true)"><Icon Name="archive" Size="16" /></button>
+                                    }
+                                    <button class="icon-btn" title="Usuń konto z operacjami" @onclick="() => DeleteAccountAsync(a)"><Icon Name="trash" Size="16" /></button>
+                                </EditLock>
+                            </Template>
+                        </AppColumn>
+                        <AppColumn Property="@nameof(BankAccountRow.Name)" Title="Nazwa" Width="190px" Filter="ColumnFilter.Text">
+                            <Template><div class="clamp2">@(context.Name)</div></Template>
+                        </AppColumn>
+                        <AppColumn Property="@nameof(BankAccountRow.Bank)" Title="Bank" Width="150px">
+                            <Template><div class="clamp2">@(context.Bank)</div></Template>
+                        </AppColumn>
+                        <AppColumn Property="@nameof(BankAccountRow.Currency)" Title="Waluta" Width="90px" />
+                        <AppColumn Property="@nameof(BankAccountRow.Number)" Title="Numer rachunku" Width="230px" Filter="ColumnFilter.Text">
+                            <Template><span class="small">@(context.Number)</span></Template>
+                        </AppColumn>
+                        <AppColumn Property="@nameof(BankAccountRow.Operations)" Title="Operacji" Width="110px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition" />
+                        <AppColumn Property="@nameof(BankAccountRow.From)" Title="Okres" Width="180px" Filter="ColumnFilter.Condition">
+                            <Template Context="r"><span class="small">@(r.From is { } from && r.To is { } to ? $"{Fmt.Date(from)} – {Fmt.Date(to)}" : "—")</span></Template>
+                        </AppColumn>
+                        <AppColumn Property="@nameof(BankAccountRow.Deposits)" Title="Lokaty" Width="150px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                            <Template Context="r"><span title="@r.DepositNames">@(r.Deposits is { } sum ? Fmt.Money(sum, r.Currency) : "—")</span></Template>
+                        </AppColumn>
+                        <AppColumn Property="@nameof(BankAccountRow.RedFolder)" Title="Czerwona teczka" Width="150px">
+                            <Template>
+                                @{ var a = context.Account; }
+                                @if (a.Bank == BankKind.Cash || a.IsArchived)
+                                {
+                                    <span class="muted">—</span>
+                                }
+                                else
+                                {
+                                    <EditLock>
+                                        @* Klucz z wersją: po anulowaniu usunięcia pole wraca do stanu z serwera (przeglądarka zdążyła je odznaczyć). *@
+                                        <label class="check-inline" title="@(inFolder.Contains(a.Id) ? "Usuń z czerwonej teczki" : "Dodaj do czerwonej teczki - bliscy będą wiedzieć o tym rachunku")">
+                                            <input type="checkbox" @key="@($"{a.Id}-{folderVersion}")" checked="@inFolder.Contains(a.Id)"
+                                                   @onchange="e => ToggleRedFolderAsync(a, e.Value is true)" /> w teczce
+                                        </label>
+                                    </EditLock>
+                                }
+                            </Template>
+                        </AppColumn>
+                    </Columns>
+                </AppGrid>
+            }
+            <p class="muted small" style="padding: 0 16px 12px">To jedna lista kont dla całego programu: stąd konta wybiera Majątek, a informacje dla bliskich (czerwona teczka) i lokaty
+                wpisuje się w oknie konta. Konto zlikwidowane przenieś do archiwum - znika z list, majątku i teczki, a operacje zostają w historii.
+                Numer rachunku (cały albo co najmniej 8 ostatnich cyfr) pozwala rozpoznać przelewy na to konto z innych Twoich kont - nie liczą się jako wydatki.
+                Konto, którego wyciągów nie importujesz, a nie chcesz go mieć na liście, dodaj jako regułę „Rachunek kontrahenta → Przelew własny”.</p>
+        }
+    </div>
+
+    <div class="card flush mt-2">
+        <div class="card-header">
+            <h3><Icon Name="link" Size="18" /> Reguły rozpoznawania</h3>
+            <EditLock><button class="btn btn-sm btn-primary" @onclick="() => OpenRule(null, null)"><Icon Name="plus" Size="15" /> Dodaj regułę</button></EditLock>
+        </div>
+        @if (rules.Count == 0)
+        {
+            <EmptyState IconName="link" Title="Brak reguł" Text="Reguły powstają z decyzji w zakładce Do sprawdzenia albo przyciskiem przy operacji - działają przy każdym imporcie." />
+        }
+        else
+        {
+            @* Filtry w nagłówkach jak w każdej tabeli (GridFilters); operacje pasujące do wzorca - w okienku, jak przy regułach kategorii. *@
+            <AppGrid TItem="KindRuleRow" Data="@KindRuleRows" SettingsKey="Wydatki.RegulyRodzaju" AllowPaging="true" AllowSorting="true" AllowFiltering="true" PageSize="25">
+                <Columns>
+                    <AppColumn Title="" Width="96px" Filter="ColumnFilter.None" Sortable="false">
+                        <Template>
+                            @{ var rule = context.Rule; }
+                            <EditLock>
+                                <button class="icon-btn" title="Edytuj" @onclick="() => OpenRule(rule, null)"><Icon Name="edit" Size="16" /></button>
+                                <button class="icon-btn" title="Usuń regułę" @onclick="() => DeleteRuleAsync(rule)"><Icon Name="trash" Size="16" /></button>
+                            </EditLock>
+                        </Template>
+                    </AppColumn>
+                    <AppColumn Property="@nameof(KindRuleRow.Match)" Title="Dopasowanie" Width="190px">
+                        <Template><span class="small">@(context.Match)</span></Template>
+                    </AppColumn>
+                    <AppColumn Property="@nameof(KindRuleRow.Pattern)" Title="Wzorzec" Width="260px" Filter="ColumnFilter.Text">
+                        <Template Context="r"><div class="clamp2" title="@r.Rule.Pattern">@r.Pattern</div></Template>
+                    </AppColumn>
+                    <AppColumn Property="@nameof(KindRuleRow.Action)" Title="Rodzaj" Width="160px" />
+                    <AppColumn Property="@nameof(KindRuleRow.Label)" Title="Opis" Width="200px" Filter="ColumnFilter.Text">
+                        <Template><div class="clamp2 small">@(context.Label)</div></Template>
+                    </AppColumn>
+                    <AppColumn Property="@nameof(KindRuleRow.Applied)" Title="Operacji" Width="130px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                        <Template Context="r">@MatchButton(r.Rule.Id, forCategory: false, r.Applied, r.Matched)</Template>
+                    </AppColumn>
+                </Columns>
+            </AppGrid>
+            <p class="muted small" style="padding: 0 16px 12px">Reguła ma pierwszeństwo przed rozpoznawaniem automatycznym, ale nie przed rodzajem ustawionym ręcznie przy operacji.
+                Reguły rachunków działają przed regułami opisu, a nowsza przed starszą. Kliknij liczbę operacji, żeby zobaczyć, co dokładnie pasuje do wzorca.</p>
+        }
+    </div>
+}
+else
+{
+    <div class="card">
+        <div class="card-header"><h3><Icon Name="upload" Size="18" /> Wyciągi z banku (CSV, XLSX albo MT940)</h3></div>
+        <EditLock>
+            <label class="dropzone">
+                <Icon Name="upload" Size="32" />
+                <div><b>Wybierz pliki</b> lub przeciągnij je tutaj</div>
+                <div class="muted small">.csv, .txt, .sta, .mt940, .xlsx · do @(BankService.MaxFileBytes / 1024 / 1024) MB na plik · można dodać kilka plików, także z różnych banków</div>
+                <InputFile OnChange="LoadFilesAsync" accept=".csv,.txt,.sta,.mt940,.940,.xlsx,.xls" multiple />
+            </label>
+        </EditLock>
+        @if (loading) { <div class="mt-2"><span class="spin"><Icon Name="refresh" /></span> Odczytuję pliki…</div> }
+
+        @if (preview is { } p && files.Count > 0)
+        {
+            <div class="table-wrap mt-2">
+                <table class="simple fixed-cols import-files" style="min-width:840px">
+                    <colgroup><col style="width:220px" /><col style="width:190px" /><col style="width:90px" /><col style="width:190px" /><col style="width:150px" /></colgroup>
+                    <thead><tr><th>Plik</th><th>Bank i format</th><th class="num">Operacji</th><th>Okres</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var f in p.Files)
+                        {
+                            var file = f;
+                            <tr class="@(NeedsMapping(file) ? "row-warn" : "")">
+                                <td><div class="clamp2" title="@file.Name">@file.Name</div></td>
+                                <td class="small">@file.Format@(file.LayoutFromAccount ? " · kolumny zapisane przy koncie" : "")@if (file.Parsed.Unverified)
+                                    {
+                                        <span class="unverified" title="Format w próbach: układ pliku z publicznego kodu open source, bez sprawdzenia na prawdziwym pliku - import może wymagać dopracowania. Przejrzyj operacje przed zapisem."><Icon Name="flask" Size="14" /></span>
+                                    }</td>
+                                <td class="num">@file.Parsed.Rows.Count</td>
+                                <td class="small nowrap">@(file.Parsed.Rows.Count == 0 ? "—" : $"{Fmt.Date(file.Parsed.Rows.Min(r => r.Date))} – {Fmt.Date(file.Parsed.Rows.Max(r => r.Date))}")</td>
+                                <td class="nowrap right">
+                                    @if (file.Parsed.Headers.Count > 0)
+                                    {
+                                        <button class="btn btn-sm @(NeedsMapping(file) ? "btn-primary" : "btn-ghost")" @onclick="() => StartMapping(file.Index)">Kolumny</button>
+                                    }
+                                    <button class="icon-btn" title="Usuń z listy" @onclick="() => RemoveFileAsync(file.Index)"><Icon Name="x" Size="16" /></button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @foreach (var w in p.Files.SelectMany(f => f.Parsed.Warnings.Select(w => $"{f.Name}: {w}")))
+            {
+                <div class="alert alert-warn mt-1"><Icon Name="alert" Size="16" /><span>@w</span></div>
+            }
+            <button class="btn btn-ghost btn-sm mt-1" @onclick="ClearFiles"><Icon Name="trash" Size="14" /> Wyczyść listę</button>
+
+            @* Ręczne przypisanie kolumn - tylko dla CSV (MT940 ma stały układ pól). *@
+            @if (mappingIndex is { } mi && mi < p.Files.Count && p.Files[mi] is { } mapped)
+            {
+                <h4 class="tp-subtitle">Kolumny pliku „@mapped.Name”</h4>
+                <div class="form-grid">
+                    @foreach (var role in Roles)
+                    {
+                        var r = role;
+                        <div class="field">
+                            <label class="small muted">@r.Label</label>
+                            <select class="input input-sm" value="@(layoutChoice.GetValueOrDefault(r.Key, -1))" @onchange="e => layoutChoice[r.Key] = int.TryParse(e.Value as string, out var c) ? c : -1">
+                                <option value="-1">— brak —</option>
+                                @for (var i = 0; i < mapped.Parsed.Headers.Count; i++)
+                                {
+                                    <option value="@i">@(string.IsNullOrWhiteSpace(mapped.Parsed.Headers[i]) ? $"Kolumna {i + 1}" : mapped.Parsed.Headers[i])</option>
+                                }
+                            </select>
+                        </div>
+                    }
+                </div>
+                @if (mapped.Parsed.SampleRows.Count > 0)
+                {
+                    <div class="table-wrap mt-1">
+                        <table class="simple small">
+                            <thead><tr>@foreach (var h in mapped.Parsed.Headers) { <th>@h</th> }</tr></thead>
+                            <tbody>@foreach (var row in mapped.Parsed.SampleRows.Take(3)) { <tr>@foreach (var cell in row) { <td>@cell</td> }</tr> }</tbody>
+                        </table>
+                    </div>
+                }
+                <div class="flex gap-1 mt-1">
+                    <button class="btn btn-sm" @onclick="() => mappingIndex = null">Anuluj</button>
+                    <button class="btn btn-sm btn-primary" @onclick="ApplyMappingAsync" disabled="@(!MappingUsable)"><Icon Name="check" Size="15" /> Odczytaj według tych kolumn</button>
+                </div>
+            }
+
+            @if (p.Rows.Count > 0)
+            {
+                <h4 class="tp-subtitle">Konta docelowe</h4>
+                <div class="table-wrap">
+                    <table class="simple fixed-cols" style="min-width:650px">
+                        <colgroup><col style="width:280px" /><col style="width:90px" /><col style="width:280px" /></colgroup>
+                        <thead><tr><th>Rachunek z pliku</th><th class="num">Operacji</th><th>Konto w FinTeczce</th></tr></thead>
+                        <tbody>
+                            @foreach (var source in p.Sources)
+                            {
+                                var s = source;
+                                <tr>
+                                    <td class="small"><div class="clamp2" title="@s.Name">@s.Name</div></td>
+                                    <td class="num">@s.Rows</td>
+                                    <td>
+                                        <select class="input input-sm" style="width:100%" value="@(targets.GetValueOrDefault(s.Key)?.ToString() ?? "")"
+                                                @onchange="e => targets[s.Key] = Guid.TryParse(e.Value as string, out var id) ? id : null">
+                                            <option value="">Nowe konto: @s.Name</option>
+                                            @foreach (var a in accounts.Where(a => !a.IsArchived && a.Bank != BankKind.Cash))
+                                            {
+                                                <option value="@a.Id">@a.Name</option>
+                                            }
+                                        </select>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                @if (p.Files.Any(f => f.Parsed.DetectedBank == BankKind.Other && f.Parsed.Rows.Count > 0) && targets.Values.Any(v => v is null))
+                {
+                    <div class="field mt-1" style="max-width:300px">
+                        <SelectField TValue="BankKind" TItem="BankOption" DataSource="@StatementBankOptions" @bind-Value="newAccountBank" Label="Bank nowych kont" Text="Label" ValueField="Bank" />
+                        <div class="muted small mt-1">Dla plików MT940 i nierozpoznanych - bank nie wynika z pliku.</div>
+                    </div>
+                }
+
+                <h4 class="tp-subtitle">Podgląd operacji <span class="muted small">(pierwsze 300)</span></h4>
+                <AppGrid TItem="PreviewRow" Data="@PreviewRows" AllowPaging="true" AllowSorting="true" AllowFiltering="true" PageSize="15">
+                    <Columns>
+                        <AppColumn Property="@nameof(PreviewRow.Date)" Title="Data" Width="105px" FormatString="{0:dd.MM.yyyy}" Filter="ColumnFilter.Condition" />
+                        <AppColumn Property="@nameof(PreviewRow.Account)" Title="Rachunek" Width="170px">
+                            <Template Context="r"><div class="clamp2" title="@r.Account">@r.Account</div></Template>
+                        </AppColumn>
+                        <AppColumn Property="@nameof(PreviewRow.Description)" Title="Opis" Width="300px" Filter="ColumnFilter.Text">
+                            <Template Context="r"><div class="clamp2" title="@r.Description">@r.Description</div></Template>
+                        </AppColumn>
+                        <AppColumn Property="@nameof(PreviewRow.Amount)" Title="Kwota" Width="135px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                            <Template Context="r"><span class="@Fmt.Sign(r.Amount)">@Fmt.Money(r.Amount, r.Currency)</span></Template>
+                        </AppColumn>
+                    </Columns>
+                </AppGrid>
+                <EditLock>
+                    <button class="btn btn-primary mt-2" @onclick="ImportAsync" disabled="@importing"><Icon Name="upload" Size="16" /> Importuj @p.Rows.Count operacji</button>
+                </EditLock>
+            }
+        }
+        @if (lastImport is { } done)
+        {
+            <div class="alert alert-info mt-2">
+                <Icon Name="check" Size="18" />
+                <span class="grow">
+                    Dodano @done.Added operacji@(done.Duplicates > 0 ? $", pominięto {done.Duplicates} już zaimportowanych" : "")@(done.AccountsCreated > 0 ? $", nowe konta: {done.AccountsCreated}" : "").
+                    @if (done.WithoutPlnRate > 0) { <span>Bez kursu NBP: @done.WithoutPlnRate (nie liczą się do średnich).</span> }
+                    Analizator: @done.Transfers @(done.Transfers == 1 ? "przelew własny rozpoznany" : "przelewów własnych rozpoznanych") od razu@(done.Suggestions > 0 ? $", {done.Suggestions} do sprawdzenia" : "").
+                </span>
+                @if (done.Suggestions > 0) { <button class="btn btn-sm" @onclick="() => tab = ReviewTab">Sprawdź</button> }
+            </div>
+        }
+    </div>
+
+    @* Historia na całą szerokość - tabela z wieloma kolumnami obok opisu musiałaby się przewijać w bok. *@
+    <div class="card mt-2">
+        <div class="card-header"><h3><Icon Name="calendar" Size="18" /> Historia importów</h3></div>
+        @if (imports.Count == 0)
+        {
+            <p class="muted">Brak importów.</p>
+        }
+        else
+        {
+            <div class="grid-toolbar">
+                <TextField Placeholder="Szukaj (plik, bank, konto)…" @bind-Value="importHistorySearch" ShowClearButton="true" Width="260px" />
+                <span class="spacer"></span>
+                <span class="muted small">@Fmt.Count(ImportRows.Count, "import", "importy", "importów")</span>
+            </div>
+            <AppGrid TItem="ImportRow" Data="@ImportRows" SettingsKey="Wydatki.Importy" AllowPaging="true" AllowSorting="true" AllowFiltering="true" PageSize="10" WrapHeaders="true">
+                <Columns>
+                    <AppColumn Title="" Width="110px" Sortable="false" Filter="ColumnFilter.None">
+                        <Template Context="row"><EditLock><button class="btn btn-sm btn-danger" @onclick="() => UndoAsync(row.Import)"><Icon Name="trash" Size="15" /> Wycofaj</button></EditLock></Template>
+                    </AppColumn>
+                    <AppColumn Property="@nameof(ImportRow.ImportedAt)" Title="Data" Width="130px" FormatString="{0:dd.MM.yyyy HH:mm}" Filter="ColumnFilter.Condition" />
+                    <AppColumn Property="@nameof(ImportRow.FileName)" Title="Plik" Width="200px" Filter="ColumnFilter.Text">
+                        <Template Context="row"><div class="clamp2" title="@row.FileName">@row.FileName</div></Template>
+                    </AppColumn>
+                    <AppColumn Property="@nameof(ImportRow.Format)" Title="Bank i format" Width="140px" />
+                    <AppColumn Property="@nameof(ImportRow.Accounts)" Title="Konta" Width="170px" Filter="ColumnFilter.Text">
+                        <Template Context="row"><div class="clamp2" title="@row.Accounts">@row.Accounts</div></Template>
+                    </AppColumn>
+                    <AppColumn Property="@nameof(ImportRow.From)" Title="Od" Width="100px" FormatString="{0:dd.MM.yyyy}" Filter="ColumnFilter.None" />
+                    <AppColumn Property="@nameof(ImportRow.To)" Title="Do" Width="100px" FormatString="{0:dd.MM.yyyy}" Filter="ColumnFilter.None" />
+                    <AppColumn Property="@nameof(ImportRow.Operations)" Title="Operacje" Width="90px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition" />
+                    <AppColumn Property="@nameof(ImportRow.Duplicates)" Title="Pominięte (już były)" Width="100px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition" />
+                </Columns>
+            </AppGrid>
+        }
+    </div>
+    <div class="card mt-2">
+        <div class="card-header"><h3><Icon Name="info" Size="18" /> Skąd wziąć plik</h3></div>
+        <ul class="small steps-list">
+            <li><b>mBank</b> - Historia → filtr okresu → „Lista operacji” → eksport CSV (wiele rachunków w jednym pliku) albo historia rachunku w CSV.</li>
+            <li><b>PKO BP</b> - historia rachunku w iPKO, eksport do CSV (szczegóły operacji, np. odbiorca i miejsce płatności kartą, program wyjmuje z opisu).</li>
+            <li><b>ING Bank Śląski</b> - Moje ING: historia, eksport „Lista transakcji” w CSV (można zaznaczyć kilka rachunków).</li>
+            <li><b>Erste Bank Polska (dawny Santander)</b> - historia rachunku, eksport CSV (separator przecinek albo średnik).</li>
+            <li><b>Bank Millennium</b> - historia transakcji, eksport CSV.</li>
+            <li><b>BNP Paribas</b> - GOonline: „Zestawienie operacji” jako arkusz XLSX.</li>
+            <li><b>Nest Bank</b> - historia operacji w CSV albo MT940.</li>
+            <li><b>Revolut</b> - aplikacja: wyciąg konta w formacie CSV (osobno dla każdej waluty); operacje oczekujące są pomijane.</li>
+            <li><b>Wise</b> - wyciąg salda (Statements) w CSV albo MT940, osobno dla każdej waluty.</li>
+            <li><b>Pekao</b> - Pekao24: Historia → Eksportuj → CSV.</li>
+            <li><b>Alior Bank</b> - Konta → Historia operacji → Eksportuj → CSV (do ok. 3 miesięcy w jednym pliku).</li>
+            <li><b>UniCredit</b> - historia rachunku → eksport CSV.</li>
+            <li><b>ZEN</b> - aplikacja: Portfel → wyciąg → format MT940 (albo CSV).</li>
+            <li><b>MT940</b> - standardowy wyciąg SWIFT (.sta, .mt940, .txt) z dowolnego banku, który go udostępnia.</li>
+        </ul>
+        <p class="muted small">Kolumny są rozpoznawane po nagłówkach; gdy plik ma inny układ, przypiszesz je ręcznie - przypisanie zapamięta się przy koncie. Ten sam okres można importować wielokrotnie: operacje już zapisane są pomijane.</p>
+        <p class="muted small">Po każdym imporcie analizator rozpoznaje przelewy między Twoimi kontami (także w różnych bankach) i na rachunki inwestycyjne - pewne od razu,
+            niepewne pokazuje w zakładce „Do sprawdzenia”. Wydatek, który ktoś potem pokrył, oznaczysz w zakładce Operacje (rodzaj „Pominięta” albo kwota pokryta przez innych).</p>
+    </div>
+}
+
+<BankAccountDialog @ref="accountWindow" OnSaved="_ => LoadSafeAsync()" OnChanged="LoadSafeAsync" />
+
+<AppDialog @bind-Visible="detailsDialog" Width="520px" IsModal="true" ShowCloseIcon="true">
+    <Header>Operacja</Header>
+    <Content>
+        @if (detailsTx is { } d)
+        {
+            <div class="stat-line"><span>@Fmt.Date(d.Date) · @AccountName(d.BankAccountId)</span><span class="@Fmt.Sign(d.Amount)">@Fmt.Money(d.Amount, d.Currency)</span></div>
+            <p class="small wrap">@d.Description@(d.Counterparty is { } who ? $" · {who}" : "")</p>
+            <div class="form-grid mt-1">
+                <div class="field full">
+                    <label class="small muted">Rodzaj</label>
+                    <select class="input input-sm" value="@detailsKind" @onchange="e => detailsKind = e.Value as string ?? string.Empty">
+                        <option value="">@($"Automatycznie (teraz: {(d.KindSetByUser ? "—" : d.Kind.DisplayName())})")</option>
+                        @foreach (var kind in Enum.GetValues<BankTransactionKind>())
+                        {
+                            <option value="@kind">@kind.DisplayName()</option>
+                        }
+                    </select>
+                </div>
+                <div class="field full">
+                    <label class="small muted">Kategoria</label>
+                    <select class="input input-sm" value="@detailsCategory" @onchange="e => detailsCategory = e.Value as string ?? string.Empty">
+                        <option value="">@($"Automatycznie (teraz: {(d.CategorySetByUser ? "—" : CategoryName(d.CategoryKey))})")</option>
+                        @foreach (var g in CategoriesFor(d).GroupBy(c => c.Group))
+                        {
+                            <optgroup label="@g.Key">
+                                @foreach (var c in g)
+                                {
+                                    <option value="@c.Key">@c.Name</option>
+                                }
+                            </optgroup>
+                        }
+                    </select>
+                </div>
+                @if (!string.IsNullOrEmpty(detailsCategory))
+                {
+                    <div class="field full">
+                        <CheckField @bind-Checked="detailsSimilar" Label="Także podobne operacje (teraz i w kolejnych importach)" />
+                        @if (detailsSimilar)
+                        {
+                            <div class="flex gap-1 mt-1 flex-wrap">
+                                <select class="input input-sm" style="width:210px" value="@detailsSimilarMatch" @onchange="e => detailsSimilarMatch = Enum.Parse<BankRuleMatch>(e.Value as string ?? nameof(BankRuleMatch.Text))">
+                                    <option value="@BankRuleMatch.Text">Słowo w opisie</option>
+                                    <option value="@BankRuleMatch.CounterpartyAccount">Rachunek kontrahenta</option>
+                                </select>
+                                <input class="input input-sm" style="width:220px" value="@detailsSimilarPattern" @oninput="e => detailsSimilarPattern = e.Value as string"
+                                       title="Całe słowo albo fraza; % - dowolny ciąg znaków (np. spotify% łapie też „spotifyab”)" />
+                            </div>
+                            <div class="muted small mt-1">Pasuje do @SimilarCount operacji.</div>
+                        }
+                    </div>
+                }
+                @if (d.Amount < 0)
+                {
+                    <div class="field full">
+                        <NumberField TValue="decimal?" @bind-Value="detailsCovered" Min="0" Max="@Math.Abs(d.Amount)" Decimals="2" Format="n2" ShowSpinButton="false"
+                                     Label="@($"Kwota pokryta przez innych ({d.Currency})")" />
+                        <div class="muted small mt-1">Np. ktoś oddał gotówką połowę rachunku - wpisz tę część; do wydatków liczy się tylko reszta. Całość - wpisz pełną kwotę albo wybierz rodzaj „Pominięta”.</div>
+                    </div>
+                }
+                <div class="field full">
+                    <TextField @bind-Value="detailsNote" Multiline="true" Label="Notatka (np. kto pokrył wydatek)" />
+                </div>
+            </div>
+        }
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => detailsDialog = false">Anuluj</button>
+        <button class="btn btn-primary" @onclick="SaveDetailsAsync">Zapisz</button>
+    </FooterTemplate>
+</AppDialog>
+
+@* Wskazanie zwracanego zakupu - gdy aplikacja nie znalazła go sama (np. sprzedawca nazywa się w zwrocie inaczej, a zwrot jest mniejszy o potrącone
+   koszty) albo wybrała inny (kilka zakupów u tego samego sprzedawcy). *@
+<AppDialog @bind-Visible="refundDialog" Width="840px" IsModal="true" ShowCloseIcon="true">
+    <Header>Który zakup zwrócono?</Header>
+    <Content>
+        @if (refundTx is { } r)
+        {
+            var rows = RefundPickerRows;
+            <div class="stat-line"><span>Zwrot @Fmt.Date(r.Date) · @AccountName(r.BankAccountId)</span><span class="pos">@Fmt.Money(r.Amount, r.Currency)</span></div>
+            <p class="small wrap">@r.Description@(r.Counterparty is { } who ? $" · {who}" : "")</p>
+            <input class="input input-sm refund-search" placeholder="Szukaj: opis, sprzedawca albo kwota (np. amazon, 100, 90-110)" value="@refundSearch"
+                   @oninput="e => refundSearch = e.Value as string ?? string.Empty" autocomplete="off" />
+            <div class="muted small mt-1">Wydatki w @r.Currency do dnia zwrotu, z każdego konta - najpierw u tego samego sprzedawcy i na tym samym koncie.
+                Zwrot mniejszy niż zakup (np. po potrąceniu kosztów) pomniejszy go tylko o zwróconą kwotę - reszta liczy się do wydatków.</div>
+            @if (rows.Count == 0)
+            {
+                <EmptyState IconName="search" Title="Brak pasujących zakupów"
+                            Text="@($"Zwrot łączy się z wydatkiem w {r.Currency} sprzed zwrotu - jeśli zakup ma inny rodzaj (np. pominięta), zmień go najpierw na wydatek.")" />
+            }
+            else
+            {
+                <div class="table-wrap mt-1 refund-picker">
+                    <table class="simple compact">
+                        <thead>
+                            <tr>
+                                <th style="width:100px">Data</th>
+                                <th style="width:150px">Konto</th>
+                                <th>Opis</th>
+                                <th class="num" style="width:120px">Kwota</th>
+                                <th class="num" style="width:120px">Niezwrócone</th>
+                                <th style="width:100px"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var c in rows.Take(RefundPickerLimit))
+                            {
+                                var current = c.Purchase.Id == r.RefundOfId;
+                                var excess = r.Amount - c.Remaining;
+                                <tr class="@(current ? "current" : "")">
+                                    <td>@Fmt.Date(c.Purchase.Date)</td>
+                                    <td><div class="clamp2" title="@AccountName(c.Purchase.BankAccountId)">@AccountName(c.Purchase.BankAccountId)</div></td>
+                                    <td><div class="clamp2" title="@c.Purchase.Description">@c.Purchase.Description</div></td>
+                                    <td class="num neg">@Fmt.Money(c.Purchase.Amount, c.Purchase.Currency)</td>
+                                    <td class="num @(excess > 0 ? "warn" : "")"
+                                        title="@(excess > 0 ? $"Zwrot jest większy od niezwróconej części o {Fmt.Money(excess, r.Currency)} - nadwyżka nie policzy się ani jako wpływ, ani jako wydatek" : "Część zakupu, której po wskazaniu nie pomniejszą inne zwroty - rozpoznane automatycznie ustępują wskazanym ręcznie")">
+                                        @Fmt.Money(c.Remaining, c.Purchase.Currency)
+                                    </td>
+                                    <td class="num">
+                                        @if (current)
+                                        {
+                                            <span class="chip">wskazany</span>
+                                        }
+                                        else
+                                        {
+                                            <button class="btn btn-sm" @onclick="() => PickRefundPurchaseAsync(c)">Wybierz</button>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                @if (rows.Count > RefundPickerLimit)
+                {
+                    <div class="muted small mt-1">Pokazano @RefundPickerLimit z @rows.Count zakupów - zawęź wyszukiwanie.</div>
+                }
+            }
+        }
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => refundDialog = false">Zamknij</button>
+    </FooterTemplate>
+</AppDialog>
+
+<AppDialog @bind-Visible="manualDialog" Width="520px" IsModal="true" ShowCloseIcon="true">
+    <Header>@(manualTx is null ? "Nowa operacja" : "Operacja wpisana ręcznie")</Header>
+    <Content>
+        <div class="form-grid">
+            <div class="field full">
+                <label class="small muted">Konto</label>
+                <select class="input input-sm" value="@(manualAccount?.ToString() ?? "")" @onchange="e => manualAccount = Guid.TryParse(e.Value as string, out var id) ? id : null">
+                    @if (!accounts.Any(a => a.Bank == BankKind.Cash && !a.IsArchived))
+                    {
+                        <option value="">Gotówka (nowe konto)</option>
+                    }
+                    @foreach (var a in accounts.Where(a => !a.IsArchived || a.Id == manualAccount))
+                    {
+                        <option value="@a.Id">@a.Name · @a.Currency</option>
+                    }
+                </select>
+                @if (ManualCashBalance is { } balance)
+                {
+                    <div class="muted small mt-1">W gotówce według wpisanych operacji: @Fmt.Money(balance, ManualCurrency)</div>
+                }
+            </div>
+            <div class="field">
+                <DateField TValue="DateOnly" @bind-Value="manualDate" Format="dd.MM.yyyy" Label="Data" />
+            </div>
+            <div class="field">
+                <NumberField TValue="decimal?" @bind-Value="manualAmount" Min="0" Decimals="2" Format="n2" ShowSpinButton="false"
+                             Label="@($"Kwota ({ManualCurrency})")" />
+            </div>
+            <div class="field full">
+                <label class="small muted">Rodzaj</label>
+                <select class="input input-sm" value="@manualKind" @onchange="e => (manualKind, manualCategory) = (Enum.Parse<ManualKind>(e.Value as string ?? nameof(ManualKind.Expense)), string.Empty)">
+                    <option value="@ManualKind.Expense">Wydatek</option>
+                    <option value="@ManualKind.Income">Wpływ</option>
+                    <option value="@ManualKind.TransferIn">Przelew własny - wpłata na to konto (np. gotówka z bankomatu)</option>
+                    <option value="@ManualKind.TransferOut">Przelew własny - wypłata z tego konta (np. wpłata gotówki do banku)</option>
+                    @if (manualTx is { Kind: BankTransactionKind.Excluded })
+                    {
+                        <option value="@ManualKind.Excluded">Pominięta - nie liczy się do sum</option>
+                    }
+                    @if (manualTx is { Kind: BankTransactionKind.Refund })
+                    {
+                        <option value="@ManualKind.Refund">Zwrot zakupu</option>
+                    }
+                </select>
+            </div>
+            <div class="field full"><TextField @bind-Value="manualDescription" Label="Opis (np. Zakupy na targu)" /></div>
+            @if (ManualCategoryKind is { } categoryKind)
+            {
+                <div class="field full">
+                    <label class="small muted">Kategoria</label>
+                    <select class="input input-sm" value="@manualCategory" @onchange="e => manualCategory = e.Value as string ?? string.Empty">
+                        <option value="">Automatycznie (z opisu)</option>
+                        @foreach (var g in categories.Where(c => c.Kind == categoryKind).GroupBy(c => c.Group))
+                        {
+                            <optgroup label="@g.Key">
+                                @foreach (var c in g)
+                                {
+                                    <option value="@c.Key">@c.Name</option>
+                                }
+                            </optgroup>
+                        }
+                    </select>
+                </div>
+            }
+            <div class="field full">
+                <TextField @bind-Value="manualNote" Multiline="true" Label="Notatka (opcjonalnie)" />
+            </div>
+        </div>
+        <p class="muted small mt-1">Np. wydatki z gotówki wypłaconej dawno, gdy wypłaty nie ma już w wyciągach. Gdy wypłata z bankomatu jest w wyciągu, a jej wydatki
+            wpisujesz tutaj, dodaj też „Przelew własny - wpłata na to konto” z tą samą kwotą i datą - wypłata w wyciągu sama stanie się przelewem własnym;
+            inaczej te pieniądze policzą się dwa razy.</p>
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => manualDialog = false">Anuluj</button>
+        <button class="btn btn-primary" @onclick="SaveManualAsync" disabled="@manualSaving">Zapisz</button>
+    </FooterTemplate>
+</AppDialog>
+
+<AppDialog @bind-Visible="ruleDialog" Width="520px" IsModal="true" ShowCloseIcon="true">
+    <Header>@(editedRule is null ? "Nowa reguła" : "Reguła")</Header>
+    <Content>
+        <div class="form-grid">
+            <div class="field full">
+                <SelectField TValue="BankRuleMatch" TItem="MatchOption" DataSource="@MatchOptions" @bind-Value="ruleMatch" Label="Dopasowanie" Text="Label" ValueField="Match" />
+            </div>
+            <div class="field full">
+                <TextField @bind-Value="rulePattern" Label="@(ruleMatch == BankRuleMatch.CounterpartyAccount ? "Numer rachunku (cały albo co najmniej 8 ostatnich cyfr)" : "Fragment opisu albo nazwy kontrahenta (% - dowolny ciąg znaków)")"
+ />
+            </div>
+            <div class="field">
+                <SelectField TValue="BankRuleAction" TItem="ActionOption" DataSource="@ActionOptions" @bind-Value="ruleAction" Label="Rodzaj operacji" Text="Label" ValueField="Action" />
+            </div>
+            <div class="field"><TextField @bind-Value="ruleLabel" Label="Opis (np. konto w Revolut)" /></div>
+        </div>
+        <p class="muted small mt-1">Pasuje do @RuleMatchCount operacji. Rodzaj ustawiony ręcznie przy operacji ma pierwszeństwo przed regułą.</p>
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => ruleDialog = false">Anuluj</button>
+        <button class="btn btn-primary" @onclick="SaveRuleAsync">Zapisz</button>
+    </FooterTemplate>
+</AppDialog>
+<AppDialog @bind-Visible="categoryDialog" Width="460px" IsModal="true" ShowCloseIcon="true">
+    <Header>@(editedCategory is null ? "Nowa kategoria" : "Kategoria")</Header>
+    <Content>
+        <div class="form-grid">
+            <div class="field full"><TextField @bind-Value="categoryName" Label="Nazwa (np. Opłaty za garaż)" /></div>
+            <div class="field">
+                <label class="small muted">Rodzaj</label>
+                <select class="input input-sm" value="@categoryKind" @onchange="e => categoryKind = Enum.Parse<BankCategoryKind>(e.Value as string ?? nameof(BankCategoryKind.Expense))">
+                    <option value="@BankCategoryKind.Expense">Wydatki</option>
+                    <option value="@BankCategoryKind.Income">Wpływy</option>
+                </select>
+            </div>
+            @if (categoryKind == BankCategoryKind.Expense)
+            {
+                <div class="field">
+                    <label class="small muted">Grupa</label>
+                    <select class="input input-sm" value="@categoryGroup" @onchange="e => categoryGroup = e.Value as string ?? BudgetCategories.OwnGroup">
+                        @foreach (var g in BudgetCategories.Groups.Where(g => g != BudgetCategories.IncomeGroup))
+                        {
+                            <option value="@g">@g</option>
+                        }
+                    </select>
+                </div>
+            }
+        </div>
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => categoryDialog = false">Anuluj</button>
+        <button class="btn btn-primary" @onclick="SaveCategoryAsync">Zapisz</button>
+    </FooterTemplate>
+</AppDialog>
+
+<AppDialog @bind-Visible="categoryRuleDialog" Width="520px" IsModal="true" ShowCloseIcon="true">
+    <Header>@(editedCategoryRule is null ? "Nowa reguła kategorii" : "Reguła kategorii")</Header>
+    <Content>
+        <div class="form-grid">
+            <div class="field full">
+                <label class="small muted">Dopasowanie</label>
+                <select class="input input-sm" value="@categoryRuleMatch" @onchange="e => categoryRuleMatch = Enum.Parse<BankRuleMatch>(e.Value as string ?? nameof(BankRuleMatch.Text))">
+                    <option value="@BankRuleMatch.Text">Słowo w opisie lub kontrahencie</option>
+                    <option value="@BankRuleMatch.CounterpartyAccount">Rachunek kontrahenta</option>
+                </select>
+            </div>
+            <div class="field full">
+                <label class="small muted">@(categoryRuleMatch == BankRuleMatch.CounterpartyAccount ? "Numer rachunku (cały albo co najmniej 8 ostatnich cyfr)" : "Słowo albo fraza (np. allegro); % - dowolny ciąg znaków, np. spotify% łapie też „spotifyab”")</label>
+                <input class="input input-sm" value="@categoryRulePattern" @oninput="e => categoryRulePattern = e.Value as string" />
+            </div>
+            <div class="field full">
+                <label class="small muted">Kategoria</label>
+                <select class="input input-sm" value="@categoryRuleKey" @onchange="e => categoryRuleKey = e.Value as string">
+                    <option value="">— wybierz —</option>
+                    @foreach (var g in categories.GroupBy(c => c.Group))
+                    {
+                        <optgroup label="@g.Key">
+                            @foreach (var c in g)
+                            {
+                                <option value="@c.Key">@c.Name</option>
+                            }
+                        </optgroup>
+                    }
+                </select>
+            </div>
+        </div>
+        <p class="muted small mt-1">Pasuje do @CategoryRuleMatchCount operacji (w kierunku kategorii: wydatki - obciążenia, wpływy - uznania).</p>
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => categoryRuleDialog = false">Anuluj</button>
+        <button class="btn btn-primary" @onclick="SaveCategoryRuleAsync">Zapisz</button>
+    </FooterTemplate>
+</AppDialog>
+@* Szerokie okienko z tabelą operacji pasujących do reguły - liczone przy każdym odświeżeniu, więc po poprawce kategorii albo rodzaju lista jest aktualna. *@
+<AppDialog @bind-Visible="ruleOpsDialog" Width="1180px" IsModal="true" ShowCloseIcon="true">
+    <Header>Operacje pasujące do reguły</Header>
+    <Content>@RuleOperationsDialog</Content>
+</AppDialog>
+<ConfirmDialog @ref="confirm" />
+
+@code {
+    private const string ReviewTab = "Do sprawdzenia";
+    private const string RecurringTab = "Stałe obciążenia";
+    private static readonly string[] Tabs = ["Podsumowanie", "Operacje", "Analiza", RecurringTab, ReviewTab, "Kategorie", "Konta i reguły", "Import"];
+    private const string LastYearPeriod = "12m";
+    private const string CustomPeriod = "custom";
+    private DateTime? customFrom, customTo;
+    /// <summary>Pliki zostają w pamięci obwodu do importu - łączny limit chroni proces wspólny dla wszystkich.</summary>
+    private const long MaxTotalBytes = 50L * 1024 * 1024;
+    private string tab = Tabs[0];
+
+    /// <summary>
+    /// Zakładka z adresu: „?tab=konta” - lista kont bankowych (link z Rachunków inwestycyjnych), „?tab=stale” - stałe obciążenia
+    /// (linki z czerwonej teczki i Kalendarza).
+    /// </summary>
+    [SupplyParameterFromQuery(Name = "tab")] public string? TabQuery { get; set; }
+
+    protected override void OnInitialized()
+    {
+        if (string.Equals(TabQuery, "konta", StringComparison.OrdinalIgnoreCase))
+        {
+            tab = "Konta i reguły";
+        }
+        else if (string.Equals(TabQuery, "stale", StringComparison.OrdinalIgnoreCase))
+        {
+            tab = RecurringTab;
+        }
+    }
+
+    /// <summary>Lista stałych obciążeń z wartościami na dziś (zakładka i licznik nowych wykrytych przy jej nazwie).</summary>
+    private RecurringChargesView? recurring;
+
+    /// <summary>
+    /// Po zmianie listy w zakładce wystarczy ona sama - operacje kont się nie zmieniły. Zdarzenie zmiany wydatków, które zapis podnosi
+    /// dla menu i Pulpitu, strony nie wczytuje ponownie.
+    /// </summary>
+    private async Task ReloadRecurringAsync() => recurring = await RecurringCharges.GetAsync(Ctx.UserId, transactions);
+
+    private BankSummary? summary;
+    private List<BankAccount> accounts = [];
+    private Dictionary<Guid, string> accountLabels = [];
+    private List<BankTransaction> transactions = [];
+    private Dictionary<Guid, BankTransaction> byId = [];
+
+    /// <summary>Daty zwrotów każdego zakupu (do dopisku przy zakupie).</summary>
+    private Dictionary<Guid, List<DateOnly>> refundDates = [];
+    private IReadOnlyList<BankSuggestion> suggestions = [];
+    private IReadOnlyList<BankRule> rules = [];
+    private IReadOnlyList<BankImportView> imports = [];
+    private string? importHistorySearch;
+
+    /// <summary>Import wyciągów w tabeli historii (zamiast listy - przy wielu importach).</summary>
+    public sealed record ImportRow(BankImportView Import, DateTime ImportedAt, string FileName, string Format, string Accounts, DateOnly From, DateOnly To,
+        int Operations, int Duplicates);
+
+    private List<ImportRow> ImportRows => imports
+        .Select(i => new ImportRow(i, i.ImportedAtUtc.ToLocalTime(), i.FileName, i.Format ?? "", string.Join(", ", i.Accounts), i.From, i.To, i.Operations, i.Duplicates))
+        .Where(r => string.IsNullOrWhiteSpace(importHistorySearch)
+                    || new[] { r.FileName, r.Format, r.Accounts }.Any(f => f.Contains(importHistorySearch.Trim(), StringComparison.CurrentCultureIgnoreCase)))
+        .ToList();
+    private IReadOnlyList<BudgetCategory> categories = [];
+    private Dictionary<string, BudgetCategory> categoryByKey = [];
+    private IReadOnlyList<BankCategoryRule> categoryRules = [];
+    private BudgetCategoryFilter categoryFilter = BudgetCategoryFilter.All;
+    private BankCategoryKind breakdownKind = BankCategoryKind.Expense;
+    private string breakdownPeriod = LastYearPeriod;
+    private string? categoryKeyFilter;
+    private readonly HashSet<string> expandedCategories = [];
+    private bool ruleOpsDialog;
+    private Guid ruleOpsId;
+    private bool ruleOpsForCategory;
+    private BudgetPeriod analysisPeriod = BudgetPeriod.Month;
+    private string analysisGroup = string.Empty;
+    private bool analysisCountedOnly = true;
+    private string? analysisReference;
+    private UtilityMedium? overlayMedium;
+    private IReadOnlyList<UtilityMeter> utilityMeters = [];
+    private IReadOnlyList<UtilityReading> utilityReadings = [];
+    private string? search;
+    private string? amountSearch;
+    private Guid? accountFilter;
+    private BankTransactionKind? kindFilter;
+    private DateTime? dateFrom, dateTo;
+    private ConfirmDialog? confirm;
+    private IReadOnlySet<Guid> inFolder = new HashSet<Guid>();
+    private int folderVersion;
+
+    // Import
+    private sealed class LoadedFile(string name, byte[] content)
+    {
+        public string Name { get; } = name;
+        public byte[] Content { get; } = content;
+        /// <summary>Ręczne przypisanie kolumn (gdy układ pliku nie został rozpoznany).</summary>
+        public BankCsvLayout? Layout { get; set; }
+    }
+
+    private readonly List<LoadedFile> files = [];
+    private BankImportPreview? preview;
+    private int? mappingIndex;
+    private bool loading, importing;
+    private readonly Dictionary<string, int> layoutChoice = [];
+    private readonly Dictionary<string, Guid?> targets = [];
+    private BankKind newAccountBank = BankKind.Other;
+    private BankImportResult? lastImport;
+
+    // Konto
+    private BankAccountDialog? accountWindow;
+    private IReadOnlyList<BankDeposit> deposits = [];
+    private bool showArchived;
+
+    // Wskazanie zwracanego zakupu
+    private bool refundDialog;
+    private BankTransaction? refundTx;
+    private string refundSearch = string.Empty;
+    private IReadOnlyList<RefundPurchaseCandidate> refundCandidates = [];
+
+    /// <summary>Najwięcej zakupów na liście naraz - resztę zawęża wyszukiwanie.</summary>
+    private const int RefundPickerLimit = 60;
+
+    // Szczegóły operacji
+    private bool detailsDialog;
+    private BankTransaction? detailsTx;
+    private string detailsKind = string.Empty;
+    private decimal? detailsCovered;
+    private string? detailsNote;
+    private string detailsCategory = string.Empty;
+    private bool detailsSimilar = true;
+    private BankRuleMatch detailsSimilarMatch = BankRuleMatch.Text;
+    private string? detailsSimilarPattern;
+
+    // Operacja wpisana ręcznie
+    /// <summary>Rodzaj w okienku operacji ręcznej; pominiętą i zwrot zakupu (ustawione w tabeli) okienko zachowuje przy edycji.</summary>
+    private enum ManualKind { Expense, Income, TransferIn, TransferOut, Excluded, Refund }
+    private bool manualDialog, manualSaving;
+    private BankTransaction? manualTx;
+    private Guid? manualAccount;
+    private DateOnly manualDate; // ustawiany przy otwarciu okna
+    private decimal? manualAmount;
+    private ManualKind manualKind;
+    private string? manualDescription, manualNote;
+    private string manualCategory = string.Empty;
+
+    // Kategoria własna i reguła kategorii
+    private bool categoryDialog, categoryRuleDialog;
+    private BudgetCategory? editedCategory;
+    private string? categoryName;
+    private BankCategoryKind categoryKind;
+    private string categoryGroup = BudgetCategories.OwnGroup;
+    private BankCategoryRule? editedCategoryRule;
+    private BankRuleMatch categoryRuleMatch = BankRuleMatch.Text;
+    private string? categoryRulePattern, categoryRuleKey;
+
+    // Reguła
+    private bool ruleDialog;
+    private BankRule? editedRule;
+    private BankRuleMatch ruleMatch;
+    private string? rulePattern, ruleLabel;
+    private BankRuleAction ruleAction;
+
+    public sealed record AccountOption(Guid? Id, string Label);
+    public sealed record KindOption(BankTransactionKind? Kind, string Label);
+    public sealed record BankOption(BankKind Bank, string Label);
+    public sealed record MatchOption(BankRuleMatch Match, string Label);
+    public sealed record ActionOption(BankRuleAction Action, string Label);
+    public sealed record PreviewRow(DateTime Date, string Account, string Description, decimal Amount, string Currency);
+    private sealed record Role(string Key, string Label);
+    public sealed record ChartRow(string Label, decimal Expenses, decimal Income, decimal? ExpensesTrend = null, decimal? IncomeTrend = null);
+    public sealed record CategoryOption(string Key, string Label, string Group);
+    private sealed record CategoryRow(string Key, string Name, string Group, decimal Total, int Count);
+    public sealed record AnalysisPoint(string Label, decimal Value);
+
+    /// <summary>Seria wykresu porównawczego: grupa albo kategoria i jej wydatki w okresach.</summary>
+    private sealed record AnalysisSeries(string Name, IReadOnlyDictionary<PeriodKey, decimal> Values, IReadOnlyList<PeriodKey> Periods)
+    {
+        public decimal Value(PeriodKey period) => Values.GetValueOrDefault(period);
+        public List<AnalysisPoint> Points => Periods.Select(p => new AnalysisPoint(p.Label, Value(p))).ToList();
+    }
+
+    private sealed record AnalysisData(IReadOnlyList<PeriodKey> Periods, IReadOnlyList<AnalysisSeries> Series, AnalysisSeries Total, PeriodKey Reference,
+        IReadOnlyList<PeriodKey> Compared);
+
+    private static readonly List<KindOption> KindOptions = Enum.GetValues<BankTransactionKind>().Select(k => new KindOption(k, k.DisplayName())).ToList();
+    private static readonly List<BankOption> BankOptions = Enum.GetValues<BankKind>().Select(b => new BankOption(b, b.DisplayName())).ToList();
+    /// <summary>Banki kont tworzonych z wyciągów - bez gotówki.</summary>
+    private static readonly List<BankOption> StatementBankOptions = BankOptions.Where(b => b.Bank != BankKind.Cash).ToList();
+    private static readonly List<MatchOption> MatchOptions = Enum.GetValues<BankRuleMatch>().Select(m => new MatchOption(m, m.DisplayName())).ToList();
+    private static readonly List<ActionOption> ActionOptions = Enum.GetValues<BankRuleAction>().Select(a => new ActionOption(a, a.DisplayName())).ToList();
+
+    private static readonly Role[] Roles =
+    [
+        new("Date", "Data operacji"), new("Amount", "Kwota (ze znakiem)"), new("Debit", "Obciążenia (zamiast kwoty)"), new("Credit", "Uznania (zamiast kwoty)"),
+        new("Currency", "Waluta"), new("Description", "Opis"), new("Description2", "Opis - druga kolumna"), new("Counterparty", "Kontrahent"),
+        new("Category", "Kategoria"), new("Account", "Własny rachunek (plik z kilku kont)"),
+    ];
+
+    protected override bool ReloadOnMarketData => false;
+
+    protected override async Task LoadAsync()
+    {
+        // Rozpoznawanie się rozwija (nowe opisy przelewów własnych), a wpłaty na rachunki inwestycyjne łączą się z przelewami z wyciągów -
+        // operacje przelicza wejście na stronę po starcie aplikacji albo po zmianie danych portfela.
+        await Bank.ReclassifyIfNeededAsync(Ctx.UserId);
+        accounts = (await Bank.GetAccountsAsync(Ctx.UserId)).ToList();
+        deposits = await Bank.GetDepositsAsync(Ctx.UserId);
+        accountLabels = AccountLabels.For(accounts);
+        inFolder = await RedFolder.GetBankAccountsInFolderAsync(Ctx.UserId);
+        transactions = (await Bank.GetTransactionsAsync(Ctx.UserId)).ToList();
+        byId = transactions.ToDictionary(t => t.Id);
+        refundDates = transactions.Where(t => t.Kind == BankTransactionKind.Refund && t.RefundOfId is not null).GroupBy(t => t.RefundOfId!.Value)
+            .ToDictionary(g => g.Key, g => g.Select(t => t.Date).Order().ToList());
+        suggestions = await Bank.GetSuggestionsAsync(Ctx.UserId, transactions);
+        rules = await Bank.GetRulesAsync(Ctx.UserId);
+        imports = await Bank.GetImportsAsync(Ctx.UserId);
+        categories = await Bank.GetCategoriesAsync(Ctx.UserId);
+        categoryByKey = categories.ToDictionary(c => c.Key);
+        categoryRules = await Bank.GetCategoryRulesAsync(Ctx.UserId);
+        categoryFilter = await Bank.GetCategoryFilterAsync(Ctx.UserId);
+        utilityMeters = await Media.GetMetersAsync(Ctx.UserId);
+        utilityReadings = await Media.GetReadingsAsync(Ctx.UserId);
+        recurring = await RecurringCharges.GetAsync(Ctx.UserId, transactions);
+        summary = await Bank.GetSummaryAsync(Ctx.UserId, transactions);
+        flows = null;
+        if (breakdownPeriod != LastYearPeriod && breakdownPeriod != CustomPeriod && !IsMonthPeriod
+            && !summary.Years.Any(y => y.Year.ToString(CultureInfo.InvariantCulture) == breakdownPeriod))
+        {
+            breakdownPeriod = LastYearPeriod;
+        }
+    }
+
+    private bool chartYears;
+    private bool chartYearAverage;
+    private int chartMonths = 24;
+    private bool chartTrend = true;
+
+    /// <summary>
+    /// Słupki wykresu (miesiące z wybranego zakresu albo lata: suma albo średnia z miesięcy z operacjami) i linie trendu (regresja liniowa).
+    /// Rok niepełny ma liczbę miesięcy w etykiecie; przy sumach nie wchodzi do trendu (zaniżałby go).
+    /// </summary>
+    private List<ChartRow> ChartData()
+    {
+        if (summary is null)
+        {
+            return [];
+        }
+
+        if (!chartYears)
+        {
+            var months = (chartMonths > 0 ? summary.Months.TakeLast(chartMonths) : summary.Months).ToList();
+            var points = months.Select(m => (X: (double)(m.Year * 12 + m.Month), m)).ToList();
+            var expenses = BudgetCalculator.LinearTrend(points.Select(p => (p.X, p.m.Expenses)).ToList());
+            var income = BudgetCalculator.LinearTrend(points.Select(p => (p.X, p.m.Income)).ToList());
+            return months.Select((m, i) => new ChartRow($"{m.Month:00}.{m.Year % 100:00}", m.Expenses, m.Income, expenses?[i], income?[i])).ToList();
+        }
+
+        var years = summary.Years.OrderBy(y => y.Year).ToList();
+        decimal Value(decimal total, decimal average) => chartYearAverage ? average : total;
+        var forTrend = years.Where(y => chartYearAverage || y.Months == 12).ToList();
+        var expenseTrend = BudgetCalculator.LinearTrend(forTrend.Select(y => ((double)y.Year, Value(y.TotalExpenses, y.AverageExpenses))).ToList());
+        var incomeTrend = BudgetCalculator.LinearTrend(forTrend.Select(y => ((double)y.Year, Value(y.TotalIncome, y.AverageIncome))).ToList());
+        return years.Select(y =>
+        {
+            var i = forTrend.IndexOf(y);
+            return new ChartRow(y.Months == 12 ? y.Year.ToString(CultureInfo.InvariantCulture) : $"{y.Year} ({y.Months} mies.)",
+                Value(y.TotalExpenses, y.AverageExpenses), Value(y.TotalIncome, y.AverageIncome),
+                i >= 0 ? expenseTrend?[i] : null, i >= 0 ? incomeTrend?[i] : null);
+        }).ToList();
+    }
+
+    private void SetChartYearMode(Microsoft.AspNetCore.Components.ChangeEventArgs e) => chartYearAverage = e.Value as string == "avg";
+
+    private void SetChartMonths(Microsoft.AspNetCore.Components.ChangeEventArgs e) =>
+        chartMonths = int.TryParse(e.Value as string, CultureInfo.InvariantCulture, out var months) ? months : 24;
+
+    /// <summary>Kierunek trendu słowami: zmiana na miesiąc (albo rok) między pierwszym a ostatnim punktem linii.</summary>
+    private string? ChartTrendText(List<ChartRow> rows)
+    {
+        var withTrend = rows.Where(r => r.ExpensesTrend is not null).ToList();
+        if (withTrend.Count < 2)
+        {
+            return chartYears && !chartYearAverage ? "Trend lat liczy się z pełnych lat - potrzebne są co najmniej dwa (albo wybierz „Średnio na miesiąc”)." : null;
+        }
+
+        var steps = withTrend.Count - 1;
+        string Change(decimal? first, decimal? last)
+        {
+            var step = (last!.Value - first!.Value) / steps;
+            return step == 0 ? "bez zmian" : $"{(step > 0 ? "+" : "−")}{Fmt.Money(Math.Abs(step), decimals: 0)}";
+        }
+
+        var (what, unit) = !chartYears ? ("", "na miesiąc") : chartYearAverage ? ("średnie miesięczne ", "rok do roku") : ("", "na rok");
+        return $"Trend: {what}wydatki {Change(withTrend[0].ExpensesTrend, withTrend[^1].ExpensesTrend)} {unit}, "
+               + $"wpływy {Change(withTrend[0].IncomeTrend, withTrend[^1].IncomeTrend)} {unit} (linia prosta dopasowana do słupków).";
+    }
+
+    private const string NoCategoryGroup = "Bez kategorii";
+
+    private string CategoryName(string? key) => string.IsNullOrEmpty(key) ? "bez kategorii" : categoryByKey.TryGetValue(key, out var c) ? c.Name : "(usunięta kategoria)";
+
+    private string CategoryGroup(string key) => categoryByKey.TryGetValue(key, out var c) ? c.Group : NoCategoryGroup;
+
+    private IEnumerable<BudgetCategory> CategoriesFor(BankTransaction t) => categories.Where(c => BudgetCategories.Fits(c, t));
+
+    private List<CategoryOption> CategoryOptions => categories.Select(c => new CategoryOption(c.Key, c.Name, c.Group))
+        .Append(new CategoryOption("-", "Bez kategorii", NoCategoryGroup)).ToList();
+
+    /// <summary>Okres zestawienia: ostatnie 12 pełnych miesięcy (jak w podsumowaniu), rok („2026”), miesiąc („2026-10”) albo własny zakres dat.</summary>
+    private (DateOnly From, DateOnly To) PeriodRange(string period)
+    {
+        if (int.TryParse(period, CultureInfo.InvariantCulture, out var year))
+        {
+            return (new DateOnly(year, 1, 1), new DateOnly(year, 12, 31));
+        }
+
+        if (DateOnly.TryParseExact(period + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var month))
+        {
+            return (month, month.AddMonths(1).AddDays(-1));
+        }
+
+        if (period == CustomPeriod)
+        {
+            var today = Clock.Today;
+            var from = customFrom is { } f ? DateOnly.FromDateTime(f) : new DateOnly(today.Year, today.Month, 1);
+            return (from, customTo is { } t ? DateOnly.FromDateTime(t) : today);
+        }
+
+        var start = Clock.Today;
+        var monthStart = new DateOnly(start.Year, start.Month, 1);
+        return (monthStart.AddMonths(-12), monthStart.AddDays(-1));
+    }
+
+    private sealed record PeriodOption(string Key, string Label, string Group);
+
+    /// <summary>
+    /// Okresy do wyboru (ostatnie 12 miesięcy, lata i miesiące z operacjami, w zestawieniu kategorii też własny zakres dat) - zestawienie
+    /// kategorii i przepływy.
+    /// </summary>
+    private List<PeriodOption> PeriodChoices(bool custom)
+    {
+        var options = new List<PeriodOption> { new(LastYearPeriod, "Ostatnie 12 mies.", "Okres") };
+        if (custom)
+        {
+            options.Add(new(CustomPeriod, "Własny zakres dat…", "Okres"));
+        }
+
+        options.AddRange((summary?.Years ?? []).Select(y => y.Year.ToString(CultureInfo.InvariantCulture)).Select(y => new PeriodOption(y, y, "Lata")));
+        options.AddRange((summary?.Months ?? []).AsEnumerable().Reverse().Select(m => new PeriodOption(MonthKey(m.Year, m.Month), MonthName(m.Year, m.Month), "Miesiące")));
+        return options;
+    }
+
+    private void SetBreakdownPeriod(string? period) => breakdownPeriod = period ?? LastYearPeriod;
+
+    private string PeriodText(string period) => period == LastYearPeriod ? "Ostatnie 12 mies." : IsMonth(period) ? MonthName(int.Parse(period[..4], CultureInfo.InvariantCulture),
+        int.Parse(period[5..], CultureInfo.InvariantCulture)) : period;
+
+    private string flowPeriod = LastYearPeriod;
+    private bool flowCategories;
+    private BudgetFlowChart? flows;
+    /// <summary>Motyw, w którym policzono kolory przepływów - po zmianie motywu kolory liczą się od nowa.</summary>
+    private bool flowsDark;
+    private IList<string> flowNodeFills = [];
+    private IList<string> flowLinkFills = [];
+    /// <summary>Kolor węzła po identyfikatorze - dla listy przepływów na wąskim ekranie (te same kolory co na wykresie).</summary>
+    private IReadOnlyDictionary<string, string> flowColors = new Dictionary<string, string>();
+
+    private void SetFlowPeriod(string? period) => (flowPeriod, flows) = (period ?? LastYearPeriod, null);
+
+    private void SetFlowCategories(bool value) => (flowCategories, flows) = (value, null);
+
+    /// <summary>
+    /// Przepływy okresu (liczone raz na zmianę danych, okresu albo przełącznika - wykres porównuje dane referencją) i kolory: wpływy i „Zostaje”
+    /// w kolorze zysku, „Z oszczędności” - straty, grupy kolorami serii, kategorie i strumienie do grup - kolorem swojej grupy.
+    /// </summary>
+    private BudgetFlowChart Flows
+    {
+        get
+        {
+            if (flows is not null && flowsDark == Ctx.IsDark)
+            {
+                return flows;
+            }
+
+            flowsDark = Ctx.IsDark;
+
+            var (from, to) = PeriodRange(flowPeriod);
+            var inPeriod = transactions.Where(t => BudgetCalculator.MarksMonth(t) && t.Date >= from && t.Date <= to && categoryFilter.Counts(t)).ToList();
+            var income = inPeriod.Where(t => t.Kind == BankTransactionKind.Income)
+                .GroupBy(t => t.CategoryKey ?? BudgetCategories.None).ToDictionary(g => g.Key, g => g.Sum(t => t.AmountPln!.Value));
+            var expenses = inPeriod.Where(t => t.Kind == BankTransactionKind.Expense)
+                .GroupBy(t => t.CategoryKey ?? BudgetCategories.None).ToDictionary(g => g.Key, g => g.Sum(t => BudgetCalculator.Spent(t) ?? 0m));
+            flows = BudgetFlows.Build(income, expenses, key => key == BudgetCategories.None ? "Bez kategorii" : CategoryName(key), CategoryGroup, flowCategories);
+
+            var colors = Ctx.Colors;
+            var groupColors = flows.Nodes.Where(n => n.Kind == BudgetFlowNode.Group).Select((n, i) => (n.Id, Color: colors.At(i))).ToDictionary(x => x.Id, x => x.Color);
+            string ColorOf(string id) => flows.Nodes.First(n => n.Id == id).Kind switch
+            {
+                BudgetFlowNode.Income or BudgetFlowNode.Surplus => colors.Pos,
+                BudgetFlowNode.Deficit => colors.Neg,
+                BudgetFlowNode.Budget => colors.Accent,
+                BudgetFlowNode.Group => groupColors[id],
+                _ => groupColors[flows.Flows.First(f => f.Target == id).Source],
+            };
+            flowNodeFills = [.. flows.Nodes.Select(n => ColorOf(n.Id))];
+            flowColors = flows.Nodes.ToDictionary(n => n.Id, n => ColorOf(n.Id));
+            flowLinkFills = [.. flows.Flows.Select(f => ColorOf(f.Source == BudgetFlows.BudgetId ? f.Target : f.Source))];
+            return flows;
+        }
+    }
+
+    /// <summary>Wysokość wykresu przepływów: więcej węzłów w najdłuższej kolumnie - wyższy.</summary>
+    private static int FlowHeight(BudgetFlowChart chart)
+    {
+        var columns = chart.Nodes.GroupBy(n => n.Kind switch
+        {
+            BudgetFlowNode.Income or BudgetFlowNode.Deficit => 0,
+            BudgetFlowNode.Budget => 1,
+            BudgetFlowNode.Group or BudgetFlowNode.Surplus => 2,
+            _ => 3,
+        });
+        return Math.Clamp(columns.Max(c => c.Count()) * 46 + 40, 320, 1100);
+    }
+
+    private static string FlowAmount(double value) => Fmt.Money((decimal)value, decimals: 0);
+
+    private static string MonthKey(int year, int month) => $"{year:0000}-{month:00}";
+
+    private static string MonthName(int year, int month) => Fmt.Pl.TextInfo.ToTitleCase(new DateTime(year, month, 1).ToString("MMMM yyyy", Fmt.Pl));
+
+    private bool IsMonthPeriod => IsMonth(breakdownPeriod);
+
+    private static bool IsMonth(string period) => period.Length == 7 && period[4] == '-';
+
+    /// <summary>Sąsiedni miesiąc z operacjami (null - brak).</summary>
+    private string? StepMonth(int direction)
+    {
+        var keys = summary?.Months.Select(m => MonthKey(m.Year, m.Month)).ToList() ?? [];
+        var index = keys.IndexOf(breakdownPeriod) + direction;
+        return index >= 0 && index < keys.Count && keys.Contains(breakdownPeriod) ? keys[index] : null;
+    }
+
+    private void OnCustomRangeChanged(DateRangeValue range) => (customFrom, customTo) = (range.Start, range.End);
+
+    /// <summary>Zestawienie kategorii w okresie (wszystkie kategorie, także odznaczone) i liczba miesięcy z operacjami - do średniej.</summary>
+    private (List<CategoryRow> Rows, int Months) Breakdown
+    {
+        get
+        {
+            var (from, to) = PeriodRange(breakdownPeriod);
+            // Miesiące jak w podsumowaniu - inaczej średnia kategorii dzieliłaby przez inną liczbę miesięcy niż średnia nad tabelą.
+            var inPeriod = transactions.Where(t => BudgetCalculator.MarksMonth(t) && t.Date >= from && t.Date <= to).ToList();
+            var months = inPeriod.Select(t => (t.Date.Year, t.Date.Month)).Distinct().Count();
+            var expense = breakdownKind == BankCategoryKind.Expense;
+            var rows = inPeriod.Where(t => t.Kind == (expense ? BankTransactionKind.Expense : BankTransactionKind.Income))
+                .GroupBy(t => t.CategoryKey ?? BudgetCategories.None)
+                .Select(g => new CategoryRow(g.Key, g.Key == BudgetCategories.None ? "Bez kategorii" : CategoryName(g.Key), CategoryGroup(g.Key),
+                    g.Sum(t => expense ? BudgetCalculator.Spent(t) ?? 0m : t.AmountPln!.Value), g.Count()))
+                .OrderBy(r => BudgetCategories.GroupOrder(r.Group)).ThenByDescending(r => r.Total)
+                .ToList();
+            return (rows, months);
+        }
+    }
+
+    private IReadOnlyList<string> Excluded(BankCategoryKind kind) => kind == BankCategoryKind.Expense ? categoryFilter.ExcludedExpenses : categoryFilter.ExcludedIncome;
+
+    private bool IsCounted(string key) => !Excluded(breakdownKind).Contains(key);
+
+    private List<string> AllKeys(BankCategoryKind kind) => categories.Where(c => c.Kind == kind).Select(c => c.Key).Append(BudgetCategories.None).ToList();
+
+    /// <summary>Zaznaczenie albo odznaczenie kategorii w sumach podsumowania - zapamiętane dla użytkownika.</summary>
+    private async Task SetCountedAsync(IEnumerable<string> keys, bool counted)
+    {
+        var excluded = Excluded(breakdownKind).ToHashSet();
+        foreach (var key in keys)
+        {
+            if (counted)
+            {
+                excluded.Remove(key);
+            }
+            else
+            {
+                excluded.Add(key);
+            }
+        }
+
+        var filter = breakdownKind == BankCategoryKind.Expense ? categoryFilter with { ExcludedExpenses = excluded.ToList() } : categoryFilter with { ExcludedIncome = excluded.ToList() };
+        if (await RunAsync(() => Bank.SetCategoryFilterAsync(Ctx.UserId, filter)))
+        {
+            await LoadSafeAsync();
+        }
+    }
+
+    private List<AccountOption> AccountOptions => accounts.Select(a => new AccountOption(a.Id, a.Name)).ToList();
+
+    private string AccountName(Guid id) => accounts.FirstOrDefault(a => a.Id == id)?.Name ?? "—";
+
+    private AppGrid<OperationRow>? opsGrid;
+    private readonly GridShownRows<OperationRow> opsShown = new();
+
+    /// <summary>Operacje zaznaczone w tabeli „Operacje” (pola wyboru w pierwszej kolumnie) - do kategorii, rodzaju albo skasowania wielu naraz.</summary>
+    private readonly GridSelection<OperationRow> opsSelection = new(r => r.T.Id);
+    /// <summary>Numer działania na zaznaczonych - nowy tworzy listy paska od nowa (wracają do podpowiedzi).</summary>
+    private int bulkAction;
+    /// <summary>Wybór „Auto” w listach paska (pusta wartość to podpowiedź listy).</summary>
+    private const string BulkAuto = "auto";
+
+    private List<Guid> SelectedOperationIds => opsSelection.Of(opsShown.Or(OperationRows)).Select(r => r.T.Id).ToList();
+
+    private static string Operations(int count) => Fmt.Count(count, "operacja", "operacje", "operacji");
+
+    private async Task AssignCategoryToSelectedAsync(ChangeEventArgs e)
+    {
+        var key = e.Value as string is { Length: > 0 } value && value != BulkAuto ? value : null;
+        var name = key is null ? "rozpoznawana automatycznie" : $"„{CategoryName(key)}”";
+        await ApplyToSelectedAsync(ids => Bank.AssignCategoryAsync(Ctx.UserId, ids, key), $"Kategoria {name}",
+            "kategoria wydatków nie pasuje do wpływów, a kategoria wpływów - do wydatków");
+    }
+
+    private async Task SetKindOfSelectedAsync(ChangeEventArgs e)
+    {
+        BankTransactionKind? kind = Enum.TryParse<BankTransactionKind>(e.Value as string, out var parsed) ? parsed : null;
+        var name = kind is { } k ? $"„{k.DisplayName()}”" : "rozpoznawany automatycznie";
+        await ApplyToSelectedAsync(ids => Bank.SetKindAsync(Ctx.UserId, ids, kind), $"Rodzaj {name}",
+            kind is null ? "operacje wpisane ręcznie nie mają rozpoznawania z wyciągu" : "zwrot zakupu to wpływ, nie wydatek");
+    }
+
+    /// <summary>Zmiana zaznaczonych operacji: powiadomienie z liczbą zmienionych i pominiętych, potem odznaczenie i nowe dane.</summary>
+    private async Task ApplyToSelectedAsync(Func<List<Guid>, Task<BulkChange>> change, string what, string skippedWhy)
+    {
+        var ids = SelectedOperationIds;
+        bulkAction++;
+        if (ids.Count == 0)
+        {
+            return;
+        }
+
+        BulkChange? result = null;
+        if (await RunAsync(async () => result = await change(ids)) && result is not null)
+        {
+            var skipped = result.Skipped > 0 ? $" Pominięte: {Operations(result.Skipped)} ({skippedWhy})." : null;
+            if (result.Changed > 0)
+            {
+                Toast.Success($"{what}: {Operations(result.Changed)}.{skipped}");
+            }
+            else
+            {
+                Toast.Warning($"{what}: bez zmian.{skipped}");
+            }
+
+            opsSelection.Clear();
+            await LoadSafeAsync();
+        }
+    }
+
+    private async Task DeleteSelectedAsync()
+    {
+        var selected = opsSelection.Of(opsShown.Or(OperationRows)).Select(r => r.T).ToList();
+        if (selected.Count == 0)
+        {
+            return;
+        }
+
+        if (selected.Count == 1)
+        {
+            await DeleteTransactionAsync(selected[0]);
+            return;
+        }
+
+        var ids = selected.Select(t => t.Id).ToList();
+        var imported = selected.Count(t => !t.IsManual);
+        var deleted = 0;
+        if (await confirm!.AskAsync($"Skasować zaznaczone operacje ({selected.Count})?",
+                $"{Operations(selected.Count)} z dni {Fmt.Date(selected.Min(t => t.Date))}–{Fmt.Date(selected.Max(t => t.Date))}."
+                + (imported > 0 ? " Ponowny import tego okresu nie przywróci operacji z wyciągów." : ""), "Skasuj")
+            && await RunAsync(async () => deleted = await Bank.DeleteTransactionsAsync(Ctx.UserId, ids)))
+        {
+            // Liczba z serwisu: operacja skasowana w międzyczasie w innej karcie nie liczy się drugi raz.
+            Toast.Success($"Skasowano: {Operations(deleted)}.");
+            opsSelection.Clear();
+            await LoadSafeAsync();
+        }
+    }
+
+    /// <summary>
+    /// Wiersz tabeli operacji: nazwy konta, kategorii i rodzaju jako tekst - filtry w nagłówkach szukają w tekście pola. Rekord z samymi
+    /// wartościami: warunek tekstowy („zawiera”) tworzy własny egzemplarz wiersza bez konstruktora i wpisuje do niego szukany tekst, a wiersze
+    /// budowane przy każdym odświeżeniu są sobie równe, więc licznik nad tabelą nie odświeża jej w kółko.
+    /// </summary>
+    /// <param name="Source">Skąd wynik operacji w liście dopasowań reguły (<see cref="RuleSource"/> albo co innego zdecydowało).</param>
+    public sealed record OperationRow(BankTransaction T, DateTime Date, string Account, string Description, string Category, decimal Amount, string Kind,
+        string? Source = null);
+
+    private const string RuleSource = "według tej reguły";
+
+    /// <summary>Wyszarzenie operacji, o których wyniku zdecydowało co innego niż reguła (ustawienie ręczne albo reguła o pierwszeństwie).</summary>
+    private static readonly Func<OperationRow, string?> DecidedElsewhere = r => r.Source == RuleSource ? null : "row-off";
+
+    private OperationRow ToOperationRow(BankTransaction t) => new(t, t.Date.ToDateTime(TimeOnly.MinValue), AccountLabel(t.BankAccountId), t.Description,
+        CategoryName(t.CategoryKey), t.Amount, t.Kind.DisplayName());
+
+    /// <summary>Lista, nie leniwy <c>Select</c> - wyszukiwarka filtra bierze typ wiersza z pierwszego parametru typu źródła (tu byłby BankTransaction).</summary>
+    private List<OperationRow> OperationRows => Filtered.Select(ToOperationRow).ToList();
+
+    /// <summary>
+    /// Wiersz tabeli kont bankowych: teksty i liczby do filtrów w nagłówkach - operacje konta, ich okres i trwające lokaty;
+    /// <see cref="RedFolder"/> - „w teczce”, „poza teczką” albo „—” (gotówka, archiwum) do filtra listy wartości.
+    /// </summary>
+    public sealed record BankAccountRow(BankAccount Account, string Name, string Bank, string Currency, string Number, int Operations,
+        DateTime? From, DateTime? To, decimal? Deposits, string? DepositNames, string RedFolder);
+
+    private static string? ArchivedRow(BankAccountRow row) => row.Account.IsArchived ? "row-off" : null;
+
+    private List<BankAccountRow> BankAccountRows
+    {
+        get
+        {
+            var byAccount = transactions.ToLookup(t => t.BankAccountId);
+            var active = deposits.Where(d => d.IsActiveOn(Today)).ToLookup(d => d.BankAccountId);
+            return accounts.Where(a => showArchived || !a.IsArchived).Select(a =>
+            {
+                var own = byAccount[a.Id].ToList();
+                var running = active[a.Id].ToList();
+                return new BankAccountRow(a, a.IsArchived ? $"{a.Name} (archiwum)" : a.Name, a.BankLabel, a.Currency, a.AccountNumber ?? "—", own.Count,
+                    own.Count == 0 ? null : own.Min(t => t.Date).ToDateTime(TimeOnly.MinValue),
+                    own.Count == 0 ? null : own.Max(t => t.Date).ToDateTime(TimeOnly.MinValue),
+                    running.Count == 0 ? null : running.Sum(d => d.Amount), running.Count == 0 ? null : string.Join(", ", running.Select(d => d.Name)),
+                    a.Bank == BankKind.Cash || a.IsArchived ? "—" : inFolder.Contains(a.Id) ? "w teczce" : "poza teczką");
+            }).ToList();
+        }
+    }
+
+    /// <summary>Wiersz tabeli reguł kategorii: teksty do filtrów w nagłówkach i liczba operacji, dla których reguła zdecydowała (z pasujących).</summary>
+    public sealed record CategoryRuleRow(BankCategoryRule Rule, string Match, string Pattern, string Category, int Applied, int Matched);
+
+    /// <summary>Wiersz tabeli reguł rozpoznawania (rodzaju operacji) - jak <see cref="CategoryRuleRow"/>.</summary>
+    public sealed record KindRuleRow(BankRule Rule, string Match, string Pattern, string Action, string Label, int Applied, int Matched);
+
+    private List<CategoryRuleRow> CategoryRuleRows => categoryRules.Select(rule =>
+    {
+        var matched = CategoryRuleMatches(rule);
+        return new CategoryRuleRow(rule, CategoryMatchName(rule.Match), PatternText(rule.Match, rule.Pattern), CategoryName(rule.CategoryKey),
+            matched.Count(t => t.CategoryKey == rule.CategoryKey), matched.Count);
+    }).ToList();
+
+    private List<KindRuleRow> KindRuleRows => rules.Select(rule =>
+    {
+        var matched = transactions.Where(rule.Matches).ToList();
+        return new KindRuleRow(rule, rule.Match.DisplayName(), PatternText(rule.Match, rule.Pattern), rule.Action.DisplayName(), rule.Label ?? "—",
+            matched.Count(t => t.Kind == rule.KindFor(t)), matched.Count);
+    }).ToList();
+
+    /// <summary>Operacje pasujące do reguły kategorii - tylko w kierunku kategorii (wydatki - obciążenia, wpływy - uznania).</summary>
+    private List<BankTransaction> CategoryRuleMatches(BankCategoryRule rule)
+    {
+        var category = categoryByKey.GetValueOrDefault(rule.CategoryKey);
+        return transactions.Where(t => (category is null || BudgetCategories.Fits(category, t)) && rule.Matches(t)).ToList();
+    }
+
+    private static string CategoryMatchName(BankRuleMatch match) => match == BankRuleMatch.CounterpartyAccount ? "Rachunek kontrahenta" : "Słowo w opisie lub kontrahencie";
+
+    private static string PatternText(BankRuleMatch match, string pattern) =>
+        match == BankRuleMatch.CounterpartyAccount ? FormatAccount(BankTransactionClassifier.Digits(pattern)) : pattern;
+
+    /// <summary>Nazwa konta w tabeli operacji i jej filtrze - przy kontach o tej samej nazwie z końcówką numeru rachunku.</summary>
+    private string AccountLabel(Guid id) => accountLabels.GetValueOrDefault(id, "—");
+
+    private IEnumerable<BankTransaction> Filtered
+    {
+        get
+        {
+            var amount = BankAmountFilter.Parse(amountSearch);
+            return transactions
+                .Where(t => accountFilter is null || t.BankAccountId == accountFilter)
+                .Where(t => kindFilter is null || t.Kind == kindFilter)
+                .Where(t => categoryKeyFilter is null || (categoryKeyFilter == "-" ? t.CategoryKey is null : t.CategoryKey == categoryKeyFilter))
+                .Where(t => dateFrom is null || t.Date >= DateOnly.FromDateTime(dateFrom.Value))
+                .Where(t => dateTo is null || t.Date <= DateOnly.FromDateTime(dateTo.Value))
+                .Where(t => amount is null || amount.Matches(t))
+                .Where(t => string.IsNullOrWhiteSpace(search) || t.Description.Contains(search, StringComparison.OrdinalIgnoreCase)
+                            || (t.Counterparty?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false)
+                            || (t.Note?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false));
+        }
+    }
+
+    private void OnRangeChanged(DateRangeValue range) => (dateFrom, dateTo) = (range.Start, range.End);
+
+    private static string SuggestionTitle(BankSuggestionType type) => type switch
+    {
+        BankSuggestionType.OwnAccount => "Rachunek, na który pieniądze idą i wracają",
+        BankSuggestionType.Pair => "Para kwot na Twoich kontach",
+        BankSuggestionType.Refund => "Zwrot zakupu?",
+        _ => "Twoje nazwisko jako odbiorca lub nadawca",
+    };
+
+    /// <summary>Numer rachunku w grupach po 4 cyfry (NRB: 2 + 6×4).</summary>
+    private static string FormatAccount(string digits)
+    {
+        var head = digits.Length == 26 ? digits[..2] + " " : "";
+        var rest = digits.Length == 26 ? digits[2..] : digits;
+        return head + string.Join(' ', Enumerable.Range(0, (rest.Length + 3) / 4).Select(i => rest.Substring(i * 4, Math.Min(4, rest.Length - i * 4))));
+    }
+
+    private RenderFragment YearRow(string label, YearlyBudget y) => __builder =>
+    {
+        <tr>
+            <td>@label</td>
+            <td class="num">@y.Months</td>
+            <td class="num">@Fmt.Money(y.AverageExpenses)</td>
+            <td class="num">@Fmt.Money(y.AverageIncome)</td>
+            <td class="num">@Fmt.Money(y.TotalExpenses, decimals: 0)</td>
+            <td class="nowrap">
+                <EditLock>
+                    <button class="btn btn-sm" title="@($"Zapisz {Fmt.Money(y.AverageExpenses)} jako średnie miesięczne wydatki w {y.Year} do zasady 3% i 4%")"
+                            @onclick="() => UseAsync(y)">Do zasady 3%</button>
+                </EditLock>
+            </td>
+        </tr>
+    };
+
+    private async Task UseAsync(YearlyBudget y)
+    {
+        await RunAsync(() => Bank.UseForWithdrawalRuleAsync(Ctx.UserId, y.Year, y.AverageExpenses),
+            $"Zapisano {Fmt.Money(y.AverageExpenses)} / mies. ({y.Year}) - zasada 3% i 4% w Wskaźnikach przeliczona.");
+    }
+
+    private async Task SetKindAsync(BankTransaction t, string? value)
+    {
+        BankTransactionKind? kind = Enum.TryParse<BankTransactionKind>(value, out var parsed) ? parsed : null;
+        if (await RunAsync(() => Bank.SetKindAsync(Ctx.UserId, t.Id, kind)))
+        {
+            await LoadSafeAsync();
+            if (kind == BankTransactionKind.Refund && byId.GetValueOrDefault(t.Id) is { RefundOfId: null } refund)
+            {
+                // Aplikacja nie znalazła zakupu (np. sprzedawca nazywa się w zwrocie inaczej, a zwrot jest mniejszy) - wybór od razu.
+                OpenRefundPicker(refund);
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- wskazanie zwracanego zakupu
+
+    private void OpenRefundPicker(BankTransaction refund)
+    {
+        (refundTx, refundSearch, refundDialog) = (refund, string.Empty, true);
+        refundCandidates = BankRefundMatcher.ManualCandidates(refund, transactions);
+    }
+
+    /// <summary>Zakupy do wyboru po wyszukiwaniu: kwota (jak w Operacjach - np. „100”, „90-110”) albo fragment opisu lub kontrahenta.</summary>
+    private List<RefundPurchaseCandidate> RefundPickerRows
+    {
+        get
+        {
+            var text = refundSearch.Trim();
+            if (text.Length == 0)
+            {
+                return refundCandidates.ToList();
+            }
+
+            var amount = BankAmountFilter.Parse(text);
+            return refundCandidates.Where(c => amount?.Matches(c.Purchase) == true
+                                               || c.Purchase.Description.Contains(text, StringComparison.CurrentCultureIgnoreCase)
+                                               || (c.Purchase.Counterparty?.Contains(text, StringComparison.CurrentCultureIgnoreCase) ?? false)).ToList();
+        }
+    }
+
+    private async Task PickRefundPurchaseAsync(RefundPurchaseCandidate candidate)
+    {
+        if (refundTx is not { } refund)
+        {
+            return;
+        }
+
+        var purchase = candidate.Purchase;
+        var message = refund.Amount < candidate.Remaining
+            ? $"Zwrot pomniejsza zakup z {Fmt.Date(purchase.Date)} o {Fmt.Money(refund.Amount, refund.Currency)} - reszta liczy się do wydatków."
+            : $"Zwrot pomniejsza zakup z {Fmt.Date(purchase.Date)} - zakup nie liczy się już do wydatków.";
+        var surplus = 0m;
+        if (await RunAsync(async () => surplus = await Bank.ConfirmRefundAsync(Ctx.UserId, refund.Id, purchase.Id), message))
+        {
+            WarnRefundSurplus(surplus, refund.Currency);
+            refundDialog = false;
+            await LoadSafeAsync();
+        }
+    }
+
+    /// <summary>Zwroty większe od zakupu pomniejszają go najwyżej do zera - nadwyżka nie liczy się ani do wydatków, ani do wpływów.</summary>
+    private void WarnRefundSurplus(decimal surplus, string currency)
+    {
+        if (surplus > 0m)
+        {
+            Toast.Warning($"Zwrot przekracza niezwróconą część zakupu o {Fmt.Money(surplus, currency)} - ta nadwyżka nie pomniejsza wydatków ani nie liczy się "
+                          + "do wpływów. Jeśli to nie jest zwrot tego zakupu, wskaż inny zakup albo zmień rodzaj operacji.");
+        }
+    }
+
+    // ---------------------------------------------------------------- wspólne kontrolki operacji
+
+    /// <summary>Kategoria operacji - wybór przenosi ją też na podobne operacje.</summary>
+    private RenderFragment CategorySelect(BankTransaction t) => __builder =>
+    {
+        <EditLock>
+            @* Klucz ze stanem - po zmianie (albo zniknięciu wiersza) lista nie zostaje z wyborem z poprzedniego renderu. *@
+            <select @key="@($"{t.Id}|{t.CategoryKey}|{t.CategorySetByUser}")" class="input input-sm category-select" value="@(t.CategorySetByUser ? t.CategoryKey : "")"
+                    title="@(t.CategorySetByUser ? "Ustawiona ręcznie" : "Rozpoznana automatycznie - wybór kategorii przeniesie ją też na podobne operacje")"
+                    @onchange="e => AssignCategoryAsync(t, e.Value as string)">
+                <option value="">@($"Auto: {CategoryName(t.CategoryKey)}")</option>
+                @foreach (var g in CategoriesFor(t).GroupBy(c => c.Group))
+                {
+                    <optgroup label="@g.Key">
+                        @foreach (var c in g)
+                        {
+                            <option value="@c.Key">@c.Name</option>
+                        }
+                    </optgroup>
+                }
+            </select>
+        </EditLock>
+        @if (t.CategoryKey is null && t.Category is { } bankCategory && !BankCategorizer.IsGenericBankCategory(bankCategory))
+        {
+            <div class="muted small clamp2" title="Kategoria banku - bez odpowiednika wśród kategorii">bank: @bankCategory</div>
+        }
+    };
+
+    private RenderFragment KindSelect(BankTransaction t) => __builder =>
+    {
+        <EditLock>
+            <select @key="@($"{t.Id}|{t.Kind}|{t.KindSetByUser}")" class="input input-sm kind-select kind-@t.Kind.ToString().ToLowerInvariant()" value="@(t.KindSetByUser ? t.Kind.ToString() : "")"
+                    title="@(t.KindSetByUser ? "Ustawione ręcznie" : $"Rozpoznane automatycznie: {t.Kind.DisplayName()}")"
+                    @onchange="e => SetKindAsync(t, e.Value as string)">
+                @if (!t.IsManual)
+                {
+                    <option value="">@($"Auto: {t.Kind.DisplayName()}")</option>
+                }
+                @foreach (var kind in Enum.GetValues<BankTransactionKind>())
+                {
+                    <option value="@kind">@kind.DisplayName()</option>
+                }
+            </select>
+        </EditLock>
+    };
+
+    private RenderFragment RowActions(BankTransaction t, bool rule) => __builder =>
+    {
+        <EditLock>
+            @if (t.IsManual)
+            {
+                <button class="icon-btn" title="Zmień operację wpisaną ręcznie" @onclick="() => OpenManual(t)"><Icon Name="edit" Size="16" /></button>
+            }
+            else
+            {
+                <button class="icon-btn" title="Kategoria, kwota pokryta przez innych i notatka" @onclick="() => OpenDetails(t)"><Icon Name="edit" Size="16" /></button>
+            }
+            @if (rule && !t.IsManual)
+            {
+                <button class="icon-btn" title="Reguła rodzaju dla podobnych operacji (ten sam rachunek albo kontrahent)" @onclick="() => OpenRule(null, t)"><Icon Name="link" Size="16" /></button>
+            }
+            <button class="icon-btn" title="Skasuj operację" @onclick="() => DeleteTransactionAsync(t)"><Icon Name="trash" Size="16" /></button>
+        </EditLock>
+    };
+
+    private async Task DeleteTransactionAsync(BankTransaction t)
+    {
+        if (await confirm!.AskAsync("Skasować operację?",
+                $"{Fmt.Date(t.Date)} · {t.Description} · {Fmt.Money(t.Amount, t.Currency)}.{(t.IsManual ? "" : " Ponowny import tego okresu jej nie przywróci.")}", "Skasuj")
+            && await RunAsync(() => Bank.DeleteTransactionAsync(Ctx.UserId, t.Id), "Skasowano operację."))
+        {
+            await LoadSafeAsync();
+        }
+    }
+
+    private void ToggleExpanded(string key)
+    {
+        if (!expandedCategories.Remove(key))
+        {
+            expandedCategories.Add(key);
+        }
+    }
+
+    /// <summary>Operacje kategorii z zestawienia (ten sam okres i rodzaj) - z edycją kategorii, rodzaju i szczegółów.</summary>
+    private RenderFragment CategoryOperations(string key) => __builder =>
+    {
+        var (from, to) = PeriodRange(breakdownPeriod);
+        var kind = breakdownKind == BankCategoryKind.Expense ? BankTransactionKind.Expense : BankTransactionKind.Income;
+        var rows = transactions.Where(t => (t.CategoryKey ?? BudgetCategories.None) == key && t.Kind == kind && t.AmountPln is not null && t.Date >= from && t.Date <= to)
+            .OrderByDescending(t => t.Date).Select(ToOperationRow).ToList();
+        @* Wszystkie operacje kategorii (dawniej 100 najnowszych) - strony i filtry w nagłówkach jak w zakładce Operacje. *@
+        <AppGrid TItem="OperationRow" Data="@rows" AllowPaging="true" AllowSorting="true" AllowFiltering="true" PageSize="20">
+            <Columns>
+                <AppColumn Property="@nameof(OperationRow.Date)" Title="Data" Width="105px" FormatString="{0:dd.MM.yyyy}" Filter="ColumnFilter.Condition" />
+                <AppColumn Property="@nameof(OperationRow.Account)" Title="Konto" Width="150px">
+                    <Template Context="r"><div class="clamp2" title="@r.Account">@r.Account</div></Template>
+                </AppColumn>
+                <AppColumn Property="@nameof(OperationRow.Description)" Title="Opis" Width="265px" Filter="ColumnFilter.Text">
+                    <Template>
+                        @{ var t = context.T; }
+                        <div class="clamp2" title="@t.Description">@t.Description</div>
+                        @if (t.Note is { } note) { <div class="small clamp2 tx-note" title="@note"><Icon Name="edit" Size="12" /> @note</div> }
+                    </Template>
+                </AppColumn>
+                <AppColumn Property="@nameof(OperationRow.Amount)" Title="Kwota" Width="135px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                    <Template>@AmountCell(context.T, pln: false)</Template>
+                </AppColumn>
+                <AppColumn Property="@nameof(OperationRow.Category)" Title="Kategoria" Width="210px">
+                    <Template>@CategorySelect(context.T)</Template>
+                </AppColumn>
+                <AppColumn Property="@nameof(OperationRow.Kind)" Title="Rodzaj" Width="165px">
+                    <Template>@KindSelect(context.T)</Template>
+                </AppColumn>
+                <AppColumn Title="" Width="95px" Align="ColumnAlign.Right" Filter="ColumnFilter.None" Sortable="false">
+                    <Template>@RowActions(context.T, rule: false)</Template>
+                </AppColumn>
+            </Columns>
+        </AppGrid>
+    };
+
+    // ---------------------------------------------------------------- podgląd dopasowań reguł
+
+    /// <summary>Liczba operacji, dla których reguła zdecydowała („z” - pasujących do wzorca, gdy część ma wynik z innego źródła) - otwiera ich listę.</summary>
+    private RenderFragment MatchButton(Guid ruleId, bool forCategory, int applied, int matched) => __builder =>
+    {
+        <button class="link-btn" title="Pokaż operacje pasujące do wzorca" @onclick="() => OpenRuleOperations(ruleId, forCategory)">
+            @applied@if (matched != applied) { <span class="muted"> z @matched</span> }
+            <Icon Name="chevron-right" Size="14" />
+        </button>
+    };
+
+    private void OpenRuleOperations(Guid ruleId, bool forCategory)
+    {
+        ruleOpsId = ruleId;
+        ruleOpsForCategory = forCategory;
+        ruleOpsDialog = true;
+    }
+
+    /// <summary>Zawartość okienka z operacjami reguły - reguła szukana od nowa przy każdym odświeżeniu (po usunięciu - komunikat).</summary>
+    private RenderFragment RuleOperationsDialog => __builder =>
+    {
+        if (ruleOpsForCategory && categoryRules.FirstOrDefault(r => r.Id == ruleOpsId) is { } categoryRule)
+        {
+            <p class="muted small mb-1">@CategoryMatchName(categoryRule.Match) „@PatternText(categoryRule.Match, categoryRule.Pattern)” → @CategoryName(categoryRule.CategoryKey)</p>
+            @RuleOperations(categoryRule.Match, categoryRule.Pattern, wholeWord: true, CategoryRuleMatches(categoryRule), editCategory: true,
+                t => t.CategoryKey == categoryRule.CategoryKey ? null : t.CategorySetByUser ? "kategoria ustawiona ręcznie" : "kategoria z reguły o pierwszeństwie")
+        }
+        else if (!ruleOpsForCategory && rules.FirstOrDefault(r => r.Id == ruleOpsId) is { } rule)
+        {
+            <p class="muted small mb-1">@rule.Match.DisplayName() „@PatternText(rule.Match, rule.Pattern)” → @rule.Action.DisplayName()@(rule.Label is { } label ? $" · {label}" : "")</p>
+            @RuleOperations(rule.Match, rule.Pattern, wholeWord: false, transactions.Where(rule.Matches).ToList(), editCategory: false,
+                t => t.Kind == rule.KindFor(t) ? null : t.KindSetByUser ? "rodzaj ustawiony ręcznie" : "rodzaj z reguły o pierwszeństwie")
+        }
+        else
+        {
+            <p class="muted">Reguła została usunięta.</p>
+        }
+    };
+
+    /// <summary>
+    /// Operacje pasujące do wzorca reguły z zaznaczonym fragmentem, który zadziałał - do weryfikacji wzorców wybranych automatycznie. Wyszarzone są te,
+    /// o których wyniku zdecydowało co innego (ustawienie ręczne albo reguła o pierwszeństwie); kategorię albo rodzaj można od razu poprawić.
+    /// </summary>
+    private RenderFragment RuleOperations(BankRuleMatch match, string pattern, bool wholeWord, IReadOnlyList<BankTransaction> matched, bool editCategory,
+        Func<BankTransaction, string?> overriddenBy) => __builder =>
+    {
+        if (matched.Count == 0)
+        {
+            <p class="muted">Żadna operacja nie pasuje do wzorca.</p>
+            return;
+        }
+
+        var rows = matched.OrderByDescending(t => t.Date).Select(t => ToOperationRow(t) with { Source = overriddenBy(t) ?? RuleSource }).ToList();
+        @* Wszystkie pasujące operacje (dawniej 100 najnowszych) ze stronami i filtrami; wyszarzone te, o których wyniku zdecydowało co innego.
+           Klucz z rodzajem reguły - kolumna kategorii albo rodzaju; w tej samej tabeli Syncfusion dokleiłby zmienioną kolumnę na końcu. *@
+        <AppGrid @key="@(editCategory ? "kategoria" : "rodzaj")" TItem="OperationRow" Data="@rows" AllowPaging="true" AllowSorting="true" AllowFiltering="true" PageSize="15" RowClass="@(DecidedElsewhere)">
+            <Columns>
+                <AppColumn Property="@nameof(OperationRow.Date)" Title="Data" Width="105px" FormatString="{0:dd.MM.yyyy}" Filter="ColumnFilter.Condition" />
+                <AppColumn Property="@nameof(OperationRow.Account)" Title="Konto" Width="150px">
+                    <Template Context="r"><div class="clamp2" title="@r.Account">@r.Account</div></Template>
+                </AppColumn>
+                <AppColumn Property="@nameof(OperationRow.Description)" Title="Opis (zaznaczone - dopasowanie)" Width="300px" Filter="ColumnFilter.Text">
+                    <Template>@MatchedText(match, pattern, wholeWord, context.T)</Template>
+                </AppColumn>
+                <AppColumn Property="@nameof(OperationRow.Amount)" Title="Kwota" Width="135px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                    <Template>@{ var t = context.T; }<div class="@Fmt.Sign(t.Amount)">@Fmt.Money(t.Amount, t.Currency)</div></Template>
+                </AppColumn>
+                @if (editCategory)
+                {
+                    <AppColumn Property="@nameof(OperationRow.Category)" Title="Kategoria" Width="210px">
+                        <Template>@CategorySelect(context.T)</Template>
+                    </AppColumn>
+                }
+                else
+                {
+                    <AppColumn Property="@nameof(OperationRow.Kind)" Title="Rodzaj" Width="165px">
+                        <Template>@KindSelect(context.T)</Template>
+                    </AppColumn>
+                }
+                <AppColumn Property="@nameof(OperationRow.Source)" Title="Skąd wynik" Width="180px" />
+                <AppColumn Title="" Width="95px" Align="ColumnAlign.Right" Filter="ColumnFilter.None" Sortable="false">
+                    <Template>@RowActions(context.T, rule: false)</Template>
+                </AppColumn>
+            </Columns>
+        </AppGrid>
+    };
+
+    private RenderFragment MatchedText(BankRuleMatch match, string pattern, bool wholeWord, BankTransaction t) => __builder =>
+    {
+        if (match == BankRuleMatch.CounterpartyAccount)
+        {
+            <div class="clamp2" title="@t.Description">@t.Description</div>
+            <div class="muted clamp2"><mark>@FormatAccount(BankTransactionClassifier.Digits(t.CounterpartyAccount))</mark>@(t.Counterparty is { } name ? $" · {name}" : "")</div>
+            return;
+        }
+
+        var inDescription = BankTransactionClassifier.FindMatch(t.Description, pattern, wholeWord);
+        <div class="clamp2" title="@t.Description">@Marked(t.Description, inDescription)</div>
+        @if (t.Counterparty is { } counterparty)
+        {
+            <div class="muted clamp2" title="@counterparty">@Marked(counterparty, inDescription is null ? BankTransactionClassifier.FindMatch(counterparty, pattern, wholeWord) : null)</div>
+        }
+    };
+
+    private static RenderFragment Marked(string text, (int Start, int Length)? at) => __builder =>
+    {
+        if (at is { } m)
+        {
+            @text[..m.Start]<mark>@text.Substring(m.Start, m.Length)</mark>@text[(m.Start + m.Length)..]
+        }
+        else
+        {
+            @text
+        }
+    };
+
+    // ---------------------------------------------------------------- analiza porównawcza
+
+    private DateOnly Today => Clock.Today;
+
+    private void SetAnalysisPeriod(BudgetPeriod period) => (analysisPeriod, analysisReference) = (period, null);
+
+    /// <summary>
+    /// Wydatki grup (albo kategorii wybranej grupy) w okresach: ostatnie 12 miesięcy, 8 kwartałów albo wszystkie lata; porównanie okresu
+    /// odniesienia (domyślnie ostatniego pełnego) z poprzednim i - dla miesięcy i kwartałów - z tym samym okresem rok wcześniej.
+    /// </summary>
+    private AnalysisData Analysis
+    {
+        get
+        {
+            bool InScope(BankTransaction t) => analysisGroup.Length == 0 || CategoryGroup(t.CategoryKey ?? BudgetCategories.None) == analysisGroup;
+            string KeyOf(BankTransaction t) => analysisGroup.Length == 0 ? CategoryGroup(t.CategoryKey ?? BudgetCategories.None)
+                : t.CategoryKey is null ? "Bez kategorii" : CategoryName(t.CategoryKey);
+            var data = BudgetCalculator.ExpensesByPeriod(transactions.Where(InScope), analysisPeriod, KeyOf,
+                analysisCountedOnly && categoryFilter.IsActive ? categoryFilter.Counts : null);
+            var all = data.Keys.Order().ToList();
+            var shown = all.TakeLast(analysisPeriod switch { BudgetPeriod.Month => 12, BudgetPeriod.Quarter => 8, _ => all.Count }).ToList();
+            var reference = all.FirstOrDefault(p => p.Label == analysisReference);
+            if (reference == default)
+            {
+                reference = all.LastOrDefault(p => p.End < Today) is var complete && complete != default ? complete : all.LastOrDefault();
+            }
+
+            var compared = reference == default ? new List<PeriodKey>()
+                : analysisPeriod == BudgetPeriod.Year ? [reference, reference.Previous] : [reference, reference.Previous, reference.YearBefore];
+            var keys = data.Values.SelectMany(d => d).GroupBy(d => d.Key).OrderByDescending(g => g.Sum(x => x.Value)).Select(g => g.Key).ToList();
+            var series = keys.Select(k => new AnalysisSeries(k, data.ToDictionary(d => d.Key, d => d.Value.GetValueOrDefault(k)), shown)).ToList();
+            var total = new AnalysisSeries("Razem", data.ToDictionary(d => d.Key, d => d.Value.Values.Sum()), shown);
+            return new AnalysisData(shown, series, total, reference, compared);
+        }
+    }
+
+    /// <summary>Media z licznikami zużycia, które mają kategorię wydatków (prąd, gaz, woda, ciepło).</summary>
+    private List<UtilityMedium> OverlayMedia => utilityMeters.Where(m => m.Role == UtilityMeterRole.Consumption && m.Medium.CategoryKey() is not null)
+        .Select(m => m.Medium).Distinct().Order().ToList();
+
+    private UtilityMedium? OverlayMedium => overlayMedium is { } chosen && OverlayMedia.Contains(chosen) ? chosen : OverlayMedia.Cast<UtilityMedium?>().FirstOrDefault();
+
+    private sealed record OverlayData(IReadOnlyList<PeriodKey> Periods, IReadOnlyList<UtilitySeries> Series, IReadOnlyDictionary<PeriodKey, decimal> Expenses);
+
+    /// <summary>
+    /// Zużycie medium (części - np. woda bez podliczników i woda do ogrodu - i razem, bez energii oddanej) i wydatki z jego kategorii
+    /// w okresach analizy (ostatnie 24 miesiące, 12 kwartałów albo wszystkie lata).
+    /// </summary>
+    private OverlayData Overlay(UtilityMedium medium)
+    {
+        var series = UtilityConsumption.MediumSeries(utilityMeters, utilityReadings, medium, analysisPeriod).Where(x => x.Kind is not (UtilitySeriesKind.Export or UtilitySeriesKind.Production or UtilitySeriesKind.Storage)).ToList();
+        var category = medium.CategoryKey();
+        var expenses = BudgetCalculator.ExpensesByPeriod(transactions.Where(t => t.CategoryKey == category), analysisPeriod, _ => "x")
+            .ToDictionary(e => e.Key, e => e.Value.Values.Sum());
+        var periods = series.SelectMany(x => x.Values.Keys).Union(expenses.Keys).Distinct().Order().ToList();
+        periods = periods.TakeLast(analysisPeriod switch { BudgetPeriod.Month => 24, BudgetPeriod.Quarter => 12, _ => periods.Count }).ToList();
+        return new OverlayData(periods, series, expenses);
+    }
+
+    private string ComparisonText(PeriodKey reference) => reference == default ? "" : analysisPeriod == BudgetPeriod.Year
+        ? $"{reference.Label} wobec {reference.Previous.Label}"
+        : $"{reference.Label} wobec poprzedniego okresu ({reference.Previous.Label}) i roku wcześniej ({reference.YearBefore.Label})";
+
+    private RenderFragment ChangeCell(decimal current, decimal before) => __builder =>
+    {
+        if (before == 0)
+        {
+            <span class="muted">@(current == 0 ? "—" : "nowe")</span>
+        }
+        else
+        {
+            var change = (current - before) / before;
+            <span class="@(change > 0 ? "neg" : change < 0 ? "pos" : "")">@((change > 0 ? "+" : "") + change.ToString("P0", Fmt.Pl))</span>
+        }
+    };
+
+    // ---------------------------------------------------------------- szczegóły operacji
+
+    private void OpenDetails(BankTransaction t)
+    {
+        (detailsTx, detailsKind, detailsCovered, detailsNote) = (t, t.KindSetByUser ? t.Kind.ToString() : string.Empty, t.CoveredAmount, t.Note);
+        detailsCategory = t.CategorySetByUser ? t.CategoryKey ?? string.Empty : string.Empty;
+        // Kategoria już ustawiona ręcznie (bywa wyjątkiem od reguły) - reguła dla podobnych tylko po zaznaczeniu, a nie przy zapisie np. samej notatki.
+        detailsSimilar = !t.CategorySetByUser;
+        (detailsSimilarMatch, detailsSimilarPattern) = BankCategorizer.SimilarPattern(t) is { } similar ? (similar.Match, similar.Pattern) : (BankRuleMatch.Text, null);
+        detailsDialog = true;
+    }
+
+    private int SimilarCount
+    {
+        get
+        {
+            var probe = new BankCategoryRule { Match = detailsSimilarMatch, Pattern = detailsSimilarPattern ?? string.Empty };
+            return detailsTx is null ? 0 : transactions.Count(t => t.Id != detailsTx.Id && Math.Sign(t.Amount) == Math.Sign(detailsTx.Amount) && probe.Matches(t));
+        }
+    }
+
+    private async Task SaveDetailsAsync()
+    {
+        if (detailsTx is not { } t)
+        {
+            return;
+        }
+
+        var original = t.KindSetByUser ? t.Kind.ToString() : string.Empty;
+        if (await RunAsync(async () =>
+            {
+                if (detailsKind != original)
+                {
+                    await Bank.SetKindAsync(Ctx.UserId, t.Id, Enum.TryParse<BankTransactionKind>(detailsKind, out var kind) ? kind : null);
+                }
+
+                await Bank.SetDetailsAsync(Ctx.UserId, t.Id, t.Amount < 0 ? detailsCovered : null, detailsNote);
+                var originalCategory = t.CategorySetByUser ? t.CategoryKey ?? string.Empty : string.Empty;
+                if (detailsCategory != originalCategory || detailsCategory.Length > 0 && detailsSimilar)
+                {
+                    await Bank.AssignCategoryAsync(Ctx.UserId, t.Id, detailsCategory, detailsSimilar && !string.IsNullOrWhiteSpace(detailsSimilarPattern),
+                        detailsSimilarMatch, detailsSimilarPattern);
+                }
+            }, "Zapisano."))
+        {
+            detailsDialog = false;
+            await LoadSafeAsync();
+        }
+    }
+
+    // ---------------------------------------------------------------- operacja wpisana ręcznie
+
+    /// <summary>Nowa operacja (domyślnie na koncie gotówkowym) albo zmiana operacji wpisanej ręcznie.</summary>
+    private void OpenManual(BankTransaction? t)
+    {
+        manualTx = t;
+        manualAccount = t?.BankAccountId ?? accounts.FirstOrDefault(a => a.Bank == BankKind.Cash && !a.IsArchived)?.Id;
+        (manualDate, manualAmount, manualDescription, manualNote) = (t?.Date ?? Today, t is null ? null : Math.Abs(t.Amount), t?.Description, t?.Note);
+        manualKind = t switch
+        {
+            null => ManualKind.Expense,
+            { Kind: BankTransactionKind.Transfer } => t.Amount > 0 ? ManualKind.TransferIn : ManualKind.TransferOut,
+            { Kind: BankTransactionKind.Excluded } => ManualKind.Excluded,
+            { Kind: BankTransactionKind.Refund } => ManualKind.Refund,
+            _ => t.Amount > 0 ? ManualKind.Income : ManualKind.Expense,
+        };
+        manualCategory = t is { CategorySetByUser: true, CategoryKey: { } key } ? key : string.Empty;
+        manualDialog = true;
+    }
+
+    /// <summary>Kategorie pasujące do rodzaju (wydatków albo wpływów); przelew własny - bez kategorii.</summary>
+    private BankCategoryKind? ManualCategoryKind => manualKind switch
+    {
+        ManualKind.Expense => BankCategoryKind.Expense,
+        ManualKind.Income or ManualKind.Refund => BankCategoryKind.Income,
+        ManualKind.Excluded => manualTx?.Amount > 0 ? BankCategoryKind.Income : BankCategoryKind.Expense,
+        _ => null,
+    };
+
+    private string ManualCurrency => accounts.FirstOrDefault(a => a.Id == manualAccount)?.Currency ?? "PLN";
+
+    /// <summary>Stan wybranego konta gotówkowego - suma jego operacji (wypłata z bankomatu wpisana jako wpłata na to konto i wydatki z niej).</summary>
+    private decimal? ManualCashBalance => accounts.FirstOrDefault(a => a.Id == manualAccount) is { Bank: BankKind.Cash } cash && transactions.Any(t => t.BankAccountId == cash.Id)
+        ? transactions.Where(t => t.BankAccountId == cash.Id).Sum(t => t.Amount)
+        : null;
+
+    private async Task SaveManualAsync()
+    {
+        var (kind, sign) = manualKind switch
+        {
+            ManualKind.Income => (BankTransactionKind.Income, 1m),
+            ManualKind.TransferIn => (BankTransactionKind.Transfer, 1m),
+            ManualKind.TransferOut => (BankTransactionKind.Transfer, -1m),
+            ManualKind.Excluded => (BankTransactionKind.Excluded, manualTx?.Amount > 0 ? 1m : -1m),
+            ManualKind.Refund => (BankTransactionKind.Refund, 1m),
+            _ => (BankTransactionKind.Expense, -1m),
+        };
+        manualSaving = true;
+        if (await RunAsync(() => Bank.SaveManualTransactionAsync(Ctx.UserId, manualTx?.Id,
+                new ManualBankTransactionInput(manualAccount, manualDate, sign * (manualAmount ?? 0m), kind, manualDescription ?? "", manualCategory, manualNote)),
+                manualTx is null ? "Dodano operację." : "Zapisano operację."))
+        {
+            manualDialog = false;
+            await LoadSafeAsync();
+        }
+
+        manualSaving = false;
+    }
+
+    // ---------------------------------------------------------------- kategorie
+
+    private string RuleText(BankCategoryRule rule) => rule.Match == BankRuleMatch.CounterpartyAccount
+        ? $"rachunek {FormatAccount(BankTransactionClassifier.Digits(rule.Pattern))}"
+        : $"słowo „{rule.Pattern}”";
+
+    /// <summary>Kategoria wybrana przy operacji - od razu też dla podobnych operacji (reguła z wzorca wyznaczonego z operacji).</summary>
+    private async Task AssignCategoryAsync(BankTransaction t, string? key)
+    {
+        CategoryAssignment? result = null;
+        if (await RunAsync(async () => result = await Bank.AssignCategoryAsync(Ctx.UserId, t.Id, key)))
+        {
+            Toast.Success(string.IsNullOrEmpty(key) ? "Kategoria znów rozpoznawana automatycznie."
+                : result!.Rule is { } rule ? $"Kategoria „{CategoryName(key)}” - także podobne operacje ({RuleText(rule)}): teraz {result.Similar}, dalej z kolejnych importów."
+                : $"Kategoria „{CategoryName(key)}” zapisana (bez wzorca dla podobnych operacji).");
+            await LoadSafeAsync();
+        }
+    }
+
+    private void OpenCategory(BudgetCategory? category)
+    {
+        editedCategory = category;
+        (categoryName, categoryKind, categoryGroup) = category is null
+            ? (null, BankCategoryKind.Expense, BudgetCategories.OwnGroup)
+            : (category.Name, category.Kind, category.Kind == BankCategoryKind.Income ? BudgetCategories.OwnGroup : category.Group);
+        categoryDialog = true;
+    }
+
+    private async Task SaveCategoryAsync()
+    {
+        Guid? id = editedCategory is { BuiltIn: false } own ? Guid.ParseExact(own.Key[2..], "N") : null;
+        if (await RunAsync(() => Bank.SaveCategoryAsync(Ctx.UserId, id, new BankCategoryInput(categoryName ?? "", categoryGroup, categoryKind)), "Zapisano kategorię."))
+        {
+            categoryDialog = false;
+            await LoadSafeAsync();
+        }
+    }
+
+    private async Task DeleteCategoryAsync(BudgetCategory category)
+    {
+        var used = transactions.Count(t => t.CategoryKey == category.Key);
+        if (await confirm!.AskAsync("Usunąć kategorię?", $"„{category.Name}” zniknie razem ze swoimi regułami; {used} operacji wróci do kategorii rozpoznawanych automatycznie.", "Usuń")
+            && await RunAsync(() => Bank.DeleteCategoryAsync(Ctx.UserId, Guid.ParseExact(category.Key[2..], "N")), "Usunięto kategorię."))
+        {
+            await LoadSafeAsync();
+        }
+    }
+
+    private void OpenCategoryRule(BankCategoryRule? rule)
+    {
+        editedCategoryRule = rule;
+        (categoryRuleMatch, categoryRulePattern, categoryRuleKey) = rule is null ? (BankRuleMatch.Text, null, null) : (rule.Match, rule.Pattern, rule.CategoryKey);
+        categoryRuleDialog = true;
+    }
+
+    private int CategoryRuleMatchCount
+    {
+        get
+        {
+            var probe = new BankCategoryRule { Match = categoryRuleMatch, Pattern = categoryRulePattern ?? string.Empty };
+            var category = categoryRuleKey is { } key ? categoryByKey.GetValueOrDefault(key) : null;
+            return transactions.Count(t => (category is null || BudgetCategories.Fits(category, t)) && probe.Matches(t));
+        }
+    }
+
+    private async Task SaveCategoryRuleAsync()
+    {
+        if (await RunAsync(() => Bank.SaveCategoryRuleAsync(Ctx.UserId, editedCategoryRule?.Id,
+                new BankCategoryRuleInput(categoryRuleMatch, categoryRulePattern ?? string.Empty, categoryRuleKey ?? string.Empty)), "Zapisano regułę - kategorie rozpoznane od nowa."))
+        {
+            categoryRuleDialog = false;
+            await LoadSafeAsync();
+        }
+    }
+
+    private async Task DeleteCategoryRuleAsync(BankCategoryRule rule)
+    {
+        if (await confirm!.AskAsync("Usunąć regułę kategorii?", $"{RuleText(rule)} → {CategoryName(rule.CategoryKey)}. Operacje objęte regułą dostaną kategorie rozpoznawane automatycznie.", "Usuń")
+            && await RunAsync(() => Bank.DeleteCategoryRuleAsync(Ctx.UserId, rule.Id), "Usunięto regułę."))
+        {
+            await LoadSafeAsync();
+        }
+    }
+
+    // ---------------------------------------------------------------- analizator i reguły
+
+    private async Task ConfirmRefundAsync(BankSuggestion s)
+    {
+        var surplus = 0m;
+        if (await RunAsync(async () => surplus = await Bank.ConfirmRefundAsync(Ctx.UserId, s.TransactionIds[0], s.TransactionIds[1]),
+                "Oznaczono jako zwrot - zakup pomniejszony o zwróconą kwotę."))
+        {
+            WarnRefundSurplus(surplus, byId.GetValueOrDefault(s.TransactionIds[0])?.Currency ?? "PLN");
+            await LoadSafeAsync();
+        }
+    }
+
+    /// <summary>Wpływ zostaje wpływem - decyzja tylko przy nim, rodzaj zakupu dalej rozpoznawany automatycznie.</summary>
+    private async Task NotRefundAsync(BankSuggestion s)
+    {
+        if (await RunAsync(() => Bank.ConfirmAsync(Ctx.UserId, [s.TransactionIds[0]], ownTransfer: false), "Zostawiono jako wpływ."))
+        {
+            await LoadSafeAsync();
+        }
+    }
+
+    /// <summary>
+    /// Kwota operacji z dopiskami: w złotych (waluta obca, <paramref name="pln"/>), część pokryta przez innych, zwroty i to, ile liczy się do wydatków -
+    /// zakup zwrócony w całości jest przekreślony, bo w sumach liczy się jako 0 zł.
+    /// </summary>
+    private RenderFragment AmountCell(BankTransaction t, bool pln) => __builder =>
+    {
+        <div class="@Fmt.Sign(t.Amount) @(t.Kind == BankTransactionKind.Expense && BudgetCalculator.Spent(t) == 0m ? "not-counted" : "")">@Fmt.Money(t.Amount, t.Currency)</div>
+        @if (pln && t.Currency != "PLN")
+        {
+            <div class="muted small">@(t.AmountPln is { } inPln ? Fmt.Money(inPln) : "brak kursu")</div>
+        }
+        @if (t.CoveredAmount is { } covered)
+        {
+            <div class="muted small" title="Część pokryta przez innych - nie liczy się do wydatków">pokryte: @Fmt.Money(covered, t.Currency)</div>
+        }
+        @RefundNote(t)
+    };
+
+    /// <summary>
+    /// Przy zakupie - zwrócona kwota z datami zwrotów i kwota liczona do wydatków; przy zwrocie - zakup, który pomniejsza, z możliwością
+    /// wskazania innego (albo pierwszego, gdy żadnego nie znaleziono).
+    /// </summary>
+    private RenderFragment RefundNote(BankTransaction t) => __builder =>
+    {
+        if (t.RefundedAmount is { } refunded)
+        {
+            var dates = refundDates.TryGetValue(t.Id, out var list) ? $" · {string.Join(", ", list.Select(Fmt.Date))}" : string.Empty;
+            <div class="muted small refund-note" title="Zwroty tego zakupu (data wpływu) - do wydatków liczy się tylko reszta">zwrot @Fmt.Money(refunded, t.Currency)@dates</div>
+        }
+
+        if (t.Kind == BankTransactionKind.Expense && (t.RefundedAmount is not null || t.CoveredAmount is not null) && BudgetCalculator.Spent(t) is { } counted)
+        {
+            <div class="small refund-note counted-note" title="Tyle liczy się do wydatków w miesiącu zakupu - bez zwrotów i części pokrytej przez innych">do wydatków: @Fmt.Money(counted)</div>
+        }
+
+        if (t.Kind == BankTransactionKind.Refund)
+        {
+            var purchase = t.RefundOfId is { } of ? byId.GetValueOrDefault(of) : null;
+            <div class="muted small refund-note" title="@(purchase is null ? "Zwrot bez wskazanego zakupu - nie jest wpływem, ale też niczego nie pomniejsza" : $"Zwrot zakupu z {Fmt.Date(purchase.Date)}: {purchase.Description} - nie jest wpływem, pomniejsza zakup w jego miesiącu")">
+                @(purchase is null ? "zwrot bez zakupu" : $"pomniejsza zakup z {Fmt.Date(purchase.Date)}")
+            </div>
+            <EditLock>
+                <button type="button" class="link-btn small" @onclick="() => OpenRefundPicker(t)">@(purchase is null ? "wskaż zakup" : "zmień zakup")</button>
+            </EditLock>
+        }
+    };
+
+    private async Task ConfirmAsync(BankSuggestion s, bool ownTransfer)
+    {
+        if (await RunAsync(() => Bank.ConfirmAsync(Ctx.UserId, s.TransactionIds, ownTransfer),
+                ownTransfer ? "Oznaczono jako przelew własny." : "Zostawiono jako wydatek albo wpływ."))
+        {
+            await LoadSafeAsync();
+        }
+    }
+
+    private async Task AccountRuleAsync(BankSuggestion s, BankRuleAction action)
+    {
+        if (s.CounterpartyAccount is { } account
+            && await RunAsync(() => Bank.SaveRuleAsync(Ctx.UserId, null, new BankRuleInput(BankRuleMatch.CounterpartyAccount, account, action, s.Counterparty)),
+                action == BankRuleAction.Transfer ? "Zapamiętano: to Twoje konto - przelewy na nie i z niego są przelewami własnymi." : "Zapamiętano: to nie Twoje konto."))
+        {
+            await LoadSafeAsync();
+        }
+    }
+
+    private async Task NameRuleAsync(BankSuggestion s)
+    {
+        if (s.Counterparty is { } name
+            && await RunAsync(() => Bank.SaveRuleAsync(Ctx.UserId, null, new BankRuleInput(BankRuleMatch.Text, name, BankRuleAction.Transfer, null)),
+                $"Zapamiętano: operacje z „{name}” to przelewy własne."))
+        {
+            await LoadSafeAsync();
+        }
+    }
+
+    /// <summary>Okno reguły: edycja istniejącej albo nowa - z operacji (jej rachunek kontrahenta, a bez niego nazwa kontrahenta i rodzaj).</summary>
+    private void OpenRule(BankRule? rule, BankTransaction? from)
+    {
+        editedRule = rule;
+        if (rule is not null)
+        {
+            (ruleMatch, rulePattern, ruleAction, ruleLabel) = (rule.Match, rule.Pattern, rule.Action, rule.Label);
+        }
+        else if (from is not null)
+        {
+            var account = BankTransactionClassifier.Digits(from.CounterpartyAccount);
+            (ruleMatch, rulePattern) = account.Length >= 8 ? (BankRuleMatch.CounterpartyAccount, from.CounterpartyAccount) : (BankRuleMatch.Text, from.Counterparty ?? from.Description);
+            ruleAction = from.Kind switch { BankTransactionKind.Transfer => BankRuleAction.Transfer, BankTransactionKind.Excluded => BankRuleAction.Excluded, _ => BankRuleAction.Regular };
+            ruleLabel = from.Counterparty;
+        }
+        else
+        {
+            (ruleMatch, rulePattern, ruleAction, ruleLabel) = (BankRuleMatch.CounterpartyAccount, null, BankRuleAction.Transfer, null);
+        }
+
+        ruleDialog = true;
+    }
+
+    private int RuleMatchCount
+    {
+        get
+        {
+            var probe = new BankRule { Match = ruleMatch, Pattern = rulePattern ?? string.Empty };
+            return transactions.Count(probe.Matches);
+        }
+    }
+
+    private async Task SaveRuleAsync()
+    {
+        if (await RunAsync(() => Bank.SaveRuleAsync(Ctx.UserId, editedRule?.Id, new BankRuleInput(ruleMatch, rulePattern ?? string.Empty, ruleAction, ruleLabel)),
+                "Zapisano regułę - operacje rozpoznane od nowa."))
+        {
+            ruleDialog = false;
+            await LoadSafeAsync();
+        }
+    }
+
+    private async Task DeleteRuleAsync(BankRule rule)
+    {
+        if (await confirm!.AskAsync("Usunąć regułę?", $"„{rule.Pattern}” → {rule.Action.DisplayName()}. Operacje objęte regułą zostaną rozpoznane automatycznie od nowa.", "Usuń")
+            && await RunAsync(() => Bank.DeleteRuleAsync(Ctx.UserId, rule.Id), "Usunięto regułę."))
+        {
+            await LoadSafeAsync();
+        }
+    }
+
+    // ---------------------------------------------------------------- import
+
+    private async Task LoadFilesAsync(InputFileChangeEventArgs e)
+    {
+        lastImport = null;
+        loading = true;
+        var ok = await RunAsync(async () =>
+        {
+            if (e.FileCount + files.Count > BankService.MaxFiles)
+            {
+                throw new DomainException($"Jeden import to najwyżej {BankService.MaxFiles} plików.");
+            }
+
+            var selected = e.GetMultipleFiles(BankService.MaxFiles);
+            if (selected.FirstOrDefault(f => f.Size > BankService.MaxFileBytes) is { } tooBig)
+            {
+                throw new DomainException($"Plik {tooBig.Name} jest za duży (limit {BankService.MaxFileBytes / 1024 / 1024} MB).");
+            }
+
+            if (files.Sum(f => (long)f.Content.Length) + selected.Sum(f => f.Size) > MaxTotalBytes)
+            {
+                throw new DomainException($"Pliki mają razem ponad {MaxTotalBytes / 1024 / 1024} MB - zaimportuj je w mniejszych partiach.");
+            }
+
+            foreach (var file in selected)
+            {
+                var content = new byte[file.Size];
+                await using (var stream = file.OpenReadStream(BankService.MaxFileBytes))
+                {
+                    await stream.ReadExactlyAsync(content);
+                }
+
+                // Ten sam plik wybrany drugi raz - na swoim miejscu (otwarte przypisanie kolumn innego pliku nie przeskakuje na sąsiedni).
+                var loaded = new LoadedFile(file.Name, content);
+                if (files.FindIndex(f => f.Name == file.Name && f.Content.Length == content.Length) is >= 0 and var same)
+                {
+                    files[same] = loaded;
+                }
+                else
+                {
+                    files.Add(loaded);
+                }
+            }
+        });
+        if (ok)
+        {
+            await PreviewAsync();
+        }
+
+        loading = false;
+    }
+
+    private List<BankImportFile> ImportFiles() => files.Select(f => new BankImportFile(f.Name, f.Content, f.Layout)).ToList();
+
+    private async Task PreviewAsync()
+    {
+        if (files.Count == 0)
+        {
+            (preview, mappingIndex) = (null, null);
+            return;
+        }
+
+        BankImportPreview? result = null;
+        if (await RunAsync(async () => result = await Bank.PreviewAsync(Ctx.UserId, ImportFiles())))
+        {
+            preview = result;
+            var previous = new Dictionary<string, Guid?>(targets);
+            targets.Clear();
+            foreach (var s in result!.Sources)
+            {
+                targets[s.Key] = previous.TryGetValue(s.Key, out var chosen) ? chosen : s.SuggestedAccountId;
+            }
+
+            // Plik z nierozpoznanymi kolumnami - od razu przypisanie ręczne.
+            if (mappingIndex is null && result.Files.FirstOrDefault(NeedsMapping) is { } unknown)
+            {
+                StartMapping(unknown.Index);
+            }
+        }
+    }
+
+    private static bool NeedsMapping(BankFilePreview file) => file.Parsed.Rows.Count == 0 && file.Parsed.Headers.Count > 0;
+
+    private List<PreviewRow> PreviewRows => preview is null ? [] : preview.Files
+        .SelectMany(f => f.Parsed.Rows.Select(r => new PreviewRow(r.Date.ToDateTime(TimeOnly.MinValue), SourceName(f, r), r.Description, r.Amount, r.Currency)))
+        .OrderBy(r => r.Date).Take(300).ToList();
+
+    /// <summary>Nazwa rachunku wiersza - jak w tabeli kont docelowych (klucze jak w <see cref="BankService"/>).</summary>
+    private string SourceName(BankFilePreview file, ParsedBankRow row)
+    {
+        var key = string.IsNullOrWhiteSpace(row.AccountKey) ? file.Key : row.AccountKey;
+        return preview!.Sources.FirstOrDefault(s => s.Key == key)?.Name ?? file.Name;
+    }
+
+    private async Task RemoveFileAsync(int index)
+    {
+        if (index < files.Count)
+        {
+            files.RemoveAt(index);
+            mappingIndex = null;
+            await PreviewAsync();
+        }
+    }
+
+    private void ClearFiles()
+    {
+        files.Clear();
+        (preview, mappingIndex) = (null, null);
+        targets.Clear();
+    }
+
+    private void StartMapping(int index)
+    {
+        layoutChoice.Clear();
+        if ((files[index].Layout ?? preview?.Files[index].Parsed.Layout) is { } layout)
+        {
+            void Set(string key, int? value) => layoutChoice[key] = value ?? -1;
+            Set("Date", layout.Date);
+            Set("Amount", layout.Amount);
+            Set("Debit", layout.Debit);
+            Set("Credit", layout.Credit);
+            Set("Currency", layout.Currency);
+            Set("Description", layout.Description.Count > 0 ? layout.Description[0] : null);
+            Set("Description2", layout.Description.Count > 1 ? layout.Description[1] : null);
+            Set("Counterparty", layout.Counterparty.Count > 0 ? layout.Counterparty[0] : null);
+            Set("Category", layout.Category);
+            Set("Account", layout.Account);
+        }
+
+        mappingIndex = index;
+    }
+
+    private int? Choice(string key) => layoutChoice.GetValueOrDefault(key, -1) is >= 0 and var c ? c : null;
+
+    private bool MappingUsable => Choice("Date") is not null && (Choice("Amount") is not null || Choice("Debit") is not null || Choice("Credit") is not null);
+
+    private async Task ApplyMappingAsync()
+    {
+        if (mappingIndex is not { } index || preview is null)
+        {
+            return;
+        }
+
+        // Wiersz nagłówków i separator - z odczytu pliku (rozpoznanego albo szkieletu nieznanego układu).
+        var detected = preview.Files[index].Parsed.Layout;
+        files[index].Layout = new BankCsvLayout
+        {
+            HeaderRow = detected?.HeaderRow ?? 0,
+            Separator = detected?.Separator ?? ';',
+            Date = Choice("Date"), Amount = Choice("Amount"), Debit = Choice("Debit"), Credit = Choice("Credit"), Currency = Choice("Currency"),
+            Description = new[] { Choice("Description"), Choice("Description2") }.OfType<int>().ToList(),
+            Counterparty = Choice("Counterparty") is { } c ? [c] : [],
+            Category = Choice("Category"), Account = Choice("Account"),
+        };
+        mappingIndex = null;
+        await PreviewAsync();
+    }
+
+    private async Task ImportAsync()
+    {
+        if (files.Count == 0 || preview is null || importing)
+        {
+            return;
+        }
+
+        importing = true;
+        BankImportResult? result = null;
+        if (await RunAsync(async () => result = await Bank.ImportAsync(Ctx.UserId, new BankImportRequest(ImportFiles(), new Dictionary<string, Guid?>(targets), newAccountBank))))
+        {
+            lastImport = result;
+            ClearFiles();
+            await LoadSafeAsync();
+        }
+
+        importing = false;
+    }
+
+    private async Task UndoAsync(BankImportView import)
+    {
+        if (await confirm!.AskAsync("Wycofać import?",
+                $"Zostanie usuniętych {import.Operations} operacji z importu „{import.FileName}” ({Fmt.Date(import.From)} – {Fmt.Date(import.To)}). Konta bankowe i reguły zostaną.", "Wycofaj")
+            && await RunAsync(async () => await Bank.UndoImportAsync(Ctx.UserId, import.BatchId), "Import wycofany."))
+        {
+            if (lastImport?.BatchId == import.BatchId)
+            {
+                lastImport = null;
+            }
+
+            await LoadSafeAsync();
+        }
+    }
+
+    // ---------------------------------------------------------------- konta
+
+    private Task OpenAccount(BankAccount? account) => accountWindow!.OpenAsync(account);
+
+    private async Task ArchiveAccountAsync(BankAccount account, bool archive)
+    {
+        var folderNote = inFolder.Contains(account.Id) ? " Jego wpis w czerwonej teczce zostanie usunięty razem z informacjami dla bliskich." : "";
+        if ((!archive || await confirm!.AskAsync("Przenieść konto do archiwum?",
+                $"{account.Name} zniknie z list kont, z majątku i z czerwonej teczki - tak oznacza się konto zlikwidowane. Operacje zostają w historii wydatków, a konto można przywrócić.{folderNote}",
+                "Do archiwum"))
+            && await RunAsync(() => Bank.SetArchivedAsync(Ctx.UserId, account.Id, archive), archive ? "Konto jest w archiwum." : "Przywrócono konto z archiwum."))
+        {
+            await LoadSafeAsync();
+        }
+    }
+
+    private async Task ToggleRedFolderAsync(BankAccount account, bool add)
+    {
+        var changed = add
+            ? await RunAsync(() => RedFolder.AddBankAccountAsync(Ctx.UserId, account.Id),
+                $"Dodano „{account.Name}” do czerwonej teczki - pełnomocnika i dyspozycję na wypadek śmierci dopiszesz w oknie konta.")
+            : await confirm!.AskAsync("Usunąć z czerwonej teczki?",
+                  $"Wpis „{account.Name}” zniknie z czerwonej teczki razem z informacjami dla bliskich (np. pełnomocnik, notatki). Konto na liście zostaje.",
+                  "Usuń z teczki")
+              && await RunAsync(() => RedFolder.RemoveBankAccountAsync(Ctx.UserId, account.Id), "Usunięto z czerwonej teczki.");
+        if (changed)
+        {
+            inFolder = await RedFolder.GetBankAccountsInFolderAsync(Ctx.UserId);
+        }
+
+        folderVersion++;
+    }
+
+    private async Task DeleteAccountAsync(BankAccount account)
+    {
+        var count = transactions.Count(t => t.BankAccountId == account.Id);
+        var folderNote = inFolder.Contains(account.Id) ? " Wpis w czerwonej teczce zostaje - to nadal Twój rachunek." : "";
+        if (await confirm!.AskAsync("Usunąć konto bankowe?", $"{account.Name} zostanie usunięte razem z {count} operacjami z wyciągów.{folderNote}", "Usuń")
+            && await RunAsync(() => Bank.DeleteAccountAsync(Ctx.UserId, account.Id), "Usunięto konto."))
+        {
+            await LoadSafeAsync();
+        }
+    }
+}

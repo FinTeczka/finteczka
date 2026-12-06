@@ -1,0 +1,21 @@
+@page "/Error"
+@attribute [AllowAnonymous]
+@using System.Diagnostics
+
+<PageTitle>Błąd · FinTeczka</PageTitle>
+<div class="card empty-state">
+    <Icon Name="alert" Size="40" />
+    <h1>Wystąpił błąd</h1>
+    <p class="muted">Podczas przetwarzania żądania wystąpił błąd.</p>
+    @if (ShowRequestId)
+    {
+        <p class="muted small">Identyfikator żądania: <code>@RequestId</code></p>
+    }
+</div>
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+    private string? RequestId { get; set; }
+    private bool ShowRequestId => !string.IsNullOrEmpty(RequestId);
+    protected override void OnInitialized() => RequestId = Activity.Current?.Id ?? HttpContext?.TraceIdentifier;
+}

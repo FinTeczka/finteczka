@@ -1,0 +1,16 @@
+@* Przyciski i pola zmian: na koncie demonstracyjnym widoczne, ale wyłączone (fieldset disabled wyłącza wszystko w środku, display: contents
+   nie zmienia układu); u właściciela - bez zmian. Podgląd cudzego portfela ukrywa je wcześniej (UserContext.ShowEditControls). *@
+@inject UserContext Ctx
+
+@if (Ctx.IsDemo)
+{
+    <fieldset class="edit-lock" disabled>@ChildContent</fieldset>
+}
+else
+{
+    @ChildContent
+}
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

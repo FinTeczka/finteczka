@@ -1,0 +1,89 @@
+@implements IDisposable
+@inject ToastService Toasts
+
+@* Powiadomienia (zamiennik SfToast w układzie strony): prawy dolny róg, najnowsze na górze, 5 s (błąd 9 s) z paskiem postępu; najechanie myszą
+   wstrzymuje znikanie, a po zjechaniu powiadomienie znika po sekundzie - jak SfToast. Treść zawsze jako tekst. *@
+<div class="fm-toasts" role="status" aria-live="polite">
+    @foreach (var toast in items)
+    {
+        var t = toast;
+        <div @key="t.Id" class="fm-toast @t.Css @(t.Paused ? "fm-paused" : null)" @onmouseenter="() => Pause(t)" @onmouseleave="() => Resume(t)">
+            <div class="fm-toast-message">
+                <div class="fm-toast-title">@t.Message.Title</div>
+                @if (!string.IsNullOrEmpty(t.Message.Content))
+                {
+                    <div class="fm-toast-content">@t.Message.Content</div>
+                }
+            </div>
+            <button type="button" class="fm-toast-close" title="Zamknij" aria-label="Zamknij powiadomienie" @onclick="() => Remove(t)"><Icon Name="x" Size="14" /></button>
+            <div class="fm-toast-progress" style="animation-duration:@(t.Timeout.TotalMilliseconds)ms"></div>
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly TimeSpan ExtendedTimeout = TimeSpan.FromSeconds(1);
+    private readonly List<Item> items = [];
+
+    private sealed class Item(ToastMessage message)
+    {
+        public Guid Id { get; } = Guid.NewGuid();
+        public ToastMessage Message { get; } = message;
+        public TimeSpan Timeout { get; } = TimeSpan.FromMilliseconds(message.Kind == ToastKind.Error ? 9000 : 5000);
+        public bool Paused { get; set; }
+        /// <summary>Numer odliczania - wstrzymanie albo nowe odliczanie unieważnia poprzednie.</summary>
+        public int Countdown { get; set; }
+
+        public string Css => Message.Kind switch
+        {
+            ToastKind.Success => "fm-toast-success",
+            ToastKind.Warning => "fm-toast-warning",
+            ToastKind.Error => "fm-toast-error",
+            _ => "fm-toast-info",
+        };
+    }
+
+    protected override void OnInitialized() => Toasts.Shown += Show;
+
+    private void Show(ToastMessage message) => InvokeAsync(() =>
+    {
+        var item = new Item(message);
+        items.Insert(0, item);
+        Schedule(item, item.Timeout);
+        StateHasChanged();
+    });
+
+    private void Schedule(Item item, TimeSpan delay)
+    {
+        var countdown = ++item.Countdown;
+        _ = Task.Delay(delay).ContinueWith(_ => InvokeAsync(() =>
+        {
+            if (item.Countdown == countdown && !item.Paused)
+            {
+                Remove(item);
+            }
+        }), TaskScheduler.Default);
+    }
+
+    private void Pause(Item item)
+    {
+        item.Countdown++;
+        item.Paused = true;
+    }
+
+    private void Resume(Item item)
+    {
+        item.Paused = false;
+        Schedule(item, ExtendedTimeout);
+    }
+
+    private void Remove(Item item)
+    {
+        if (items.Remove(item))
+        {
+            StateHasChanged();
+        }
+    }
+
+    public void Dispose() => Toasts.Shown -= Show;
+}

@@ -1,0 +1,445 @@
+@inject EstateService Estates
+@inject ToastService Toast
+@inject UserContext Ctx
+@using FinTeczka.Domain.Estates
+@inject IAppClock Clock
+
+@if (!Details.Estate.IsRented)
+{
+    <div class="alert alert-info mb-2"><Icon Name="info" Size="18" /><span>Nieruchomość nie jest oznaczona jako wynajmowana - wpisy najmu liczą się dalej w Dochodzie pasywnym za swoje okresy.</span></div>
+}
+
+<div class="card flush mb-2">
+    <div class="card-header">
+        <h3><Icon Name="key" Size="18" /> Najem w latach</h3>
+        <EditLock><button class="btn btn-sm btn-primary" @onclick="() => Open(null)"><Icon Name="plus" Size="15" /> Dodaj wpis</button></EditLock>
+    </div>
+    @if (Details.RentalYears.Count == 0)
+    {
+        <EmptyState IconName="key" Title="Brak wpisów najmu" Text="Wpisuj czynsze (przychód) i koszty (np. naprawy, opłaty) - ryczałt wyliczy się sam, a dochód netto trafi do Wskaźników → Dochód pasywny." />
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="simple fixed-cols" style="min-width:780px">
+                <colgroup><col style="width:150px" /><col style="width:130px" /><col style="width:130px" /><col style="width:130px" /><col style="width:130px" /><col style="width:110px" /></colgroup>
+                <thead><tr><th>Okres</th><th class="num">Przychody</th><th class="num">Koszty</th><th class="num">Podatek</th><th class="num">Netto</th><th class="num">Stopa netto</th></tr></thead>
+                <tbody>
+                    <tr class="row-total">
+                        <td>Ostatnie 12 mies.</td>
+                        <td class="num">@Fmt.Money(Details.TrailingRental.Income)</td>
+                        <td class="num">@Fmt.Money(Details.TrailingRental.Costs)</td>
+                        <td class="num">@Fmt.Money(Details.TrailingRental.Tax)</td>
+                        <td class="num"><b>@Fmt.Money(Details.TrailingRental.Net)</b></td>
+                        <td class="num">@EstateFormat.Yield(Details.RentalYield)</td>
+                    </tr>
+                    @foreach (var y in Details.RentalYears)
+                    {
+                        <tr>
+                            <td>@y.Year</td>
+                            <td class="num">@Fmt.Money(y.Income)</td>
+                            <td class="num">@Fmt.Money(y.Costs)</td>
+                            <td class="num">@Fmt.Money(y.Tax)</td>
+                            <td class="num">@Fmt.Money(y.Net)</td>
+                            <td class="num" title="@(FullYear(y.Year) ? null : "Niepełny rok - stopa liczy się z całego roku najmu")">@(FullYear(y.Year) ? EstateFormat.Yield(EstateCalculator.Yield(y, Details.Estate)) : "—")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="muted small" style="padding: 0 16px 12px">Stopa netto: najem netto wobec szacowanej wartości nieruchomości (bez niej - ceny zakupu).
+            @(Tax.Settings.Automatic ? "Podatek to wyliczony ryczałt od przychodów - część tej nieruchomości." : "Podatek z wpisów rodzaju „Podatek”.")</p>
+    }
+</div>
+
+@* Opis.txt pkt 54: ryczałt wyliczany z przychodów wszystkich nieruchomości (wspólny limit stawki 8,5%), z terminami wpłat. *@
+<div class="card flush mb-2">
+    <div class="card-header">
+        <h3><Icon Name="receipt" Size="18" /> Ryczałt od najmu @(Tax.Settings.Automatic ? Tax.Year.ToString(Fmt.Pl) : "")</h3>
+        <div class="flex gap-1 flex-wrap">
+            @if (Tax.Settings.Automatic)
+            {
+                @foreach (var year in Tax.Years.Take(4))
+                {
+                    var y = year;
+                    <button class="tab-btn btn-sm @(y == Tax.Year ? "active" : "")" @onclick="() => ShowTaxYearAsync(y)">@y</button>
+                }
+            }
+            <EditLock><button class="btn btn-sm" title="Sposób liczenia ryczałtu, limit, okresy wpłat i przypomnienia" @onclick="OpenTaxSettings"><Icon Name="settings" Size="15" /> Ustawienia</button></EditLock>
+        </div>
+    </div>
+    @if (!Tax.Settings.Automatic)
+    {
+        <p class="muted small" style="padding: 0 16px 12px">Podatek wpisujesz ręcznie (wpisy rodzaju „Podatek”) - bez wyliczenia i terminów. Wyliczanie ryczałtu włączysz w ustawieniach.</p>
+    }
+    else if (Tax.Periods.Count == 0)
+    {
+        <p class="muted small" style="padding: 0 16px 12px">Brak przychodów z najmu w @Tax.Year r. - ryczałt wyliczy się z wpisów przychodu: 8,5% do @Fmt.Money(RentalTax.LimitFor(Tax.Year, Tax.Settings.SpousesJointLimit), decimals: 0)
+            przychodu w roku i 12,5% od nadwyżki.</p>
+    }
+    else
+    {
+        var today = Clock.Today;
+        <div class="table-wrap">
+            <table class="simple fixed-cols" style="min-width:860px">
+                <colgroup><col style="width:170px" /><col style="width:140px" /><col style="width:120px" /><col style="width:130px" /><col style="width:300px" /></colgroup>
+                <thead><tr><th>Okres</th><th class="num">Przychód</th><th class="num">Ryczałt</th><th>Termin wpłaty</th><th>Wpłata</th></tr></thead>
+                <tbody>
+                    @foreach (var period in Tax.Periods)
+                    {
+                        var p = period;
+                        var paid = Tax.Settings.Paid.Contains(p.Key);
+                        <tr>
+                            <td>@p.Label</td>
+                            <td class="num">@Fmt.Money(p.Income)</td>
+                            <td class="num" title="@(p.AtHigherRate > 0 ? $"W tym {Fmt.Money(p.AtHigherRate, decimals: 0)} przychodu ponad limit - stawka 12,5%" : "Stawka 8,5%")"><b>@Fmt.Money(p.Tax, decimals: 0)</b></td>
+                            <td>@Fmt.Date(p.DueDate)</td>
+                            <td class="nowrap">
+                                @if (paid)
+                                {
+                                    <span class="chip pos">zapłacony</span>
+                                    <EditLock><button class="icon-btn" title="Cofnij oznaczenie wpłaty" @onclick="() => SetPaidAsync(p.Key, false)"><Icon Name="x" Size="15" /></button></EditLock>
+                                }
+                                else if (p.End >= today)
+                                {
+                                    <span class="muted small">okres trwa</span>
+                                }
+                                else if (p.Tax > 0)
+                                {
+                                    <span class="chip @EstateFormat.Chip(EstateCalculator.StateOf(p.DueDate, today))">@EstateFormat.Due(p.DueDate, EstateCalculator.StateOf(p.DueDate, today), today)</span>
+                                    <EditLock><button class="btn btn-sm" @onclick="() => SetPaidAsync(p.Key, true)">Zapłacone</button></EditLock>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    <tr class="row-total">
+                        <td>Razem @Tax.Year</td>
+                        <td class="num">@Fmt.Money(Tax.Income)</td>
+                        <td class="num"><b>@Fmt.Money(Tax.Tax, decimals: 0)</b></td>
+                        <td colspan="2" class="small muted">zeznanie PIT-28 do @Fmt.Date(Tax.ReturnDeadline)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="muted small" style="padding: 0 16px 12px">
+            Ryczałt liczy się z przychodów wszystkich nieruchomości razem@(Tax.HasLimit ? $": 8,5% do {Fmt.Money(Tax.Limit, decimals: 0)} przychodu w roku (dotąd {Fmt.Money(Tax.Income, decimals: 0)}) i 12,5% od nadwyżki" : ": 8,5% (przed 2018 r. bez wyższej stawki)").
+            Wpłata @(Tax.Settings.Quarterly ? "co kwartał" : "co miesiąc") do 20. dnia po okresie, za @(Tax.Settings.Quarterly ? "IV kwartał" : "grudzień") do 20 stycznia.
+            @if (Tax.Settings.ShareOf(Details.Estate.Id) < 1m)
+            {
+                @($" Z tej nieruchomości liczy się {(Tax.Settings.SpousesJointLimit ? "łączny udział małżonków" : "Twój udział")}: {Fmt.Num(Tax.Settings.ShareOf(Details.Estate.Id) * 100m, 2)}% przychodu - przychód okresów to {(Tax.Settings.SpousesJointLimit ? "część małżonków" : "Twoja część")}.")
+            }
+            @if (Tax.Periods.Any(x => x.End < today && x.Tax > 0 && !Tax.Settings.Paid.Contains(x.Key)))
+            {
+                <EditLock><button class="btn btn-sm btn-ghost" @onclick="MarkAllPaidAsync">Oznacz zakończone okresy jako zapłacone</button></EditLock>
+            }
+        </p>
+    }
+</div>
+
+@if (Details.Entries.Count > 0)
+{
+    <div class="card flush">
+        <div class="card-header"><h3><Icon Name="list" Size="18" /> Wpisy</h3></div>
+        <div class="table-wrap">
+            <table class="simple fixed-cols" style="min-width:720px">
+                <colgroup><col style="width:92px" /><col style="width:110px" /><col style="width:110px" /><col style="width:130px" /><col style="width:278px" /></colgroup>
+                <thead><tr><th></th><th>Data</th><th>Rodzaj</th><th class="num">Kwota</th><th>Opis</th></tr></thead>
+                <tbody>
+                    @foreach (var e in Details.Entries.Take(shown))
+                    {
+                        var entry = e;
+                        <tr>
+                            <td class="nowrap">
+                                <EditLock>
+                                    <button class="icon-btn" title="Edytuj" @onclick="() => Open(entry)"><Icon Name="edit" Size="16" /></button>
+                                    <button class="icon-btn" title="Usuń" @onclick="() => DeleteAsync(entry)"><Icon Name="trash" Size="16" /></button>
+                                </EditLock>
+                            </td>
+                            <td>@Fmt.Date(entry.Date)</td>
+                            <td>
+                                <span class="chip @(entry.Kind == EstateEntryKind.Income ? "pos" : entry.Kind == EstateEntryKind.Tax ? "warn" : "")">@entry.Kind.DisplayName()</span>
+                                @if (entry.Kind == EstateEntryKind.Tax && Tax.Settings.Automatic)
+                                {
+                                    <span class="muted small" title="Ryczałt jest wyliczany z przychodów - ręczny wpis podatku nie liczy się w podsumowaniach. Możesz go usunąć albo przełączyć ryczałt na wpisy ręczne (Ustawienia).">pominięty</span>
+                                }
+                            </td>
+                            <td class="num @(entry.Kind == EstateEntryKind.Income ? "pos" : "neg")">@(entry.Kind == EstateEntryKind.Income ? "+" : "−")@Fmt.Money(entry.Amount)</td>
+                            <td><div class="clamp2 small">@entry.Note</div></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (Details.Entries.Count > shown)
+        {
+            <div style="padding: 0 16px 12px"><button class="btn btn-sm" @onclick="() => shown += 50">Pokaż więcej (@(Details.Entries.Count - shown))</button></div>
+        }
+    </div>
+}
+
+<AppDialog @bind-Visible="dialog" Width="520px" IsModal="true" ShowCloseIcon="true">
+    <Header>@(editedId is null ? "Nowy wpis najmu" : "Wpis najmu")</Header>
+    <Content>
+        @if (error is not null)
+        {
+            <div class="alert alert-error"><Icon Name="alert" Size="18" /><span>@error</span></div>
+        }
+        <div class="form-grid">
+            <div class="field">
+                <label class="small muted">Rodzaj</label>
+                <select class="input input-sm" value="@kind" @onchange="e => kind = Enum.Parse<EstateEntryKind>(e.Value as string ?? nameof(EstateEntryKind.Income))">
+                    <option value="@EstateEntryKind.Income">Przychód (np. czynsz)</option>
+                    <option value="@EstateEntryKind.Cost">Koszt (np. naprawa, opłaty)</option>
+                    @* Podatek tylko przy ryczałcie z wpisów ręcznych (albo przy edycji dawnego wpisu) - wyliczany automatycznie go nie potrzebuje. *@
+                    @if (!Tax.Settings.Automatic || kind == EstateEntryKind.Tax)
+                    {
+                        <option value="@EstateEntryKind.Tax">Podatek (ryczałt od najmu)</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <DateField TValue="DateOnly" @bind-Value="date" Format="dd.MM.yyyy" Label="Data" />
+            </div>
+            <div class="field">
+                <NumberField TValue="decimal?" @bind-Value="amount" Min="0" Decimals="2" Format="n2" Label="Kwota (zł)" ShowSpinButton="false" />
+            </div>
+            @if (editedId is null)
+            {
+                <div class="field">
+                    <NumberField TValue="int" @bind-Value="repeat" Min="1" Max="36" Format="0" Label="Co miesiąc przez (miesięcy)" />
+                </div>
+            }
+            <div class="field full"><TextField @bind-Value="note" Label="Opis (np. czynsz za listopad, wymiana bojlera)" /></div>
+        </div>
+        @if (editedId is null && repeat > 1)
+        {
+            <p class="muted small mt-1">Powstanie @Fmt.Count(repeat, "wpis", "wpisy", "wpisów") w tej samej kwocie: @Fmt.Date(date) i ten sam dzień kolejnych miesięcy.</p>
+        }
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => dialog = false">Anuluj</button>
+        <button class="btn btn-primary" @onclick="SaveAsync" disabled="@saving">Zapisz</button>
+    </FooterTemplate>
+</AppDialog>
+<AppDialog @bind-Visible="taxDialog" Width="560px" IsModal="true" ShowCloseIcon="true">
+    <Header>Ryczałt od najmu - ustawienia</Header>
+    <Content>
+        @if (error is not null)
+        {
+            <div class="alert alert-error"><Icon Name="alert" Size="18" /><span>@error</span></div>
+        }
+        <div class="form-grid">
+            <div class="field full">
+                <label class="small muted">Podatek od najmu</label>
+                <select class="input input-sm" value="@(taxAutomatic ? "auto" : "manual")" @onchange="OnTaxModeChanged">
+                    <option value="auto">Ryczałt wyliczany z przychodów (8,5% / 12,5%) z terminami wpłat</option>
+                    <option value="manual">Wpisuję podatek ręcznie (wpisy rodzaju „Podatek”)</option>
+                </select>
+            </div>
+            @if (taxAutomatic)
+            {
+                <div class="field full">
+                    <label class="small muted">Wpłaty ryczałtu</label>
+                    <select class="input input-sm" value="@(taxQuarterly ? "quarter" : "month")" @onchange="OnTaxPeriodChanged">
+                        <option value="month">Co miesiąc - do 20. dnia następnego miesiąca</option>
+                        <option value="quarter">Co kwartał - do 20. dnia po kwartale</option>
+                    </select>
+                </div>
+                <div class="field full">
+                    <CheckField @bind-Checked="taxSpouses" Label="Małżonkowie - cały najem rozlicza jedno z nas (limit 200 000 zł)" />
+                    <div class="hint">Wspólność majątkowa i oświadczenie o opodatkowaniu całości przychodu przez jednego z małżonków; od przychodów 2023 r.</div>
+                </div>
+                @if (taxSpouses)
+                {
+                    <div class="field full">
+                        <NumberField TValue="decimal" @bind-Value="taxSpousesShare" Min="1" Max="100" Step="1" Format="N2" Decimals="2"
+                                     Label="@($"Łączny udział małżonków w przychodzie z tej nieruchomości (%) - {Details.Estate.Name}")" />
+                        <div class="hint">Współwłasność z osobą spoza małżeństwa (np. 50% z rodzeństwem): oświadczenie obejmuje tylko część małżonków,
+                            a współwłaściciel płaci ryczałt od swojej (art. 12 ust. 5-6 ustawy o ryczałcie). Przychody wpisuj w pełnej kwocie; podatek
+                            w wynikach nieruchomości to część małżonków.</div>
+                    </div>
+                }
+                else
+                {
+                    <div class="field full">
+                        <NumberField TValue="decimal" @bind-Value="taxShare" Min="1" Max="100" Step="1" Format="N2" Decimals="2"
+                                     Label="@($"Twój udział w przychodzie z tej nieruchomości (%) - {Details.Estate.Name}")" />
+                        <div class="hint">Współwłasność bez oświadczenia (np. małżonkowie po połowie): ryczałt płacisz od swojej części przychodu, z własnym limitem
+                            100 000 zł, a współwłaściciel - od swojej (art. 12 ust. 5-6 ustawy o ryczałcie). Przychody wpisuj w pełnej kwocie; podatek w wynikach
+                            nieruchomości to Twoja część.</div>
+                    </div>
+                }
+                <div class="field full">
+                    <CheckField @bind-Checked="taxRemind" Label="Przypominaj o terminie wpłaty" />
+                    <div class="hint">Wśród terminów nieruchomości i na Pulpicie - do czasu oznaczenia okresu jako zapłaconego.</div>
+                </div>
+            }
+        </div>
+        <p class="muted small mt-2">Ustawienia dotyczą wszystkich Twoich nieruchomości - limit stawki 8,5% liczy się z ich łącznego przychodu.</p>
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => taxDialog = false">Anuluj</button>
+        <button class="btn btn-primary" @onclick="SaveTaxSettingsAsync" disabled="@saving">Zapisz</button>
+    </FooterTemplate>
+</AppDialog>
+<ConfirmDialog @ref="confirm" />
+
+@code {
+    [Parameter, EditorRequired] public EstateView Details { get; set; } = default!;
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private ConfirmDialog? confirm;
+    private bool dialog, saving;
+    private string? error;
+    private Guid? editedId;
+    private EstateEntryKind kind;
+    private DateOnly date;
+    private decimal? amount;
+    private int repeat = 1;
+    private string? note;
+    private int shown = 50;
+    private bool taxDialog, taxAutomatic, taxSpouses, taxQuarterly, taxRemind;
+    private decimal taxShare = 100m, taxSpousesShare = 100m;
+    /// <summary>Ryczałt innego roku niż domyślny (wybór przyciskiem roku); null - z <see cref="EstateView.RentalTax"/>.</summary>
+    private RentalTaxView? taxOfYear;
+
+    private RentalTaxView Tax => taxOfYear ?? Details.RentalTax;
+
+    private void OnTaxModeChanged(Microsoft.AspNetCore.Components.ChangeEventArgs e) => taxAutomatic = e.Value as string == "auto";
+
+    private void OnTaxPeriodChanged(Microsoft.AspNetCore.Components.ChangeEventArgs e) => taxQuarterly = e.Value as string == "quarter";
+
+    private async Task ShowTaxYearAsync(int year) => taxOfYear = await Estates.GetRentalTaxAsync(Ctx.UserId, year);
+
+    private void OpenTaxSettings()
+    {
+        var current = Tax.Settings;
+        (taxAutomatic, taxSpouses, taxQuarterly, taxRemind, error) = (current.Automatic, current.SpousesJointLimit, current.Quarterly, current.Remind, null);
+        taxShare = current.IncomeShares.TryGetValue(Details.Estate.Id, out var share) ? share : 100m;
+        taxSpousesShare = current.SpousesIncomeShares.TryGetValue(Details.Estate.Id, out var spousesShare) ? spousesShare : 100m;
+        taxDialog = true;
+    }
+
+    private Task SaveTaxSettingsAsync() => ChangeTaxAsync(async () =>
+    {
+        await Estates.SaveRentalTaxSettingsAsync(Ctx.UserId, taxAutomatic, taxSpouses, taxQuarterly, taxRemind);
+        if (taxAutomatic)
+        {
+            await Estates.SetRentalIncomeShareAsync(Ctx.UserId, Details.Estate.Id, taxSpouses ? taxSpousesShare : taxShare, taxSpouses);
+        }
+        taxDialog = false;
+        Toast.Success("Zapisano ustawienia ryczałtu.");
+    });
+
+    private Task SetPaidAsync(string periodKey, bool paid) => ChangeTaxAsync(() => Estates.SetRentalTaxPaidAsync(Ctx.UserId, periodKey, paid));
+
+    private Task MarkAllPaidAsync() => ChangeTaxAsync(async () =>
+    {
+        var today = Clock.Today;
+        foreach (var period in Tax.Periods.Where(p => p.End < today && p.Tax > 0 && !Tax.Settings.Paid.Contains(p.Key)))
+        {
+            await Estates.SetRentalTaxPaidAsync(Ctx.UserId, period.Key, true);
+        }
+    });
+
+    /// <summary>Zmiana ustawień albo wpłat ryczałtu: zapis, odświeżenie nieruchomości (podsumowania i terminy) i wybranego roku.</summary>
+    private async Task ChangeTaxAsync(Func<Task> change)
+    {
+        if (saving)
+        {
+            return;
+        }
+
+        saving = true;
+        error = null;
+        try
+        {
+            await change();
+            var year = taxOfYear?.Year;
+            await OnChanged.InvokeAsync();
+            taxOfYear = year is { } y ? await Estates.GetRentalTaxAsync(Ctx.UserId, y) : null;
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+        {
+            if (taxDialog)
+            {
+                error = ex.Message;
+            }
+            else
+            {
+                Toast.Error(ex.Message);
+            }
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    /// <summary>Rok z czynszem w każdym miesiącu - tylko dla takiego stopa netto roku ma sens (niepełny zaniżałby ją).</summary>
+    private bool FullYear(int year) =>
+        Details.Entries.Where(e => e.Kind == EstateEntryKind.Income && e.Date.Year == year).Select(e => e.Date.Month).Distinct().Count() == 12;
+
+    private void Open(EstateEntry? entry)
+    {
+        (editedId, error) = (entry?.Id, null);
+        (kind, date, amount, note, repeat) = (entry?.Kind ?? EstateEntryKind.Income, entry?.Date ?? Clock.Today, entry?.Amount, entry?.Note, 1);
+        dialog = true;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (saving)
+        {
+            return;
+        }
+
+        saving = true;
+        error = null;
+        try
+        {
+            var count = editedId is null ? Math.Clamp(repeat, 1, 36) : 1;
+            if (date.AddMonths(count - 1) > Clock.Today.AddYears(1))
+            {
+                // Sprawdzenie przed zapisem pierwszego wpisu - inaczej część miesięcy zapisałaby się, a dalsze odrzuciła usługa.
+                throw new DomainException("Ostatni wpis może być najwyżej rok naprzód - zmniejsz liczbę miesięcy albo zacznij wcześniej.");
+            }
+
+            for (var i = 0; i < count; i++)
+            {
+                await Estates.SaveEntryAsync(Ctx.UserId, editedId, new EstateEntryInput(Details.Estate.Id, date.AddMonths(i), kind, amount ?? 0m, note));
+            }
+
+            dialog = false;
+            Toast.Success(count == 1 ? "Zapisano wpis." : $"Dodano {Fmt.Count(count, "wpis", "wpisy", "wpisów")}.");
+            await OnChanged.InvokeAsync();
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private async Task DeleteAsync(EstateEntry entry)
+    {
+        if (!await confirm!.AskAsync("Usunąć wpis?", $"{entry.Kind.DisplayName()} {Fmt.Money(entry.Amount)} z {Fmt.Date(entry.Date)} zostanie usunięty.", "Usuń"))
+        {
+            return;
+        }
+
+        try
+        {
+            await Estates.DeleteEntryAsync(Ctx.UserId, entry.Id);
+            Toast.Success("Usunięto wpis.");
+            await OnChanged.InvokeAsync();
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+        {
+            Toast.Error(ex.Message);
+        }
+    }
+}

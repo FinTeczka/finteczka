@@ -1,0 +1,334 @@
+@inherits FinTeczkaComponentBase
+@inject PvPaybackService Pv
+@using FinTeczka.Domain.Utilities
+@inject IAppClock Clock
+
+@* Zwrot z fotowoltaiki: dane instalacji, wynik (zwrot prosty i wobec obligacji EDO), wykres i lata, tabela cen prądu do edycji. *@
+@if (view is null)
+{
+    <div class="page-loading"><div class="loader"></div></div>
+}
+else
+{
+    var result = view.Result;
+    <div class="grid grid-2">
+        <div class="card">
+            <div class="card-header"><h3><Icon Name="sun" Size="18" /> Instalacja fotowoltaiczna</h3><span class="card-sub">@SettlementOf(form).DisplayName()</span></div>
+            <div class="form-grid">
+                <div class="field"><DateField TValue="DateOnly?" @bind-Value="form.StartDate" Format="dd.MM.yyyy" Label="Dzień uruchomienia" /></div>
+                <div class="field"><NumberField TValue="decimal?" @bind-Value="form.Cost" Format="N2" Min="0" ShowSpinButton="false" Label="Koszt brutto (zł)" /></div>
+                <div class="field"><NumberField TValue="decimal?" @bind-Value="form.Subsidy" Format="N2" Min="0" ShowSpinButton="false" Label="Dotacja, np. Mój Prąd (zł)" /></div>
+                <div class="field"><NumberField TValue="decimal?" @bind-Value="form.TaxRelief" Format="N2" Min="0" ShowSpinButton="false" Label="Ulga termo - zwrot PIT (zł)" /></div>
+                <div class="field full">
+                    <SelectField TValue="string" TItem="SettlementOption" DataSource="@SettlementOptions(form.StartDate)" @bind-Value="form.Settlement" Label="System rozliczeń" Text="Label" ValueField="Value" />
+                </div>
+                <div class="field full">
+                    <NumberField TValue="decimal?" @bind-Value="form.Growth" Format="0.0" Decimals="1" ShowSpinButton="false" Label="Wzrost cen, % rocznie" />
+                    <div class="hint">Wzrost cen prądu po ostatnim roku z ceną i inflacja w prognozie obligacji; puste - @view.PriceGrowthPercent.ToString("0.0", Fmt.Pl)% (ostatni odczyt CPI GUS).</div>
+                </div>
+            </div>
+            <div class="mt-1"><CheckField @bind-Checked="form.PaidInCash" Label="Zapłacona gotówką - porównaj z obligacjami EDO" /></div>
+            <p class="muted small mt-1">Oszczędność to prąd, którego nie trzeba kupić: zużyty od razu z paneli (autokonsumpcja - z licznika produkcji, a bez jego odczytów
+                szacowana ze średniego zużycia z dwóch lat przed uruchomieniem) i @(SettlementOf(form) == PvSettlement.NetMetering
+                    ? "odebrany z opustów (oddany × współczynnik, najwyżej tyle, ile pobrano)"
+                    : "pokryty depozytem prosumenckim (energia oddana po cenie rynkowej, tylko część rachunku za energię) ze zwrotem nadwyżki").
+                Strefa licznika z nazwy: „noc” - pozaszczyt, pozostałe - szczyt.</p>
+            <EditLock><button class="btn btn-primary mt-1" @onclick="SaveAsync" disabled="@saving">Zapisz i przelicz</button></EditLock>
+        </div>
+
+        @if (result is null)
+        {
+            <div class="card"><EmptyState IconName="sun" Title="Podaj dane instalacji" Text="Dzień uruchomienia i koszt wystarczą - oszczędności policzymy z odczytów liczników prądu i cen z tabeli poniżej." /></div>
+        }
+        else
+        {
+            var installation = result.Installation;
+            <div class="grid grid-2">
+                <KpiCard Label="Koszt netto" Value="@Fmt.Money(installation.NetCostPln, decimals: 0)" IconName="wallet" Small="true">
+                    <span class="muted">@(installation.SubsidyPln + installation.TaxReliefPln > 0 ? $"koszt {Fmt.Money(installation.CostPln, decimals: 0)} - dotacja i ulga" : "bez dotacji i ulgi")</span>
+                </KpiCard>
+                <KpiCard Label="Oszczędności do dziś" Value="@Fmt.Money(result.SavingsToDate, decimals: 0)" ValueClass="pos" IconName="coins" Small="true">
+                    <span class="muted">rocznie ok. @Fmt.Money(result.AnnualSavings, decimals: 0)</span>
+                </KpiCard>
+                <KpiCard Label="Zwrot prosty" Value="@(result.SimplePayback is { } simple ? Fmt.Date(simple) : "—")" IconName="calendar" Small="true">
+                    <span class="muted">@PaybackNote(result.SimplePayback, "oszczędności = koszt netto")</span>
+                </KpiCard>
+                <KpiCard Label="Zwrot wobec obligacji" Value="@(result.BondPayback is { } bond ? Fmt.Date(bond) : "—")" IconName="landmark" Small="true">
+                    <span class="muted">@(result.HasBondComparison ? PaybackNote(result.BondPayback, $"oszczędności = koszt w {view.BondSeries} po podatku")
+                                          : installation.PaidInCash ? "porównanie niedostępne - zobacz uwagi" : "nie gotówką - bez porównania")</span>
+                </KpiCard>
+            </div>
+        }
+    </div>
+
+    @if (result is { Warnings.Count: > 0 })
+    {
+        <div class="alert alert-warn mt-2"><Icon Name="alert" Size="18" /><div><ul>@foreach (var w in result.Warnings) { <li>@w</li> }</ul></div></div>
+    }
+
+    @if (result is { Years.Count: > 0 })
+    {
+        var points = ChartPoints(result);
+        <div class="card mt-2">
+            <div class="card-header"><h3><Icon Name="trending-up" Size="18" /> Zwrot w latach</h3>
+                <span class="card-sub">oszczędności narastająco@(result.HasBondComparison ? $" wobec kosztu netto i jego wartości w obligacjach {view.BondSeries}" : " wobec kosztu netto") · linia przerywana - prognoza</span></div>
+            @{
+                var actual = points.Where(p => p.Actual is not null).ToList();
+                var projected = points.Where(p => p.Projected is not null).ToList();
+                var bond = points.Where(p => p.Bond is not null).ToList();
+            }
+            <RadzenChart Style="height:320px;--fm-dash:6 4">
+                <RadzenChartTooltipOptions Shared="true" />
+                <RadzenLegend Position="LegendPosition.Top" />
+                <RadzenCategoryAxis LabelAutoRotation="0" />
+                <RadzenValueAxis Formatter="@ChartLabels.Amount" TickDistance="@ChartLabels.ValueTickDistance" StrokeWidth="0">
+                    <RadzenGridLines Visible="true" />
+                    <RadzenAxisTitle Text="zł" />
+                </RadzenValueAxis>
+                <RadzenLineSeries Data="@actual" CategoryProperty="Label" ValueProperty="Actual" Title="Oszczędności" Stroke="@Ctx.Colors.Pos" StrokeWidth="2.5">
+                    <ChildContent><RadzenMarkers MarkerType="MarkerType.Circle" Size="6" Fill="@Ctx.Colors.Pos" Stroke="@Ctx.Colors.Pos" /></ChildContent>
+                    <TooltipTemplate Context="point"><ChartTip Color="@Ctx.Colors.Pos" Label="Oszczędności" Value="@ChartLabels.Money(point.Actual ?? 0)" /></TooltipTemplate>
+                </RadzenLineSeries>
+                <RadzenLineSeries Data="@projected" CategoryProperty="Label" ValueProperty="Projected" Title="Oszczędności - prognoza" Stroke="@Ctx.Colors.Pos" StrokeWidth="2"
+                                  LineType="LineType.Dashed">
+                    <TooltipTemplate Context="point"><ChartTip Color="@Ctx.Colors.Pos" Label="Oszczędności - prognoza" Value="@ChartLabels.Money(point.Projected ?? 0)" /></TooltipTemplate>
+                </RadzenLineSeries>
+                <RadzenLineSeries Data="@points" CategoryProperty="Label" ValueProperty="Cost" Title="Koszt netto" Stroke="@Ctx.Colors.Neg" StrokeWidth="2">
+                    <TooltipTemplate Context="point"><ChartTip Color="@Ctx.Colors.Neg" Label="Koszt netto" Value="@ChartLabels.Money(point.Cost)" /></TooltipTemplate>
+                </RadzenLineSeries>
+                @if (result.HasBondComparison)
+                {
+                    <RadzenLineSeries Data="@bond" CategoryProperty="Label" ValueProperty="Bond" Title="Koszt w obligacjach EDO" Stroke="@Ctx.Colors.Accent" StrokeWidth="2">
+                        <TooltipTemplate Context="point"><ChartTip Color="@Ctx.Colors.Accent" Label="Koszt w obligacjach EDO" Value="@ChartLabels.Money(point.Bond ?? 0)" /></TooltipTemplate>
+                    </RadzenLineSeries>
+                }
+            </RadzenChart>
+            @* kWh odebrane z opustów i złote za energię oddaną (depozyt ze zwrotem albo sprzedaż bez wsparcia) to osobne kolumny - rok w opustach
+               na granicy końca wsparcia ma jedno i drugie; kolumna bez wartości w żadnym roku się nie pokazuje. *@
+            @{
+                var showOffset = result.Years.Any(y => y.Offset > 0);
+                var showExportValue = result.Years.Any(y => y.DepositPln != 0);
+            }
+            <div class="table-wrap mt-1">
+                <table class="simple fixed-cols" style="width:@(1140 + (showOffset ? 130 : 0) + (showExportValue ? 130 : 0))px">
+                    <colgroup>
+                        <col style="width:120px" /><col style="width:120px" /><col style="width:110px" />
+                        @if (showOffset) { <col style="width:130px" /> }
+                        @if (showExportValue) { <col style="width:130px" /> }
+                        <col style="width:140px" />
+                        <col style="width:150px" /><col style="width:120px" /><col style="width:140px" /><col style="width:140px" /><col style="width:100px" />
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th>Rok</th><th class="num">Pobrana z sieci</th><th class="num">Oddana</th>
+                            @if (showOffset) { <th class="num" title="kWh energii oddanej, które pokryły pobór">Odebrana z opustów</th> }
+                            @if (showExportValue) { <th class="num" title="Depozyt prosumencki ze zwrotem nadwyżki albo sprzedaż energii po końcu wsparcia, w złotych">Za energię oddaną</th> }
+                            <th class="num">Autokonsumpcja</th>
+                            <th class="num">Cena szczyt / poza</th><th class="num">Oszczędność</th><th class="num">Narastająco</th><th class="num">W obligacjach</th><th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var y in result.Years)
+                        {
+                            var peak = y.Zones.FirstOrDefault(z => z.TariffZone == TariffZone.Peak)?.Price;
+                            var offPeak = y.Zones.FirstOrDefault(z => z.TariffZone == TariffZone.OffPeak)?.Price;
+                            <tr class="@(y.Projected ? "muted" : "")">
+                                <td class="nowrap">@PeriodLabel(y)</td>
+                                <td class="num">@Kwh(y.Imported)</td>
+                                <td class="num">@Kwh(y.Exported)</td>
+                                @if (showOffset) { <td class="num">@(y.Offset > 0 ? Kwh(y.Offset) : "—")</td> }
+                                @if (showExportValue) { <td class="num">@(y.DepositPln != 0 ? Fmt.Money(y.DepositPln, decimals: 0) : "—")</td> }
+                                <td class="num" title="@y.SelfConsumptionSource">@Kwh(y.SelfConsumed)@if (y.SelfConsumptionSource.StartsWith("szacunek", StringComparison.Ordinal)) { <span> ≈</span> }</td>
+                                <td class="num">@Price(peak) / @Price(offPeak)</td>
+                                <td class="num"><b class="pos">@Fmt.Money(y.Savings, decimals: 0)</b></td>
+                                <td class="num">@Fmt.Money(y.CumulativeSavings, decimals: 0)</td>
+                                <td class="num">@(y.BondValue is { } b ? Fmt.Money(b, decimals: 0) : "—")</td>
+                                <td>
+                                    @if (y.Settlement is { } rule && rule != result.Settlement.DisplayName()) { <span class="chip chip-xs" title="Energia oddana: @rule">@rule</span> }
+                                    else if (y.Projected) { <span class="chip chip-xs">prognoza</span> }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <p class="muted small">≈ - autokonsumpcja oszacowana ze średniego zużycia sprzed uruchomienia (by liczyć ją z odczytów, dodaj licznik produkcji: stan narastająco z falownika, pierwszy odczyt 0 w dniu uruchomienia).
+                Prognoza: średnia z ostatnich pełnych lat, ceny lat bez danych z ostatniego roku z ceną i założonego wzrostu. Po 15 latach od pierwszego oddania energii
+                kończy się wsparcie (opusty albo depozyt) - przepisy nie mówią, co potem; przyjmujemy sprzedaż energii oddanej po cenie rynkowej. Obligacje: koszt netto w EDO kupionych
+                w miesiącu uruchomienia, wartość po opłacie za wcześniejszy wykup i podatku Belki; po 10 latach kolejne EDO o tych samych parametrach.</p>
+        </div>
+    }
+
+    @if (view.Installation is not null)
+    {
+        <PvStorageCard View="view" EstateId="EstateId" OnSaved="LoadSafeAsync" />
+    }
+
+    <div class="card mt-2">
+        <div class="card-header"><h3><Icon Name="zap" Size="18" /> Ceny prądu</h3><span class="card-sub">@ElectricityTariffs.TauronG12WName · brutto za kWh, składniki zmienne · puste pole - cena wbudowana</span></div>
+        <div class="table-wrap">
+            <table class="simple fixed-cols" style="width:920px">
+                <colgroup><col style="width:100px" /><col style="width:135px" /><col style="width:135px" /><col style="width:135px" /><col style="width:135px" /><col style="width:140px" /><col style="width:140px" /></colgroup>
+                <thead><tr><th>Rok</th><th class="num">Szczyt (wbud.)</th><th class="num">Pozaszczyt (wbud.)</th><th class="num">Twoja: szczyt</th><th class="num">Twoja: pozaszczyt</th>
+                    <th class="num" title="Cena rynkowa 1 kWh oddanej - średnia roczna ważona produkcją PV">Oddana (wbud.)</th><th class="num">Twoja: oddana</th></tr></thead>
+                <tbody>
+                    @foreach (var p in prices)
+                    {
+                        <tr>
+                            <td>@p.Year</td>
+                            <td class="num muted">@Price(p.DefaultPeak)</td>
+                            <td class="num muted">@Price(p.DefaultOffPeak)</td>
+                            <td><NumberField TValue="decimal?" @bind-Value="p.OwnPeak" Format="0.0000" Decimals="4" Min="0" ShowSpinButton="false" CssClass="input-sm" /></td>
+                            <td><NumberField TValue="decimal?" @bind-Value="p.OwnOffPeak" Format="0.0000" Decimals="4" Min="0" ShowSpinButton="false" CssClass="input-sm" /></td>
+                            <td class="num muted">@Price(p.DefaultExport)</td>
+                            <td><NumberField TValue="decimal?" @bind-Value="p.OwnExport" Format="0.0000" Decimals="4" Min="0" ShowSpinButton="false" CssClass="input-sm" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="muted small">Ceny wbudowane to średnie roczne z taryf TAURON Sprzedaż i TAURON Dystrybucja zatwierdzonych przez URE (bez obszaru gliwickiego):
+            energia, składnik zmienny dystrybucji, opłaty jakościowa, OZE i kogeneracyjna z VAT. Mrożenie cen w limicie zużycia w latach, w których obowiązywało
+            (2019, 2023-2025); 2026 - stan na listopad. Lata bez ceny biorą ostatnią znaną powiększoną o założony wzrost. Wpisz własną, jeśli Twoje rachunki
+            mówią co innego. Szczyt: pon.-pt. 6-13 i 15-22; pozaszczyt: pozostałe godziny i weekendy. Oddana - cena rynkowa 1 kWh energii oddanej, średnia
+            roczna ważona produkcją PV, netto: 2017-2023 z cen godzinowych TGE, od 2024 r. miesięczna RCEm z PSE (2026 - do października); w net-billingu
+            depozyt to ta cena (od lutego 2025 r. × 1,23), po 15 latach wsparcia - cena sprzedaży.</p>
+        <EditLock><button class="btn mt-1" @onclick="SaveAsync" disabled="@saving">Zapisz ceny i przelicz</button></EditLock>
+    </div>
+}
+
+@code {
+    /// <summary>Nieruchomość z instalacją - liczniki tylko z niej (null - wszystkie liczniki).</summary>
+    [Parameter] public Guid? EstateId { get; set; }
+
+    protected override object? RouteKey => EstateId;
+
+    private PvPaybackView? view;
+    private PvForm form = new();
+    private List<PriceEdit> prices = [];
+    private bool saving;
+
+    private sealed class PvForm
+    {
+        public DateOnly? StartDate { get; set; }
+        public decimal? Cost { get; set; }
+        public decimal? Subsidy { get; set; }
+        public decimal? TaxRelief { get; set; }
+        public decimal? Growth { get; set; }
+        public bool PaidInCash { get; set; } = true;
+        /// <summary>„auto” - według dnia uruchomienia, inaczej nazwa <see cref="PvSettlement"/>.</summary>
+        public string Settlement { get; set; } = Auto;
+    }
+
+    private const string Auto = "auto";
+
+    private sealed record SettlementOption(string Value, string Label);
+
+    private (PvSettlement Default, List<SettlementOption> List)? settlementOptions;
+
+    /// <summary>Lista systemów - ta sama lista, dopóki dzień uruchomienia nie zmieni systemu domyślnego (lista wyboru porównuje dane referencją).</summary>
+    private List<SettlementOption> SettlementOptions(DateOnly? start)
+    {
+        var byDate = PvSettlements.Default(start ?? Clock.Today);
+        if (settlementOptions is not { } cached || cached.Default != byDate)
+        {
+            settlementOptions = cached = (byDate,
+            [
+                new(Auto, $"Według dnia uruchomienia ({byDate.DisplayName()})"),
+                new(nameof(PvSettlement.NetMetering), PvSettlement.NetMetering.DisplayName()),
+                new(nameof(PvSettlement.NetBilling), PvSettlement.NetBilling.DisplayName()),
+            ]);
+        }
+
+        return cached.List;
+    }
+
+    private static PvSettlement? ParseSettlement(string value) => Enum.TryParse<PvSettlement>(value, out var settlement) ? settlement : null;
+
+    private PvSettlement SettlementOf(PvForm form) => ParseSettlement(form.Settlement) ?? PvSettlements.Default(form.StartDate ?? Clock.Today);
+
+    private sealed class PriceEdit
+    {
+        public int Year { get; init; }
+        public decimal? DefaultPeak { get; init; }
+        public decimal? DefaultOffPeak { get; init; }
+        public decimal? OwnPeak { get; set; }
+        public decimal? OwnOffPeak { get; set; }
+        public decimal? DefaultExport { get; init; }
+        public decimal? OwnExport { get; set; }
+    }
+
+    /// <summary>Punkt wykresu: oszczędności rzeczywiste albo prognozowane (prognoza zaczyna się od ostatniego roku z odczytów), koszt i obligacje.</summary>
+    private sealed record PaybackPoint(string Label, decimal? Actual, decimal? Projected, decimal Cost, decimal? Bond);
+
+    protected override bool ReloadOnMarketData => false;
+
+    protected override async Task LoadAsync()
+    {
+        view = await Pv.GetAsync(Ctx.UserId, EstateId);
+        var installation = view.Installation;
+        form = new PvForm
+        {
+            StartDate = installation?.StartDate, Cost = installation?.CostPln, Subsidy = installation?.SubsidyPln, TaxRelief = installation?.TaxReliefPln,
+            PaidInCash = installation?.PaidInCash ?? true, Growth = view.PriceGrowthIsDefault ? null : view.PriceGrowthPercent,
+            Settlement = installation?.Settlement?.ToString() ?? Auto,
+        };
+        prices = view.Prices.Select(p => new PriceEdit
+        {
+            Year = p.Year, DefaultPeak = p.Default?.Peak, DefaultOffPeak = p.Default?.OffPeak, OwnPeak = p.Own?.Peak, OwnOffPeak = p.Own?.OffPeak,
+            DefaultExport = p.DefaultExport, OwnExport = p.OwnExport,
+        }).ToList();
+    }
+
+    private async Task SaveAsync()
+    {
+        if (saving)
+        {
+            return;
+        }
+
+        saving = true;
+        if (await RunAsync(async () =>
+            {
+                if (form.StartDate is not { } start || form.Cost is not { } cost)
+                {
+                    throw new DomainException("Podaj dzień uruchomienia i koszt instalacji.");
+                }
+
+                var own = prices.Where(p => p.OwnPeak is not null || p.OwnOffPeak is not null).ToDictionary(p => p.Year, p => new ElectricityPrice(
+                    p.OwnPeak ?? p.DefaultPeak ?? p.OwnOffPeak!.Value, p.OwnOffPeak ?? p.DefaultOffPeak ?? p.OwnPeak!.Value));
+                await Pv.SaveAsync(Ctx.UserId, new PvInstallation
+                {
+                    StartDate = start, CostPln = cost, SubsidyPln = form.Subsidy ?? 0, TaxReliefPln = form.TaxRelief ?? 0, PaidInCash = form.PaidInCash,
+                    Settlement = ParseSettlement(form.Settlement),
+                }, own, form.Growth, prices.Where(p => p.OwnExport is not null).ToDictionary(p => p.Year, p => p.OwnExport!.Value), EstateId);
+            }, "Zapisano - zwrot przeliczony."))
+        {
+            await LoadSafeAsync();
+        }
+
+        saving = false;
+    }
+
+    private static List<PaybackPoint> ChartPoints(PvPaybackResult result)
+    {
+        var lastActual = result.Years.LastOrDefault(y => !y.Projected)?.Year;
+        return result.Years.Select(y => new PaybackPoint(PeriodLabel(y),
+            y.Projected ? null : y.CumulativeSavings,
+            y.Projected || y.Year == lastActual && result.Years.Any(r => r.Projected) ? y.CumulativeSavings : null,
+            result.Installation.NetCostPln, y.BondValue)).ToList();
+    }
+
+    /// <summary>Rok, a dla części roku - jej granica (rzeczywista część do dnia ostatniego odczytu, prognoza reszty roku od dnia po nim).</summary>
+    private static string PeriodLabel(PvPaybackYear y) =>
+        y.From > new DateOnly(y.Year, 1, 1) ? $"{y.Year} (od {y.From:dd.MM})"
+        : y.To < new DateOnly(y.Year, 12, 31) ? $"{y.Year} (do {y.To:dd.MM})"
+        : y.Year.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    private string PaybackNote(DateOnly? date, string rule) =>
+        date is null ? $"nie w ciągu {PvPaybackCalculator.HorizonYears} lat · {rule}" : $"{rule}{(date > Clock.Today ? " · prognoza" : "")}";
+
+    private static string Kwh(decimal value) => value.ToString("N0", Fmt.Pl);
+
+    private static string Price(decimal? value) => value is { } v ? v.ToString("0.0000", Fmt.Pl) : "—";
+}

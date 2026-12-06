@@ -1,0 +1,161 @@
+@using System.Globalization
+@inject UserContext Ctx
+
+@if (Data is null || Data.Total.Count < 2)
+{
+    <EmptyState IconName="landmark" Title="Brak danych do wykresu" Text="Wykres pojawi się po dodaniu zakupu obligacji z uzupełnionymi parametrami serii." />
+}
+else
+{
+    var stacked = Mode == BondChartMode.Stacked && Data.Series.Count > 1;
+    @* Wzór kreskowania linii sumy i prognozy jak w SfChart (app.css, --fm-dash). *@
+    <ChartZoomArea Context="zoom" Key="@((Mode, Data.Total[0].Date, Data.Total[^1].Date))">
+    <RadzenChart Style="@($"height:{Height};--fm-dash:{(stacked ? "4 3" : "6 4")}")" class="fm-legend-skip-first">
+        <RadzenChartTooltipOptions Shared="true" />
+        <RadzenLegend Position="LegendPosition.Top" />
+        @* Etykieta co rok przy 10-letnich obligacjach (jak w SfChart) - Radzen domyślnie co 100 px dawał co dwa lata. *@
+        <RadzenCategoryAxis Formatter="@ChartLabels.Date("MMM yy")" TickDistance="@ChartLabels.DateTickDistance">
+            <RadzenAxisCrosshair Visible="true" />
+        </RadzenCategoryAxis>
+        <RadzenValueAxis Formatter="@ChartLabels.Amount" TickDistance="@ChartLabels.ValueTickDistance" StrokeWidth="0">
+            <RadzenGridLines Visible="true" />
+        </RadzenValueAxis>
+        @* Pasmo prognozy (od dziś do ostatniego punktu) jak stripline osi dat w SfChart: w pustej serii rysowanej jako pierwsza - pod wszystkimi
+           seriami i na całą wysokość obszaru (nakładka serii warstwowej miałaby jej skalę); jej pozycję w legendzie ukrywa app.css (fm-legend-skip-first).
+           Przy warstwach „Wg serii” pasmo idzie do ostatniej serii (linia sumy): kryjące warstwy zasłoniłyby tło i opis prognozy. *@
+        <RadzenLineSeries Data="@NoRows" CategoryProperty="Date" ValueProperty="Value" Title="">
+            @if (!stacked)
+            {
+                @ProjectionBand
+            }
+        </RadzenLineSeries>
+        @if (Mode == BondChartMode.Lines && Data.Series.Count > 0)
+        {
+            // Każda seria osobno, tylko w okresie posiadania (do wykupu) - widać przyrost wartości każdej partii.
+            @for (var i = 0; i < Data.Series.Count; i++)
+            {
+                // Kolor jako zmienna lokalna - szablon dymka wewnątrz pętli widziałby końcową wartość i.
+                var s = Data.Series[i];
+                var color = Ctx.Colors.At(i);
+                <RadzenLineSeries Data="@zoom.Slice(Rows($"linia:{s.Name}", () => s.Points.Where(p => p.Value > 0)), p => p.Date)" CategoryProperty="Date" ValueProperty="Value" Title="@s.Name"
+                                  Stroke="@color" StrokeWidth="2.2">
+                    <TooltipTemplate Context="row"><ChartTip Color="@color" Label="@s.Name" Value="@ChartLabels.Money(row.Value)" /></TooltipTemplate>
+                </RadzenLineSeries>
+            }
+        }
+        else if (stacked)
+        {
+            // Warstwy ułożone tutaj (Layers): każda to zwykłe pole od osi do sumy swojej i niższych warstw, rysowane od najwyższej - niższe
+            // zakrywają je do swojej wysokości, stąd wypełnienie kryjące. Seria warstwowa Radzen (RadzenStackedAreaSeries) dla każdego punktu
+            // przeszukuje wszystkie punkty wszystkich serii, więc czas rósł z kwadratem liczby serii i punktów.
+            var layers = Layers;
+            @for (var i = 0; i < layers.Count; i++)
+            {
+                var layer = layers[i];
+                var color = Ctx.Colors.At(i);
+                <RadzenAreaSeries Data="@zoom.Slice(layer.Rows, p => p.Date)" CategoryProperty="Date" ValueProperty="Top" Title="@layer.Name"
+                                  Fill="@Ctx.Colors.Solid(color, 0.55)" Stroke="@color" StrokeWidth="1.2">
+                    @* Dymek bez serii o wartości 0 (już wykupionych / jeszcze niekupionych) - pusty wiersz ukrywa app.css. *@
+                    <TooltipTemplate Context="row">@if (row.Value != 0) { <ChartTip Color="@color" Label="@layer.Name" Value="@ChartLabels.Money(row.Value)" /> }</TooltipTemplate>
+                </RadzenAreaSeries>
+            }
+
+            // Suma na szczycie warstw - w dymku obok wartości serii; skoki to zakupy, wykupy i wypłaty kuponów.
+            <RadzenLineSeries Data="@zoom.Slice(Rows("razem", () => Data.Total), p => p.Date)" CategoryProperty="Date" ValueProperty="Value" Title="@TotalName"
+                              Stroke="@TotalColor" StrokeWidth="1.6" LineType="LineType.Dashed">
+                <TooltipTemplate Context="row"><ChartTip Color="@TotalColor" Label="@TotalName" Value="@ChartLabels.Money(row.Value)" /></TooltipTemplate>
+                <ChildContent>@ProjectionBand</ChildContent>
+            </RadzenLineSeries>
+        }
+        else
+        {
+            <RadzenAreaSeries Data="@zoom.Slice(Rows("faktyczne", () => Data.Total.Where(p => !p.Projected)), p => p.Date)" CategoryProperty="Date" ValueProperty="Value" Title="Wartość"
+                              Fill="@ChartColors.Fade(Ctx.Colors.Pos, 0.25)" Stroke="@Ctx.Colors.Pos" StrokeWidth="2.2">
+                <TooltipTemplate Context="row"><ChartTip Color="@Ctx.Colors.Pos" Label="Wartość" Value="@ChartLabels.Money(row.Value)" /></TooltipTemplate>
+            </RadzenAreaSeries>
+            <RadzenLineSeries Data="@zoom.Slice(Rows("prognoza", () => ProjectionWithJoin), p => p.Date)" CategoryProperty="Date" ValueProperty="Value" Title="Prognoza"
+                              Stroke="@Ctx.Colors.Pos" StrokeWidth="2" LineType="LineType.Dashed">
+                <TooltipTemplate Context="row"><ChartTip Color="@Ctx.Colors.Pos" Label="Prognoza" Value="@ChartLabels.Money(row.Value)" /></TooltipTemplate>
+            </RadzenLineSeries>
+        }
+    </RadzenChart>
+    </ChartZoomArea>
+}
+
+@code {
+    [Parameter] public BondChartData? Data { get; set; }
+    [Parameter] public BondChartMode Mode { get; set; } = BondChartMode.Total;
+    [Parameter] public string Height { get; set; } = "340px";
+
+
+    public enum BondChartMode
+    {
+        /// <summary>Serie jedna na drugiej - skład wartości portfela obligacji.</summary>
+        Stacked,
+        /// <summary>Każda seria osobną linią - przyrost wartości partii.</summary>
+        Lines,
+        /// <summary>Suma: wartość faktyczna i prognoza.</summary>
+        Total,
+    }
+
+    public sealed record Row(DateTime Date, decimal Value);
+
+    /// <summary>Punkt warstwy: wartość warstwy (dymek) i szczyt pola - suma tej i niższych warstw (rysunek).</summary>
+    public sealed record LayerRow(DateTime Date, decimal Value, decimal Top);
+
+    private sealed record Layer(string Name, List<LayerRow> Rows);
+
+    private const string TotalName = "Łącznie";
+
+    private string TotalColor => Ctx.IsDark ? "#e6e6e6" : "#334155";
+
+    private string ProjectionLabel => $"prognoza przy inflacji {Data!.AssumedInflationPercent.ToString("N1", Fmt.Pl)}%";
+
+    /// <summary>Pasmo prognozy - nakładka serii, w której stoi: pod seriami rysowanymi po niej, nad wcześniejszymi.</summary>
+    private RenderFragment ProjectionBand =>
+        @<ChartDateBand From="@Data!.Today.ToDateTime(TimeOnly.MinValue)" To="@Data.Total[^1].Date.ToDateTime(TimeOnly.MinValue)"
+                        Fill="@ChartColors.Fade(Ctx.Colors.Accent, Ctx.IsDark ? 0.10 : 0.06)" Text="@ProjectionLabel" TextColor="@Ctx.Colors.Stripline" />;
+
+    /// <summary>Prognoza zaczyna się od ostatniego punktu faktycznego - linie łączą się bez przerwy.</summary>
+    private IEnumerable<BondChartPoint> ProjectionWithJoin
+    {
+        get
+        {
+            var lastActual = Data!.Total.LastOrDefault(p => !p.Projected);
+            return lastActual is null ? Data.Total.Where(p => p.Projected) : Data.Total.Where(p => p.Projected).Prepend(lastActual);
+        }
+    }
+
+    private static readonly List<Row> NoRows = [];
+
+    /// <summary>
+    /// Warstwy w kolejności legendy (nazw): pierwsza leży na szczycie, ostatnia przy osi - szczyt każdej to suma jej i wszystkich
+    /// następnych. Liczone raz dla danych wykresu, jak <see cref="Rows"/>.
+    /// </summary>
+    private List<Layer> Layers => memo.Get(Data, "warstwy", () =>
+    {
+        var series = Data!.Series;
+        var tops = new decimal[Data.Total.Count];
+        var layers = new Layer[series.Count];
+        for (var s = series.Count - 1; s >= 0; s--)
+        {
+            var points = series[s].Points;
+            var rows = new List<LayerRow>(points.Count);
+            for (var i = 0; i < points.Count; i++)
+            {
+                tops[i] += points[i].Value;
+                rows.Add(new LayerRow(points[i].Date.ToDateTime(TimeOnly.MinValue), points[i].Value, tops[i]));
+            }
+
+            layers[s] = new Layer(series[s].Name, rows);
+        }
+
+        return layers.ToList();
+    });
+
+    private readonly SeriesMemo memo = new();
+
+    /// <summary>Wiersze serii liczone raz dla danych wykresu (lista ta sama między renderami - przybliżanie i Radzen porównują referencją).</summary>
+    private List<Row> Rows(string name, Func<IEnumerable<BondChartPoint>> points) =>
+        memo.Get(Data, name, () => points().Select(p => new Row(p.Date.ToDateTime(TimeOnly.MinValue), p.Value)).ToList());
+}

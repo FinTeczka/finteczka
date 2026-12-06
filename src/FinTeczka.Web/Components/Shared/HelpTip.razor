@@ -1,0 +1,26 @@
+@inject ManualHelpState HelpState
+
+@* Mała ikona „?” obok etykiety lub nagłówka: krótkie wyjaśnienie w dymku, a po kliknięciu otwiera zwięzłe okno z opisem z lokalnej instrukcji i linkiem „Więcej w instrukcji”. *@
+<button type="button" class="help-tip @(Large ? "lg" : "") @Class"
+        @onclick="Open" @onclick:preventDefault="true" @onclick:stopPropagation="true"
+        title="@Tooltip" aria-label="@AriaLabel">?</button>
+
+@code {
+    /// <summary>Ścieżka względem /instrukcja/ (np. „wskazniki.html#realny-xirr” albo „podatki.html#symulator”).</summary>
+    [Parameter, EditorRequired] public string Href { get; set; } = "index.html";
+    /// <summary>Krótkie jednozdaniowe wyjaśnienie wyświetlane po najechaniu myszką (i jako opis zapasowy).</summary>
+    [Parameter] public string? Text { get; set; }
+    /// <summary>Większa wersja (obok tytułu strony w PageHeader).</summary>
+    [Parameter] public bool Large { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    private string Tooltip => string.IsNullOrWhiteSpace(Text)
+        ? "Kliknij, aby zobaczyć wyjaśnienie z lokalnej instrukcji"
+        : $"{Text.TrimEnd('.')} — kliknij, aby rozwinąć wyjaśnienie.";
+
+    private string AriaLabel => string.IsNullOrWhiteSpace(Text)
+        ? "Pomoc z instrukcji"
+        : $"Pomoc: {Text}";
+
+    private void Open() => HelpState.Open(Href, Text);
+}

@@ -1,0 +1,60 @@
+@* Pole tekstowe z etykietą nad polem (zamiennik SfTextBox z FloatLabelType.Always; FloatAuto - jak FloatLabelType.Auto). Wartość zmienia się
+   po opuszczeniu pola albo Enterze - jak SfTextBox. Pozostałe atrybuty (np. list, autocomplete) trafiają do pola. *@
+<div class="fm-field @(FloatAuto ? "fm-float-auto" : null) @(Enabled ? null : "fm-disabled") @CssClass" style="@(Width is null ? null : $"width:{Width}")">
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <label class="fm-field-label" id="@($"{id}-label")" for="@id">@Label</label>
+    }
+    <div class="fm-field-box @(string.IsNullOrEmpty(Value) ? "fm-empty" : null)">
+        @if (Multiline)
+        {
+            <RadzenTextArea id="@id" Value="@Value" ValueChanged="OnChangedAsync" Rows="@Rows" MaxLength="@MaxLength" Disabled="@(!Enabled)" ReadOnly="@Readonly"
+                            Placeholder="@Placeholder" @attributes="Attributes" />
+        }
+        else if (Password)
+        {
+            <RadzenPassword id="@id" Value="@Value" ValueChanged="OnChangedAsync" Disabled="@(!Enabled)" ReadOnly="@Readonly" Placeholder="@Placeholder"
+                            @attributes="Attributes" />
+        }
+        else
+        {
+            <RadzenTextBox id="@id" Value="@Value" ValueChanged="OnChangedAsync" MaxLength="@MaxLength" Disabled="@(!Enabled)" ReadOnly="@Readonly"
+                           Placeholder="@Placeholder" @attributes="Attributes" />
+            @if (ShowClearButton && Enabled && !Readonly && !string.IsNullOrEmpty(Value))
+            {
+                <button type="button" class="fm-clear" tabindex="-1" title="Wyczyść" aria-label="Wyczyść" @onclick="() => OnChangedAsync(null)"><Icon Name="x" Size="14" /></button>
+            }
+        }
+    </div>
+</div>
+
+@code {
+    private readonly string id = $"fld-{Guid.NewGuid():N}";
+
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+    /// <summary>Etykieta nad polem (w SfTextBox: Placeholder z FloatLabelType.Always).</summary>
+    [Parameter] public string? Label { get; set; }
+    /// <summary>Etykieta w pustym polu bez fokusu, a nad polem po wpisaniu (FloatLabelType.Auto).</summary>
+    [Parameter] public bool FloatAuto { get; set; }
+    /// <summary>Podpowiedź w pustym polu (obok etykiety nad polem).</summary>
+    [Parameter] public string? Placeholder { get; set; }
+    [Parameter] public bool Multiline { get; set; }
+    [Parameter] public int Rows { get; set; } = 2;
+    [Parameter] public bool Password { get; set; }
+    [Parameter] public long? MaxLength { get; set; }
+    [Parameter] public bool Enabled { get; set; } = true;
+    [Parameter] public bool Readonly { get; set; }
+    /// <summary>Przycisk czyszczenia w polu z wartością (SfTextBox ShowClearButton).</summary>
+    [Parameter] public bool ShowClearButton { get; set; }
+    /// <summary>Szerokość pola (CSS); domyślnie cała szerokość miejsca.</summary>
+    [Parameter] public string? Width { get; set; }
+    [Parameter] public string? CssClass { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private async Task OnChangedAsync(string? value)
+    {
+        Value = value;
+        await ValueChanged.InvokeAsync(value);
+    }
+}

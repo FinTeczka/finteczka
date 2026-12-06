@@ -1,0 +1,9 @@
+@* Wiersz wspólnego dymka wykresu Radzen (TooltipTemplate serii przy Shared="true") jak w SfChart: kropka w kolorze serii, nazwa i pogrubiona
+   wartość („● Wartość: 694 515 zł”). Szablon serii zastępuje cały wiersz dymka Radzen, więc nazwę i kolor podaje się tutaj. *@
+<span class="fm-chart-tip"><span class="fm-chart-tip-dot" style="background:@Color"></span>@Label: <b>@Value</b></span>
+
+@code {
+    [Parameter, EditorRequired] public string Color { get; set; } = "";
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public string Value { get; set; } = "";
+}

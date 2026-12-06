@@ -1,0 +1,23 @@
+@using Microsoft.AspNetCore.Components.Authorization
+@inject UserContext Ctx
+@inject PlusUiRegistry PlusUi
+<Router AppAssembly="typeof(Program).Assembly" AdditionalAssemblies="PlusUi.AdditionalAssemblies" NotFoundPage="typeof(Pages.NotFound)">
+    <Found Context="routeData">
+        <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)">
+            <NotAuthorized>
+                <RedirectToLogin />
+            </NotAuthorized>
+            <Authorizing>
+                <div class="page-loading"><div class="loader"></div></div>
+            </Authorizing>
+        </AuthorizeRouteView>
+        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+    </Found>
+</Router>
+
+@code {
+    [Parameter] public bool InitialDark { get; set; }
+    [Parameter] public bool InitialWide { get; set; }
+
+    protected override void OnInitialized() => Ctx.ApplyInitialBrowserState(InitialDark, InitialWide);
+}

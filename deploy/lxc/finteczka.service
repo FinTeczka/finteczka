@@ -1,0 +1,29 @@
+[Unit]
+Description=FinTeczka - monitoring finansów
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=finteczka
+Group=finteczka
+WorkingDirectory=/opt/finteczka
+ExecStart=/opt/finteczka/FinTeczka.Web
+Restart=always
+RestartSec=5
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Environment=ASPNETCORE_URLS=http://0.0.0.0:8080
+Environment=FINTECZKA_DataDirectory=/var/lib/finteczka
+Environment=TZ=Europe/Warsaw
+EnvironmentFile=-/etc/finteczka/finteczka.env
+# Utwardzenie
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/finteczka
+# Nowe pliki (baza, kopie, klucze) bez odczytu dla innych użytkowników kontenera - np. innej usługi obok
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

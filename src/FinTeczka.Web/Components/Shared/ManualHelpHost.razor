@@ -1,0 +1,44 @@
+@implements IDisposable
+@inject ManualHelpState HelpState
+@inject LocalManualService Manual
+
+@* Jedno wspólne okno podpowiedzi instrukcji dla całej aplikacji - pokazuje wycięty fragment z lokalnych plików manual/instrukcja/ oraz link „Więcej w instrukcji”. *@
+<AppDialog @bind-Visible="visible" Width="620px" CssClass="manual-help-dialog" IsModal="true" ShowCloseIcon="true">
+    <Header>
+        <span class="manual-help-hdr"><Icon Name="help" Size="18" /> @(snippet?.Title ?? "Instrukcja")</span>
+    </Header>
+    <Content>
+        @if (snippet is not null)
+        {
+            <div class="manual-popup-body">@((MarkupString)snippet.BodyHtml)</div>
+        }
+    </Content>
+    <FooterTemplate>
+        @if (snippet is not null)
+        {
+            <a class="btn" href="@snippet.FullUrl" target="_blank" rel="noopener">Więcej w instrukcji →</a>
+        }
+        <button type="button" class="btn btn-primary" @onclick="Close">Zamknij</button>
+    </FooterTemplate>
+</AppDialog>
+
+@code {
+    private bool visible;
+    private ManualSnippet? snippet;
+
+    protected override void OnInitialized() => HelpState.Requested += OnRequested;
+
+    private void OnRequested(string href, string? fallbackText)
+    {
+        snippet = Manual.GetSnippet(href, fallbackText);
+        if (snippet is not null)
+        {
+            visible = true;
+            _ = InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private void Close() => visible = false;
+
+    public void Dispose() => HelpState.Requested -= OnRequested;
+}

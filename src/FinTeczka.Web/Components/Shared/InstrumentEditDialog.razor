@@ -1,0 +1,253 @@
+@inject InstrumentService Instruments
+@inject MarketDataService MarketData
+@inject OkiService Oki
+@inject ToastService Toast
+@inject UserContext Ctx
+@using FinTeczka.Domain.Tax
+
+<AppDialog @bind-Visible="visible" Width="640px" IsModal="true" ShowCloseIcon="true" ZIndex="1200">
+    <Header>@(userVersion ? "Moje dane waloru" : editingId is null ? "Nowy instrument" : "Edycja instrumentu")</Header>
+    <Content>
+        @if (error is not null) { <div class="alert alert-error"><span>@error</span></div> }
+        @if (editingId is null)
+        {
+            <p class="muted small">Najprościej dodać instrument przez wyszukiwarkę (pole „Instrument” w operacjach lub na stronie notowań) - dane i logo uzupełnią się same.
+                Tutaj dodasz instrument nienotowany lub o nietypowym symbolu.@(Ctx.IsAdmin ? "" : " Będzie prywatny - widzisz go tylko Ty.")</p>
+        }
+        else if (userVersion)
+        {
+            <div class="alert alert-info mb-2"><Icon Name="info" Size="18" />
+                <span>Zmiany widzisz tylko Ty - baza główna i inni użytkownicy zostają bez zmian, a pola, których nie zmienisz, nadal idą za bazą główną.
+                    Inny symbol notowań z Yahoo (np. ten sam papier z innej giełdy) wyceni Twoje pozycje swoimi kursami, przeliczonymi na walutę waloru;
+                    symbol spoza Yahoo albo inna waluta - prywatna kopia z własnymi notowaniami (np. formułą zapasową).</span>
+            </div>
+        }
+        <div class="form-grid">
+            <div class="field"><TextField @bind-Value="model.Symbol" Label="Symbol" /></div>
+            <div class="field"><TextField @bind-Value="model.Name" Label="Nazwa" /></div>
+            <div class="field">
+                <SelectField TValue="InstrumentType" TItem="TypeOption" DataSource="@Types" @bind-Value="model.Type" Label="Rodzaj" Text="Label" ValueField="Value" />
+            </div>
+            <div class="field">
+                <SelectField TValue="string" TItem="string" DataSource="@Currencies.Common" @bind-Value="model.Currency" AllowFiltering="true" Label="Waluta notowań" />
+            </div>
+            <div class="field"><TextField @bind-Value="model.QuoteSymbol" Label="Symbol notowań Yahoo (np. PKN.WA)" /></div>
+            @if (editingId is not null && originalQuoteSymbol is not null && !userVersion
+                 && !string.Equals(model.QuoteSymbol?.Trim(), originalQuoteSymbol, StringComparison.OrdinalIgnoreCase))
+            {
+                <div class="field full muted small">Zmiana symbolu notowań usunie zapisaną historię notowań (także wczytaną z CSV) - pobierze się od nowa dla nowego symbolu.</div>
+            }
+            @if (model.Type == InstrumentType.Bond)
+            {
+                @* Nominał to dana bazy głównej (z nim liczą się kursy waloru dla wszystkich) - we własnej wersji tylko podpowiedź. *@
+                @if (userVersion)
+                {
+                    <div class="field full muted small">Wartość nominalną obligacji (do kursów z Catalyst w procentach nominału) ustawia administrator w bazie głównej.</div>
+                }
+                else
+                {
+                    <div class="field">
+                        <NumberField TValue="decimal?" @bind-Value="model.NominalValue" Min="0" Decimals="2" Format="n2" Label="Wartość nominalna jednej obligacji" ShowSpinButton="false" />
+                    </div>
+                    <div class="field full hint">Np. 100 albo 1000 zł. Z nią kurs z własnego źródła notowań (Catalyst podaje go w procentach nominału) staje się ceną sztuki:
+                        101,25 przy nominale 1000 to 1012,50 zł. Symbol notowań jest potrzebny (bez niego walor nie dostaje kursów): symbol z Catalyst
+                        z przyrostkiem źródła, np. PCR0327.WA; z ISIN-em plik dopasuje obligację po ISIN.</div>
+                }
+            }
+            @if (model.Type == InstrumentType.Option)
+            {
+                @* Warunki opcji to dane bazy głównej (z nich liczy się symbol notowań i termin) - we własnej wersji tylko podpowiedź. *@
+                @if (userVersion)
+                {
+                    <div class="field full muted small">Warunki opcji (instrument bazowy, rodzaj, cena wykonania, termin) ustawia administrator w bazie głównej.</div>
+                }
+                else
+                {
+                    <div class="field"><TextField @bind-Value="model.UnderlyingSymbol" Label="Instrument bazowy (symbol, np. AAPL)" /></div>
+                    <div class="field">
+                        <SelectField TValue="OptionRight?" TItem="RightOption" DataSource="@Rights" @bind-Value="model.OptionRight" Label="Rodzaj opcji" Text="Label" ValueField="Value" />
+                    </div>
+                    <div class="field">
+                        <NumberField TValue="decimal?" @bind-Value="model.StrikePrice" Min="0" Decimals="4" Format="0.####" Label="Cena wykonania" ShowSpinButton="false" />
+                    </div>
+                    <div class="field"><DateField TValue="DateOnly?" @bind-Value="model.ExpiryDate" Format="dd.MM.yyyy" Label="Termin wygaśnięcia" /></div>
+                    <div class="field">
+                        <NumberField TValue="decimal?" @bind-Value="model.ContractMultiplier" Min="0" Decimals="0" Format="n0" Label="Mnożnik (akcji na kontrakt)" ShowSpinButton="false" />
+                    </div>
+                    <div class="field full hint">Liczba opcji w operacjach to akcje (kontrakty × mnożnik, zwykle 100), a kurs - cena za akcję, jak w raportach brokera.
+                        Puste pola symbolu i nazwy wypełnią się z warunków (np. „AAPL 17JAN25 200 C”); symbol notowań Yahoo dla opcji z USA:
+                        <code>@(ContractPreview?.OccSymbol ?? "AAPL250117C00200000")</code>.</div>
+                }
+            }
+            <div class="field"><TextField @bind-Value="model.Exchange" Label="Giełda (np. WSE, NMS, GER)" /></div>
+            @* ISIN w bazie głównej zmienia administrator (po nim wiążą się importy wszystkich); we własnej wersji i walorze prywatnym - każdy. *@
+            @if (Ctx.IsAdmin || userVersion || editingId is null || privateInstrument)
+            {
+                <div class="field"><TextField @bind-Value="model.Isin" Label="ISIN" /></div>
+            }
+            <div class="field">
+                <TextField @bind-Value="model.Country" Label="Kraj emitenta (ISO, np. PL, US, IE)" />
+                <div class="hint">Ważne dla PIT-38/PIT-ZG i dywidend.</div>
+            </div>
+            <div class="field"><TextField @bind-Value="model.Sector" Label="Sektor" /></div>
+            <div class="field">
+                <TextField @bind-Value="model.Website" Label="Strona www (do pobrania ikony)" />
+            </div>
+            @if (model.Type != InstrumentType.TreasuryBond)
+            {
+                <div class="field full">
+                    <SelectField TValue="OkiAssetGroup?" TItem="OkiGroupOption" DataSource="@OkiGroups" @bind-Value="okiGroup" Label="Grupa OKI (opcjonalnie)" Text="Label" ValueField="Value" />
+                    <div class="hint">Ustaw tylko, jeśli chcesz nadpisać automatyczną grupę OKI (np. fundusz SRI 1 → „OKI do 25 000 zł”, spółka GPW z kapitałem w walucie obcej → „OKI bez zwolnienia”).</div>
+                </div>
+            }
+            <div class="field full">
+                <TextField @bind-Value="model.BackupQuoteFormula" Label="Formuła zapasowa do arkusza Google (opcjonalnie)" />
+                <div class="hint">
+                    Automatycznie: <b>@(AutomaticMapping ?? "brak odpowiednika w Google Finance")</b>.
+                    Wpisz symbol Google (np. <code>AMS:V80A</code>) albo formułę zwracającą cenę w walucie <b>@model.Currency</b>,
+                    np. <code>=GOOGLEFINANCE("LON:NTSX")*GOOGLEFINANCE("CURRENCY:USDEUR")</code>.
+                    Po zmianie skopiuj listę do arkusza ponownie (Ustawienia).
+                </div>
+            </div>
+            @if (Ctx.IsAdmin && !userVersion && !privateInstrument)
+            {
+                <div class="field full">
+                    <CheckField @bind-Checked="model.IsWatched" Label="Domyślnie na liście obserwowanych nowych użytkowników" />
+                    <div class="hint">Każdy ma własną listę obserwowanych (gwiazdka) - ta opcja dotyczy tylko list tworzonych od nowa.</div>
+                </div>
+            }
+        </div>
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => visible = false">Anuluj</button>
+        <button class="btn btn-primary" @onclick="SaveAsync" disabled="@saving">Zapisz</button>
+    </FooterTemplate>
+</AppDialog>
+
+@code {
+    [Parameter] public EventCallback<Instrument> OnSaved { get; set; }
+
+    private bool visible;
+    private string? error;
+    private Guid? editingId;
+    private InstrumentInput model = new();
+    private string? originalQuoteSymbol;
+    private bool userVersion, privateInstrument;
+    private OkiAssetGroup? okiGroup, initialOkiGroup;
+
+    public sealed record OkiGroupOption(OkiAssetGroup? Value, string Label);
+    private static readonly List<OkiGroupOption> OkiGroups =
+    [
+        new(null, "Automatycznie (wg waluty, kraju i składu)"),
+        new(OkiAssetGroup.Savings, OkiTax.GroupLabel(OkiAssetGroup.Savings) + " — np. SRI 1"),
+        new(OkiAssetGroup.Domestic, OkiTax.GroupLabel(OkiAssetGroup.Domestic)),
+        new(OkiAssetGroup.Other, OkiTax.GroupLabel(OkiAssetGroup.Other)),
+    ];
+
+    private string? AutomaticMapping => string.IsNullOrWhiteSpace(model.QuoteSymbol)
+        ? null
+        : MarketData.DescribeBackupMapping(new Instrument { QuoteSymbol = model.QuoteSymbol.Trim().ToUpperInvariant(), Type = model.Type, Exchange = model.Exchange });
+
+    public sealed record TypeOption(InstrumentType Value, string Label);
+    public sealed record RightOption(OptionRight? Value, string Label);
+    private static readonly List<RightOption> Rights = [new(OptionRight.Call, "Opcja kupna (call)"), new(OptionRight.Put, "Opcja sprzedaży (put)")];
+
+    private OptionContract? ContractPreview => model is { UnderlyingSymbol: { Length: > 0 } u, OptionRight: { } r, StrikePrice: > 0 and var k, ExpiryDate: { } e }
+        ? new OptionContract(u.Trim().ToUpperInvariant(), r, k, e)
+        : null;
+    private static readonly List<TypeOption> Types = Enum.GetValues<InstrumentType>().Select(t => new TypeOption(t, t.DisplayName())).ToList();
+
+    public void OpenNew()
+    {
+        (userVersion, privateInstrument) = (false, false);
+        editingId = null;
+        error = null;
+        model = new InstrumentInput();
+        (okiGroup, initialOkiGroup) = (null, null);
+        visible = true;
+        StateHasChanged();
+    }
+
+    /// <summary>Zmiana waloru w bazie: baza główna (administrator) albo własny walor prywatny.</summary>
+    public void OpenEdit(Instrument instrument)
+    {
+        (userVersion, privateInstrument) = (false, instrument.OwnerUserId is not null);
+        editingId = instrument.Id;
+        error = null;
+        model = InstrumentService.ToInput(instrument);
+        originalQuoteSymbol = instrument.QuoteSymbol;
+        (okiGroup, initialOkiGroup) = (null, null);
+        visible = true;
+        StateHasChanged();
+        _ = LoadOkiGroupAsync(instrument.Id);
+    }
+
+    private async Task LoadOkiGroupAsync(Guid instrumentId)
+    {
+        try
+        {
+            var map = await Oki.GetInstrumentGroupsAsync(Ctx.UserId);
+            if (editingId == instrumentId)
+            {
+                okiGroup = map.TryGetValue(instrumentId, out var g) ? g : null;
+                initialOkiGroup = okiGroup;
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch
+        {
+            // Opcjonalne ustawienie - brak odczytu nie blokuje edycji waloru.
+        }
+    }
+
+    /// <summary>Własna wersja waloru z bazy głównej (Opis.txt pkt 32) - formularz z danymi, jakie użytkownik widzi teraz.</summary>
+    public async Task OpenUserVersionAsync(Instrument view)
+    {
+        OpenEdit(view);
+        (userVersion, privateInstrument) = (true, false);
+        try
+        {
+            model = await Instruments.GetUserVersionInputAsync(Ctx.UserId, view.Id);
+        }
+        catch (DomainException ex)
+        {
+            error = ex.Message;
+        }
+
+        StateHasChanged();
+    }
+
+    private bool saving;
+
+    private async Task SaveAsync()
+    {
+        if (saving)
+        {
+            return;
+        }
+
+        saving = true;
+        try
+        {
+            var saved = editingId is not { } id ? await Instruments.CreateManualAsync(Ctx.UserId, model)
+                : userVersion ? await Instruments.SaveUserVersionAsync(Ctx.UserId, id, model)
+                : await Instruments.UpdateAsync(Ctx.UserId, id, model);
+            if (!Ctx.IsReadOnly && okiGroup != initialOkiGroup)
+            {
+                await Oki.SetInstrumentGroupAsync(Ctx.UserId, saved.Id, okiGroup);
+            }
+
+            visible = false;
+            Toast.Success($"Zapisano {saved.Symbol}.");
+            await OnSaved.InvokeAsync(saved);
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+}

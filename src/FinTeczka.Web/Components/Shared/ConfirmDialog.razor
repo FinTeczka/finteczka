@@ -1,0 +1,35 @@
+<AppDialog @bind-Visible="visible" Width="440px" IsModal="true" ShowCloseIcon="true">
+    <Header>@title</Header>
+    <Content><p>@message</p></Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => Close(false)">Anuluj</button>
+        <button class="btn btn-primary @(danger ? "btn-danger-fill" : "")" @onclick="() => Close(true)">@confirmText</button>
+    </FooterTemplate>
+</AppDialog>
+
+@code {
+    private bool visible;
+    private string title = "";
+    private string message = "";
+    private string confirmText = "Potwierdź";
+    private bool danger;
+    private TaskCompletionSource<bool>? tcs;
+
+    public Task<bool> AskAsync(string title, string message, string confirmText = "Potwierdź", bool danger = true)
+    {
+        this.title = title;
+        this.message = message;
+        this.confirmText = confirmText;
+        this.danger = danger;
+        tcs = new TaskCompletionSource<bool>();
+        visible = true;
+        StateHasChanged();
+        return tcs.Task;
+    }
+
+    private void Close(bool result)
+    {
+        visible = false;
+        tcs?.TrySetResult(result);
+    }
+}

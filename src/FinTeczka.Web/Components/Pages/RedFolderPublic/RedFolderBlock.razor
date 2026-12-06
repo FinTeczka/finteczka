@@ -1,0 +1,44 @@
+@page "/teczka/zablokuj/{Token}"
+@attribute [AllowAnonymous]
+@attribute [ExcludeFromInteractiveRouting]
+@layout PublicLayout
+@inject RedFolderAlertService Alerts
+
+<PageTitle>Zablokuj dostęp · FinTeczka</PageTitle>
+
+@if (done)
+{
+    <h1>Dostęp zablokowany</h1>
+    <p>Linki do czerwonej teczki zostały unieważnione, a odliczanie zaczyna się od nowa. Osoba, która prosiła o dostęp, dostała informację, że wszystko w porządku.</p>
+}
+else if (target is not { } t)
+{
+    <h1>Link jest nieaktualny</h1>
+    <p class="muted">Dostęp został już otwarty albo zablokowany. Zaloguj się do aplikacji, żeby sprawdzić stan i w razie potrzeby unieważnić linki.</p>
+}
+else
+{
+    <h1>Zablokować dostęp?</h1>
+    <p>@t.Recipient poprawnie odpowiada na pytania i prosi o dostęp do czerwonej teczki (@t.Owner). Jeśli wszystko w porządku, zablokuj dostęp -
+        wszystkie linki zostaną unieważnione, a odliczanie zacznie się od nowa.</p>
+    <form method="post" @formname="red-folder-block" @onsubmit="BlockAsync" class="auth-form">
+        <AntiforgeryToken />
+        <button type="submit" class="btn btn-primary btn-block">Zablokuj dostęp - wszystko w porządku</button>
+    </form>
+}
+
+@code {
+    [Parameter] public string Token { get; set; } = string.Empty;
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+
+    private (string Recipient, string Owner)? target;
+    private bool done;
+
+    protected override async Task OnInitializedAsync()
+    {
+        RedFolderClient.ProtectTokenPage(HttpContext);
+        target = await Alerts.GetBlockPageAsync(Token);
+    }
+
+    private async Task BlockAsync() => done = await Alerts.BlockAsync(Token);
+}

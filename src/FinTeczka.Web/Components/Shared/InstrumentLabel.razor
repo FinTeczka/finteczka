@@ -1,0 +1,29 @@
+<div class="instrument">
+    @if (Instrument is not null)
+    {
+        <img class="instrument-logo @(Large ? "lg" : "")" src="logo/@Instrument.Id?v=@(Instrument.LogoCheckedAtUtc?.Ticks ?? 0)" alt="" loading="lazy"
+             onload="window.finteczka?.logoTone(this)" onerror="this.style.visibility='hidden'" />
+        <div class="instrument-text">
+            @if (Link)
+            {
+                <a class="instrument-symbol" href="instruments/@Instrument.Id">@Instrument.Symbol</a>
+            }
+            else
+            {
+                <div class="instrument-symbol">@Instrument.Symbol</div>
+            }
+            @if (ShowName)
+            {
+                <div class="instrument-name" title="@Instrument.Name">@(Sub ?? Instrument.Name)</div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public Instrument? Instrument { get; set; }
+    [Parameter] public bool ShowName { get; set; } = true;
+    [Parameter] public bool Link { get; set; } = true;
+    [Parameter] public bool Large { get; set; }
+    [Parameter] public string? Sub { get; set; }
+}

@@ -1,0 +1,80 @@
+@using Microsoft.AspNetCore.Http
+@using FinTeczka.Web.Services
+<!DOCTYPE html>
+<html lang="pl" data-theme="@Theme" data-width="@Width">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <base href="/" />
+    <ResourcePreloader />
+    <title>FinTeczka</title>
+    <meta name="description" content="FinTeczka - finanse domowe, inwestycje i czerwona teczka dla bliskich" />
+    <meta name="theme-color" content="#141B26" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="img/logo.svg" />
+    <link rel="apple-touch-icon" href="img/icon-192.png" />
+    @* Motyw Radzen („-base” - bez stylów nagłówków i akapitów strony) przed app.css: zmienne --rz-* nadpisuje paleta aplikacji. *@
+    @* Pliki Radzen przez @Assets jak własne: adres z odciskiem treści i pamięć przeglądarki bez pytania serwera przy każdym wejściu
+       (pod zwykłym adresem style blokujące rysowanie strony były za każdym razem sprawdzane na serwerze); po aktualizacji paczki adres się zmienia. *@
+    <link id="rz-theme-light" rel="stylesheet" href="@Assets["_content/Radzen.Blazor/css/standard-base.css"]" media="@LightMedia" />
+    <link id="rz-theme-dark" rel="stylesheet" href="@Assets["_content/Radzen.Blazor/css/standard-dark-base.css"]" media="@DarkMedia" />
+    <link rel="stylesheet" href="@Assets["app.css"]" />
+    <link rel="stylesheet" href="@Assets["FinTeczka.Web.styles.css"]" />
+    <ImportMap />
+    <HeadOutlet @rendermode="PageRenderMode" />
+</head>
+
+<body>
+    @if (PageRenderMode is not null)
+    {
+        @* Natychmiastowa ramka układu na czas połączenia obwodu (prerender: false) - zamiast pustego szarego ekranu; znika, gdy MainLayout wyrenderuje .app-shell. *@
+        <div class="boot-shell" aria-hidden="true">
+            <div class="boot-sidebar"></div>
+            <div class="boot-main">
+                <div class="boot-topbar"></div>
+                <div class="page-loading"><div class="loader"></div></div>
+            </div>
+        </div>
+    }
+    <Routes @rendermode="PageRenderMode" InitialDark="@InitialDark" InitialWide="@InitialWide" />
+    <ReconnectModal />
+    <script src="@Assets["_content/Radzen.Blazor/Radzen.Blazor.min.js"]"></script>
+    <script src="@Assets["js/app.js"]"></script>
+    <script src="@Assets["js/passkeys.js"]"></script>
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+</body>
+
+</html>
+
+@code {
+    /// <summary>
+    /// Strony zalogowanej aplikacji startują od razu w obwodzie (bez prerenderu SSR): bez podwójnego liczenia Pulpitu, wyrzucania
+    /// prerenderowanego ekranu i podwójnej animacji kafelków przy F5. Strony publiczne i logowania mają [ExcludeFromInteractiveRouting],
+    /// więc nadal renderują się statycznie (null).
+    /// </summary>
+    private static readonly IComponentRenderMode InteractiveNoPrerender = new InteractiveServerRenderMode(prerender: false);
+
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+
+    private IComponentRenderMode? PageRenderMode => HttpContext.AcceptsInteractiveRouting() ? InteractiveNoPrerender : null;
+
+    private string Theme => HttpContext.Request.Cookies[AuthConstants.ThemeCookie] switch
+    {
+        "light" => "light",
+        "dark" or "dark-clear" => "dark", // dawny „ciemny czytelny” to dziś ciemny
+        _ => "auto",
+    };
+
+    /// <summary>Szerokość strony z ciasteczka już przy pierwszym renderze - bez przeskoku układu po połączeniu obwodu.</summary>
+    private string Width => HttpContext.Request.Cookies[AuthConstants.WidthCookie] == "wide" ? "wide" : "standard";
+
+    private bool InitialDark => Theme == "dark" || (Theme == "auto" && HttpContext.Request.Cookies[AuthConstants.DarkCookie] == "1");
+    private bool InitialWide => Width == "wide";
+
+    private string LightMedia => Theme switch { "light" => "all", "dark" => "not all", _ => "(prefers-color-scheme: light)" };
+    private string DarkMedia => Theme switch { "dark" => "all", "light" => "not all", _ => "(prefers-color-scheme: dark)" };
+}

@@ -1,0 +1,15 @@
+<Project>
+  <!-- Dystrybucje z RID arch-x64 (np. Arch Linux i dystrybucje pochodne) nie mają pakietu apphost na nuget.org -
+       przy budowaniu bez wskazanego RID uruchamiamy aplikację przez "dotnet <dll>". -->
+  <PropertyGroup Condition="'$(NETCoreSdkRuntimeIdentifier)' == 'arch-x64' And '$(RuntimeIdentifier)' == ''">
+    <UseAppHost>false</UseAppHost>
+  </PropertyGroup>
+
+  <!-- Wersja wydania = chwila kompilacji (dotnet publish -c Release, Docker): rok.miesiąc.dzień.godzina+minuta - części wersji .NET
+       mieszczą się do 65534, więc sekundy trafiają tylko do InformationalVersion („2026.10.28 15:30:45+commit”, widoczna w Ustawieniach).
+       W Debug wersja stała - znacznik zmieniany przy każdym budowaniu wymuszałby kompilację wszystkich projektów od nowa. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <Version>$([System.DateTime]::Now.ToString('yyyy.M.d.HHmm'))</Version>
+    <InformationalVersion>$([System.DateTime]::Now.ToString('yyyy.MM.dd HH:mm:ss'))</InformationalVersion>
+  </PropertyGroup>
+</Project>

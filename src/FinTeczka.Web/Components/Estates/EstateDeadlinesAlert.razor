@@ -1,0 +1,29 @@
+@using FinTeczka.Domain.Estates
+@inject IAppClock Clock
+@* Terminy nieruchomości wymagające uwagi (przeglądy, koniec ubezpieczenia) - na liście nieruchomości i na Pulpicie. *@
+@if (Deadlines.Count > 0)
+{
+    <div class="alert @(Deadlines.Any(d => d.State == DeadlineState.Overdue) ? "alert-error" : "alert-warn") mb-2">
+        <Icon Name="calendar" Size="18" />
+        <div>
+            <b>@Title</b>
+            <ul class="deadline-list mt-1">
+                @foreach (var d in Deadlines.Take(Max))
+                {
+                    <li><a href="@($"estates/{d.EstateId}")">@d.EstateName</a><span>@d.What</span><span class="chip @EstateFormat.Chip(d.State)">@EstateFormat.Due(d, Clock.Today)</span></li>
+                }
+            </ul>
+            @if (Deadlines.Count > Max)
+            {
+                <a class="small" href="estates">i jeszcze @Fmt.Count(Deadlines.Count - Max, "termin", "terminy", "terminów") w Nieruchomościach</a>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    /// <summary>Terminy od najpilniejszych (<see cref="EstateCalculator.ByUrgency"/>).</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<EstateDeadline> Deadlines { get; set; } = [];
+    [Parameter] public string Title { get; set; } = "Terminy wymagające uwagi";
+    [Parameter] public int Max { get; set; } = int.MaxValue;
+}

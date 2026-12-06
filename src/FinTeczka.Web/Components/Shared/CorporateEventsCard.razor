@@ -1,0 +1,123 @@
+@* Wydarzenia spółki ze źródła notowań (Opis.txt pkt 61 i 68): najbliższe wyniki z prognozami analityków i dywidenda. Dane pobierają się
+   po otwarciu karty waloru (gdy ich nie ma albo są sprzed ponad doby) - bez wstrzymywania reszty strony. *@
+@implements IDisposable
+@inject CorporateCalendarService Calendar
+@inject UserContext Ctx
+@inject IAppClock Clock
+@using FinTeczka.Domain.Market
+
+@if (events is { } e && (e.HasEarnings(Today) || e.ExDividendDate is not null || e.Dividends.Count > 0))
+{
+    <div class="card mt-2">
+        <div class="card-header">
+            <h3><Icon Name="calendar" Size="18" /> Wyniki i dywidendy</h3>
+            <span class="card-sub">dane orientacyjne ze źródła notowań, stan z @e.UpdatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm", Fmt.Pl)</span>
+        </div>
+        <div class="events-grid">
+            <div>
+                @if (e.HasEarnings(Today))
+                {
+                    <div class="stat-line"><span>Najbliższe wyniki<span class="muted small"> · @In(e.EarningsDate!.Value)@(e.EarningsEstimated ? ", termin szacowany" : "")</span></span>
+                        <span><b>@Fmt.Date(e.EarningsDate.Value)</b></span></div>
+                    @if (e.EpsEstimate is { } eps)
+                    {
+                        <div class="stat-line"><span>Prognoza zysku na akcję</span>
+                            <span>@Fmt.Num(eps)@(e.EpsLow is { } low && e.EpsHigh is { } high ? $" (od {Fmt.Num(low)} do {Fmt.Num(high)})" : "")</span></div>
+                    }
+                    @if (e.RevenueEstimate is { } revenue)
+                    {
+                        <div class="stat-line"><span>Prognoza przychodów</span><span>@Large(revenue)</span></div>
+                    }
+                }
+                else
+                {
+                    <div class="muted small">Źródło nie podaje terminu najbliższych wyników.</div>
+                }
+            </div>
+            <div>
+                @if (e.ExDividendDate is { } ex)
+                {
+                    <div class="stat-line"><span title="Żeby dostać dywidendę, akcje trzeba mieć najpóźniej dzień wcześniej">@(ex >= Today ? "Bez prawa do dywidendy od" : "Ostatnio bez prawa do dywidendy od")@if (ex >= Today) { <span class="muted small"> · @In(ex)</span> }</span>
+                        <span><b>@Fmt.Date(ex)</b></span></div>
+                }
+                @if (e.DividendPayDate is { } pay)
+                {
+                    <div class="stat-line"><span>Wypłata dywidendy</span><span>@Fmt.Date(pay)</span></div>
+                }
+                @if (e.LastDividend is { } last)
+                {
+                    <div class="stat-line"><span>Ostatnia dywidenda na akcję</span><span>@Fmt.Num(last, 4) @Currency</span></div>
+                }
+                @if (e.AnnualDividend(Today) is { } annual)
+                {
+                    <div class="stat-line"><span>Dywidenda roczna na akcję</span>
+                        <span>@Fmt.Num(annual, 4) @Currency@(Price is > 0 ? $" ({(annual / Price.Value * 100m).ToString("N2", Fmt.Pl)}% kursu)" : "")</span></div>
+                }
+                @if (e.Dividends.Count > 0)
+                {
+                    <div class="muted small mt-1">Ostatnie dni bez prawa do dywidendy:
+                        @string.Join(", ", e.Dividends.TakeLast(6).Reverse().Select(d => $"{d.ExDate:dd.MM.yyyy} - {Fmt.Num(d.Amount, 4)}"))</div>
+                }
+                else if (e.ExDividendDate is null)
+                {
+                    <div class="muted small">Brak dywidend w ostatnich dwóch latach.</div>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public Instrument Instrument { get; set; } = default!;
+    /// <summary>Bieżący kurs - do stopy dywidendy.</summary>
+    [Parameter] public decimal? Price { get; set; }
+    /// <summary>Powiadamia stronę waloru o wczytanych wydarzeniach (z identyfikatorem waloru, aby uniknąć wyścigu przy szybkiej zmianie A → B).</summary>
+    [Parameter] public EventCallback<(Guid InstrumentId, CorporateEvents? Events)> OnLoaded { get; set; }
+
+    private CorporateEvents? events;
+    private Guid loadedFor;
+    private bool disposed;
+
+    private DateOnly Today => Clock.Today;
+    private string Currency => Instrument.Currency;
+
+    public void Dispose() => disposed = true;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (loadedFor == Instrument.Id)
+        {
+            return;
+        }
+
+        var instrument = Instrument;
+        loadedFor = instrument.Id;
+        events = await Calendar.GetAsync(instrument.Id);
+        if (disposed || loadedFor != instrument.Id)
+        {
+            return;
+        }
+
+        await OnLoaded.InvokeAsync((instrument.Id, events));
+        StateHasChanged();
+        // Pobranie ze źródła trwa do kilku sekund - karta pokazuje dotychczasowe dane, a nowe po ich nadejściu.
+        var fresh = await Calendar.EnsureAsync(instrument);
+        if (!disposed && loadedFor == instrument.Id)
+        {
+            events = fresh;
+            await OnLoaded.InvokeAsync((instrument.Id, fresh));
+        }
+    }
+
+    private string In(DateOnly date) => (date.DayNumber - Today.DayNumber) switch
+    {
+        0 => "dziś",
+        1 => "jutro",
+        var days => $"za {days} dni",
+    };
+
+    /// <summary>Duża kwota w miliardach albo milionach (waluta raportowania spółki).</summary>
+    private static string Large(decimal value) => Math.Abs(value) >= 1_000_000_000m
+        ? $"{(value / 1_000_000_000m).ToString("N2", Fmt.Pl)} mld"
+        : $"{(value / 1_000_000m).ToString("N1", Fmt.Pl)} mln";
+}

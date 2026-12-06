@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Konta i instytucje - Instrukcja FinTeczki</title>
+<meta name="description" content="Instytucje, rachunki inwestycyjne (maklerskie, IKE, IKZE, OKI i inne), konta bankowe, lokaty i strona rachunku w FinTeczce.">
+<link rel="canonical" href="https://finteczka.pl/instrukcja/konta.html">
+<link rel="license" href="./#prawa">
+<meta name="color-scheme" content="dark light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="icon" href="../img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/manual.css">
+<script src="../js/manual.js" defer></script>
+</head>
+<body data-chapter="konta">
+<a class="skip" href="#tresc">Przejdź do treści</a>
+<header class="m-top">
+    <a class="m-brand" href="../" aria-label="FinTeczka - strona programu"><img src="../img/logo.svg" width="30" height="30" alt=""><span>Fin<b>Teczka</b></span></a>
+    <a class="m-title" href="./">Instrukcja</a>
+    <div class="m-tools"><a class="m-btn" href="../">Strona programu</a></div>
+</header>
+<div class="m-layout">
+<nav class="m-side" aria-label="Rozdziały"><a href="./">Początek</a><div class="g">Na start</div><a href="pierwsze-kroki.html">Pierwsze kroki</a><a href="bezpieczenstwo.html">Logowanie i ochrona danych</a><div class="g">Przegląd</div><a href="pulpit.html">Pulpit i kalendarz</a><a href="konta.html" aria-current="page">Konta i instytucje</a><a href="majatek-i-cele.html">Majątek i cele</a><div class="g">Inwestycje</div><a href="portfel.html">Portfel i transakcje</a><a href="obligacje.html">Obligacje skarbowe</a><div class="g">Rynek</div><a href="rynek.html">Notowania i instrumenty</a><div class="g">Analiza</div><a href="wskazniki.html">Wskaźniki: wyniki i ryzyko</a><a href="wskazniki-struktura.html">Wskaźniki: struktura i dochód</a><a href="podatki.html">Podatki i symulator podatkowy</a><div class="g">Dom i budżet</div><a href="wydatki.html">Wydatki</a><a href="nieruchomosci.html">Nieruchomości</a><a href="media.html">Media i fotowoltaika</a><div class="g">Dla bliskich</div><a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a><div class="g">Dane</div><a href="import.html">Import, eksport i raporty</a><a href="ustawienia.html">Ustawienia</a><a href="administracja.html">Instalacja i administracja</a><div class="g">Na koniec</div><a href="slownik.html">Słownik pojęć</a></nav>
+<main class="m-doc" id="tresc">
+    <p class="m-crumb">Instrukcja · Przegląd</p>
+    <h1>Konta i instytucje</h1>
+    <p class="lead">Tu zapisujesz, <b>gdzie</b> trzymasz pieniądze i inwestycje: w których bankach, u których brokerów, na których giełdach. Każde miejsce to „instytucja”, a pod nią są Twoje konta bankowe, lokaty, rachunki inwestycyjne i kredyty. Od tej strony zwykle zaczyna się pracę z programem, bo każda operacja i każdy wyciąg musi trafić na jakieś konto.</p>
+
+    <section id="pojecia">
+        <h2>Najpierw pojęcia</h2>
+        <p>W FinTeczce są trzy „pudełka” na pieniądze: <b>konto bankowe</b>, <b>rachunek inwestycyjny</b> i <b>kredyt</b> (ten ostatni to pieniądze do oddania, czyli dług). Nad nimi stoi <b>instytucja</b> - bank, broker albo giełda, która to wszystko prowadzi. Poniższy rysunek pokazuje ten układ, a dalej każde pojęcie jest wyjaśnione osobno.</p>
+
+        <figure><svg viewBox="0 0 720 230" role="img" aria-label="Instytucja u góry, pod nią trzy grupy: konta bankowe ze stanem i lokatami, rachunki inwestycyjne z papierami i środkami w walutach, kredyty z kapitałem do spłaty">
+            <g fill="none" stroke="var(--line-2)" stroke-width="1.5">
+                <path d="M360 56 V84 M115 84 H605 M115 84 V104 M360 84 V104 M605 84 V104"/>
+                <path d="M115 148 V166 M360 148 V166 M605 148 V166"/>
+            </g>
+            <rect x="230" y="14" width="260" height="42" rx="6" fill="none" stroke="var(--accent)" stroke-width="2"/>
+            <text x="360" y="41" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">Instytucja, np. bank</text>
+            <g fill="none" stroke="var(--mut)" stroke-width="1.5">
+                <rect x="10" y="104" width="210" height="44" rx="6"/>
+                <rect x="255" y="104" width="210" height="44" rx="6"/>
+                <rect x="500" y="104" width="210" height="44" rx="6"/>
+            </g>
+            <g font-size="15" text-anchor="middle" fill="currentColor">
+                <text x="115" y="131">Konta bankowe</text>
+                <text x="360" y="131">Rachunki inwestycyjne</text>
+                <text x="605" y="131">Kredyty</text>
+            </g>
+            <g font-size="14" text-anchor="middle" fill="currentColor">
+                <text x="115" y="186">stan konta na dzień</text>
+                <text x="115" y="208">lokaty pod kontem</text>
+                <text x="360" y="186">papiery wartościowe</text>
+                <text x="360" y="208">środki w kilku walutach</text>
+                <text x="605" y="186">kapitał do spłaty</text>
+                <text x="605" y="208">najbliższa rata</text>
+            </g>
+        </svg><figcaption>Jedna instytucja może mieć naraz konta bankowe, rachunki inwestycyjne i kredyty - na stronie programu to jedna karta.</figcaption></figure>
+
+        <div class="ind" id="instytucja">
+            <h3>Instytucja</h3>
+            <p class="plain"><b>Prostymi słowami:</b> firma, w której masz konto - bank, dom maklerski, giełda kryptowalut, towarzystwo funduszy albo ubezpieczyciel.</p>
+            <p><a class="term" href="slownik.html#instytucja">Instytucja</a> jest wspólnym „rodzicem” Twoich kont. Jeśli w jednym banku masz konto osobiste, konto oszczędnościowe, rachunek maklerski i kredyt, to w programie wszystkie cztery należą do jednej instytucji i widać je razem na jednej karcie.</p>
+            <p>Po co to jest? Telefon na infolinię, nazwisko opiekuna i wskazówki dla rodziny wpisujesz <b>raz</b> - przy instytucji - zamiast powtarzać je przy każdym koncie. Te dane trafiają potem do <a class="term" href="slownik.html#czerwona-teczka">czerwonej teczki</a>, czyli zestawu informacji dla bliskich na wypadek, gdyby musieli zająć się Twoimi finansami.</p>
+            <p>Instytucja mówi tylko, <b>kto</b> prowadzi konto. O tym, jak program czyta pliki z banku albo od brokera, decyduje osobne pole przy koncie (patrz <a href="#rodzaj-brokera">Rodzaj brokera</a>).</p>
+        </div>
+
+        <div class="ind" id="rachunek-inwestycyjny">
+            <h3>Rachunek inwestycyjny</h3>
+            <p class="plain"><b>Prostymi słowami:</b> miejsce, w którym trzymasz inwestycje - akcje, obligacje, fundusze albo kryptowaluty - razem z pieniędzmi czekającymi na zakup.</p>
+            <p><a class="term" href="slownik.html#rachunek-inwestycyjny">Rachunek inwestycyjny</a> to w programie wspólna nazwa na kilka rzeczy: zwykły <a class="term" href="slownik.html#rachunek-maklerski">rachunek maklerski</a> u <a class="term" href="slownik.html#broker">brokera</a> (firmy, przez którą kupujesz i sprzedajesz papiery wartościowe), rejestr obligacji skarbowych, konta emerytalne i konto na giełdzie kryptowalut. Wszystkie działają w programie tak samo: zapisujesz na nich operacje (kupno, sprzedaż, wpłata…), a program liczy z nich, co masz i ile to jest warte.</p>
+            <p>Rachunek opisują dwa wybory w oknie rachunku. Pierwszy to <span class="ui">Broker (format plików importu)</span> - u kogo jest rachunek. Drugi to <span class="ui">Rodzaj rachunku</span> - czy to zwykły rachunek, czy konto z ulgą podatkową. Rodzaje rachunku:</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Rodzaj</th><th>Co to jest</th><th>Czym się różni w programie</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Zwykły</span></td><td>Zwykły rachunek bez ulg. Zyski rozliczasz samodzielnie co roku w zeznaniu <a class="term" href="slownik.html#pit-38">PIT-38</a> (formularz podatkowy dla zysków z inwestycji).</td><td>Tylko operacje ze zwykłych rachunków wchodzą do wyliczeń PIT-38.</td></tr>
+                    <tr><td><span class="ui">IKE</span></td><td><a class="term" href="slownik.html#ike">Indywidualne Konto Emerytalne</a>: rachunek do odkładania na emeryturę, z rocznym limitem wpłat. Przy wypłacie po spełnieniu warunków z ustawy (m.in. wieku) nie płaci się podatku od zysków.</td><td>Zyski z IKE nie trafiają do PIT-38. W <span class="ui">Kalendarzu</span> jest ostatni dzień roku na wpłaty w rocznym limicie.</td></tr>
+                    <tr><td><span class="ui">IKZE</span></td><td><a class="term" href="slownik.html#ikze">Indywidualne Konto Zabezpieczenia Emerytalnego</a>: także na emeryturę i z rocznym limitem wpłat. Wpłaty odlicza się od dochodu w rocznym PIT, a przy wypłacie płaci się zryczałtowany podatek.</td><td>Zyski poza PIT-38; w <span class="ui">Kalendarzu</span> jest ostatni dzień roku na wpłaty w limicie. Ulgę i podatek przy wypłacie opisuje rozdział <a href="podatki.html">Podatki i symulator podatkowy</a>.</td></tr>
+                    <tr><td><span class="ui">PPK</span></td><td><a class="term" href="slownik.html#ppk">Pracownicze Plany Kapitałowe</a>: oszczędzanie na emeryturę przez zakład pracy - wpłaca pracownik, pracodawca i dopłaca państwo.</td><td>Zyski poza PIT-38.</td></tr>
+                    <tr><td><span class="ui">OKI</span></td><td><a class="term" href="slownik.html#oki">Osobiste Konto Inwestycyjne</a> (od 1 stycznia 2027 r., indywidualne, dla osób pełnoletnich): zysków nie rozlicza się w PIT, a zamiast tego raz w roku płaci się podatek od średniej wartości aktywów ponad kwotę zwolnioną. Może działać także jako konto bankowe z lokatami (BFG do 100&nbsp;tys. EUR).</td><td>Zyski poza PIT-38; szacunek rocznego podatku jest w <span class="ui">Podatki</span>, zakładka <span class="ui">OKI</span>, a w <span class="ui">Kalendarzu</span> (i w powiadomieniach) pojawia się termin zeznania <span class="ui">OKI-ZR</span> (31 maja).</td></tr>
+                    <tr><td><span class="ui">PPE</span></td><td><a class="term" href="slownik.html#ppe">Pracowniczy Program Emerytalny</a>: program emerytalny w zakładzie pracy - składki płaci pracodawca (pracownik może dopłacać), a pieniądze są w funduszach.</td><td>Zyski poza PIT-38.</td></tr>
+                </tbody>
+            </table></div>
+            <p>Rejestr obligacji skarbowych i giełda kryptowalut nie są osobnym rodzajem rachunku, tylko wyborem w polu brokera:</p>
+            <ul>
+                <li><b>Rejestr obligacji skarbowych</b> - miejsce, w którym zapisane są <a class="term" href="slownik.html#obligacje-skarbowe">obligacje skarbowe</a> kupione bezpośrednio od państwa (pożyczasz państwu pieniądze, a ono oddaje je z odsetkami). W programie to rachunek z brokerem <span class="ui">Obligacje skarbowe (PKO BP)</span>. Obligacje skarbowe na rachunku IKE (i innych zwolnionych z podatku: IKZE, PPK, PPE, OKI) program liczy bez podatku 19%. Więcej: <a href="obligacje.html">Obligacje skarbowe</a>.</li>
+                <li><b>Giełda kryptowalut</b> - serwis, w którym kupujesz i trzymasz <a class="term" href="slownik.html#kryptowaluta">kryptowaluty</a> (cyfrowe pieniądze, np. bitcoin). W programie to rachunek z brokerem <span class="ui">Giełda kryptowalut</span>, a nazwę giełdy wpisujesz w polu instytucji.</li>
+            </ul>
+            <div class="box example"><p class="box-title">Przykład</p><p>Masz u jednego brokera zwykły rachunek i IKE. W programie zakładasz <b>dwa</b> rachunki inwestycyjne z tym samym brokerem: jeden rodzaju <span class="ui">Zwykły</span>, drugi <span class="ui">IKE</span>. Oba pojawią się na karcie tej samej instytucji, ale do PIT-38 program weźmie tylko operacje z pierwszego.</p></div>
+            <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Program nie ma dostępu do Twoich pieniędzy: nie zleca przelewów ani transakcji. Rachunek w FinTeczce to Twój zapis - odbicie prawdziwego rachunku, które uzupełniasz importem plików albo ręcznie.</p></div>
+        </div>
+
+        <div class="ind" id="papiery-i-srodki">
+            <h3>Papiery wartościowe i środki pieniężne na rachunku</h3>
+            <p class="plain"><b>Prostymi słowami:</b> każdy rachunek inwestycyjny ma dwie „szuflady”: jedną na to, co masz kupione, i drugą na pieniądze jeszcze niewydane.</p>
+            <p>Pierwsza szuflada to <b>rachunek papierów wartościowych</b> - leżą w nim Twoje <a class="term" href="slownik.html#walor">walory</a>, czyli wszystko, co da się kupić i sprzedać: akcje, obligacje, jednostki funduszy. Druga to <b>rachunki pieniężne</b> (na ekranie: <span class="ui">Środki finansowe</span>) - <a class="term" href="slownik.html#gotowka">gotówka</a> na rachunku, osobno w każdej walucie.</p>
+            <p>Dlaczego osobno w każdej walucie? Bo tak jest u brokera: złotówki, dolary i euro to trzy osobne salda. Gdy kupujesz akcję za dolary, ubywa dolarów, a nie złotych. Nowy rachunek dostaje od razu jeden rachunek papierów i rachunek pieniężny w <a href="#waluta-bazowa">walucie bazowej</a>; kolejne waluty dodajesz przy zakładaniu albo później.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Wpłacasz na rachunek 5&nbsp;000&nbsp;zł i wymieniasz 4&nbsp;000&nbsp;zł na 1&nbsp;000&nbsp;USD. Na rachunku masz teraz dwa salda: 1&nbsp;000&nbsp;zł i 1&nbsp;000&nbsp;USD. Kupujesz akcje za 600&nbsp;USD - w szufladzie z papierami pojawiają się akcje, a saldo dolarowe spada do 400&nbsp;USD. Złotówki zostają bez zmian.</p></div>
+        </div>
+
+        <div class="ind" id="waluta-bazowa">
+            <h3>Waluta bazowa rachunku</h3>
+            <p class="plain"><b>Prostymi słowami:</b> waluta, w której broker pokazuje Ci łączną wartość rachunku.</p>
+            <p>Rachunek u polskiego brokera ma zwykle <a class="term" href="slownik.html#waluta-bazowa">walutę bazową</a> PLN, u zagranicznego bywa nią euro albo dolar. Gdy waluta bazowa jest inna niż złoty, strona rachunku pokazuje kwoty w tej walucie (tak jak na wyciągu brokera, żeby łatwo je porównać), a pod spodem przeliczenie na złote ze znakiem „≈”. Sumy łączne - na przykład kafelki na górze strony <span class="ui">Konta i instytucje</span> - są zawsze w złotych.</p>
+            <p>Walutę bazową wybierasz przy zakładaniu rachunku i potem nie da się jej zmienić.</p>
+        </div>
+
+        <div class="ind" id="rodzaj-brokera">
+            <h3>Rodzaj brokera (format plików importu)</h3>
+            <p class="plain"><b>Prostymi słowami:</b> informacja dla programu, od kogo pochodzą pliki z historią rachunku - bo każdy broker zapisuje je po swojemu.</p>
+            <p>Historię operacji najwygodniej wczytać z pliku pobranego od brokera (to tzw. import, opisany w rozdziale <a href="import.html">Import, eksport i raporty</a>). Pole <span class="ui">Broker (format plików importu)</span> mówi programowi, jakiego brokera to rachunek. Od tego wyboru zależą też: ikona przy nazwie rachunku, podpowiedź instytucji i domyślne ustawienie podatku od odsetek.</p>
+            <p>Do wyboru są: <span class="ui">XTB</span>, <span class="ui">Interactive Brokers</span>, <span class="ui">Trade Republic</span>, <span class="ui">mBank (eMakler)</span>, <span class="ui">BOSSA (DM BOŚ)</span>, <span class="ui">PKO BP / DM PKO</span>, <span class="ui">Revolut</span>, <span class="ui">DEGIRO</span>, <span class="ui">Exante</span>, <span class="ui">Bank</span>, <span class="ui">Obligacje skarbowe (PKO BP)</span>, <span class="ui">Generali Investments TFI</span>, <span class="ui">BM Pekao</span>, <span class="ui">Trading 212</span>, <span class="ui">Charles Schwab</span>, <span class="ui">Freetrade</span>, <span class="ui">Lightyear</span>, <span class="ui">Scalable Capital</span>, a na końcu <span class="ui">Giełda kryptowalut</span> i <span class="ui">Inna instytucja</span>.</p>
+            <div class="box note"><p class="box-title">Broker i instytucja to dwie różne rzeczy</p><p>Broker to „jak czytać pliki”, instytucja to „kto prowadzi rachunek”. Zwykle się pokrywają (broker XTB - instytucja XTB), ale nie muszą: rachunek rodzaju <span class="ui">Giełda kryptowalut</span> może należeć do dowolnej giełdy, której nazwę wpiszesz. Zmiana nazwy instytucji nigdy nie zmienia formatu plików.</p></div>
+        </div>
+
+        <div class="ind" id="konto-bankowe">
+            <h3>Konto bankowe</h3>
+            <p class="plain"><b>Prostymi słowami:</b> zwykłe konto w banku - osobiste, oszczędnościowe, walutowe albo karta - z którego płacisz i na które dostajesz pieniądze.</p>
+            <p><a class="term" href="slownik.html#konto-bankowe">Konto bankowe</a> jest w programie <b>jedno dla wszystkich części</b>: z jego operacji liczą się Wydatki, z jego salda - Majątek, a czerwona teczka pokazuje je bliskim. Nie wpisujesz go trzy razy; wszędzie otwiera się to samo okno konta.</p>
+            <p>Konto bankowe nie wpływa na wycenę inwestycji i jest prywatne: nie zobaczy go nikt, komu udostępnisz swój portfel.</p>
+        </div>
+
+        <div class="ind" id="lokata">
+            <h3>Lokata</h3>
+            <p class="plain"><b>Prostymi słowami:</b> pieniądze odłożone w banku na umówiony czas w zamian za odsetki.</p>
+            <p><a class="term" href="slownik.html#lokata">Lokata</a> nie jest w programie osobnym kontem. To <b>pozycja pod kontem</b>, z którego poszły pieniądze: kwota, dzień założenia, dzień końca i oprocentowanie. Gdy lokata się kończy, pieniądze wracają na to samo konto. Dlatego lokata liczy się do majątku tylko w czasie trwania - potem te same pieniądze są już w saldzie konta. Szczegóły: <a href="#lokaty">Lokaty pod kontem</a>.</p>
+        </div>
+
+        <div class="ind" id="stan-konta-pojecie">
+            <h3>Stan konta na dzień</h3>
+            <p class="plain"><b>Prostymi słowami:</b> kwota, którą bank pokazywał na koncie na koniec wybranego dnia - punkt, od którego program liczy saldo dalej sam.</p>
+            <p>Z wyciągów program zna tylko ruchy na koncie (wpłynęło 3&nbsp;000&nbsp;zł, wydano 200&nbsp;zł…), ale nie wie, ile było na nim na początku. <a class="term" href="slownik.html#stan-konta">Stan konta</a> to ta brakująca informacja: przepisujesz saldo z banku z jednego dnia, a saldo na każdy inny dzień program wylicza z operacji.</p>
+            <p class="read"><b>Jak czytać:</b> konto <b>ze stanem</b> liczy się do majątku. Konto <b>bez stanu</b> jest na listach, ale do majątku się nie liczy - na karcie instytucji ma napis <span class="ui">bez stanu</span>.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Wpisujesz stan 2&nbsp;000&nbsp;zł na koniec 31.10.2026. W listopadzie w wyciągu jest wpływ 5&nbsp;000&nbsp;zł i wydatki na 3&nbsp;500&nbsp;zł. Program pokaże saldo 2&nbsp;000 + 5&nbsp;000 - 3&nbsp;500 = 3&nbsp;500&nbsp;zł.</p></div>
+        </div>
+    </section>
+
+    <section id="strona">
+        <h2>Strona „Konta i instytucje”</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Konta i instytucje</span> (na górze menu, pod Majątkiem)</p>
+        <p>Strona zbiera w jednym miejscu wszystko, co masz w bankach, domach maklerskich i na giełdach. Każda instytucja to osobna karta, a na karcie są jej konta bankowe z lokatami, rachunki inwestycyjne i kredyty.</p>
+        <figure><a href="../img/instrukcja/konta.webp"><img src="../img/instrukcja/konta.webp" width="1600" height="1000" loading="lazy" alt="Strona Konta i instytucje: kafelki z sumami, filtry i karty instytucji z kontami bankowymi, lokatami, rachunkami inwestycyjnymi i kredytem"></a><figcaption>Strona „Konta i instytucje” na koncie demonstracyjnym.</figcaption></figure>
+
+        <h3 id="kafelki">Kafelki na górze</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Kafelek</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Rachunki inwestycyjne</span></td><td>Łączna wartość wszystkich rachunków inwestycyjnych widocznych na stronie (papiery i środki pieniężne), w złotych.</td></tr>
+                <tr><td><span class="ui">Konta bankowe i lokaty</span></td><td>Suma sald kont bankowych, które mają wpisany stan, razem z trwającymi lokatami - ta sama kwota co w Majątku. Konta bez stanu się tu nie liczą. Dopisek: „konta z wpisanym stanem (jak w Majątku)”.</td></tr>
+                <tr><td><span class="ui">Kredyty</span></td><td>Suma tego, co zostało do spłaty we wszystkich kredytach (sam kapitał, bez przyszłych odsetek). Dopisek: „kapitał do spłaty”.</td></tr>
+                <tr><td><span class="ui">Instytucje</span></td><td>Liczba instytucji na Twojej liście.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Kwoty w obcych walutach program przelicza na złote po bieżącym <a class="term" href="slownik.html#kurs-walutowy">kursie walutowym</a> (cenie jednej waluty wyrażonej w drugiej).</p>
+
+        <h3 id="filtry">Filtry i przełącznik archiwum</h3>
+        <p>Pod kafelkami są trzy przyciski filtra:</p>
+        <ul>
+            <li><span class="ui">Wszystkie</span> - wszystkie karty, także instytucje, które nie mają jeszcze żadnego konta;</li>
+            <li><span class="ui">Bankowe</span> - tylko instytucje z kontem bankowym albo kredytem; na kartach widać wtedy same konta bankowe, lokaty i kredyty;</li>
+            <li><span class="ui">Inwestycyjne</span> - tylko instytucje z rachunkiem inwestycyjnym; na kartach widać wtedy same rachunki.</li>
+        </ul>
+        <p>Filtr zmienia tylko to, co widać. Duża kwota pod nazwą instytucji jest zawsze sumą całej instytucji, niezależnie od filtra.</p>
+        <p>W prawym górnym rogu jest pole <span class="ui">Pokaż archiwalne</span>. Po zaznaczeniu na kartach pojawiają się także rachunki inwestycyjne przeniesione do archiwum - z etykietą <span class="ui">archiwum</span>. Przełącznik dotyczy rachunków inwestycyjnych; archiwalne konta bankowe ogląda się w Wydatkach (patrz <a href="#archiwum">Archiwum i usuwanie</a>).</p>
+
+        <h3 id="karta-instytucji">Karta instytucji</h3>
+        <p>Od góry karta pokazuje:</p>
+        <ul>
+            <li><b>Ikonę i nazwę</b> instytucji, obok etykietę z jej rodzajem (np. <span class="ui">bank</span>, <span class="ui">dom maklerski</span>) i przycisk z ołówkiem - otwiera okno instytucji.</li>
+            <li><b>Kontakt i stronę www</b>, jeśli są wpisane.</li>
+            <li><b>Dużą kwotę</b> - Twój majątek w tej instytucji w złotych: konta bankowe i lokaty plus rachunki inwestycyjne minus kredyty. Jeśli kredyt jest większy niż oszczędności, kwota będzie ujemna.</li>
+        </ul>
+        <p>Niżej są trzy grupy wierszy. Grupa pojawia się tylko wtedy, gdy instytucja ma coś danego rodzaju.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Grupa</th><th>Co jest w wierszu</th><th>Co robi kliknięcie</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Konta bankowe</span></td><td>Nazwa konta, waluta i cztery ostatnie cyfry numeru (np. „PLN · …1234”). Po prawej saldo dziś w walucie konta albo napis <span class="ui">bez stanu</span>, gdy konto nie ma wpisanego stanu. Pod kontem jego trwające lokaty: „Lokata:”, nazwa, „do” i dzień końca (albo „bez terminu”) oraz kwota.</td><td>Nazwa i saldo otwierają <a href="#konto-bankowe-okno">okno konta</a>.</td></tr>
+                <tr><td><span class="ui">Rachunki inwestycyjne</span></td><td>Ikona brokera, nazwa rachunku i etykieta rodzaju (<span class="ui">Zwykły</span>, <span class="ui">IKE</span>…; rodzaje z ulgą podatkową są wyróżnione kolorem). Po prawej wartość rachunku, a pod nią mniejszą czcionką zysk całkowity rachunku ze znakiem plus albo minus (co to jest - patrz <a href="#zysk-calkowity">Zysk całkowity</a>).</td><td>Nazwa prowadzi na <a href="#strona-rachunku">stronę rachunku</a>.</td></tr>
+                <tr><td><span class="ui">Kredyty</span></td><td>Nazwa kredytu oraz kwota i dzień najbliższej raty. Po prawej, z minusem, kapitał do spłaty.</td><td>Nazwa prowadzi do <span class="ui">Majątku</span>, gdzie kredyty się wpisuje i zmienia.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Rachunek inwestycyjny w obcej walucie bazowej ma wartość pokazaną w tej walucie; zysk pod spodem jest w złotych.</p>
+        <p>Na dole karty są skróty do dodawania:</p>
+        <ul>
+            <li><span class="ui">+ konto bankowe</span> - nowe konto od razu z wpisanym bankiem;</li>
+            <li><span class="ui">+ lokata</span> - widoczny, gdy instytucja ma już konto bankowe. Otwiera okno <b>pierwszego konta na karcie</b>; lokatę do innego konta dopiszesz, klikając nazwę tamtego konta;</li>
+            <li><span class="ui">+ rachunek inwestycyjny</span> - nowy rachunek od razu z wpisaną instytucją;</li>
+            <li><span class="ui">+ kredyt</span> - przenosi do <span class="ui">Majątku</span>; przy dodawaniu kredytu wybierz tę instytucję jako kredytodawcę.</li>
+        </ul>
+        <p>Karty, na których coś jest, stoją przed pustymi; w obu grupach kolejność jest alfabetyczna.</p>
+
+        <h3 id="bez-instytucji">Karta „Bez instytucji”</h3>
+        <p>Na końcu może pojawić się karta <span class="ui">Bez instytucji</span> z ikoną portfela. Trafiają na nią konta, których program nie umiał przypisać: konto gotówkowe, konto z bankiem „Inny bank” bez wpisanej nazwy, rachunek z brokerem <span class="ui">Bank</span> albo <span class="ui">Inna instytucja</span> bez nazwy instytucji, a także kredyt bez kredytodawcy. Żeby przenieść konto na właściwą kartę, otwórz jego okno i wpisz nazwę w polu banku albo instytucji.</p>
+
+        <h3 id="pusta-strona">Pusta strona</h3>
+        <p>Dopóki nie masz żadnego konta, strona pokazuje napis <span class="ui">Brak kont</span> i trzy przyciski: <span class="ui">Instytucja</span>, <span class="ui">Konto bankowe</span> i <span class="ui">Rachunek inwestycyjny</span>. Później na górze strony zostaje tylko przycisk <span class="ui">Instytucja</span> - konta i rachunki dodaje się z kart, bo wtedy bank albo broker są już wpisane.</p>
+
+        <h3 id="lista-sama">Lista instytucji buduje się sama</h3>
+        <p>Instytucji nie musisz zakładać z góry. Wystarczy wpisać jej nazwę przy koncie bankowym (pole banku), przy rachunku inwestycyjnym (pole instytucji) albo przy kredycie (pole kredytodawcy) - jeśli takiej nazwy nie ma jeszcze na liście, program sam ją dopisze i utworzy kartę.</p>
+        <p>Program rozpoznaje tę samą instytucję mimo drobnych różnic w zapisie. Nie zwraca uwagi na wielkość liter, polskie znaki, kropki, dopiski w nawiasach ani na formę prawną. „mBank S.A.”, „mBank (eMakler)” i „MBANK” to dla niego jedna instytucja - konto osobiste i rachunek maklerski w tym samym banku trafią więc na jedną kartę.</p>
+        <details class="more"><summary>Dla dociekliwych: jak program wiąże konta założone wcześniej</summary>
+            <p>Przy każdym Twoim wejściu na stronę program szuka kont i kredytów, które nie mają jeszcze instytucji, i próbuje je przypisać:</p>
+            <ul>
+                <li>rachunek inwestycyjny z brokerem o stałej nazwie (XTB, mBank, DEGIRO…) trafia do instytucji o tej nazwie; rachunek z brokerem <span class="ui">Obligacje skarbowe (PKO BP)</span> i <span class="ui">PKO BP / DM PKO</span> - do instytucji „PKO BP”;</li>
+                <li>rachunek z brokerem <span class="ui">Bank</span>, <span class="ui">Giełda kryptowalut</span> albo <span class="ui">Inna instytucja</span> - do instytucji o nazwie wpisanej przy rachunku;</li>
+                <li>konto bankowe - do swojego banku (z listy znanych albo o nazwie wpisanej ręcznie);</li>
+                <li>kredyt - do kredytodawcy wpisanego przy kredycie.</li>
+            </ul>
+            <p>Jeśli przy rachunku inwestycyjnym był wpisany kontakt, a instytucja nie ma jeszcze własnego, program przenosi go do instytucji. Lista może mieć najwyżej 200 instytucji.</p>
+        </details>
+
+        <h3 id="widok-widza">Co widzi osoba, której udostępniasz portfel</h3>
+        <p>Konta bankowe i kredyty są prywatne. Ktoś, kto ogląda Twój udostępniony portfel (tzw. <a class="term" href="slownik.html#wlasciciel-i-widz">widz</a>), widzi na tej stronie tylko rachunki inwestycyjne i tylko instytucje, które je prowadzą. Nie ma u niego kafelków kont bankowych i kredytów, filtrów ani przycisków dodawania. Więcej: <a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a>.</p>
+        <p>Na <a class="term" href="slownik.html#konto-demonstracyjne">koncie demonstracyjnym</a> wszystko można oglądać, ale niczego nie da się zapisać.</p>
+    </section>
+
+    <section id="okno-instytucji">
+        <h2>Dodawanie i zmiana instytucji</h2>
+        <p class="path"><b>Gdzie</b> <span class="ui">Konta i instytucje</span> → przycisk <span class="ui">Instytucja</span> (nowa) albo ołówek na karcie (zmiana)</p>
+        <p>Okno nazywa się <span class="ui">Nowa instytucja</span> albo - przy zmianie - „Instytucja” z jej nazwą. Ma pięć pól:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Nazwa, np. mBank, XTB, Binance</span></td><td>Nazwa instytucji, najwyżej 120 znaków. Pole obowiązkowe. Nazwa nie może się powtarzać - program porównuje ją tak, jak opisano wyżej (bez wielkości liter, kropek, nawiasów i formy prawnej).</td></tr>
+                <tr><td><span class="ui">Rodzaj</span></td><td>Jedno z: <span class="ui">bank</span>, <span class="ui">dom maklerski</span>, <span class="ui">giełda kryptowalut</span>, <span class="ui">TFI</span> (towarzystwo funduszy inwestycyjnych - firma prowadząca fundusze), <span class="ui">ubezpieczyciel</span>, <span class="ui">inna instytucja</span>. Rodzaj jest etykietą na karcie; od niego zależy też, czy instytucja pojawi się w podpowiedziach banków w oknie konta bankowego (tam podpowiadane są instytucje rodzaju „bank”).</td></tr>
+                <tr><td><span class="ui">Kontakt - infolinia, opiekun, oddział</span></td><td>Dowolny tekst do 300 znaków: numer infolinii, nazwisko opiekuna, adres oddziału. Widać go na karcie i w czerwonej teczce.</td></tr>
+                <tr><td><span class="ui">Strona www (do pobrania ikony), np. ing.pl</span></td><td>Adres strony instytucji - pełny albo sama nazwa strony. Służy do pobrania ikony (patrz niżej). Nieobowiązkowe.</td></tr>
+                <tr><td><span class="ui">Dla bliskich - dyspozycja na wypadek śmierci, gdzie są umowy i dostęp</span></td><td>Wskazówki dla rodziny, do 2&nbsp;000 znaków: czy w banku jest złożona dyspozycja na wypadek śmierci (wskazanie osoby, której bank wypłaci pieniądze), gdzie leżą umowy, jak dostać się do konta. Trafia do czerwonej teczki.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Pod polami jest przypomnienie: kontakt i informacje dla bliskich trafiają do czerwonej teczki raz - dla wszystkich kont, rachunków i kredytów tej instytucji. Przyciski: <span class="ui">Anuluj</span> i <span class="ui">Zapisz</span>.</p>
+        <ol class="steps">
+            <li>Otwórz <span class="ui">Konta i instytucje</span> i kliknij <span class="ui">Instytucja</span>.</li>
+            <li>Wpisz nazwę i wybierz rodzaj.</li>
+            <li>Jeśli chcesz, dopisz kontakt, stronę www i informacje dla bliskich.</li>
+            <li>Kliknij <span class="ui">Zapisz</span>. Na stronie pojawi się pusta karta - dodaj do niej konta skrótami na dole karty.</li>
+        </ol>
+
+        <h3 id="ikona-instytucji">Ikona instytucji i skąd się bierze</h3>
+        <p>Duża ikona w nagłówku karty to znaczek strony internetowej instytucji - ten sam, który przeglądarka pokazuje na karcie obok tytułu strony. Program szuka go po kolei:</p>
+        <ol>
+            <li><b>Ze strony wpisanej przy instytucji</b> (pole <span class="ui">Strona www</span>).</li>
+            <li>Gdy strony nie wpisano - <b>ze strony znanej programowi</b>. Program zna strony banków i brokerów ze swoich list (m.in. mBank, PKO BP, ING Bank Śląski, Bank Pekao, Bank Millennium, Alior Bank, BNP Paribas, Nest Bank, Revolut, Wise, XTB, Interactive Brokers, Trade Republic, DEGIRO, Trading 212) i dopasowuje je po nazwie instytucji.</li>
+            <li>Gdy i tego brak albo ikony nie udało się pobrać - pokazuje <b>znaczek z inicjałami</b> na kolorowym tle: pierwsze litery dwóch pierwszych słów nazwy, a przy nazwie z jednego słowa - jej dwie pierwsze litery. Ta sama nazwa ma zawsze ten sam kolor.</li>
+        </ol>
+        <p>Stronę www możesz wpisać także w oknie konta bankowego i rachunku inwestycyjnego - zapisze się przy instytucji. Puste pole przy koncie niczego nie kasuje. Adres musi wyglądać jak adres strony, inaczej zobaczysz komunikat „Strona www to adres albo nazwa domeny, np. ing.pl albo https://www.ing.pl”.</p>
+        <p>Mała ikona przy nazwie <b>rachunku inwestycyjnego</b> jest osobna: to ikona strony brokera wybranego w polu <span class="ui">Broker (format plików importu)</span>, a gdy jej nie ma - inicjały brokera albo symbol (budynek dla banku i obligacji skarbowych, monety dla giełdy kryptowalut, portfel dla innej instytucji).</p>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Po ikonę serwer programu sięga do internetu i przekazuje przy tym wyłącznie nazwę strony (np. „ing.pl”) - nigdy nazw Twoich kont, numerów ani kwot.</p></div>
+
+        <h3 id="zmiana-nazwy-instytucji">Zmiana nazwy instytucji</h3>
+        <p>Gdy zmienisz nazwę instytucji (np. bank zmienił szyld), nowa nazwa pojawi się na wszystkich jej kontach bankowych, rachunkach inwestycyjnych i kredytach, a także we wpisach tych kont w czerwonej teczce - o ile wpis miał dotychczasową nazwę banku. Zmiana nazwy <b>nie zmienia</b> sposobu czytania plików: konto, które przyjmowało wyciągi danego banku, dalej je przyjmuje, a rachunek zachowuje swojego brokera.</p>
+
+        <h3 id="usuwanie-instytucji">Usuwanie instytucji</h3>
+        <p>Przycisk <span class="ui">Usuń</span> pojawia się w oknie instytucji tylko wtedy, gdy jej karta jest pusta. Instytucji, która ma konta albo kredyty, nie da się usunąć - program wyświetli komunikat „Instytucja ma konta albo kredyty - przypisz je najpierw innej instytucji”. Najpierw w oknie każdego konta wpisz inny bank albo inną instytucję.</p>
+    </section>
+
+    <section id="okno-rachunku">
+        <h2>Rachunek inwestycyjny: dodawanie i zmiana</h2>
+        <p class="path"><b>Gdzie</b> <span class="ui">Konta i instytucje</span> → <span class="ui">+ rachunek inwestycyjny</span> na karcie instytucji; zmiana: strona rachunku → <span class="ui">Więcej</span> → <span class="ui">Edytuj konto</span></p>
+        <p>To samo okno otwiera też przycisk <span class="ui">Nowe konto</span> na Pulpicie. Przy nowym rachunku okno nazywa się <span class="ui">Nowy rachunek inwestycyjny</span>, przy zmianie - <span class="ui">Edycja rachunku</span>.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wpisać i do czego służy</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Nazwa konta, np. XTB - IKE</span></td><td>Twoja nazwa rachunku - taka, po której go rozpoznasz na listach. Pole obowiązkowe.</td></tr>
+                <tr><td><span class="ui">Broker (format plików importu)</span></td><td>U kogo jest rachunek (lista w części <a href="#rodzaj-brokera">Rodzaj brokera</a>). Wybór brokera o stałej nazwie od razu podpowiada instytucję w polu obok - o ile jest ono puste albo ma instytucję poprzednio wybranego brokera. Instytucji wpisanej ręcznie program nie nadpisze.</td></tr>
+                <tr><td><span class="ui">Instytucja - z listy albo nowa</span></td><td>Kto prowadzi rachunek. Zacznij pisać, a pojawią się podpowiedzi z Twojej listy instytucji; nazwa spoza listy utworzy nową instytucję. Przy brokerze <span class="ui">Giełda kryptowalut</span> pole nazywa się <span class="ui">Instytucja - giełda, np. Binance, Kraken, Zonda</span> i podpowiada też nazwy popularnych giełd. Puste pole przy brokerze o stałej nazwie oznacza instytucję tego brokera.</td></tr>
+                <tr><td><span class="ui">Strona www (do pobrania ikony)</span></td><td>Strona instytucji - zapisuje się przy instytucji i daje jej ikonę. Puste pole nie zmienia strony już wpisanej.</td></tr>
+                <tr><td><span class="ui">Rodzaj rachunku</span></td><td><span class="ui">Zwykły</span>, <span class="ui">IKE</span>, <span class="ui">IKZE</span>, <span class="ui">PPK</span>, <span class="ui">OKI</span> albo <span class="ui">PPE</span> - wyjaśnione w części <a href="#rachunek-inwestycyjny">Rachunek inwestycyjny</a>. Od rodzaju zależy, czy zyski z rachunku wchodzą do PIT-38.</td></tr>
+                <tr><td><span class="ui">Waluta bazowa</span></td><td>Waluta, w której broker podaje wartość rachunku. Do wyboru: PLN, USD, EUR, GBP, CHF, JPY, CAD, AUD, SEK, NOK, DKK, CZK, HUF, HKD, CNY. Po zapisaniu rachunku pole jest zablokowane.</td></tr>
+                <tr><td><span class="ui">Dodatkowe rachunki walutowe</span></td><td>Inne waluty, w których trzymasz pieniądze na tym rachunku - można zaznaczyć kilka. Dla każdej powstanie osobny rachunek pieniężny.</td></tr>
+                <tr><td><span class="ui">Numer rachunku (opcjonalnie)</span></td><td>Numer nadany przez brokera. Przydaje się, gdy masz dwa rachunki o tej samej nazwie - program dopisuje wtedy końcówkę numeru na listach wyboru, żeby je odróżnić. Trafia też do czerwonej teczki.</td></tr>
+                <tr><td><span class="ui">Data otwarcia</span></td><td>Dzień otwarcia rachunku - informacja widoczna na stronie rachunku.</td></tr>
+                <tr><td><span class="ui">Podatek od odsetek od gotówki</span></td><td>Kto rozlicza podatek od odsetek, które broker dopisuje do niezainwestowanych pieniędzy - opis pod tabelą.</td></tr>
+                <tr><td><span class="ui">Kraj siedziby brokera (kod, np. IE, DE) - opcjonalnie</span></td><td>Dwuliterowy kod kraju, w którym broker ma siedzibę. Potrzebny tylko przy kontraktach CFD u zagranicznego brokera: ich wynik trafia w rozpisce PIT/ZG do kraju brokera. Puste pole u polskich brokerów i banków oznacza Polskę.</td></tr>
+                <tr><td><span class="ui">Kontakt do opiekuna tego rachunku (opcjonalnie) - trafi do czerwonej teczki</span></td><td>Kontakt dotyczący tylko tego rachunku, np. Twój opiekun. Infolinię i ogólny kontakt wpisuje się raz, przy instytucji.</td></tr>
+                <tr id="osoby-uprawnione"><td><span class="ui">Osoby uprawnione na wypadek śmierci (opcjonalnie) - trafią do czerwonej teczki</span></td><td>Kogo wskazano w instytucji do odbioru pieniędzy z rachunku po Twojej śmierci - przy IKE, IKZE, PPK i PPE, np. „Żona 50%, syn 50%”. Samo wskazanie składa się w instytucji; tu zapisujesz je dla bliskich. Do 1000 znaków. Opis: <a href="dla-bliskich.html#osoby-uprawnione">Czerwona teczka i udostępnianie</a>.</td></tr>
+                <tr><td><span class="ui">Opis / notatki</span></td><td>Dowolna notatka - widać ją na stronie rachunku.</td></tr>
+                <tr><td><span class="ui">Kolor</span></td><td>Jeden z dziesięciu kolorów. Jest akcentem sekcji tego rachunku na stronie <span class="ui">Portfel</span>.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Przy nowym rachunku pod polami jest informacja, że konto zostanie utworzone z rachunkiem papierów wartościowych oraz rachunkami pieniężnymi w wybranych walutach, a kolejne rachunki można dodać później. Przyciski: <span class="ui">Anuluj</span> i <span class="ui">Zapisz</span>.</p>
+
+        <div class="ind" id="podatek-od-odsetek">
+            <h3>Podatek od odsetek od gotówki</h3>
+            <p class="plain"><b>Prostymi słowami:</b> niektórzy brokerzy płacą <a class="term" href="slownik.html#odsetki">odsetki</a> od pieniędzy leżących na rachunku. Od tych odsetek należy się podatek - pytanie tylko, kto go odprowadza: broker czy Ty.</p>
+            <p>Podatek od zysków kapitałowych, nazywany <a class="term" href="slownik.html#podatek-belki">podatkiem Belki</a>, wynosi 19%. Jeśli pobiera go od razu broker (mówi się, że jest <a class="term" href="slownik.html#platnik">płatnikiem</a>), dostajesz odsetki już po podatku i nic więcej nie robisz. Jeśli broker podatku nie pobiera, odsetki trzeba wykazać samodzielnie w PIT-38.</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Wybór</th><th>Co znaczy</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Automatycznie (według instytucji)</span></td><td>Program sam przyjmuje, że polscy brokerzy i banki są płatnikami, a zagraniczni nie. Pod polem widać, co wyszło dla wybranego brokera: „teraz: płatnik” albo „teraz: rozliczasz samodzielnie”.</td></tr>
+                    <tr><td><span class="ui">Pobiera broker (płatnik) - poza PIT-38</span></td><td>Odsetki z tego rachunku nie trafiają do PIT-38. Wybierz, gdy zagraniczny broker mimo wszystko pobiera polski podatek.</td></tr>
+                    <tr><td><span class="ui">Rozliczam samodzielnie w PIT-38</span></td><td>Odsetki z tego rachunku trafiają do wyliczeń PIT-38.</td></tr>
+                </tbody>
+            </table></div>
+            <p>To samo ustawienie obejmuje <a class="term" href="slownik.html#dywidenda">dywidendy</a> (część zysku spółki wypłacaną jej akcjonariuszom) od polskich spółek: u płatnika podatek jest już pobrany, a na rachunku bez płatnika program dolicza je do rozliczenia w PIT-38.</p>
+            <p>Za polskie program uznaje rachunki z brokerem: XTB, mBank (eMakler), BOSSA (DM BOŚ), PKO BP / DM PKO, BM Pekao, Bank, Obligacje skarbowe (PKO BP) i Generali Investments TFI. Jak odsetki wyglądają w rozliczeniu rocznym, opisuje rozdział <a href="podatki.html">Podatki i symulator podatkowy</a>.</p>
+        </div>
+
+        <h3 id="jak-dodac-rachunek">Jak dodać rachunek inwestycyjny</h3>
+        <ol class="steps">
+            <li>Otwórz <span class="ui">Konta i instytucje</span>. Jeśli instytucja ma już kartę, kliknij na niej <span class="ui">+ rachunek inwestycyjny</span>. Jeśli strona jest pusta, kliknij <span class="ui">Rachunek inwestycyjny</span>.</li>
+            <li>Wpisz nazwę, np. „Broker A - zwykły”.</li>
+            <li>Wybierz brokera. Jeśli Twojego nie ma na liście, wybierz <span class="ui">Inna instytucja</span> i wpisz nazwę w polu instytucji.</li>
+            <li>Wybierz rodzaj rachunku i walutę bazową. Zaznacz dodatkowe waluty, jeśli trzymasz na rachunku np. dolary.</li>
+            <li>Kliknij <span class="ui">Zapisz</span>. Rachunek pojawi się na karcie instytucji z wartością 0 zł.</li>
+            <li>Wczytaj historię z pliku brokera (<a href="import.html">Import, eksport i raporty</a>) albo dodaj operacje ręcznie (<a href="portfel.html">Portfel i transakcje</a>).</li>
+        </ol>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Przy zmianie rachunku odznaczenie waluty w polu <span class="ui">Dodatkowe rachunki walutowe</span> nie usuwa istniejącego rachunku pieniężnego - okno potrafi tylko dodawać nowe waluty. Waluty bazowej nie da się zmienić wcale, więc wybierz ją uważnie.</p></div>
+    </section>
+
+    <section id="strona-rachunku">
+        <h2>Strona rachunku inwestycyjnego</h2>
+        <p class="path"><b>Gdzie</b> <span class="ui">Konta i instytucje</span> → kliknij nazwę rachunku na karcie instytucji</p>
+        <p>Strona pokazuje jeden rachunek: ile jest wart, co na nim leży i jakie operacje na nim zapisano. W nagłówku jest ikona brokera i nazwa rachunku, a pod nią w jednym wierszu: instytucja, rodzaj rachunku i waluta bazowa (np. „Broker A · IKE · waluta bazowa PLN”). Jeśli rachunek ma wpisany kontakt, datę otwarcia albo opis, widać je w pasku pod nagłówkiem („Kontakt: …”, „Otwarte …”).</p>
+        <figure><a href="../img/instrukcja/rachunek.webp"><img src="../img/instrukcja/rachunek.webp" width="1600" height="1000" loading="lazy" alt="Strona rachunku inwestycyjnego: cztery kafelki, tabela papierów wartościowych i historia operacji"></a><figcaption>Strona rachunku inwestycyjnego.</figcaption></figure>
+
+        <h3 id="przyciski-rachunku">Przyciski w nagłówku</h3>
+        <ul>
+            <li><span class="ui">Konta</span> - powrót na stronę <span class="ui">Konta i instytucje</span>.</li>
+            <li><span class="ui">Więcej</span> - menu: <span class="ui">Edytuj konto</span>, <span class="ui">Dodaj rachunek pieniężny</span>, <span class="ui">Dodaj rachunek papierów</span>, <span class="ui">Archiwizuj</span> (albo <span class="ui">Przywróć z archiwum</span>) i <span class="ui">Usuń konto</span>.</li>
+            <li><span class="ui">Dodaj operację</span> - nowa operacja od razu na tym rachunku (kupno, sprzedaż, wpłata…). Okno operacji opisuje rozdział <a href="portfel.html">Portfel i transakcje</a>.</li>
+        </ul>
+        <p>Przyciski <span class="ui">Więcej</span> i <span class="ui">Dodaj operację</span> ma tylko właściciel rachunku. Gdy otworzysz adres rachunku, którego nie ma albo do którego nie masz dostępu, strona pokaże napis <span class="ui">Konto nie istnieje lub nie jest dostępne</span>.</p>
+
+        <h3 id="kafelki-rachunku">Cztery kafelki</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Kafelek</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Wartość konta</span></td><td>Papiery wartościowe plus środki pieniężne - tyle jest dziś wart cały rachunek. Etykieta „… dziś” mówi, o ile zmieniła się dziś wartość papierów.</td></tr>
+                <tr><td><span class="ui">Papiery wartościowe</span></td><td>Dzisiejsza wartość wszystkich walorów na rachunku. Pod spodem kwota z dopiskiem „niezrealizowane” - <a class="term" href="slownik.html#zysk-niezrealizowany">zysk niezrealizowany</a>, czyli o ile papiery są dziś warte więcej (albo mniej), niż kosztował ich zakup. „Niezrealizowany” znaczy: istnieje tylko na papierze, dopóki nie sprzedasz.</td></tr>
+                <tr><td><span class="ui">Środki finansowe</span></td><td>Suma pieniędzy na rachunku, a niżej osobny wiersz dla każdego rachunku pieniężnego: waluta, nazwa i saldo. Saldo ujemne jest wyróżnione. Ołówek przy wierszu zmienia nazwę rachunku pieniężnego. Po najechaniu na wiersz w obcej walucie widać przeliczenie na złote.</td></tr>
+                <tr><td><span class="ui">Zysk całkowity</span></td><td>Zysk (albo strata) na tym rachunku od początku. Pod spodem trzy składniki: „wpłaty netto”, „zrealizowany” i „przychody”.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Na rachunku w obcej walucie bazowej kafelki z wartościami pokazują kwotę w tej walucie, a pod nią przeliczenie „≈ … zł”. Kafelek <span class="ui">Zysk całkowity</span> jest zawsze w złotych.</p>
+
+        <div class="ind" id="zysk-calkowity">
+            <h3>Zysk całkowity i jego składniki</h3>
+            <p class="plain"><b>Prostymi słowami:</b> to, co masz na rachunku dziś, minus to, co trafiło na niego z Twojej kieszeni.</p>
+            <p><b>Wpłaty netto</b> to suma Twoich wpłat na rachunek pomniejszona o wypłaty. Przy wpłatach 12&nbsp;000&nbsp;zł i późniejszej wypłacie 2&nbsp;000&nbsp;zł wpłaty netto wynoszą 10&nbsp;000&nbsp;zł. Zysk całkowity to wartość rachunku minus wpłaty netto.</p>
+            <p><b>Zrealizowany</b> to <a class="term" href="slownik.html#zysk-zrealizowany">zysk zrealizowany</a>: wynik na papierach już sprzedanych (cena sprzedaży minus koszt zakupu). <b>Przychody</b> to pieniądze, które przyniosły papiery i gotówka na rachunku - głównie dywidendy i odsetki - po potrąconym podatku.</p>
+            <p class="read"><b>Jak czytać:</b> kwota dodatnia - rachunek jest wart więcej, niż wynoszą Twoje wpłaty netto; ujemna - mniej. Zrealizowany i przychody są częścią zysku całkowitego, a nie dodatkiem do niego; resztę stanowi głównie zysk niezrealizowany.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Wpłaty netto: 10&nbsp;000&nbsp;zł. Dziś papiery są warte 9&nbsp;500&nbsp;zł, a na rachunku leży 1&nbsp;300&nbsp;zł gotówki. Wartość konta to 10&nbsp;800&nbsp;zł, więc zysk całkowity wynosi 10&nbsp;800 - 10&nbsp;000 = +800&nbsp;zł.</p></div>
+            <details class="more"><summary>Dla dociekliwych: co program liczy jako wpłaty netto</summary>
+                <p>Oprócz zwykłych wpłat i wypłat program wlicza wszystko, co weszło na rachunek albo wyszło z niego „z zewnątrz”:</p>
+                <ul>
+                    <li>przelew pieniędzy z innego Twojego rachunku albo na inny rachunek (dla tego rachunku to wpłata albo wypłata);</li>
+                    <li>papiery wniesione na rachunek i wydane z niego bez kupna i sprzedaży - po wartości z operacji;</li>
+                    <li>przeniesienie papierów między rachunkami - po cenie podanej w operacji, a gdy jej nie ma, po cenie rynkowej z tego dnia.</li>
+                </ul>
+                <p>Kwoty w walutach obcych program przelicza na złote po kursie z dnia operacji. Dzięki temu przeniesienie papierów z rachunku A na rachunek B nie wygląda na B jak nagły zysk, tylko jak wpłata.</p>
+            </details>
+        </div>
+
+        <h3 id="tabela-papierow">Tabela „Papiery wartościowe”</h3>
+        <p>Lista <a class="term" href="slownik.html#pozycja">pozycji</a> na rachunku. Pozycja to wszystkie sztuki jednego waloru, które masz - np. „30 akcji Spółki A”. Gdy rachunek nie ma papierów, zamiast tabeli jest napis <span class="ui">Brak papierów na rachunku</span>.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Instrument</span></td><td>Symbol i nazwa waloru; kliknięcie otwiera stronę waloru.</td></tr>
+                <tr><td><span class="ui">Wartość</span></td><td>Dzisiejsza wartość pozycji w złotych, a dla waloru w obcej walucie - pod spodem także w tej walucie.</td></tr>
+                <tr><td><span class="ui">Wynik</span></td><td>Zysk niezrealizowany pozycji: kwota i procent kosztu zakupu.</td></tr>
+                <tr><td><span class="ui">Dziś</span></td><td>Dzisiejsza zmiana wartości pozycji: kwota i procent.</td></tr>
+                <tr><td><span class="ui">Kurs</span></td><td>Bieżąca cena jednej sztuki w walucie waloru. Gwiazdka oznacza brak bieżącego notowania - program użył ceny z ostatniej transakcji. Etykieta „zapas” oznacza cenę ze źródła zapasowego.</td></tr>
+                <tr><td><span class="ui">Ilość</span></td><td>Liczba posiadanych sztuk.</td></tr>
+                <tr><td><span class="ui">Śr. cena</span></td><td>Średnia cena zakupu jednej sztuki razem z prowizją, w walucie waloru.</td></tr>
+                <tr><td><span class="ui">Udział</span></td><td>Jaką część <b>całego portfela</b> (wszystkich rachunków razem, nie tylko tego) stanowi pozycja.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Wiersz można rozwinąć: zobaczysz wtedy <a class="term" href="slownik.html#partia">partie</a> (osobne zakupy tego waloru, każdy ze swoją datą i ceną) oraz operacje na tym walorze na tym rachunku. Rozwinięcie, sortowanie, filtry i wybór kolumn działają tak jak na stronie Portfel - opisują je rozdziały <a href="portfel.html">Portfel i transakcje</a> i <a href="pierwsze-kroki.html">Pierwsze kroki</a>.</p>
+
+        <h3 id="historia-operacji">Tabela „Historia operacji”</h3>
+        <p>Wszystkie operacje zapisane na tym rachunku, domyślnie po 10 na stronie. Nad tabelą są: pole <span class="ui">Szukaj (symbol, typ, notatka)…</span>, lista <span class="ui">Wszystkie typy</span>, wybór <span class="ui">Zakres dat</span> i licznik operacji.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td>(bez nazwy)</td><td>Ołówek - zmiana operacji, kosz - usunięcie. Widoczne tylko u właściciela.</td></tr>
+                <tr><td><span class="ui">Data</span></td><td>Dzień operacji.</td></tr>
+                <tr><td><span class="ui">Operacja</span></td><td>Rodzaj: kupno, sprzedaż, wpłata, dywidenda i inne.</td></tr>
+                <tr><td><span class="ui">Instrument</span></td><td>Walor, którego dotyczy operacja; przy przelewie między rachunkami - nazwa drugiego rachunku ze strzałką.</td></tr>
+                <tr><td><span class="ui">Kwota</span></td><td>O ile operacja zmieniła stan pieniędzy na rachunku: plus to wpływ, minus to wydatek.</td></tr>
+                <tr><td><span class="ui">Ilość</span></td><td>Liczba sztuk waloru.</td></tr>
+                <tr><td><span class="ui">Cena</span></td><td>Cena jednej sztuki.</td></tr>
+                <tr><td><span class="ui">Saldo</span></td><td>Stan rachunku pieniężnego po tej operacji; mniejszą czcionką salda pozostałych walut.</td></tr>
+                <tr><td><span class="ui">Prowizja</span></td><td><a class="term" href="slownik.html#prowizja">Prowizja</a> - opłata pobrana przez brokera za operację.</td></tr>
+                <tr><td><span class="ui">Podatek</span></td><td>Podatek potrącony przy operacji (np. od dywidendy).</td></tr>
+                <tr><td><span class="ui">Notatka</span></td><td>Twoja notatka do operacji.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Rodzaje operacji i ich pola opisuje rozdział <a href="portfel.html">Portfel i transakcje</a>.</p>
+
+        <h3 id="rachunki-pieniezne">Dodatkowe rachunki pieniężne i papierów</h3>
+        <p>Z menu <span class="ui">Więcej</span> dodasz do rachunku kolejne „szuflady”:</p>
+        <ul>
+            <li><span class="ui">Dodaj rachunek pieniężny</span> - okno <span class="ui">Nowy rachunek pieniężny</span> z polami <span class="ui">Waluta</span> i <span class="ui">Nazwa</span>. Nazwę możesz pominąć; program nada wtedy nazwę „Środki” z kodem waluty. Rachunek może mieć tylko jeden rachunek pieniężny w danej walucie - drugi w tej samej walucie program odrzuci z komunikatem, że konto ma już rachunek pieniężny w tej walucie.</li>
+            <li><span class="ui">Dodaj rachunek papierów</span> - okno <span class="ui">Nowy rachunek papierów wartościowych</span> z polem <span class="ui">Nazwa</span> (podpowiedź: „Papiery wartościowe 2”). Nazwy rachunków papierów widać w nagłówku tabeli <span class="ui">Papiery wartościowe</span>.</li>
+        </ul>
+        <p>Nazwę rachunku pieniężnego zmienisz ołówkiem w kafelku <span class="ui">Środki finansowe</span> (okno <span class="ui">Zmiana nazwy rachunku</span>).</p>
+
+        <h3 id="archiwum-rachunku">Archiwizowanie rachunku</h3>
+        <p>Rachunek zamknięty u brokera, który chcesz zachować w historii, przenieś do archiwum: <span class="ui">Więcej</span> → <span class="ui">Archiwizuj</span>. Rachunek w archiwum:</p>
+        <ul>
+            <li>znika z kart na stronie <span class="ui">Konta i instytucje</span> (wraca po zaznaczeniu <span class="ui">Pokaż archiwalne</span>) i z listy rachunków na Pulpicie;</li>
+            <li>nie pojawia się na listach wyboru przy nowej operacji i przy imporcie;</li>
+            <li>zachowuje całą historię - jego operacje dalej liczą się w wynikach i w podatkach, a jeśli zostały na nim papiery albo pieniądze, dalej są częścią portfela.</li>
+        </ul>
+        <p>Archiwum cofa się tym samym menu: <span class="ui">Więcej</span> → <span class="ui">Przywróć z archiwum</span>.</p>
+
+        <h3 id="usuwanie-rachunku">Usuwanie rachunku i co je blokuje</h3>
+        <p><span class="ui">Więcej</span> → <span class="ui">Usuń konto</span> kasuje rachunek <b>razem z całą historią jego operacji</b>. Program najpierw pyta o potwierdzenie w oknie <span class="ui">Usunąć konto?</span>; jeśli na rachunku są pozycje albo saldo, ostrzega, że tej operacji nie można cofnąć.</p>
+        <p>Jednej rzeczy program nie pozwoli zrobić: usunąć rachunku, który jest stroną <b>przeniesienia</b> papierów albo pieniędzy z innym Twoim rachunkiem. Przeniesienie to jedna operacja wspólna dla obu rachunków. Gdyby zniknęła razem z jednym z nich, drugi straciłby papiery (z ich kosztem i datami zakupu) albo gotówkę. Zobaczysz wtedy okno <span class="ui">Tego konta nie można usunąć</span> z nazwą drugiego rachunku i liczbą takich operacji. Masz dwa wyjścia:</p>
+        <ul>
+            <li>kliknąć <span class="ui">Zarchiwizuj konto</span> - rachunek zniknie z list, a historia zostanie cała;</li>
+            <li>najpierw usunąć operacje przeniesień, a potem rachunek.</li>
+        </ul>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Usunięcie rachunku zmienia historię: znikają jego transakcje, a z nimi zyski, dywidendy i dane do podatków z dawnych lat. Do rachunku, który jest po prostu zamknięty u brokera, lepiej pasuje archiwum.</p></div>
+    </section>
+
+    <section id="konto-bankowe-okno">
+        <h2>Konto bankowe: wspólne okno konta</h2>
+        <p class="path"><b>Gdzie</b> <span class="ui">Konta i instytucje</span> → <span class="ui">+ konto bankowe</span> albo kliknięcie nazwy lub salda konta na karcie</p>
+        <p>Okno konta bankowego jest w programie jedno. Otwiera się tak samo z czterech miejsc: ze strony <span class="ui">Konta i instytucje</span>, z <span class="ui">Wydatków</span> (zakładka <span class="ui">Konta i reguły</span>), z <span class="ui">Majątku</span> i z <span class="ui">Czerwonej teczki</span>. Cokolwiek zmienisz w jednym miejscu, zmienia się wszędzie. Przy nowym koncie okno nazywa się <span class="ui">Nowe konto bankowe</span>, przy istniejącym - „Konto” z jego nazwą.</p>
+        <p>Okno ma cztery części: dane konta, stan konta, informacje dla bliskich i lokaty.</p>
+        <figure><a href="../img/instrukcja/konta-okno-konta.webp"><img src="../img/instrukcja/konta-okno-konta.webp" width="1600" height="1000" loading="lazy" alt="Okno konta bankowego: nazwa konta, bank, waluta, numer rachunku, strona www banku, część „Stan konta - do majątku” i początek części „Dla bliskich - czerwona teczka”"></a><figcaption>Wspólne okno konta bankowego - górna część.</figcaption></figure>
+
+        <h3 id="dane-konta">Dane konta</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Nazwa konta</span></td><td>Twoja nazwa, np. „Konto osobiste” albo „Oszczędności”. Obowiązkowa, najwyżej 128 znaków.</td></tr>
+                <tr><td><span class="ui">Bank (instytucja) - z podpowiedzi albo wpisz</span></td><td>Bank, który prowadzi konto. Zacznij pisać - pojawią się podpowiedzi: Twoje instytucje rodzaju „bank” i banki znane programowi. Nazwa spoza podpowiedzi (do 120 znaków) też jest poprawna: program dopisze nową instytucję. Puste pole oznacza konto bez instytucji.</td></tr>
+                <tr><td><span class="ui">Waluta</span></td><td>Waluta konta. Lista jest ta sama co przy rachunkach inwestycyjnych, od PLN po CNY.</td></tr>
+                <tr><td><span class="ui">Numer rachunku (opcjonalnie)</span></td><td>Cały numer albo jego końcówka. Po co: gdy z innego Twojego konta idzie przelew na ten numer, program rozpozna go jako <a class="term" href="slownik.html#przelew-wlasny">przelew własny</a> (przekładanie pieniędzy między swoimi kontami) i nie policzy jako wydatku. Do tego potrzeba całego numeru albo co najmniej 8 ostatnich cyfr.</td></tr>
+                <tr><td><span class="ui">Strona www banku (do pobrania ikony), np. ing.pl</span></td><td>Strona banku - zapisuje się przy instytucji i daje jej ikonę. Puste pole nie zmienia strony już wpisanej.</td></tr>
+                <tr><td><span class="ui">Konto OKI</span></td><td>Oznacza rachunek bankowy prowadzony jako Osobiste Konto Inwestycyjne (od 2027 r.): lokaty pod tym kontem liczą odsetki bez 19% podatku Belki, a dzienne saldo i lokaty wchodzą do grupy oszczędnościowej (do 25&nbsp;000&nbsp;zł) w <a href="podatki.html#oki">Podatki → OKI</a>.</td></tr>
+            </tbody>
+        </table></div>
+
+        <div class="ind" id="bank-i-format-wyciagow">
+            <h3>Bank a format wyciągów</h3>
+            <p class="plain"><b>Prostymi słowami:</b> wybór banku z listy znanych mówi programowi, jak wyglądają pliki z tego banku.</p>
+            <p><a class="term" href="slownik.html#wyciag-bankowy">Wyciąg bankowy</a> to plik z listą operacji na koncie, który pobierasz z bankowości internetowej. Każdy bank układa go inaczej. Program zna układ wyciągów tych banków: mBank, PKO BP, ING Bank Śląski, Bank Pekao, Erste Bank Polska (dawny Santander), Bank Millennium, Alior Bank, BNP Paribas, UniCredit (oddział w Polsce), Nest Bank, Revolut, Wise i ZEN.</p>
+            <p>Żeby konto dostało bank z tej listy, jego nazwa w polu musi być dokładnie taka jak w podpowiedzi - najprościej wybrać ją z listy. Wpisana inaczej (np. sam skrót) zostanie zapisana jako „inny bank” o własnej nazwie: konto będzie działać, trafi na kartę instytucji o tej nazwie, ale bez podpowiedzi formatu i bez ikony znanego banku.</p>
+            <p>Sam import wyciągów opisuje rozdział <a href="wydatki.html">Wydatki</a>. Wczytanie wyciągu z konta, którego jeszcze nie ma na liście, samo zakłada konto - nie musisz go wcześniej dodawać ręcznie.</p>
+        </div>
+
+        <h3 id="dla-bliskich">Część „Dla bliskich - czerwona teczka”</h3>
+        <p>Tu decydujesz, czy o tym koncie mają wiedzieć Twoi bliscy. Zaznacz pole <span class="ui">Konto jest w czerwonej teczce</span>, a pojawią się pola:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Uposażeni / pełnomocnicy, dyspozycja na wypadek śmierci</span></td><td>Kto ma dostęp do konta albo komu bank ma wypłacić pieniądze. Uposażony to osoba wskazana w banku do wypłaty po śmierci właściciela; pełnomocnik to ktoś, kto może korzystać z konta za jego życia.</td></tr>
+                <tr><td><span class="ui">Osoba kontaktowa w banku</span></td><td>Np. opiekun konta.</td></tr>
+                <tr><td><span class="ui">Telefon</span>, <span class="ui">E-mail</span></td><td>Kontakt do tej osoby albo do banku.</td></tr>
+                <tr><td><span class="ui">Strona banku</span></td><td>Adres strony, pod którą bliscy mają szukać informacji. Przy pierwszym dodaniu konta do teczki puste pole program uzupełnia stroną znanego banku.</td></tr>
+                <tr><td><span class="ui">Gdzie są dokumenty / dostęp</span></td><td>Gdzie leży umowa, karta, lista haseł.</td></tr>
+                <tr><td><span class="ui">Kwota orientacyjna (PLN, opcjonalnie)</span></td><td>Przybliżona kwota na koncie, w walucie konta (w nazwie pola jest jej kod) - tylko dla konta <b>bez</b> wpisanego stanu. Konto ze stanem ma w teczce swoje saldo wyliczane samoczynnie; zamiast pola zobaczysz wtedy informację „Kwota w teczce to saldo konta z Majątku - aktualizuje się sama”.</td></tr>
+                <tr><td><span class="ui">Notatki dla bliskich</span></td><td>Wszystko, co jeszcze powinni wiedzieć.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Nazwy, banku, numeru i waluty nie wpisujesz w teczce drugi raz - idą za kontem. Zmienisz numer w oknie konta, zmieni się i w teczce. Pod wpisem konta w teczce program wypisuje też lokaty spod tego konta.</p>
+        <p>Gdy odznaczysz pole przy koncie, które już jest w teczce, okno ostrzeże: „Po zapisaniu wpis tego konta zniknie z czerwonej teczki razem z informacjami dla bliskich”. Samo konto zostaje. Całą teczkę opisuje rozdział <a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a>.</p>
+
+        <h3 id="zapis-okna">Co zapisuje który przycisk</h3>
+        <p>To okno zapisuje rzeczy na dwa sposoby i łatwo to przeoczyć:</p>
+        <ul>
+            <li><span class="ui">Zapisz konto</span> (na dole) zapisuje dane konta, część „Dla bliskich” oraz stan wpisany w polach salda, i zamyka okno.</li>
+            <li>Przyciski w środku okna - <span class="ui">Zapisz stan</span>, <span class="ui">Dodaj do majątku</span>, <span class="ui">Usuń z majątku</span>, <span class="ui">Dodaj lokatę</span>, <span class="ui">Zapisz lokatę</span> i ikony kosza - działają <b>od razu</b>, a okno zostaje otwarte.</li>
+            <li><span class="ui">Zamknij</span> zamyka okno bez zapisywania danych konta i części „Dla bliskich”. Stany i lokaty zapisane wcześniej przyciskami ze środka okna zostają.</li>
+        </ul>
+
+        <h3 id="gotowka">Konto „Gotówka”</h3>
+        <p>Pieniądze w portfelu albo w skarbonce też mogą mieć swoje konto. Wystarczy w polu banku wybrać z podpowiedzi <span class="ui">Gotówka</span>. Takie konto różni się od bankowego:</p>
+        <ul>
+            <li>nie ma numeru, strony www, części „Dla bliskich” ani lokat - okno pokazuje zamiast nich wyjaśnienie, że gotówka nie ma wyciągów;</li>
+            <li>nie przyjmuje importu wyciągów - wydatki i wpłaty gotówką wpisujesz ręcznie w <span class="ui">Wydatkach</span> przyciskiem <span class="ui">Dodaj operację</span>;</li>
+            <li>nie należy do żadnej instytucji, więc stoi na karcie <span class="ui">Bez instytucji</span>;</li>
+            <li>może mieć wpisany stan i wtedy liczy się do majątku jak każde inne konto.</li>
+        </ul>
+        <p>Konta gotówkowego nie musisz zakładać z góry. Gdy w Wydatkach dodajesz ręczną operację, a nie masz jeszcze takiego konta, na liście kont jest pozycja <span class="ui">Gotówka (nowe konto)</span> - program założy wtedy konto „Gotówka” w złotych sam.</p>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Konta bankowego, które ma operacje z wyciągów albo jest w czerwonej teczce, nie da się zamienić na gotówkę - program odpowie, żeby na gotówkę dodać osobne konto. Gotówki nie da się też dodać do czerwonej teczki jako rachunku; pieniądze trzymane w domu opisuje się w teczce osobnym wpisem.</p></div>
+    </section>
+
+    <section id="stan-konta">
+        <h2>Stan konta - do majątku</h2>
+        <p class="path"><b>Gdzie</b> okno konta bankowego, część <span class="ui">Stan konta - do majątku</span></p>
+        <p>Ta część decyduje, czy konto liczy się do Twojego <a class="term" href="slownik.html#majatek-netto">majątku netto</a> (wszystko, co masz, minus Twoje długi). Zasada jest jedna: <b>konto liczy się do majątku od chwili, gdy wpiszesz mu pierwszy stan</b>. Konta w archiwum tej części nie mają.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Element</th><th>Co pokazuje / co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Saldo dziś</span></td><td>Wyliczone dzisiejsze saldo konta z dopiskiem, od którego stanu program liczy: „od stanu z dnia …, dalej z operacji konta (konto bez operacji: z przelewów na lokaty i ich zwrotów); bez trwających lokat”. To ta sama kwota, którą pokazuje Majątek i czerwona teczka. Widoczne, gdy konto ma choć jeden stan.</td></tr>
+                <tr><td>Tabela <span class="ui">Stan z dnia</span> / <span class="ui">Saldo</span></td><td>Historia wpisanych stanów od najnowszego. Pojawia się, gdy stanów jest więcej niż jeden. Kosz przy wierszu usuwa ten jeden stan (np. pomyłkę).</td></tr>
+                <tr><td><span class="ui">Saldo z banku (PLN)</span></td><td>Kwota, którą bank pokazywał na koncie na koniec wybranego dnia, w walucie konta (jej kod jest w nawiasie w nazwie pola). <b>Bez lokat</b> - pieniądze na lokatach wpisujesz osobno, niżej.</td></tr>
+                <tr><td><span class="ui">Na koniec dnia</span></td><td>Dzień, którego dotyczy saldo. Dziś albo wcześniej - przyszłej daty program nie przyjmie.</td></tr>
+                <tr><td><span class="ui">Dodaj do majątku</span> / <span class="ui">Zapisz stan</span></td><td>Zapisuje wpisany stan. Przycisk nazywa się <span class="ui">Dodaj do majątku</span>, gdy to pierwszy stan konta, a <span class="ui">Zapisz stan</span> przy kolejnych. Przy nowym, jeszcze niezapisanym koncie tych przycisków nie ma - stan zapisze się razem z kontem przyciskiem <span class="ui">Zapisz konto</span>.</td></tr>
+                <tr><td><span class="ui">Usuń z majątku</span></td><td>Kasuje wszystkie wpisane stany. Konto zostaje na listach, ale przestaje liczyć się do majątku.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="jak-wpisac-stan">Jak dodać konto do majątku</h3>
+        <ol class="steps">
+            <li>Zaloguj się do banku i sprawdź saldo konta. Nie doliczaj lokat.</li>
+            <li>W programie otwórz <span class="ui">Konta i instytucje</span> i kliknij napis <span class="ui">bez stanu</span> przy koncie.</li>
+            <li>W polu <span class="ui">Saldo z banku</span> wpisz kwotę, w polu <span class="ui">Na koniec dnia</span> zostaw dzisiejszą datę albo wybierz dzień, z którego jest saldo.</li>
+            <li>Kliknij <span class="ui">Dodaj do majątku</span>. Na karcie zamiast „bez stanu” pojawi się saldo.</li>
+        </ol>
+
+        <h3 id="kolejne-stany">Kolejne stany</h3>
+        <p>Stan możesz wpisać więcej niż raz:</p>
+        <ul>
+            <li>stan z <b>innego dnia</b> dopisuje się do historii;</li>
+            <li>stan z <b>tego samego dnia</b> zastępuje poprzedni.</li>
+        </ul>
+        <p>Kiedy to się przydaje? Przy koncie, którego wyciągów nie wczytujesz - np. koncie oszczędnościowym. Program nie zna wtedy jego operacji, więc saldo stoi w miejscu. Wpisując co jakiś czas nowy stan, budujesz historię salda ręcznie. Przy koncie z wczytywanymi wyciągami zwykle wystarcza jeden stan; kolejny warto wpisać, gdy wyliczone saldo rozjechało się z bankiem.</p>
+        <p>Jedynego stanu nie da się usunąć koszem - program podpowie, żeby zamiast tego użyć <span class="ui">Usuń z majątku</span>.</p>
+        <div class="box example"><p class="box-title">Przykład</p><p>Konto oszczędnościowe bez wyciągów. Wpisujesz stan 10&nbsp;000&nbsp;zł na 31.01.2026 i stan 10&nbsp;500&nbsp;zł na 28.02.2026. W majątku konto ma 10&nbsp;000&nbsp;zł przez cały luty do 27.02, a od 28.02 - 10&nbsp;500&nbsp;zł.</p></div>
+        <details class="more"><summary>Dla dociekliwych: jak program liczy saldo na dowolny dzień</summary>
+            <p>Program bierze ostatni stan wpisany nie później niż dany dzień i dodaje do niego wszystkie operacje konta, które nastąpiły po dniu tego stanu, aż do danego dnia włącznie (wpływy na plus, wydatki na minus).</p>
+            <p>Dla dni <b>sprzed</b> pierwszego stanu liczy wstecz: od pierwszego stanu odejmuje operacje, które zdarzyły się między tym dniem a stanem. Dzięki temu wykres majątku sięga wstecz tak daleko jak wczytane wyciągi. Przed najstarszą wczytaną operacją saldo stoi w miejscu, bo starszych ruchów program nie zna.</p>
+            <p>Konto bez żadnych operacji ma po prostu saldo ostatniego wpisanego stanu. Konto w obcej walucie program przelicza na złote po dzisiejszym kursie; gdy kursu waluty brakuje, konto nie wchodzi do sum w złotych. Jedno konto może mieć najwyżej 600 wpisanych stanów.</p>
+        </details>
+    </section>
+
+    <section id="lokaty">
+        <h2>Lokaty pod kontem</h2>
+        <p class="path"><b>Gdzie</b> okno konta bankowego, część <span class="ui">Lokaty pod kontem</span>; skrót: <span class="ui">+ lokata</span> na karcie instytucji</p>
+        <figure><a href="../img/instrukcja/konta-okno-konta-stan.webp"><img src="../img/instrukcja/konta-okno-konta-stan.webp" width="1600" height="1000" loading="lazy" alt="Dolna część okna konta bankowego: stan konta, część „Dla bliskich - czerwona teczka” i tabela „Lokaty pod kontem” z jedną trwającą lokatą"></a><figcaption>Dolna część okna konta z tabelą „Lokaty pod kontem”.</figcaption></figure>
+        <p>Lokatę dopisujesz pod kontem, z którego poszły na nią pieniądze i na które wrócą. Przy nowym koncie ta część pokazuje tylko napis „Lokaty dopiszesz po zapisaniu konta” - najpierw zapisz konto, potem otwórz je ponownie.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Nazwa lokaty (np. Lokata 6 miesięcy)</span></td><td>Dowolna nazwa do 80 znaków. Puste pole da nazwę „Lokata”.</td></tr>
+                <tr><td><span class="ui">Kwota (PLN)</span></td><td>Ile pieniędzy jest na lokacie, w walucie konta (jej kod jest w nawiasie). Musi być większa od zera.</td></tr>
+                <tr><td><span class="ui">Założona dnia</span></td><td>Dzień założenia lokaty. Od tego dnia lokata liczy się do majątku.</td></tr>
+                <tr><td><span class="ui">Koniec (puste: bez terminu)</span></td><td>Dzień, w którym pieniądze wracają na konto. Musi być późniejszy niż dzień założenia, najdalej 30 lat po nim. Puste pole oznacza lokatę bez terminu - liczy się do majątku, dopóki jej nie usuniesz.</td></tr>
+                <tr><td><span class="ui">Oprocentowanie roczne (%, opcjonalnie)</span></td><td>Od 0 do 50. Potrzebne tylko do szacunku odsetek.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Przycisk <span class="ui">Dodaj lokatę</span> zapisuje ją od razu. Jest nieaktywny, dopóki nie wpiszesz kwoty.</p>
+
+        <h3 id="tabela-lokat">Tabela lokat</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td>(bez nazwy)</td><td>Ołówek <span class="ui">Zmień lokatę</span> - przenosi dane lokaty do pól pod tabelą; po poprawce kliknij <span class="ui">Zapisz lokatę</span> albo <span class="ui">Anuluj zmianę</span>. Kosz <span class="ui">Usuń lokatę</span> - kasuje ją od razu.</td></tr>
+                <tr><td><span class="ui">Lokata</span></td><td>Nazwa.</td></tr>
+                <tr><td><span class="ui">Kwota</span></td><td>Kwota w walucie konta.</td></tr>
+                <tr><td><span class="ui">Od</span>, <span class="ui">Do</span></td><td>Dzień założenia i dzień końca (kreska, gdy lokata jest bez terminu).</td></tr>
+                <tr><td><span class="ui">Stan</span></td><td>„trwa”, „trwa, odsetki ok. …” (gdy lokata ma termin i oprocentowanie), „jeszcze nie założona” (dzień założenia jest w przyszłości) albo „zakończona”.</td></tr>
+            </tbody>
+        </table></div>
+
+        <div class="ind" id="koniec-lokaty">
+            <h3>Koniec lokaty</h3>
+            <p class="plain"><b>Prostymi słowami:</b> lokata liczy się do majątku od dnia założenia do dnia <b>przed</b> końcem. W dniu końca pieniądze są już z powrotem na koncie.</p>
+            <p>Program nie usuwa zakończonej lokaty sam i nie wie, czy bank ją przedłużył. Po terminie lokata dostaje stan „zakończona”, znika z karty instytucji i przestaje liczyć się do majątku. Zostaje jednak na liście w oknie konta - i w czerwonej teczce, gdzie bliscy przeczytają przy niej prośbę o sprawdzenie w banku, czy została przedłużona. Dlatego:</p>
+            <ul>
+                <li>lokatę, która naprawdę się skończyła - <b>usuń</b>;</li>
+                <li>lokatę przedłużoną przez bank - popraw ołówkiem (nowy dzień końca, ewentualnie nowa kwota i oprocentowanie).</li>
+            </ul>
+            <p>Końce lokat są też terminami w <span class="ui">Kalendarzu</span> (rozdział <a href="pulpit.html">Pulpit i kalendarz</a>).</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Lokata 10&nbsp;000&nbsp;zł założona 01.03.2026 z końcem 01.09.2026. Do majątku liczy się od 01.03 do 31.08. Od 01.09 program jej nie dolicza - zakłada, że pieniądze wróciły na konto.</p></div>
+        </div>
+
+        <div class="ind" id="odsetki-lokaty">
+            <h3>Szacunek odsetek</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile mniej więcej dopisze bank na koniec lokaty, już po podatku.</p>
+            <p>Gdy trwająca lokata ma dzień końca i oprocentowanie, w kolumnie <span class="ui">Stan</span> widać „trwa, odsetki ok. …”. To szacunek, a nie kwota z banku - prawdziwe odsetki mogą się różnić o kilka złotych, bo banki różnie liczą dni i zaokrąglenia.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Lokata 10&nbsp;000&nbsp;zł na 5% rocznie, na 365 dni. Odsetki przed podatkiem: 500&nbsp;zł. Bank potrąca 19% podatku, czyli 95&nbsp;zł. Program pokaże „odsetki ok. 405 zł”.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary>
+                <p>Kwota lokaty razy oprocentowanie roczne, razy liczba dni lokaty podzielona przez 365, pomniejszone o 19% podatku od odsetek. Są to odsetki proste: program nie zakłada dopisywania odsetek w trakcie lokaty.</p>
+                <p>Na koncie, które nie ma żadnych wczytanych operacji (same wpisane stany), Majątek sam odejmuje kwotę lokaty z salda w dniu jej założenia i dodaje ją z powrotem - razem z oszacowanymi odsetkami - w dniu końca. Na koncie z wyciągami tych ruchów nie dopisuje, bo przelew na lokatę i jej zwrot są już wśród operacji z banku.</p>
+            </details>
+        </div>
+
+        <div class="box tip"><p class="box-title">Wskazówka</p><p>Bank pokazuje zwykle osobno saldo konta i osobno lokaty. W programie rób tak samo: w stanie konta wpisz samo saldo, a każdą lokatę dopisz pod kontem. Inaczej te same pieniądze policzą się dwa razy.</p></div>
+        <p>Jeden użytkownik może mieć najwyżej 200 lokat (razem z zakończonymi, których nie usunął). Lokaty nie da się dopisać pod kontem gotówkowym.</p>
+    </section>
+
+    <section id="archiwum">
+        <h2>Archiwum zamiast usuwania konta bankowego</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dom i budżet → Wydatki</span>, zakładka <span class="ui">Konta i reguły</span>, tabela <span class="ui">Konta bankowe</span></p>
+        <p>Okno konta nie ma przycisku usuwania. Konto bankowe archiwizuje się i usuwa na liście kont w Wydatkach - tej samej liście, z której korzysta cały program. Na początku każdego wiersza są tam trzy ikony:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Ikona</th><th>Co robi</th></tr></thead>
+            <tbody>
+                <tr><td>Ołówek</td><td>Otwiera okno konta („Edytuj konto, informacje dla bliskich i lokaty”).</td></tr>
+                <tr><td>Pudełko archiwum</td><td><span class="ui">Przenieś do archiwum (konto zlikwidowane)</span> - po potwierdzeniu w oknie <span class="ui">Przenieść konto do archiwum?</span> przyciskiem <span class="ui">Do archiwum</span>.</td></tr>
+                <tr><td>Kosz</td><td><span class="ui">Usuń konto z operacjami</span> - po potwierdzeniu w oknie <span class="ui">Usunąć konto bankowe?</span>.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="archiwum-konta">Co znaczy archiwum</h3>
+        <p>Archiwum jest dla konta <b>zlikwidowanego w banku</b>, którego historię warto zachować. Konto w archiwum:</p>
+        <ul>
+            <li>znika z list kont, z kart na stronie <span class="ui">Konta i instytucje</span> i z majątku;</li>
+            <li>znika z czerwonej teczki - jego wpis jest <b>usuwany</b> razem z informacjami dla bliskich (okno potwierdzenia o tym uprzedza);</li>
+            <li>zachowuje wszystkie operacje - dawne wydatki i wpływy dalej są w historii i w analizach Wydatków;</li>
+            <li>zachowuje wpisane stany - po przywróceniu wraca do majątku.</li>
+        </ul>
+        <p>Archiwalne konta pokazuje przycisk <span class="ui">Pokaż archiwalne</span> nad tabelą (z liczbą takich kont w nawiasie); wiersze są wtedy wyszarzone, a zamiast ołówka i pudełka mają strzałkę <span class="ui">Przywróć z archiwum</span>. Przywrócenie nie odtwarza wpisu w czerwonej teczce - trzeba ponownie zaznaczyć <span class="ui">Konto jest w czerwonej teczce</span> w oknie konta.</p>
+
+        <h3 id="usuniecie-konta">Co znaczy usunięcie</h3>
+        <p>Usunięcie kasuje konto <b>razem ze wszystkimi jego operacjami</b> - okno potwierdzenia podaje ich liczbę. Znikają też wpisane stany i lokaty spod konta. Jeśli konto było w czerwonej teczce, jego wpis tam <b>zostaje</b> (to nadal prawdziwy rachunek, o którym bliscy powinni wiedzieć), tyle że bez powiązania z kontem i bez lokat.</p>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Po usunięciu konta jego wydatki i wpływy znikają ze wszystkich zestawień w Wydatkach, także za dawne lata. Konto zamknięte w banku przenieś do archiwum; usuwanie jest dla kont dodanych przez pomyłkę.</p></div>
+        <p>Tabelę kont w Wydatkach (kolumny, filtr, pole „w teczce”) opisuje rozdział <a href="wydatki.html">Wydatki</a>.</p>
+    </section>
+
+    <section id="powiazania">
+        <h2>Jedno konto w całym programie</h2>
+        <p>Konto bankowe wpisujesz raz, a korzystają z niego trzy części programu. Każda bierze z konta coś innego:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Część programu</th><th>Co bierze z konta</th><th>Warunek</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Wydatki</span></td><td>Operacje: z wczytanych wyciągów i wpisane ręcznie. Z nich liczą się wydatki, wpływy i <a class="term" href="slownik.html#budzet">budżet</a> domowy (zestawienie, ile wpływa i na co wychodzi).</td><td>Konto ma operacje.</td></tr>
+                <tr><td><span class="ui">Majątek</span></td><td>Saldo liczone ze stanów i operacji oraz trwające lokaty pod kontem.</td><td>Konto ma wpisany stan i nie jest w archiwum.</td></tr>
+                <tr><td><span class="ui">Czerwona teczka</span></td><td>Nazwę, bank, numer, walutę, saldo, lokaty i informacje dla bliskich.</td><td>Zaznaczone <span class="ui">Konto jest w czerwonej teczce</span>.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Te trzy rzeczy są od siebie niezależne. Konto może być w Wydatkach, a nie liczyć się do majątku (np. konto techniczne, przez które tylko przechodzą pieniądze). Może też liczyć się do majątku bez ani jednej operacji (np. konto oszczędnościowe prowadzone samymi stanami).</p>
+
+        <h3 id="powiazanie-wydatki">Wydatki</h3>
+        <p>Lista kont w <span class="ui">Wydatki → Konta i reguły</span> to ta sama lista, którą widać na kartach instytucji; przycisk <span class="ui">Konta i instytucje →</span> nad tabelą prowadzi z powrotem na stronę opisaną w tym rozdziale. Operacje kont i import wyciągów są w Wydatkach - na stronie <span class="ui">Konta i instytucje</span> ich nie ma. Szczegóły: <a href="wydatki.html">Wydatki</a>.</p>
+
+        <h3 id="powiazanie-majatek">Majątek</h3>
+        <p>W <span class="ui">Majątku</span> przycisk <span class="ui">Dodaj konto</span> otwiera małe okno <span class="ui">Konto w majątku</span>: wybierasz konto z listy kont bankowych (albo zakładasz nowe przyciskiem <span class="ui">Nowe konto</span>) i wpisujesz pierwsze saldo z dniem. To dokładnie to samo, co <span class="ui">Dodaj do majątku</span> w oknie konta. Kolejne stany, historia i zdjęcie konta z majątku są już tylko w oknie konta. Kafelek <span class="ui">Konta bankowe i lokaty</span> na stronie kont pokazuje tę samą kwotę co Majątek. Szczegóły: <a href="majatek-i-cele.html">Majątek i cele</a>.</p>
+
+        <h3 id="powiazanie-teczka">Czerwona teczka</h3>
+        <p>Bliscy czytają teczkę bez dostępu do reszty Twoich danych, dlatego program kopiuje do wpisu konta to, co ma być w niej widać: saldo konta liczonego do majątku (z dniem, na który jest policzone) i lokaty spod konta. Kopia odświeża się przy Twoich wizytach w programie.</p>
+        <p>Instytucje mają w teczce własną część - <b>„Instytucje i kontakty”</b>. Każda instytucja jest tam wypisana raz, z kontaktem i informacjami dla bliskich wpisanymi w oknie instytucji, a pod nią jej konta bankowe z teczki, rachunki inwestycyjne i kredyty. Szczegóły: <a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a>.</p>
+        <p>Konto wpisane kiedyś ręcznie w samej teczce można przenieść na wspólną listę kont przyciskiem z ikoną banku przy tym wpisie - wtedy dostaje okno konta jak każde inne.</p>
+
+        <h3 id="kredyty-przy-instytucji">Kredyty przy instytucji</h3>
+        <p><a class="term" href="slownik.html#kredyt">Kredyt</a> (pieniądze pożyczone z banku, oddawane w ratach z odsetkami) dopisuje się w <span class="ui">Majątku</span>, nie na stronie kont. W oknie kredytu jest pole <span class="ui">Bank albo pożyczkodawca (instytucja)</span> - nazwa wybrana z podpowiedzi albo wpisana wiąże kredyt z instytucją, a nowa nazwa dopisuje instytucję do listy. Kredyt pojawia się wtedy na karcie tej instytucji z kapitałem do spłaty i najbliższą ratą, a jego kapitał pomniejsza dużą kwotę na karcie. Harmonogram, nadpłaty i zmiany oprocentowania opisuje rozdział <a href="majatek-i-cele.html">Majątek i cele</a>.</p>
+
+        <h3 id="rachunki-a-reszta">Rachunki inwestycyjne w innych częściach programu</h3>
+        <p>Rachunek inwestycyjny jest źródłem danych dla <span class="ui">Portfela</span>, <span class="ui">Transakcji</span>, <span class="ui">Wskaźników</span> i <span class="ui">Podatków</span>: każda operacja należy do jakiegoś rachunku, a nazwa i kolor rachunku pojawiają się w tabelach i filtrach. Łączna wartość rachunków wchodzi do Majątku jako inwestycje. W czerwonej teczce rachunki są wypisane z numerem, kontaktem do opiekuna i zawartością.</p>
+        <p>Na listach wyboru rachunek ma nazwę z rodzajem, np. „Broker A · IKE”. Gdy dwa rachunki nazywają się tak samo, program dopisuje końcówkę numeru rachunku, a gdy numerów brak - kolejny numer w nawiasie.</p>
+    </section>
+
+    <section id="pytania">
+        <h2>Najczęstsze pytania</h2>
+
+        <h3 id="pytanie-od-czego-zaczac">Od czego zacząć: od instytucji czy od konta?</h3>
+        <p>Od konta. Wpisz nazwę banku albo brokera w oknie konta bankowego lub rachunku inwestycyjnego - instytucja powstanie sama, razem z kartą. Osobno instytucję dodaje się głównie po to, żeby od razu wpisać jej kontakt i informacje dla bliskich.</p>
+
+        <h3 id="pytanie-bez-stanu">Dlaczego przy koncie jest napis „bez stanu” i nie ma go w majątku?</h3>
+        <p>Bo konto nie ma wpisanego stanu, a program nie zna jego salda z samych wyciągów. Kliknij napis <span class="ui">bez stanu</span>, wpisz saldo z banku na wybrany dzień i kliknij <span class="ui">Dodaj do majątku</span>. Od tej chwili saldo liczy się dalej z operacji konta.</p>
+
+        <h3 id="pytanie-dwie-karty">Mam dwie karty tego samego banku. Jak je połączyć?</h3>
+        <p>Dwie karty powstają, gdy nazwy różnią się czymś więcej niż wielkością liter, kropkami, nawiasem albo formą prawną - np. „Bank A” i „Bank A Oszczędności”. Otwórz okno każdego konta z niechcianej karty i w polu banku (albo instytucji) wybierz z podpowiedzi właściwą nazwę. Gdy karta zostanie pusta, otwórz ją ołówkiem i kliknij <span class="ui">Usuń</span>.</p>
+
+        <h3 id="pytanie-brak-brokera">Mojego brokera nie ma na liście. Co wybrać?</h3>
+        <p>Wybierz <span class="ui">Inna instytucja</span> i wpisz nazwę brokera w polu instytucji - rachunek będzie działał normalnie i trafi na kartę o tej nazwie. Lista brokerów dotyczy formatu plików: historię z nieobsługiwanego brokera można wczytać własnym schematem importu albo wpisać ręcznie (rozdział <a href="import.html">Import, eksport i raporty</a>).</p>
+
+        <h3 id="pytanie-ike-i-zwykly">Mam u jednego brokera zwykły rachunek i IKE. Jeden rachunek czy dwa?</h3>
+        <p>Dwa. Rodzaj rachunku ustawia się dla całego rachunku i od niego zależy, czy operacje wchodzą do PIT-38, więc zwykły rachunek i IKE muszą być osobno. Oba będą na karcie tej samej instytucji.</p>
+
+        <h3 id="pytanie-lokata-po-terminie">Lokata się skończyła, a dalej jest na liście. Czy liczy się do majątku?</h3>
+        <p>Nie. Po dniu końca lokata ma stan „zakończona” i do majątku się nie liczy. Zostaje na liście w oknie konta, bo program nie wie, czy bank jej nie przedłużył. Usuń ją koszem albo - jeśli została przedłużona - popraw dzień końca.</p>
+
+        <h3 id="pytanie-usunac-rachunek">Dlaczego nie mogę usunąć rachunku inwestycyjnego?</h3>
+        <p>Najpewniej rachunek brał udział w przeniesieniu papierów albo pieniędzy z innym Twoim rachunkiem. Taka operacja jest wspólna dla obu rachunków i usunięcie jednego zepsułoby dane drugiego. Okno <span class="ui">Tego konta nie można usunąć</span> podaje, o który rachunek i ile operacji chodzi. Zarchiwizuj rachunek albo najpierw usuń te operacje.</p>
+
+        <h3 id="pytanie-zamkniete-konto">Konto w banku jest zamknięte. Usunąć je czy zarchiwizować?</h3>
+        <p>Do zamkniętych kont służy archiwum: konto znika z list, majątku i czerwonej teczki, a jego operacje zostają w historii. Usunięcie kasuje konto razem z operacjami, więc zmienia dawne zestawienia. Konto bankowe archiwizuje się w <span class="ui">Wydatki → Konta i reguły</span>, rachunek inwestycyjny - na jego stronie, w menu <span class="ui">Więcej</span>.</p>
+    </section>
+</main>
+<aside class="m-toc" aria-label="Na tej stronie"></aside>
+</div>
+<footer class="m-foot">
+    <p>FinTeczka nie jest doradztwem inwestycyjnym ani podatkowym - wyliczenia są pomocnicze, a za decyzje i treść zeznań odpowiada użytkownik.</p>
+    <p>Instrukcja, jej rysunki i zrzuty ekranu są chronione prawem autorskim. Wolno je czytać i podawać do nich odnośniki; kopiowanie i publikowanie w innym miejscu wymaga zgody - <a href="./#prawa">zasady korzystania</a>.</p>
+    <p>Ta strona nie używa ciasteczek, statystyk ani zewnętrznych skryptów. © 2026 FinTeczka</p>
+</footer>
+</body>
+</html>

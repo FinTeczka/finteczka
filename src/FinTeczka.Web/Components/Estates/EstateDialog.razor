@@ -1,0 +1,144 @@
+@inject EstateService Estates
+@inject ToastService Toast
+@inject UserContext Ctx
+@using FinTeczka.Domain.Estates
+@inject IAppClock Clock
+
+<AppDialog @bind-Visible="visible" Width="680px" IsModal="true" ShowCloseIcon="true" ZIndex="1200">
+    <Header>@(editingId is null ? "Nowa nieruchomość" : "Edycja nieruchomości")</Header>
+    <Content>
+        @if (error is not null)
+        {
+            <div class="alert alert-error"><Icon Name="alert" Size="18" /><span>@error</span></div>
+        }
+        <div class="form-grid">
+            <div class="field">
+                <TextField @bind-Value="model.Name" Label="Nazwa, np. Dom albo Mieszkanie na Mokotowie" />
+            </div>
+            <div class="field">
+                <SelectField TValue="EstateKind" TItem="Option<EstateKind>" DataSource="@Kinds" @bind-Value="model.Kind" Label="Rodzaj" Text="Label" ValueField="Value" />
+            </div>
+            <div class="field full">
+                <TextField @bind-Value="model.Address" Label="Adres" />
+            </div>
+            <div class="field">
+                <TextField @bind-Value="model.LandRegistryNumber" Label="Numer księgi wieczystej, np. WA1M/00012345/6" />
+            </div>
+            <div class="field">
+                <TextField @bind-Value="model.PlotNumber" Label="Numer działki ewidencyjnej" />
+            </div>
+            <div class="field">
+                <NumberField TValue="decimal?" @bind-Value="model.Area" Min="0" Decimals="2" Format="n2" Label="Powierzchnia użytkowa (m²)" ShowSpinButton="false" />
+            </div>
+            @* Opis.txt pkt 51: działka pod domem (albo sama działka); mieszkanie własnej zwykle nie ma - pole zostaje, gdy wartość już wpisano. *@
+            @if (model.Kind != EstateKind.Apartment || model.PlotArea is not null)
+            {
+                <div class="field">
+                    <NumberField TValue="decimal?" @bind-Value="model.PlotArea" Min="0" Decimals="2" Format="n2" Label="Powierzchnia działki (m²)" ShowSpinButton="false" />
+                </div>
+            }
+            <div class="field">
+                <NumberField TValue="int?" @bind-Value="model.YearBuilt" Min="1500" Max="@(Clock.Today.Year + 5)" Format="0" Label="Rok budowy" ShowSpinButton="false" />
+            </div>
+            <div class="field">
+                <DateField TValue="DateOnly?" @bind-Value="model.PurchaseDate" Format="dd.MM.yyyy" Label="Data zakupu" />
+            </div>
+            <div class="field">
+                <NumberField TValue="decimal?" @bind-Value="model.PurchasePrice" Min="0" Decimals="2" Format="n2" Label="Cena zakupu (zł)" ShowSpinButton="false" />
+            </div>
+            <div class="field">
+                <NumberField TValue="decimal?" @bind-Value="model.EstimatedValue" Min="0" Decimals="2" Format="n2" Label="Szacowana wartość dziś (zł)" ShowSpinButton="false" />
+            </div>
+            <div class="field">
+                <CheckField @bind-Checked="model.IsRented" Label="Wynajmowana" />
+                <div class="hint">Najem: przychody, koszty i podatek; dochód netto trafia do Wskaźników → Dochód pasywny.</div>
+            </div>
+            <div class="field full">
+                <TextField @bind-Value="model.Notes" Multiline="true" Label="Notatki (np. udział we współwłasności, hipoteka, zarządca)" FloatAuto="true" />
+            </div>
+        </div>
+        <p class="muted small mt-2">Nazwa, adres, numery i kwoty są szyfrowane razem z licznikami mediów.</p>
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => visible = false">Anuluj</button>
+        <button class="btn btn-primary" @onclick="SaveAsync" disabled="@saving">Zapisz</button>
+    </FooterTemplate>
+</AppDialog>
+
+@code {
+    [Parameter] public EventCallback<Estate> OnSaved { get; set; }
+
+    public sealed record Option<T>(T Value, string Label);
+
+    private sealed class Model
+    {
+        public string? Name { get; set; }
+        public EstateKind Kind { get; set; }
+        public string? Address { get; set; }
+        public string? LandRegistryNumber { get; set; }
+        public string? PlotNumber { get; set; }
+        public decimal? Area { get; set; }
+        public decimal? PlotArea { get; set; }
+        public int? YearBuilt { get; set; }
+        public DateOnly? PurchaseDate { get; set; }
+        public decimal? PurchasePrice { get; set; }
+        public decimal? EstimatedValue { get; set; }
+        public bool IsRented { get; set; }
+        public string? Notes { get; set; }
+    }
+
+    private static readonly List<Option<EstateKind>> Kinds = Enum.GetValues<EstateKind>().Select(k => new Option<EstateKind>(k, k.DisplayName())).ToList();
+
+    private bool visible;
+    private bool saving;
+    private string? error;
+    private Guid? editingId;
+    private Model model = new();
+
+    public void OpenNew()
+    {
+        (editingId, error, model) = (null, null, new Model());
+        visible = true;
+        StateHasChanged();
+    }
+
+    public void OpenEdit(Estate estate)
+    {
+        (editingId, error) = (estate.Id, null);
+        model = new Model
+        {
+            Name = estate.Name, Kind = estate.Kind, Address = estate.Address, LandRegistryNumber = estate.LandRegistryNumber, PlotNumber = estate.PlotNumber,
+            Area = estate.Area, PlotArea = estate.PlotArea, YearBuilt = estate.YearBuilt, PurchaseDate = estate.PurchaseDate, PurchasePrice = estate.PurchasePrice,
+            EstimatedValue = estate.EstimatedValue, IsRented = estate.IsRented, Notes = estate.Notes,
+        };
+        visible = true;
+        StateHasChanged();
+    }
+
+    private async Task SaveAsync()
+    {
+        if (saving)
+        {
+            return;
+        }
+
+        saving = true;
+        error = null;
+        try
+        {
+            var saved = await Estates.SaveEstateAsync(Ctx.UserId, editingId, new EstateInput(model.Name ?? "", model.Kind, model.Address, model.LandRegistryNumber,
+                model.PlotNumber, model.Area, model.YearBuilt, model.PurchaseDate, model.PurchasePrice, model.EstimatedValue, model.IsRented, model.Notes, model.PlotArea));
+            visible = false;
+            Toast.Success(editingId is null ? "Dodano nieruchomość." : "Zapisano nieruchomość.");
+            await OnSaved.InvokeAsync(saved);
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+}

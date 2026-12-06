@@ -1,0 +1,1639 @@
+@page "/instruments/{Id:guid}"
+@inherits FinTeczkaComponentBase
+@inject InstrumentService Instruments
+@inject WatchlistService Watchlist
+@inject MarketDataService MarketData
+@inject PortfolioService Portfolio
+@inject BondService BondsService
+@inject TransactionService TransactionsService
+@inject InstrumentCatalog Catalog
+@inject SettingsService Settings
+@inject LogoService Logos
+@inject CorporateCalendarService Calendar
+@inject ValuationService Valuation
+@inject IFeatureGate Licenses
+@using FinTeczka.Domain.Bonds
+@using FinTeczka.Domain.Licensing
+@using FinTeczka.Domain.Market
+@inject IAppClock Clock
+
+<PageTitle>@(instrument?.Symbol ?? "Instrument") · FinTeczka</PageTitle>
+
+@if (instrument is null)
+{
+    @if (Loading) { <div class="page-loading"><div class="loader"></div></div> }
+    else { <div class="card"><EmptyState IconName="search" Title="Nie znaleziono instrumentu" /></div> }
+}
+else
+{
+    <div class="page-header">
+        <div class="flex gap-2">
+            <InstrumentLabel Instrument="instrument" Large="true" Link="false" ShowName="false" />
+            <div>
+                <h1>@instrument.Name</h1>
+                <div class="subtitle">@instrument.Symbol · @instrument.Type.DisplayName() @(instrument.Exchange is null ? "" : $"· {instrument.Exchange}") @(instrument.Isin is null ? "" : $"· {instrument.Isin}") @(instrument.PercentOfNominalFactor is null ? "" : $"· nominał {Fmt.Money(instrument.NominalValue!.Value, instrument.Currency)}")
+                    @if (instrument.OwnerUserId is not null)
+                    {
+                        <span class="chip" title="Walor spoza bazy głównej - widzi go tylko jego autor">prywatny</span>
+                    }
+                    @if (instrument.Option is { } option)
+                    {
+                        @* Warunki opcji: instrument bazowy (link, gdy jest w katalogu), cena wykonania, termin i mnożnik. *@
+                        var daysLeft = option.Expiry.DayNumber - Clock.Today.DayNumber;
+                        <div class="option-terms">
+                            Opcja @option.RightName na <SymbolLink Id="@instrument.UnderlyingInstrumentId" Text="@option.Underlying" />
+                            · cena wykonania @Fmt.Price(option.Strike) @instrument.Currency · termin @Fmt.Date(option.Expiry)
+                            @if (daysLeft < 0)
+                            {
+                                <span class="chip warn chip-xs" title="Po terminie opcja nie ma notowań; niezamknięta pozycja jest warta 0">wygasła</span>
+                            }
+                            else
+                            {
+                                <span class="muted">(@(daysLeft == 0 ? "dziś" : $"za {Fmt.Count(daysLeft, "dzień", "dni", "dni")}"))</span>
+                            }
+                            · @Fmt.Qty(option.Multiplier) akcji na kontrakt
+                        </div>
+                    }
+                    @if (hasVersion)
+                    {
+                        <span class="chip accent" title="@(quoteRedirected ? $"Kursy z {instrument.QuoteSymbol}, przeliczone na {instrument.Currency}" : "Twoje zmiany względem bazy głównej - widzisz je tylko Ty")">Twoja wersja waloru</span>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="page-side">
+            @* Szybka zmiana waloru bez powrotu do listy „Instrumenty” - okres wykresu i jego typ zostają. *@
+            <InstrumentSwitcher CurrentId="instrument.Id" />
+            <div class="page-actions">
+                @if (Licenses.IsPlusInstalled && instrument.Type == InstrumentType.TreasuryBond && BondBeforeMaturityMonth)
+                {
+                    @* Wcześniejszy wykup tej serii i kupno serii z bieżącej oferty - zakładka na stronie obligacji (tylko rachunek, bez zapisu);
+                       w miesiącu wykupu serii i później - bez przycisku (partie są wykupione albo zaraz będą). *@
+                    <a class="btn" href="@($"bonds?tab=wykup&seria={Uri.EscapeDataString(instrument.Symbol)}")" title="Porównaj wcześniejszy wykup tej serii z kupnem serii z bieżącej oferty">
+                        <Icon Name="exchange" Size="18" /> Kalkulator wykupu i nowej serii @if (!hasBondSwitchPro) { <span class="pro-stamp pro-stamp-sm">PLUS</span> }</a>
+                }
+                <EditLock>
+                    <button class="btn" @onclick="ToggleWatchAsync"><Icon Name="star" Size="18" /> @(isWatched ? "Obserwowany" : "Obserwuj")</button>
+                    @* Alert cenowy (Opis.txt pkt 55) - własny, nie w podglądzie cudzego portfela; obligacje skarbowe nie mają notowań. *@
+                    @if (!Ctx.IsViewingShared && instrument.Type != InstrumentType.TreasuryBond)
+                    {
+                        <button class="btn" title="Powiadomienie e-mail albo Pushover, gdy kurs osiągnie próg albo mocno się zmieni" @onclick="() => alertDialog!.OpenAsync(instrument)"><Icon Name="bell" Size="18" /> Alert</button>
+                    }
+                </EditLock>
+                @* Baza główna - administrator; walor prywatny - też autor; pozostali zmieniają tylko własną wersję waloru (Opis.txt pkt 32). *@
+                @if (!Ctx.IsViewingShared && !CanEditBase && instrument.Type != InstrumentType.TreasuryBond)
+                {
+                    <EditLock>
+                        <button class="btn" title="Zmiany widzisz tylko Ty - baza główna zostaje bez zmian" @onclick="() => editDialog!.OpenUserVersionAsync(instrument)"><Icon Name="edit" Size="18" /> Moje dane</button>
+                        @if (hasVersion)
+                        {
+                            <button class="btn" title="Usuń swoje zmiany - dane i kursy znów z bazy głównej" @onclick="ResetVersionAsync"><Icon Name="refresh" Size="18" /> Przywróć z bazy głównej</button>
+                        }
+                    </EditLock>
+                }
+                @if (CanEditBase)
+                {
+                    <EditLock>
+                        <button class="btn" @onclick="EditBaseAsync"><Icon Name="edit" Size="18" /> Dane</button>
+                    </EditLock>
+                    @if (instrument.Type != InstrumentType.TreasuryBond)
+                    {
+                        <label class="btn" title="Historia notowań z pliku CSV, np. ze stooq.pl (Pobierz dane w pliku csv)">
+                            <Icon Name="upload" Size="18" /> Historia z CSV<InputFile OnChange="ImportHistoryAsync" accept=".csv,.txt" style="display:none" />
+                        </label>
+                    }
+                }
+                @if (Ctx.ShowEditControls && !Ctx.IsViewingShared && instrument.Type != InstrumentType.TreasuryBond)
+                {
+                    <EditLock>
+                        <button class="btn" title="Dodaj albo zmień kurs na dowolny dzień - gdy nie ma go źródło notowań albo jest błędny" @onclick="() => priceDialog!.OpenAsync()">
+                            <Icon Name="edit" Size="18" /> Kurs ręcznie
+                        </button>
+                    </EditLock>
+                }
+                @if (Ctx.ShowEditControls && instrument.Type.IsTradable())
+                {
+                    <EditLock>
+                        <button class="btn" @onclick="() => txDialog!.OpenNewAsync(TransactionType.Sell, null, instrument.Id)"><Icon Name="trending-down" Size="18" /> Sprzedaj</button>
+                        <button class="btn btn-primary" @onclick="() => txDialog!.OpenNewAsync(TransactionType.Buy, null, instrument.Id)"><Icon Name="trending-up" Size="18" /> Kup</button>
+                    </EditLock>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-4">
+        @if (instrument.Type == InstrumentType.TreasuryBond)
+        {
+            // Obligacje skarbowe nie mają notowań - wartość z wyceny partii (nominał 100 zł).
+            <KpiCard Hero="true" Label="Wartość 1 obligacji" Value="@(BondUnitValue is { } unit ? Fmt.Money(unit) : "—")" IconName="landmark">
+                <span>nominał 100,00 zł</span>
+            </KpiCard>
+            <KpiCard Label="Wartość nominalna" Small="true" Value="@(position is null ? "—" : Fmt.Money(position.Quantity * 100m))" IconName="wallet">
+                <span class="muted">@(position is null ? "" : $"{Fmt.Qty(position.Quantity)} szt.")</span>
+            </KpiCard>
+            <KpiCard Label="Narosłe odsetki" Small="true" Value="@(position is null ? "—" : Fmt.SignedMoney(position.ValuePln - position.Quantity * 100m))"
+                     ValueClass="@(position is null ? "" : Fmt.Sign(position.ValuePln - position.Quantity * 100m))" IconName="percent">
+                <span class="muted">przed podatkiem Belki</span>
+            </KpiCard>
+        }
+        else
+        {
+            <KpiCard Hero="true" Label="@(instrument.QuoteSource is { } source ? $"Kurs ({source})" : "Kurs")" Value="@($"{Fmt.Price(instrument.LastPrice)} {instrument.Currency}")" IconName="activity">
+                <DeltaChip Value="instrument.DayChangePercent" Text="@($"{Fmt.Pct(instrument.DayChangePercent)} dziś")" />
+                <ExtendedPriceLine Instrument="instrument" />
+            </KpiCard>
+            <KpiCard Label="Zakres dzienny" Small="true" Value="@($"{Fmt.Price(instrument.DayLow)} – {Fmt.Price(instrument.DayHigh)}")" IconName="trending-up">
+                <span class="muted">zamknięcie poprz. @Fmt.Price(instrument.PreviousClose)</span>
+            </KpiCard>
+            <KpiCard Label="Zmiana w okresie" Small="true" Value="@Fmt.Pct(PeriodChange)" ValueClass="@Fmt.Sign(PeriodChange)" IconName="calendar">
+                <span class="muted">@(PeriodChangeFrom is { } since ? $"od {Fmt.Date(since)} · zakres wykresu" : "")</span>
+            </KpiCard>
+        }
+        <KpiCard Label="Twoja pozycja" Small="true" Value="@(position is null ? "—" : Fmt.Money(position.ValuePln))" IconName="briefcase">
+            @if (position is not null)
+            {
+                <span>@Fmt.Qty(position.Quantity) szt. · <span class="@Fmt.Sign(position.UnrealizedPln)">@Fmt.SignedMoney(position.UnrealizedPln) (@Fmt.Pct(position.UnrealizedPercent))</span></span>
+                <CurrencySplit Holding="position" Class="mt-1" />
+            }
+        </KpiCard>
+    </div>
+
+    <div class="card mt-2">
+        <div class="card-header">
+            <h3><Icon Name="activity" Size="18" /> Notowania</h3>
+            <span class="card-sub">@(instrument.Type == InstrumentType.TreasuryBond ? "Wartość wyliczana z listu emisyjnego" : instrument.QuoteSymbol is null ? "Instrument wyceniany ręcznie" : $"Źródło: Yahoo Finance ({instrument.QuoteSymbol})")</span>
+            @if (instrument.Type != InstrumentType.TreasuryBond && markers.Count > 0)
+            {
+                <div class="flex gap-1 flex-wrap" title="Operacje na wykresie">
+                    @foreach (var kind in MarkerKinds.Where(k => markers.Any(m => m.Kind == k.Kind)))
+                    {
+                        <button class="tab-btn btn-sm @(shownKinds.Contains(kind.Kind) ? "active" : "")" @onclick="() => ToggleKind(kind.Kind)">
+                            @kind.Label (@markers.Count(m => m.Kind == kind.Kind))
+                        </button>
+                    }
+                </div>
+            }
+            @if (instrument.Type != InstrumentType.TreasuryBond && history.Count >= 5)
+            {
+                @* Typ wykresu dla każdego okresu (także „1D”) - zapamiętany dla użytkownika. *@
+                <div class="flex gap-1" title="Typ wykresu">
+                    <button class="tab-btn btn-sm @(ShowCandles ? "active" : "")" disabled="@(!CandlesAvailable)" @onclick="() => SetChartStyleAsync(PriceChartStyle.Candles)"
+                            title="@(CandlesAvailable ? "Świece: otwarcie, zamknięcie oraz najwyższa i najniższa cena w okresie świecy" : "Źródło notowań nie podaje otwarcia, maksimum i minimum - tylko linia")">
+                        Świece
+                    </button>
+                    <button class="tab-btn btn-sm @(ShowCandles ? "" : "active")" title="Linia z cen zamknięcia" @onclick="() => SetChartStyleAsync(PriceChartStyle.Line)">Linia</button>
+                    @if (!Intraday && analystTargets is not null)
+                    {
+                        <button class="tab-btn btn-sm @(showAnalystTargets ? "active" : "")"
+                                title="Pokaż na wykresie przewidywania cen docelowych analityków na 12 miesięcy (min / średnia / maks)"
+                                @onclick="ToggleAnalystTargets">
+                            Analitycy
+                        </button>
+                    }
+                    @if (ShowCandles && !Intraday && CandleUnitNow != CandleUnit.Day)
+                    {
+                        <span class="muted small candle-unit" title="Przy dłuższym okresie świece obejmują tydzień, miesiąc, kwartał albo rok; po przybliżeniu wracają dzienne">świece @PriceCandles.UnitName(CandleUnitNow)</span>
+                    }
+                </div>
+            }
+        </div>
+        @if (instrument.Type == InstrumentType.TreasuryBond)
+        {
+            @if (bondSingle is not null)
+            {
+                <div class="tabs-bar">
+                    <button class="tab-btn btn-sm @(bondView == "mine" ? "active" : "")" @onclick="ShowMyBonds" disabled="@(bondChart is null || bondChart.Total.Count < 2)">Moje obligacje</button>
+                    <button class="tab-btn btn-sm @(bondView == "one" ? "active" : "")" @onclick="ShowSingleBond">1 obligacja (100 zł)</button>
+                </div>
+            }
+            <BondValueChart @key="Id" Data="@(bondView == "mine" && bondChart is { Total.Count: > 1 } ? bondChart : bondSingle)" Height="380px" />
+            <p class="muted small mt-1">Obligacje skarbowe nie są notowane - wartość wyliczana dynamicznie z listu emisyjnego i wskaźników CPI GUS (po dniu dzisiejszym: prognoza).</p>
+        }
+        else if (history.Count < 5)
+        {
+            <EmptyState IconName="activity" Title="@(history.Count < 2 ? "Brak historii notowań" : "Za mało historii notowań")"
+                        Text="@(instrument.Type == InstrumentType.Index && instrument.QuoteSymbol?.EndsWith(".WA", StringComparison.OrdinalIgnoreCase) == true
+                            ? "Yahoo nie udostępnia historii indeksów GPW - wykres zbuduje się z kolejnych zapisanych notowań."
+                              + (CanEditBase ? $" Pełną historię wczytasz przyciskiem „Historia z CSV” z pliku ze stooq.pl (stooq.pl/q/d/l/?s={instrument.Symbol.ToLowerInvariant()}&i=d)." : "")
+                            : instrument.IsExpiredOption(Clock.Today)
+                                ? "Opcja wygasła - nie ma już notowań. Kurs z raportu brokera (pozycje na koniec okresu) zostaje w historii."
+                                : "Historia zostanie pobrana automatycznie przy najbliższym odświeżeniu danych.")" />
+        }
+        else if (Intraday)
+        {
+            @* Okresy „1D” i „1T”: notowania z ciągu dnia zamiast świec dziennych - przyciski okresów jak na wykresie historii. *@
+            <div class="intraday-head">
+                <div class="tabs-bar">
+                    @foreach (var text in PeriodNames)
+                    {
+                        <button class="tab-btn btn-sm @(text == IntradayPeriodText ? "active" : "")" @onclick="() => ShowPeriodAsync(text)">@text</button>
+                    }
+                </div>
+                @if (IntradayLast is { } last)
+                {
+                    <div class="intraday-summary">
+                        <span>@(IntradaySummary.Text(intradayRange!.Value, intradaySeries!.FirstSessionDate, IntradayRows[0].Time, last.Time))</span>
+                        <b>@Fmt.Price((decimal)last.Price) @intradaySeries!.Currency</b>
+                        @if (IntradayChange is { } change)
+                        {
+                            <span class="@Fmt.Sign(change)">@Fmt.Pct(change)</span>
+                        }
+                        @if (last.Session is { } phase)
+                        {
+                            <span class="chip chip-xs">@(phase == ExtendedSession.AfterHours ? "po sesji" : "przed sesją")</span>
+                        }
+                    </div>
+                }
+                @if (intradayZoom.IsZoomed && IntradayView.Count > 1)
+                {
+                    @* Po przybliżeniu: widoczny wycinek i powrót do całości (to samo robi dwuklik na wykresie). *@
+                    <div class="intraday-zoom">
+                        <span class="chip chip-xs">@IntradayViewText</span>
+                        <button class="tab-btn btn-sm" title="Pokaż cały okres (dwuklik na wykresie robi to samo)" @onclick="ResetIntradayZoom">
+                            @(intradayRange == IntradayRange.Week ? "Cały tydzień" : "Cały dzień")
+                        </button>
+                    </div>
+                }
+            </div>
+            @if (intradayLoading)
+            {
+                <div class="skeleton" style="height:420px"></div>
+            }
+            else if (IntradayRows.Count < 2)
+            {
+                <EmptyState IconName="activity" Title="Brak notowań z ciągu dnia"
+                            Text="Yahoo Finance nie podaje notowań w ciągu dnia dla tego waloru albo chwilowo nie odpowiada - spróbuj za chwilę albo wybierz dłuższy okres." />
+            }
+            else
+            {
+                @* Oś cen po prawej (pusta oś domyślna i nazwana oś „price”, jak OpposedPosition w SfChart); tydzień - kolejne świece obok siebie
+                   (bez pustych nocy i weekendów: kategorie z opisu punktu), etykieta z dniem co sesję; dzień - oś czasu z godzinami. *@
+                @* Osobny wykres dla dnia i tygodnia (@key): oś czasu i oś kategorii - wykres Radzen użyty ponownie po notowaniach tygodnia z pamięci brał
+                   podziałkę osi czasu (daty jako liczby rzędu 10^17) do osi kategorii i rzucał OverflowException przy przejściu z „1D” na „1T”. *@
+                @* Kółko przybliża do kilku godzin (kilku sesji w „1T”), przeciągnięcie przesuwa, dwuklik wraca do całości - jak na wykresie historii.
+                   Okno liczy się po kolejnych świecach, nie po czasie: oś tygodnia nie ma nocy ani weekendów. *@
+                <ChartZoomArea Zoom="@intradayZoom" ZoomChanged="OnIntradayZoom" Reset="ResetIntradayZoom" MinSpan="@IntradayMinSpan">
+                <AppChart @ref="intradayChart" @key="intradayRange" Measured="_ => { }" Style="height:423px;--fm-dash:5 4"
+                          class="@(ShowCandles ? "fm-intraday-chart fm-legend-skip-first" : "fm-intraday-chart")">
+                    <RadzenChartTooltipOptions Trigger="ChartTooltipTrigger.Axis" />
+                    <RadzenLegend Position="LegendPosition.Bottom" />
+                    @if (intradayRange == IntradayRange.Week)
+                    {
+                        <RadzenCategoryAxis Formatter="@WeekLabel" LabelFit="CategoryAxisLabelFit.None" LabelAutoRotation="0">
+                            <RadzenAxisCrosshair Visible="true" />
+                        </RadzenCategoryAxis>
+                    }
+                    else
+                    {
+                        <RadzenCategoryAxis Formatter="@ChartLabels.Date("HH:mm")" TickDistance="@ChartLabels.DateTickDistance" LabelAutoRotation="0">
+                            <RadzenAxisCrosshair Visible="true" />
+                        </RadzenCategoryAxis>
+                    }
+                    <RadzenValueAxis Visible="false" Min="@IntradayAxis.Min" Max="@IntradayAxis.Max" Step="@IntradayAxis.Step" TickDistance="@ChartLabels.ValueTickDistance" />
+                    <RadzenValueAxis Name="price" Min="@IntradayAxis.Min" Max="@IntradayAxis.Max" Step="@IntradayAxis.Step" Width="@PriceAxisWidth(IntradayAxis)" Formatter="@ChartLabels.Amount2" TickDistance="@ChartLabels.ValueTickDistance" StrokeWidth="0">
+                        <RadzenGridLines Visible="true" />
+                    </RadzenValueAxis>
+                    @if (ShowCandles)
+                    {
+                        @* Świece 5-minutowe („1D”) albo 30-minutowe („1T”); fazy przed i po sesji (USA, tylko „1D”) szare; kolor sesji w legendzie
+                           jak zmiana dnia - świece mają kolory wzrostu i spadku. Pierwsza seria to niewidoczna linia zamknięć bez pozycji w legendzie
+                           (fm-legend-skip-first) - niesie dymek świecy pod kursorem (patrz wykres historii). *@
+                        <RadzenLineSeries Data="@IntradayView" CategoryProperty="@IntradayCategory" ValueProperty="Price" ValueAxisName="price" Stroke="transparent" StrokeWidth="0">
+                            <TooltipTemplate Context="row">@IntradayCandleTip(row)</TooltipTemplate>
+                        </RadzenLineSeries>
+                        @foreach (var (phase, name, bull, bear) in IntradayCandleSeries)
+                        {
+                            <RadzenCandlestickSeries Data="@IntradayPhase(phase, bridge: false)" CategoryProperty="@IntradayCategory" OpenProperty="Open" HighProperty="High" LowProperty="Low"
+                                                     CloseProperty="Price" Title="@name" ValueAxisName="price" BullFill="@bull" BullStroke="@bull" BearFill="@bear" BearStroke="@bear"
+                                                     Width="@IntradayCandleWidth">
+                                <TooltipTemplate Context="row">@IntradayCandleTip(row)</TooltipTemplate>
+                            </RadzenCandlestickSeries>
+                        }
+                    }
+                    else
+                    {
+                        @foreach (var (phase, name, color, width) in IntradayLineSeries)
+                        {
+                            <RadzenLineSeries Data="@IntradayPhase(phase, bridge: true)" CategoryProperty="@IntradayCategory" ValueProperty="Price" Title="@name" ValueAxisName="price"
+                                              Stroke="@color" StrokeWidth="@width">
+                                <TooltipTemplate Context="row">@row.Label · <b>@Fmt.Price((decimal)row.Price)</b></TooltipTemplate>
+                            </RadzenLineSeries>
+                        }
+                    }
+                    @if (intradaySeries!.PreviousClose is { } previousClose && PreviousCloseInView(previousClose))
+                    {
+                        var title = intradayRange == IntradayRange.Week ? "Kurs tydzień temu" : "Poprzednie zamknięcie";
+                        <RadzenLineSeries Data="@PreviousCloseLine(previousClose)" CategoryProperty="@IntradayCategory" ValueProperty="Price" Title="@title"
+                                          ValueAxisName="price" Stroke="@Ctx.Colors.Muted" StrokeWidth="1" LineType="LineType.Dashed">
+                            <TooltipTemplate Context="row">@title: <b>@Fmt.Price((decimal)row.Price)</b></TooltipTemplate>
+                        </RadzenLineSeries>
+                    }
+                </AppChart>
+                </ChartZoomArea>
+                <p class="muted small mt-1">@IntradayCaption(intradaySeries!)</p>
+            }
+        }
+        else
+        {
+            @* Wykres historii jak SfStockChart: okresy przyciskami (te same co „1D” i „1T”), zakres dat z kalendarza, świece albo linia z ceną
+               po prawej, chorągiewki operacji, a pod spodem nawigator z całą historią - przeciągnięcie okna albo uchwytów zmienia widoczny zakres.
+               Na wykresie tylko widoczny wycinek notowań, więc oś cen dopasowuje się do niego. *@
+            <div class="intraday-head">
+                <div class="tabs-bar">
+                    @foreach (var text in PeriodNames)
+                    {
+                        <button class="tab-btn btn-sm @(text == selectedPeriod && !customRange ? "active" : "")" @onclick="() => ShowPeriodAsync(text)">@text</button>
+                    }
+                </div>
+                <DateRangeField Placeholder="Zakres dat" Start="@ViewFrom" End="@ViewTo" Width="240px" Changed="OnRangePicked" />
+            </div>
+            @* Dymek dla dnia pod kursorem (Trigger Axis), jak w SfStockChart; kółko przybliża, przeciągnięcie przesuwa (ChartZoomArea) - jak nawigator. *@
+            <ChartZoomArea Zoom="@(new ChartZoom(viewStart, viewEnd))" ZoomChanged="OnChartZoom" Reset="() => ApplyPeriod(selectedPeriod)" MinSpan="@HistoryMinSpan">
+            <AppChart @ref="historyChart" Measured="OnHistoryMeasured" Style="height:338px;--fm-dash:5 4" class="fm-history-chart">
+                <RadzenChartTooltipOptions Trigger="ChartTooltipTrigger.Axis" />
+                <RadzenLegend Visible="false" />
+                <RadzenCategoryAxis Formatter="@ChartLabels.Date(HistoryDateFormat)" TickDistance="@ChartLabels.DateTickDistance" LabelAutoRotation="0">
+                    <RadzenAxisCrosshair Visible="true" />
+                </RadzenCategoryAxis>
+                <RadzenValueAxis Visible="false" Min="@HistoryAxis.Min" Max="@HistoryAxis.Max" Step="@HistoryAxis.Step" TickDistance="@ChartLabels.ValueTickDistance" />
+                <RadzenValueAxis Name="price" Min="@HistoryAxis.Min" Max="@HistoryAxis.Max" Step="@HistoryAxis.Step" Width="@PriceAxisWidth(HistoryAxis)"
+                                 Formatter="@ChartLabels.Amount2" TickDistance="@ChartLabels.ValueTickDistance" StrokeWidth="0">
+                    <RadzenGridLines Visible="true" />
+                </RadzenValueAxis>
+                @if (ShowCandles)
+                {
+                    @* Niewidoczna linia zamknięć niesie dymek świecy pod kursorem: Radzen pokazuje dymek świecy tylko po trafieniu w nią samą (także przy
+                       Trigger Axis), a przy roku notowań świeca ma 1-2 px szerokości. *@
+                    <RadzenLineSeries Data="@VisibleCandles" CategoryProperty="Date" ValueProperty="Close" ValueAxisName="price" Stroke="transparent" StrokeWidth="0">
+                        <TooltipTemplate Context="row">@CandleTip(row)</TooltipTemplate>
+                    </RadzenLineSeries>
+                    <RadzenCandlestickSeries Data="@VisibleCandles" CategoryProperty="Date" OpenProperty="Open" HighProperty="High" LowProperty="Low" CloseProperty="Close"
+                                             Title="@instrument.Symbol" ValueAxisName="price" BullFill="@Ctx.Colors.Pos" BullStroke="@Ctx.Colors.Pos" BearFill="@Ctx.Colors.Neg" BearStroke="@Ctx.Colors.Neg">
+                        <ChildContent><ChartFlags Items="@Flags" TextColor="@MarkerTextColor" /><ChartMarks Items="@LastPriceMarks" /></ChildContent>
+                        <TooltipTemplate Context="row">@CandleTip(row)</TooltipTemplate>
+                    </RadzenCandlestickSeries>
+                }
+                else
+                {
+                    @* Proste odcinki, nie wygładzona krzywa - przy dużym skoku kursu wygładzenie rysowało dołek albo szczyt, którego w notowaniach nie było. *@
+                    <RadzenAreaSeries Data="@VisibleLine" CategoryProperty="Date" ValueProperty="Close" Title="@instrument.Symbol" ValueAxisName="price"
+                                      Fill="@ChartColors.Fade(Ctx.Colors.Accent, 0.25)" Stroke="@Ctx.Colors.Accent" StrokeWidth="2">
+                        <ChildContent><ChartFlags Items="@Flags" TextColor="@MarkerTextColor" /><ChartMarks Items="@LastPriceMarks" /></ChildContent>
+                        <TooltipTemplate Context="row">@instrument.Symbol, @Fmt.Date(DateOnly.FromDateTime(row.Date)): <b>@Fmt.Price((decimal)row.Close)</b></TooltipTemplate>
+                    </RadzenAreaSeries>
+                }
+                @* Konsensus w czasie (Koyfin, Bloomberg): średnia cena docelowa z każdego dnia, a gdy źródło je podaje - najniższa i najwyższa. *@
+                @if (ShowAnalystHistory && AnalystHistoryLine is { Count: >= 2 } histLine)
+                {
+                    @if (AnalystHistoryHigh is { Count: >= 2 } histHigh)
+                    {
+                        <RadzenLineSeries Data="@histHigh" CategoryProperty="Date" ValueProperty="Close" Title="Maks. konsensusu" ValueAxisName="price"
+                                          Stroke="@ChartColors.Fade(Ctx.Colors.Pos, 0.7)" StrokeWidth="1" LineType="LineType.Dotted" Interpolation="Interpolation.Step" />
+                    }
+                    @if (AnalystHistoryLow is { Count: >= 2 } histLow)
+                    {
+                        <RadzenLineSeries Data="@histLow" CategoryProperty="Date" ValueProperty="Close" Title="Min. konsensusu" ValueAxisName="price"
+                                          Stroke="@ChartColors.Fade(Ctx.Colors.Neg, 0.7)" StrokeWidth="1" LineType="LineType.Dotted" Interpolation="Interpolation.Step" />
+                    }
+                    <RadzenLineSeries Data="@histLine" CategoryProperty="Date" ValueProperty="Close" Title="Konsensus historyczny" ValueAxisName="price"
+                                      Stroke="@Ctx.Colors.Series[2]" StrokeWidth="1.5" LineType="LineType.Dotted" Interpolation="Interpolation.Step">
+                        <TooltipTemplate Context="row">@AnalystHistoryTip(row)</TooltipTemplate>
+                    </RadzenLineSeries>
+                }
+                @* Dzisiejsze ceny docelowe: pionowy znacznik min - maks przy prawej krawędzi (oś przedłużona o kilkanaście procent okresu, nie o rok),
+                   na nim kropki z potencjałem względem bieżącego kursu. *@
+                @if (ShowAnalystForecast && TargetRange is { Count: >= 2 } range)
+                {
+                    <RadzenLineSeries Data="@TargetPad" CategoryProperty="Date" ValueProperty="Close" ValueAxisName="price" Stroke="transparent" StrokeWidth="0" />
+                    <RadzenLineSeries Data="@range" CategoryProperty="Date" ValueProperty="Close" Title="Ceny docelowe" ValueAxisName="price"
+                                      Stroke="@Ctx.Colors.Muted" StrokeWidth="3">
+                        <ChildContent><ChartMarks Items="@TargetMarks" /></ChildContent>
+                        <TooltipTemplate Context="row">@TargetRangeTip()</TooltipTemplate>
+                    </RadzenLineSeries>
+                }
+            </AppChart>
+            </ChartZoomArea>
+            @if (ShowAnalystHistory && UpsidePoints is { Count: >= 2 } upside)
+            {
+                @* Potencjał wg konsensusu w czasie: średnia cena docelowa z danego dnia wobec kursu z tego dnia - ta sama oś dat co wykres kursu
+                   (ten sam zakres z przedłużeniem i ta sama szerokość osi po prawej). *@
+                <AppChart Style="height:120px" class="fm-history-chart fm-upside-chart">
+                    <RadzenChartTooltipOptions Trigger="ChartTooltipTrigger.Axis" />
+                    <RadzenLegend Visible="false" />
+                    <RadzenCategoryAxis Visible="false" />
+                    <RadzenValueAxis Visible="false" Min="@UpsideAxis.Min" Max="@UpsideAxis.Max" Step="@UpsideAxis.Step" />
+                    <RadzenValueAxis Name="pct" Min="@UpsideAxis.Min" Max="@UpsideAxis.Max" Step="@UpsideAxis.Step" Width="@PriceAxisWidth(HistoryAxis)"
+                                     Formatter="@ChartLabels.Percent" TickDistance="40" StrokeWidth="0">
+                        <RadzenGridLines Visible="true" />
+                    </RadzenValueAxis>
+                    <RadzenLineSeries Data="@UpsideFrame" CategoryProperty="Date" ValueProperty="Close" ValueAxisName="pct" Stroke="transparent" StrokeWidth="0" />
+                    <RadzenAreaSeries Data="@upside" CategoryProperty="Date" ValueProperty="Close" Title="Potencjał" ValueAxisName="pct"
+                                      Fill="@ChartColors.Fade(Ctx.Colors.Series[2], 0.2)" Stroke="@Ctx.Colors.Series[2]" StrokeWidth="1.5">
+                        <TooltipTemplate Context="row">Potencjał wg konsensusu (@Fmt.Date(DateOnly.FromDateTime(row.Date))): <b>@Fmt.Pct((decimal)row.Close, 1)</b></TooltipTemplate>
+                    </RadzenAreaSeries>
+                </AppChart>
+                <div class="muted small">Potencjał wg konsensusu: średnia cena docelowa z danego dnia wobec kursu z tego dnia.</div>
+            }
+            @if (ShowAnalystForecast && analystTargets is { } target)
+            {
+                <div class="analyst-legend">
+                    <span>Ceny docelowe analityków na 12 mies.@TargetNote(target):</span>
+                    @if (target.Low is > 0)
+                    {
+                        <span style="color:@Ctx.Colors.Neg"><i class="analyst-dot"></i>Min: <b>@Fmt.Price(target.Low.Value) @instrument.Currency</b> (@AnalystDeltaText(target.Low.Value))</span>
+                    }
+                    @if (target.Mean is > 0)
+                    {
+                        <span style="color:@Ctx.Colors.Series[2]"><i class="analyst-dot"></i>Średnia: <b>@Fmt.Price(target.Mean.Value) @instrument.Currency</b> (@AnalystDeltaText(target.Mean.Value))</span>
+                    }
+                    @if (target.High is > 0)
+                    {
+                        <span style="color:@Ctx.Colors.Pos"><i class="analyst-dot"></i>Maks: <b>@Fmt.Price(target.High.Value) @instrument.Currency</b> (@AnalystDeltaText(target.High.Value))</span>
+                    }
+                </div>
+            }
+            <RadzenRangeNavigator Start="@viewStart" StartChanged="OnViewStartChanged" End="@viewEnd" EndChanged="OnViewEndChanged" Style="height:60px"
+                                  ShowAxis="true" AxisFormatString="@(Last - First > TimeSpan.FromDays(3 * 365) ? "{0:yyyy}" : "{0:MMM yyyy}")" class="fm-range-nav">
+                <RadzenRangeNavigatorLineSeries Data="@history" CategoryProperty="Date" ValueProperty="Close" Stroke="@Ctx.Colors.Accent" StrokeWidth="1"
+                                                Fill="@Ctx.Colors.Accent" FillOpacity="0.12" />
+            </RadzenRangeNavigator>
+        }
+    </div>
+
+    @if (CorporateCalendarService.Supports(instrument))
+    {
+        <CorporateEventsCard @key="@($"wydarzenia|{instrument.Id}")" Instrument="instrument" Price="instrument.LastPrice" OnLoaded="OnCorporateEventsLoaded" />
+    }
+
+    @if (instrument.Type == InstrumentType.Stock)
+    {
+        @* Nowa karta dla każdego waloru: przy przejściu A → B trwające pobieranie danych spółki A kończy się w zniszczonej karcie A (dane
+           zapisują się dla A), zamiast pokazać się w karcie B. Klucz inny niż karty AI obok - klucze rodzeństwa muszą być różne. *@
+        <TargetPriceCard @key="@($"cena|{instrument.Id}")" InstrumentId="instrument.Id" />
+        <CompanyFundamentalsCard @key="@($"fundamenty|{instrument.Id}")" Instrument="instrument" />
+    }
+    else if (instrument.Type is InstrumentType.Etf or InstrumentType.Fund)
+    {
+        <EtfProfileCard @key="@($"etf|{instrument.Id}")" Instrument="instrument" />
+    }
+
+    @if (instrument.Type != InstrumentType.TreasuryBond)
+    {
+        @* Nowa karta dla każdego waloru: przy przejściu A → B trwająca analiza A kończy się w zniszczonej karcie A (i zapisuje w historii A),
+           zamiast pokazać się w karcie B z walutą B. *@
+        <AiAnalysisCard @key="@($"ai|{instrument.Id}")" InstrumentId="instrument.Id" Currency="@instrument.Currency" />
+    }
+
+    @if (positions.Count > 0)
+    {
+        <div class="card flush mt-2">
+            <div class="card-header"><h3><Icon Name="briefcase" Size="18" /> Pozycje na kontach</h3></div>
+            <HoldingsGrid Items="positions" ShowOperations="false" SettingsKey="Walor.Pozycje" />
+        </div>
+    }
+
+    @* Operacje na całą szerokość (tabela ma wiele kolumn), informacje o walorze pod nimi - w kolumnach, bez zabierania miejsca tabeli. *@
+    <div class="card mt-2">
+        <div class="card-header"><h3><Icon Name="list" Size="18" /> Operacje</h3></div>
+        <TransactionsGrid @ref="txGrid" InstrumentId="Id" PageSize="10" SettingsKey="Walor.Operacje" />
+    </div>
+
+    <div class="card mt-2">
+        <div class="card-header">
+            <h3><Icon Name="info" Size="18" /> Informacje</h3>
+            <button class="btn btn-sm" @onclick="RefreshLogoAsync"><Icon Name="refresh" Size="15" /> Pobierz logo ponownie</button>
+        </div>
+        <div class="info-columns">
+            <div class="stat-line"><span>Waluta</span><span>@instrument.Currency</span></div>
+            <div class="stat-line"><span>Kraj emitenta</span><span>@(instrument.Country ?? "—")</span></div>
+            <div class="stat-line"><span>Sektor</span><span class="wrap">@(instrument.Sector ?? "—")</span></div>
+            <div class="stat-line"><span>Strona www</span><span class="wrap">@(instrument.Website ?? "—")</span></div>
+            <div class="stat-line"><span>Logo</span><span class="wrap">@(logoSource ?? "—")</span></div>
+            <div class="stat-line"><span>Ostatnie notowanie</span><span>@(instrument.LastPriceTimeUtc is { } t ? Fmt.DateTimeShort(t.ToLocalTime()) : "—")</span></div>
+        </div>
+    </div>
+}
+
+<TransactionDialog @ref="txDialog" OnSaved="LoadSafeAsync" />
+@if (instrument is not null)
+{
+    <OwnPriceDialog @ref="priceDialog" InstrumentId="instrument.Id" Symbol="@instrument.Symbol" IsPrivate="@(instrument.OwnerUserId == Ctx.UserId)" OnChanged="LoadSafeAsync" />
+}
+<PriceAlertDialog @ref="alertDialog" />
+<InstrumentEditDialog @ref="editDialog" OnSaved="_ => LoadSafeAsync()" />
+<ConfirmDialog @ref="confirm" />
+
+<AppDialog @bind-Visible="historyDialog" Width="500px" IsModal="true" ShowCloseIcon="true">
+    <Header>Historia notowań z pliku - sprawdź</Header>
+    <Content>
+        @if (pendingCheck is { } check && instrument is not null)
+        {
+            <div class="stat-line"><span>Notowania</span><span>@check.Count (@Fmt.Date(check.From) – @Fmt.Date(check.To))</span></div>
+            <div class="stat-line"><span>Pierwsze zamknięcie</span><span>@Fmt.Price(check.FirstClose) @instrument.Currency</span></div>
+            <div class="stat-line"><span>Ostatnie zamknięcie</span><span>@Fmt.Price(check.LastClose) @instrument.Currency</span></div>
+            <p class="mt-2"><Icon Name="alert" Size="16" /> @check.Message</p>
+            <p class="muted small">@(instrument.OwnerUserId is null ? "Historia jest wspólna dla wszystkich użytkowników - plik innego waloru zmieniłby ich wyceny i wskaźniki."
+                                                                  : "Plik innego waloru zmieniłby wyceny i wskaźniki tego waloru.")</p>
+            <CheckField @bind-Checked="historyConfirmed" Label="@($"Plik dotyczy {instrument.Symbol} - {instrument.Name} ({instrument.Currency})")" />
+        }
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => historyDialog = false">Anuluj</button>
+        <button class="btn btn-primary" disabled="@(!historyConfirmed)" @onclick="ConfirmHistoryAsync">Wczytaj</button>
+    </FooterTemplate>
+</AppDialog>
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+
+    protected override object? RouteKey => Id;
+
+    private Instrument? instrument;
+    /// <summary>Źródło logo waloru z tabeli logotypów (null - bez logo).</summary>
+    private string? logoSource;
+    private List<PriceCandle> history = [];
+    private List<HoldingView> positions = [];
+    private HoldingView? position;
+    private TransactionDialog? txDialog;
+    private OwnPriceDialog? priceDialog;
+    private PriceAlertDialog? alertDialog;
+    private InstrumentEditDialog? editDialog;
+    private bool isWatched;
+    private bool hasBondSwitchPro = true;
+    private bool hasVersion, quoteRedirected;
+    private ConfirmDialog? confirm;
+
+    /// <summary>Zmiana waloru w bazie: administrator albo autor waloru prywatnego (we własnym widoku).</summary>
+    private bool CanEditBase => instrument is not null && !Ctx.IsViewingShared && (Ctx.IsAdmin || instrument.OwnerUserId == Ctx.UserId);
+    private bool historyDialog, historyConfirmed;
+    private string? pendingCsv;
+    private HistoryFileCheck? pendingCheck;
+    private TransactionsGrid? txGrid;
+
+    private BondChartData? bondChart;
+    private BondChartData? bondSingle;
+
+    /// <summary>
+    /// Seria obligacji skarbowych przed miesiącem wykupu - przycisk kalkulatora wykupu i nowej serii (w miesiącu wykupu partie są wykupione
+    /// albo zaraz będą, więc wcześniejszy wykup nie ma sensu).
+    /// </summary>
+    private bool BondBeforeMaturityMonth => TreasuryBondSeries.TryParse(instrument?.Symbol, out _, out var maturityMonth)
+        && maturityMonth > new DateOnly(Clock.Today.Year, Clock.Today.Month, 1);
+
+    private decimal? BondUnitValue => position?.Price
+        ?? bondSingle?.Total.LastOrDefault(p => !p.Projected)?.Value;
+    private string bondView = "mine";
+
+    private void ShowMyBonds() => bondView = "mine";
+    private void ShowSingleBond() => bondView = "one";
+
+    /// <summary>Operacja na wykresie: kupno (K), sprzedaż (S), dywidenda (D) - operacje z jednego dnia w jednym znaczniku.</summary>
+    public sealed record ChartMarker(string Kind, DateTime Date, string Text, string Description, string Color);
+
+    private sealed record MarkerKind(string Kind, string Label);
+
+    private static readonly MarkerKind[] MarkerKinds = [new("buy", "Kupno"), new("sell", "Sprzedaż"), new("dividend", "Dywidendy")];
+
+    private List<ChartMarker> markers = [];
+    private string selectedPeriod = "1R";
+    /// <summary>Walor, dla którego ustawiono zakres wykresu.</summary>
+    private Guid chartFor;
+
+    /// <summary>Okresy wykresu z notowaniami z ciągu dnia (zamiast świec dziennych): bieżąca sesja i 5 ostatnich sesji.</summary>
+    private const string IntradayPeriod = "1D";
+    private const string WeekPeriod = "1T";
+
+    /// <summary>Okresy wykresu; „1D” i „1T” przełączają na notowania z ciągu dnia, „Max” = cała zapisana historia.</summary>
+    private static readonly string[] PeriodNames = [IntradayPeriod, WeekPeriod, "1M", "3M", "6M", "1R", "3L", "5L", "Max"];
+
+    /// <summary>Widoczny zakres historii jako ułamki całej historii (jak okno nawigatora pod wykresem).</summary>
+    private double viewStart, viewEnd = 1;
+    /// <summary>Zakres z nawigatora albo kalendarza - żaden przycisk okresu nie jest wtedy zaznaczony.</summary>
+    private bool customRange;
+
+    private DateTime First => history[0].Date;
+    private DateTime Last => history[^1].Date;
+    private DateTime ViewFrom => history.Count < 2 ? Clock.LocalNow.Date : First + (Last - First) * viewStart;
+    private DateTime ViewTo => history.Count < 2 ? Clock.LocalNow.Date : First + (Last - First) * viewEnd;
+    private double ViewSpanDays => (ViewTo - ViewFrom).TotalDays;
+
+    /// <summary>Ostatni kurs widocznego zakresu: kropka z podpisem i poziomą linią odniesienia (przechodzi też przez znacznik cen docelowych).</summary>
+    private IReadOnlyList<ChartMark> LastPriceMarks
+    {
+        get
+        {
+            if (VisibleHistory is not { Count: > 1 } rows)
+            {
+                return [];
+            }
+
+            var marks = new List<ChartMark>
+            {
+                new(rows[^1].Date, rows[^1].Close, Fmt.Price((decimal)rows[^1].Close), Ctx.Colors.Accent, Pulse: true, Guide: true),
+            };
+            return marks;
+        }
+    }
+
+    /// <summary>Okres jednej świecy przy widocznym zakresie: rok notowań - dzień, dłuższy zakres - tydzień, miesiąc, kwartał albo rok.</summary>
+    private CandleUnit CandleUnitNow => PriceCandles.UnitFor(VisibleHistory.Count);
+
+    /// <summary>Świece widocznego zakresu zgrupowane według jego długości (<see cref="PriceCandles"/>) - najwyżej kilkaset zamiast kilku tysięcy.</summary>
+    private IReadOnlyList<PriceCandle> VisibleCandles => Cached(nameof(VisibleCandles), () => PriceCandles.Group(VisibleHistory, CandleUnitNow));
+
+    /// <summary>Punkty linii zamknięć widocznego zakresu - najwyżej tyle, ile widać na ekranie, z zachowaniem szczytów i dołków.</summary>
+    private IReadOnlyList<PriceCandle> VisibleLine => Cached(nameof(VisibleLine), () => ChartPoints.Reduce(VisibleHistory, h => h.Close));
+
+    /// <summary>Notowania widoczne na wykresie (co najmniej dwa - przy bardzo wąskim oknie nawigatora dwa ostatnie przed jego końcem).</summary>
+    private List<PriceCandle> VisibleHistory => Cached(nameof(VisibleHistory), () =>
+    {
+        var (from, to) = (ViewFrom, ViewTo);
+        var rows = history.Where(h => h.Date >= from && h.Date <= to).ToList();
+        return rows.Count >= 2 ? rows : history.Where(h => h.Date <= to).TakeLast(2).ToList();
+    });
+
+    /// <summary>Punkt linii na osi cen (konsensus, znacznik cen docelowych) albo panelu potencjału (wartość w %).</summary>
+    public sealed record TargetPoint(DateTime Date, double Close);
+
+    private AnalystTargetOverlay? analystTargets;
+    private AnalystTargetOverlay? cachedValuationTargets;
+    private bool showAnalystTargets;
+
+    private bool ShowAnalystForecast => !Intraday && showAnalystTargets && analystTargets is not null && history.Count >= 2 && viewEnd >= 0.999;
+    private bool ShowAnalystHistory => !Intraday && showAnalystTargets && analystTargets?.History is { Count: >= 2 } && history.Count >= 2;
+
+    /// <summary>Miejsce za ostatnim notowaniem na znacznik cen docelowych z podpisem po prawej (np. „Maks +134,6%”) - w pikselach wykresu.</summary>
+    private const double TargetPadPixels = 125;
+
+    /// <summary>Zmierzona szerokość wykresu historii (null przed pomiarem) - od niej zależy przedłużenie osi na znacznik.</summary>
+    private double? historyWidth;
+
+    private void OnHistoryMeasured(double width) => historyWidth = width;
+
+    /// <summary>
+    /// Przedłużenie osi dat na znacznik: tyle dni, żeby zajęło <see cref="TargetPadPixels"/> obszaru wykresu (najwyżej połowę widocznego okresu -
+    /// na telefonie podpisy idą wtedy na lewo od znacznika), zamiast roku wachlarza prognozy.
+    /// </summary>
+    private double TargetPadDays
+    {
+        get
+        {
+            var plot = Math.Max(200, (historyWidth ?? 720) - 32 - PriceAxisWidth(HistoryAxis));
+            return Math.Max(2, ViewSpanDays * Math.Min(TargetPadPixels / Math.Max(1, plot - TargetPadPixels), 0.5));
+        }
+    }
+
+    /// <summary>Dzień znacznika cen docelowych: tuż za ostatnim notowaniem, z miejscem na podpisy po prawej.</summary>
+    private DateTime TargetDate => VisibleHistory[^1].Date.AddDays(TargetPadDays * 0.12);
+
+    /// <summary>Niewidoczne punkty przedłużające oś dat do końca miejsca na znacznik.</summary>
+    private List<TargetPoint> TargetPad => Cached<List<TargetPoint>>(nameof(TargetPad), () =>
+        [new(VisibleHistory[^1].Date, VisibleHistory[^1].Close), new(VisibleHistory[^1].Date.AddDays(TargetPadDays), VisibleHistory[^1].Close)]);
+
+    /// <summary>Pionowa kreska znacznika: od najniższej do najwyższej ceny docelowej (bez widełek - tylko średnia, kreska zerowa).</summary>
+    private List<TargetPoint>? TargetRange => analystTargets is not { } t || TargetValues(t) is not { Count: > 0 } values
+        ? null
+        : Cached<List<TargetPoint>>(nameof(TargetRange), () =>
+            [new(TargetDate, OnAxis((double)values.Min()).Value), new(TargetDate, OnAxis((double)values.Max()).Value)]);
+
+    /// <summary>
+    /// Wartość na osi cen: cena docelowa daleko od kursu leży poza osią (oś obejmuje kurs i najwyżej połowę jego wysokości więcej - <see cref="HistoryAxis"/>),
+    /// więc jej kropka stoi przy krawędzi; <c>Off</c> - strzałka w stronę prawdziwej wartości (↑ nad osią, ↓ pod nią).
+    /// </summary>
+    private (double Value, string Off) OnAxis(double value)
+    {
+        var axis = HistoryAxis;
+        return value > axis.Max ? (axis.Max, " ↑") : value < axis.Min ? (axis.Min, " ↓") : (value, "");
+    }
+
+    private static List<decimal> TargetValues(AnalystTargetOverlay t) => new[] { t.Low, t.Mean, t.High }.OfType<decimal>().Where(v => v > 0).ToList();
+
+    /// <summary>Kropki na znaczniku z potencjałem względem bieżącego kursu - kwoty są w legendzie pod wykresem i w dymku.</summary>
+    private IReadOnlyList<ChartMark> TargetMarks => analystTargets is not { } t
+        ? []
+        : Cached(nameof(TargetMarks), () => new (decimal? Value, string Name, string Color)[]
+            {
+                (t.High, "Maks", Ctx.Colors.Pos), (t.Mean, "Śr.", Ctx.Colors.Series[2]), (t.Low, "Min", Ctx.Colors.Neg),
+            }
+            .Where(m => m.Value is > 0)
+            .Select(m =>
+            {
+                var (y, off) = OnAxis((double)m.Value!.Value);
+                return new ChartMark(TargetDate, y, $"{m.Name} {AnalystDeltaText(m.Value.Value)}{off}", m.Color);
+            })
+            .ToList());
+
+    /// <summary>Dopisek do legendy: liczba analityków i źródło, np. „ (12 analit., Eulerpool)”; bez obu - pusto.</summary>
+    private static string TargetNote(AnalystTargetOverlay target)
+    {
+        var parts = new[] { target.Analysts is > 0 ? $"{target.Analysts} analit." : null, string.IsNullOrWhiteSpace(target.Source) ? null : target.Source }.OfType<string>().ToList();
+        return parts.Count > 0 ? $" ({string.Join(", ", parts)})" : string.Empty;
+    }
+
+    private RenderFragment TargetRangeTip() => @<span>Ceny docelowe analityków na 12 mies.:
+        @foreach (var (value, name) in new[] { (analystTargets?.Low, "min"), (analystTargets?.Mean, "średnia"), (analystTargets?.High, "maks") })
+        {
+            @if (value is > 0)
+            {
+                <span> @name <b>@Fmt.Price(value.Value)</b> (@AnalystDeltaText(value.Value))</span>
+            }
+        }</span>;
+
+    /// <summary>
+    /// Konsensus w widocznym okresie jako schodki: wartość z dnia zmiany obowiązuje do następnej (źródło podaje konsensus w wybranych dniach -
+    /// linia prosta między nimi wymyślałaby wartości pośrednie). Na początku okna wartość sprzed niego, na końcu ostatnia - do ostatniego notowania.
+    /// </summary>
+    private List<TargetPoint> ConsensusSteps(Func<AnalystTargetHistoryPoint, decimal?> value)
+    {
+        var (from, to) = (VisibleHistory[0].Date, VisibleHistory[^1].Date);
+        var points = analystTargets!.History!.Where(p => value(p) is > 0).OrderBy(p => p.Date)
+            .Select(p => new TargetPoint(p.Date.ToDateTime(TimeOnly.MinValue), (double)value(p)!.Value)).ToList();
+        var steps = new List<TargetPoint>();
+        if (points.LastOrDefault(p => p.Date < from) is { } before)
+        {
+            steps.Add(before with { Date = from });
+        }
+
+        steps.AddRange(points.Where(p => p.Date >= from && p.Date <= to));
+        if (steps.Count > 0 && steps[^1].Date < to)
+        {
+            steps.Add(steps[^1] with { Date = to });
+        }
+
+        return steps;
+    }
+
+    /// <summary>Historyczna seria średniej ceny docelowej analityków w widocznym okresie (schodki).</summary>
+    private List<TargetPoint>? AnalystHistoryLine => analystTargets?.History is not { Count: >= 2 }
+        ? null
+        : Cached(nameof(AnalystHistoryLine), () => ConsensusSteps(p => p.Price));
+
+    /// <summary>Najwyższa i najniższa cena docelowa w czasie - tylko gdy źródło podaje je w historii.</summary>
+    private List<TargetPoint>? AnalystHistoryHigh => analystTargets?.History is not { Count: >= 2 }
+        ? null
+        : Cached(nameof(AnalystHistoryHigh), () => ConsensusSteps(p => p.High));
+
+    private List<TargetPoint>? AnalystHistoryLow => analystTargets?.History is not { Count: >= 2 }
+        ? null
+        : Cached(nameof(AnalystHistoryLow), () => ConsensusSteps(p => p.Low));
+
+    /// <summary>
+    /// Potencjał wg konsensusu w czasie (%), dzień po dniu: średnia cena docelowa obowiązująca danego dnia (ostatnia zmiana konsensusu z tego dnia
+    /// albo sprzed niego) wobec zamknięcia z tego dnia; ostatni dzień - dzisiejsza średnia wobec bieżącego kursu. Najwyżej tyle punktów, ile widać.
+    /// </summary>
+    private List<TargetPoint>? UpsidePoints => analystTargets?.History is not { Count: >= 2 }
+        ? null
+        : Cached<List<TargetPoint>>(nameof(UpsidePoints), () =>
+        {
+            var consensus = analystTargets!.History!.Where(p => p.Price > 0).OrderBy(p => p.Date).ToList();
+            var points = new List<TargetPoint>();
+            var at = -1;
+            var rows = VisibleHistory;
+            for (var i = 0; i < rows.Count; i++)
+            {
+                var row = rows[i];
+                var day = DateOnly.FromDateTime(row.Date);
+                while (at + 1 < consensus.Count && consensus[at + 1].Date <= day)
+                {
+                    at++;
+                }
+
+                var mean = i == rows.Count - 1 && analystTargets.Mean is > 0 and var today ? today : at >= 0 ? consensus[at].Price : (decimal?)null;
+                if (mean is { } m && row.Close > 0)
+                {
+                    points.Add(new TargetPoint(row.Date, ((double)m / row.Close - 1) * 100));
+                }
+            }
+
+            return [.. ChartPoints.Reduce(points, p => p.Close)];
+        });
+
+    /// <summary>Zakres osi panelu potencjału - z zerem (granica między potencjałem a spadkiem).</summary>
+    private (double Min, double Max, double Step) UpsideAxis => UpsidePoints is { Count: > 0 } points
+        ? ChartLabels.NiceRange(Math.Min(0, points.Min(p => p.Close)), Math.Max(0, points.Max(p => p.Close)), 80)
+        : (0, 1, 1);
+
+    /// <summary>Niewidoczne punkty panelu potencjału na początku i końcu osi wykresu kursu - ten sam zakres dat (z miejscem na znacznik).</summary>
+    private List<TargetPoint> UpsideFrame => Cached<List<TargetPoint>>(nameof(UpsideFrame), () =>
+        [new(VisibleHistory[0].Date, 0), new(ShowAnalystForecast ? VisibleHistory[^1].Date.AddDays(TargetPadDays) : VisibleHistory[^1].Date, 0)]);
+
+    private void ToggleAnalystTargets() => showAnalystTargets = !showAnalystTargets;
+
+    private void OnCorporateEventsLoaded((Guid InstrumentId, CorporateEvents? Events) payload)
+    {
+        if (instrument is null || payload.InstrumentId != instrument.Id)
+        {
+            return;
+        }
+
+        MergeAnalystTargets(payload.Events);
+    }
+
+    private void MergeAnalystTargets(CorporateEvents? ev)
+    {
+        var fallback = cachedValuationTargets;
+        AnalystTargetOverlay? next;
+        // Odrzucamy cele w niezgodnej walucie (np. przekierowanie notowań USD -> PLN/EUR).
+        var evCurrencyOk = ev is not null && (string.IsNullOrWhiteSpace(ev.AnalystTargetCurrency) || instrument is null || ev.AnalystTargetsIn(instrument.Currency));
+
+        if (ev is { HasAnalystTarget: true } && evCurrencyOk)
+        {
+            var source = ev.AnalystTargetSource ?? "Yahoo Finance";
+            // Nie mieszamy Low/High z innego źródła niż Mean (unikamy sprzecznych widełek Low > Mean).
+            var hist = ev.AnalystTargetHistory.Count > 0
+                ? ev.AnalystTargetHistory
+                : string.Equals(fallback?.Source, source, StringComparison.OrdinalIgnoreCase) ? fallback?.History : null;
+            next = new AnalystTargetOverlay(
+                ev.AnalystTargetLow,
+                ev.AnalystTargetMean,
+                ev.AnalystTargetHigh,
+                ev.AnalystCount,
+                source,
+                hist);
+        }
+        else
+        {
+            next = fallback;
+        }
+
+        if (!SameOverlay(analystTargets, next))
+        {
+            analystTargets = next;
+        }
+    }
+
+    private static bool SameOverlay(AnalystTargetOverlay? a, AnalystTargetOverlay? b)
+    {
+        if (ReferenceEquals(a, b))
+        {
+            return true;
+        }
+
+        if (a is null || b is null)
+        {
+            return false;
+        }
+
+        return a.Low == b.Low && a.Mean == b.Mean && a.High == b.High
+            && a.Analysts == b.Analysts && a.Source == b.Source
+            && (a.History?.Count ?? 0) == (b.History?.Count ?? 0)
+            && (a.History is null || b.History is null || a.History.SequenceEqual(b.History));
+    }
+
+    private decimal AnchorPrice => VisibleHistory.Count > 0
+        ? (decimal)VisibleHistory[^1].Close
+        : history.Count > 0 ? (decimal)history[^1].Close : instrument?.LastPrice ?? 0m;
+
+    private string AnalystDeltaText(decimal target)
+    {
+        var current = AnchorPrice;
+        if (current <= 0)
+        {
+            return "—";
+        }
+
+        return Fmt.Pct((target - current) / current * 100m, 1);
+    }
+
+    private RenderFragment AnalystHistoryTip(TargetPoint row)
+    {
+        var priceOnDay = history.LastOrDefault(h => h.Date <= row.Date)?.Close;
+        var upside = priceOnDay is > 0 ? Fmt.Pct((decimal)((row.Close - priceOnDay.Value) / priceOnDay.Value * 100), 1) : null;
+        return @<span>Konsensus (@Fmt.Date(DateOnly.FromDateTime(row.Date))): <b>@Fmt.Price((decimal)row.Close) @instrument!.Currency</b>@(upside is null ? "" : $" (potencjał {upside})")</span>;
+    }
+
+    /// <summary>
+    /// Dane serii wykresów liczone z notowań i widocznego zakresu, trzymane do ich zmiany. Seria Radzen porównuje dane referencją, a zawartość
+    /// wykresu liczy się ponownie przy każdym jego odświeżeniu - nowa lista przy każdym renderze odświeżała wykres bez końca (procesor 190%).
+    /// </summary>
+    private T Cached<T>(string name, Func<T> compute) where T : class
+    {
+        var key = (history, viewStart, viewEnd, intradaySeries, intradayRange, intradayZoom, showAnalystTargets, analystTargets, historyWidth, ShowCandles);
+        if (!Equals(chartDataKey, key))
+        {
+            chartData.Clear();
+            chartDataKey = key;
+        }
+
+        if (!chartData.TryGetValue(name, out var value))
+        {
+            chartData[name] = value = compute();
+        }
+
+        return (T)value;
+    }
+
+    private readonly Dictionary<string, object> chartData = [];
+    private object? chartDataKey;
+
+    /// <summary>
+    /// Zakres osi cen widocznego wycinka (świece - od minimum do maksimum, linia - zamknięcia; przy włączonej prognozie analityków obejmuje
+    /// także jej widełki). Ten sam na pustej osi domyślnej i na osi „price” po prawej: seria świec Radzen szuka świecy pod kursorem i stawia
+    /// jej dymek według osi domyślnej, nie swojej.
+    /// </summary>
+    private (double Min, double Max, double Step) HistoryAxis
+    {
+        get
+        {
+            var low = ShowCandles ? VisibleHistory.Min(h => h.Low) : VisibleHistory.Min(h => h.Close);
+            var high = ShowCandles ? VisibleHistory.Max(h => h.High) : VisibleHistory.Max(h => h.Close);
+            // Ceny docelowe i konsensus poszerzają oś najwyżej o połowę wysokości kursu w każdą stronę - kurs zajmuje co najmniej połowę wykresu
+            // także przy cenie docelowej kilka razy wyższej od kursu (dalsze kropki znacznika stoją przy krawędzi ze strzałką, linie są przycinane).
+            var reach = Math.Max(high - low, high * 0.1) * 0.5;
+            var (floor, ceiling) = (Math.Max(0, low - reach), high + reach);
+            void Include(double value)
+            {
+                low = Math.Min(low, Math.Max(value, floor));
+                high = Math.Max(high, Math.Min(value, ceiling));
+            }
+
+            if (ShowAnalystForecast && analystTargets is { } t)
+            {
+                foreach (var value in TargetValues(t))
+                {
+                    Include((double)value);
+                }
+            }
+
+            // Linie konsensusu z przeszłości są na wykresie także w przybliżonym okresie (bez znacznika) - zakres osi je obejmuje.
+            if (ShowAnalystHistory)
+            {
+                foreach (var line in new[] { AnalystHistoryLine, AnalystHistoryLow, AnalystHistoryHigh }.OfType<List<TargetPoint>>().Where(l => l.Count > 0))
+                {
+                    Include(line.Min(p => p.Close));
+                    Include(line.Max(p => p.Close));
+                }
+            }
+
+            return ChartLabels.NiceRange(low, high, HistoryPlotHeight);
+        }
+    }
+
+    /// <summary>
+    /// Szerokość osi cen tak, żeby obszar wykresu kończył się jak w SfChart: najdłuższa etykieta (około 7 px na znak krojem 12 px) i 10 px
+    /// odstępu. Radzen odsuwa obszar wykresu od prawej krawędzi o 32 px plus szerokość osi dodatkowej (najmniej 24 px), a wykres wchodzi
+    /// 4 px w margines karty (app.css, fm-history-chart) - bez tego obszar wykresu był o ponad 30 px węższy.
+    /// </summary>
+    private static int PriceAxisWidth((double Min, double Max, double Step) axis) =>
+        Math.Max(24, 7 * Math.Max(ChartLabels.Amount2(axis.Min).Length, ChartLabels.Amount2(axis.Max).Length) + 10 + 4 - 32);
+
+    private AppChart? historyChart;
+
+    /// <summary>
+    /// Format etykiet osi dat według kroku podziałki, który Radzen wybierze: zakres dzielony na tyle odcinków, ile razy odstęp podziałek mieści się
+    /// w szerokości obszaru wykresu (szerokość wykresu bez osi cen), a krok zaokrąglony do dni (najwyżej 14), miesięcy (do pół roku) albo lat.
+    /// Format z samej długości okresu powtarzał etykiety („2026 paź | 2026 paź”), gdy podziałka szła co tydzień albo co pół roku.
+    /// </summary>
+    private string HistoryDateFormat
+    {
+        get
+        {
+            var plot = (historyChart?.MeasuredChartWidth ?? 720) - 32 - PriceAxisWidth(HistoryAxis);
+            var span = ViewSpanDays + (ShowAnalystForecast ? TargetPadDays : 0);
+            var step = span / Math.Max(1, Math.Ceiling(plot / ChartLabels.DateTickDistance));
+            return step <= 14 ? "d MMM" : step <= 183 ? "yyyy MMM" : "yyyy";
+        }
+    }
+
+    /// <summary>Wysokość obszaru wykresu historii i „1D” / „1T” (bez osi i legendy) - do gęstości podziałki osi cen.</summary>
+    private const double HistoryPlotHeight = 280, IntradayPlotHeight = 335;
+
+    /// <summary>Dymek świecy historii: dzień albo okres świecy (tydzień, miesiąc…), otwarcie, zamknięcie, maksimum i minimum.</summary>
+    private RenderFragment CandleTip(PriceCandle row) =>
+        @<div class="fm-candle-tip"><b>@instrument!.Symbol, @PriceCandles.PeriodLabel(row, CandleUnitNow, Fmt.Pl)</b>
+            <span>otwarcie @Fmt.Price((decimal)row.Open) · zamknięcie @Fmt.Price((decimal)row.Close)</span>
+            <span>maks. @Fmt.Price((decimal)row.High) · min. @Fmt.Price((decimal)row.Low)</span></div>;
+
+    /// <summary>Okres z przycisku: od daty o tyle wstecz od ostatniego notowania (Max - cała historia).</summary>
+    private void ApplyPeriod(string period)
+    {
+        customRange = false;
+        if (history.Count < 2)
+        {
+            return;
+        }
+
+        var from = period switch
+        {
+            "1M" => Last.AddMonths(-1), "3M" => Last.AddMonths(-3), "6M" => Last.AddMonths(-6),
+            "1R" => Last.AddYears(-1), "3L" => Last.AddYears(-3), "5L" => Last.AddYears(-5), _ => First,
+        };
+        (viewStart, viewEnd) = (Fraction(from), 1);
+    }
+
+    private double Fraction(DateTime date) => history.Count < 2 ? 0 : Math.Clamp((date - First).Ticks / (double)(Last - First).Ticks, 0, 1);
+
+    private void OnChartZoom(ChartZoom zoom) => (viewStart, viewEnd, customRange) = (zoom.Start, zoom.End, true);
+
+    /// <summary>Najwęższe okno przybliżenia: 10 dni notowań.</summary>
+    private double HistoryMinSpan => history.Count < 2 ? 1 : Math.Min(1, 10 / Math.Max(1, (Last - First).TotalDays));
+
+    private void OnViewStartChanged(double value) => (viewStart, customRange) = (value, true);
+
+    private void OnViewEndChanged(double value) => (viewEnd, customRange) = (value, true);
+
+    /// <summary>Zakres z kalendarza (puste - od początku albo do końca historii).</summary>
+    private void OnRangePicked(DateRangeValue range)
+    {
+        if (history.Count < 2)
+        {
+            return;
+        }
+
+        viewStart = Fraction(range.Start ?? First);
+        viewEnd = Fraction(range.End ?? Last);
+        if (viewEnd <= viewStart)
+        {
+            (viewStart, viewEnd) = (0, 1);
+        }
+
+        customRange = true;
+    }
+
+    /// <summary>
+    /// Chorągiewki operacji nad ceną dnia operacji (świece - nad maksimum). Przy świecach tygodniowych i dłuższych chorągiewka stoi nad
+    /// świecą okresu, w którym wypada operacja - inaczej wisiałaby między świecami.
+    /// </summary>
+    private List<ChartFlag> Flags => history.Count == 0 ? [] : VisibleMarkers.Select(m =>
+    {
+        if (ShowCandles && CandleUnitNow != CandleUnit.Day && VisibleCandles.FirstOrDefault(c => c.From <= m.Date && m.Date <= c.Date) is { } candle)
+        {
+            return new ChartFlag(candle.Date, candle.High, m.Text, m.Color, m.Description);
+        }
+
+        var row = history.LastOrDefault(h => h.Date <= m.Date) ?? history[0];
+        return new ChartFlag(m.Date, ShowCandles ? row.High : row.Close, m.Text, m.Color, m.Description);
+    }).ToList();
+
+    // ---------------------------------------------------------------- okresy „1D” i „1T”
+
+    /// <summary>
+    /// Świeca wykresu „1D” albo „1T” w czasie lokalnym (<see cref="Price"/> - zamknięcie; bez otwarcia, maksimum i minimum - z samego
+    /// zamknięcia); <see cref="Label"/> - dzień i godzina do podpowiedzi, a w tygodniu też kategoria osi (kolejne świece obok siebie).
+    /// </summary>
+    public sealed record IntradayRow(DateTime Time, double Price, ExtendedSession? Session, double Open, double High, double Low, string Label);
+
+    /// <summary>Wykres z notowaniami z ciągu dnia (null - wykres historii).</summary>
+    private IntradayRange? intradayRange;
+    private bool Intraday => intradayRange is not null;
+    private string IntradayPeriodText => intradayRange == IntradayRange.Week ? WeekPeriod : IntradayPeriod;
+    private Instrument? quoteSource;
+    private IntradaySeries? intradaySeries;
+    private CancellationTokenSource? intradayRefresh;
+
+    /// <summary>Notowania wybranego okresu jeszcze nie wczytane - szkielet zamiast wykresu ze starymi danymi innego okresu albo „Brak notowań”.</summary>
+    private bool intradayLoading;
+
+    /// <summary>
+    /// Numer ostatniego wyboru okresu - wynik wcześniejszego, wolniejszego wyboru nie nadpisze nowszego ani nie uruchomi drugiego odświeżania;
+    /// zmienia go też zniszczenie strony, więc wybór trwający w chwili wyjścia nie uruchomi odświeżania, którego nikt już nie zatrzyma.
+    /// </summary>
+    private int intradayChoice;
+
+    private List<IntradayRow> IntradayRows => Cached(nameof(IntradayRows), () => intradaySeries?.Points.Select(p =>
+    {
+        var time = p.TimeUtc.ToLocalTime();
+        return new IntradayRow(time, (double)p.Price, p.Session, (double)(p.Open ?? p.Price), (double)(p.High ?? Math.Max(p.Price, p.Open ?? p.Price)),
+            (double)(p.Low ?? Math.Min(p.Price, p.Open ?? p.Price)), time.ToString(intradayRange == IntradayRange.Week ? "dddd d MMMM HH:mm" : "HH:mm", Fmt.Pl));
+    }).ToList() ?? []);
+
+    /// <summary>
+    /// Przybliżenie wykresu „1D” albo „1T”: widoczny wycinek jako ułamki wszystkich świec okresu. Zostaje przy odświeżeniu notowań (okno
+    /// sięgające końca dalej pokazuje ostatnie świece), wraca do całości po zmianie okresu albo waloru.
+    /// </summary>
+    private ChartZoom intradayZoom = ChartZoom.Full;
+
+    /// <summary>Świece widoczne na wykresie: cały okres albo wycinek po przybliżeniu. Nagłówek (zmiana dnia, ostatni kurs) liczy się zawsze z całego okresu.</summary>
+    private List<IntradayRow> IntradayView => Cached(nameof(IntradayView), () =>
+    {
+        var rows = IntradayRows;
+        var (from, to) = intradayZoom.IndexWindow(rows.Count);
+        return from == 0 && to == rows.Count - 1 ? rows : rows[from..(to + 1)];
+    });
+
+    /// <summary>Najwęższe przybliżenie: 12 świec - godzina notowań co 5 minut („1D”) albo sześć godzin co 30 minut („1T”).</summary>
+    private double IntradayMinSpan => IntradayRows.Count < 14 ? 1 : 12.0 / (IntradayRows.Count - 1);
+
+    /// <summary>Widoczny wycinek słowami: godziny („10:35 - 13:20”), w tygodniu z dniem.</summary>
+    private string IntradayViewText
+    {
+        get
+        {
+            var format = intradayRange == IntradayRange.Week ? "ddd d.MM HH:mm" : "HH:mm";
+            return $"{IntradayView[0].Time.ToString(format, Fmt.Pl)} - {IntradayView[^1].Time.ToString(format, Fmt.Pl)}";
+        }
+    }
+
+    private void OnIntradayZoom(ChartZoom zoom) => intradayZoom = zoom;
+
+    private void ResetIntradayZoom() => intradayZoom = ChartZoom.Full;
+
+    /// <summary>Poziom poprzedniego zamknięcia (albo kursu sprzed tygodnia) - linia przez cały widoczny wykres.</summary>
+    private List<IntradayRow> PreviousCloseLine(decimal previousClose) => Cached(nameof(PreviousCloseLine), () =>
+        new List<IntradayRow> { IntradayView[0] with { Price = (double)previousClose }, IntradayView[^1] with { Price = (double)previousClose } });
+
+    /// <summary>Linia poprzedniego zamknięcia mieści się na osi: zawsze bez przybliżenia (oś ją obejmuje), po przybliżeniu - gdy kurs był w tym zakresie.</summary>
+    private bool PreviousCloseInView(decimal previousClose) =>
+        !intradayZoom.IsZoomed || ((double)previousClose >= IntradayAxis.Min && (double)previousClose <= IntradayAxis.Max);
+
+    private IntradayRow? IntradayLast => IntradayRows.LastOrDefault();
+
+    /// <summary>
+    /// Zakres osi cen „1D” i „1T” - ten sam na obu osiach wartości (patrz <see cref="HistoryAxis"/>). Bez przybliżenia obejmuje też poprzednie
+    /// zamknięcie; po przybliżeniu same widoczne świece, żeby kilka godzin notowań wypełniało wykres.
+    /// </summary>
+    private (double Min, double Max, double Step) IntradayAxis
+    {
+        get
+        {
+            var previous = intradayZoom.IsZoomed ? null : (double?)intradaySeries?.PreviousClose;
+            var low = IntradayView.Min(r => ShowCandles ? r.Low : r.Price);
+            var high = IntradayView.Max(r => ShowCandles ? r.High : r.Price);
+            return ChartLabels.NiceRange(Math.Min(low, previous ?? low), Math.Max(high, previous ?? high), IntradayPlotHeight);
+        }
+    }
+
+    private AppChart? intradayChart;
+
+    /// <summary>
+    /// Szerokość świecy „1D” i „1T” w pikselach: 60% odstępu między kolejnymi świecami na osi. Radzen liczy ją sam z liczby punktów serii, a fazy
+    /// dnia (przed sesją, sesja, po sesji) są osobnymi seriami - każda dostawała świece jak na całą szerokość wykresu i świece nachodziły na siebie.
+    /// Dzień - oś czasu od pierwszej do ostatniej świecy co typowy odstęp notowań (5 minut), tydzień - kolejne świece obok siebie.
+    /// </summary>
+    private double? IntradayCandleWidth
+    {
+        get
+        {
+            var rows = IntradayView;
+            if (rows.Count < 2)
+            {
+                return null;
+            }
+
+            double slots = rows.Count;
+            if (intradayRange != IntradayRange.Week)
+            {
+                var step = rows.Zip(rows.Skip(1), (a, b) => Math.Round((b.Time - a.Time).TotalMinutes)).Where(m => m > 0)
+                    .GroupBy(m => m).OrderByDescending(g => g.Count()).Select(g => g.Key).DefaultIfEmpty(5).First();
+                slots = (rows[^1].Time - rows[0].Time).TotalMinutes / step + 1;
+            }
+
+            var plot = (intradayChart?.MeasuredChartWidth ?? 720) - 32 - PriceAxisWidth(IntradayAxis);
+            return Math.Clamp(plot / Math.Max(1, slots) * 0.6, 1, 14);
+        }
+    }
+
+    /// <summary>Kategoria osi: dzień - czas (oś czasu), tydzień - opis punktu (kolejne świece obok siebie, bez nocy i weekendów).</summary>
+    private string IntradayCategory => intradayRange == IntradayRange.Week ? nameof(IntradayRow.Label) : nameof(IntradayRow.Time);
+
+    /// <summary>Podpis wykresu z dnia: źródło (Yahoo albo własne źródło administratora) i co ile minut wykres się zmienia.</summary>
+    private string IntradayCaption(IntradaySeries series)
+    {
+        var source = series.Source ?? "Yahoo Finance";
+        var refresh = series.RefreshMinutes <= 1 ? "odświeżane co minutę" : $"odświeżane w trakcie sesji co {series.RefreshMinutes} minut";
+        return intradayRange == IntradayRange.Week
+            ? $"Notowania co 30 minut z 5 ostatnich sesji ({source}), bez nocy i weekendów na osi; {refresh} - część giełd podaje je z opóźnieniem (np. GPW o 15 minut)."
+            : $"Notowania co 5 minut ({source}), {refresh} - część giełd podaje je z opóźnieniem (np. GPW o 15 minut).";
+    }
+
+    /// <summary>
+    /// Etykieta osi tygodnia: dzień i data („pon. 2.11”) pod środkiem sesji, przy pozostałych punktach pusta. Oś pokazuje każdą etykietę
+    /// (LabelFit None) - Radzen pomija krok osi kategorii i sam wybierał punkty, więc ten sam dzień wychodził dwa razy.
+    /// </summary>
+    private string WeekLabel(object value) => WeekLabels.GetValueOrDefault(value as string ?? string.Empty, string.Empty);
+
+    private Dictionary<string, string> WeekLabels => Cached(nameof(WeekLabels), () => IntradayView.GroupBy(r => r.Time.Date)
+        .ToDictionary(g => g.ElementAt(g.Count() / 2).Label, g => g.Key.ToString("ddd d.MM", Fmt.Pl)));
+
+    /// <summary>Dymek świecy „1D” albo „1T”: faza dnia, czas, otwarcie, zamknięcie, maksimum i minimum.</summary>
+    private static RenderFragment IntradayCandleTip(IntradayRow row) =>
+        @<div class="fm-candle-tip"><b>@PhaseName(row.Session), @row.Label</b>
+            <span>otwarcie @Fmt.Price((decimal)row.Open) · zamknięcie @Fmt.Price((decimal)row.Price)</span>
+            <span>maks. @Fmt.Price((decimal)row.High) · min. @Fmt.Price((decimal)row.Low)</span></div>;
+
+    private static string PhaseName(ExtendedSession? phase) => phase switch
+    {
+        ExtendedSession.PreMarket => "Przed sesją",
+        ExtendedSession.AfterHours => "Po sesji",
+        _ => "Sesja",
+    };
+
+    /// <summary>Świece faz dnia: przed sesją i po sesji szare, sesja w kolorach wzrostu i spadku.</summary>
+    private IEnumerable<(ExtendedSession? Phase, string Name, string Bull, string Bear)> IntradayCandleSeries =>
+        new (ExtendedSession? Phase, string Name, string Bull, string Bear)[]
+        {
+            (ExtendedSession.PreMarket, PhaseName(ExtendedSession.PreMarket), Ctx.Colors.Muted, Ctx.Colors.Muted),
+            (null, PhaseName(null), Ctx.Colors.Pos, Ctx.Colors.Neg),
+            (ExtendedSession.AfterHours, PhaseName(ExtendedSession.AfterHours), Ctx.Colors.Muted, Ctx.Colors.Muted),
+        }.Where(s => s.Phase is null || IntradayPhase(s.Phase, bridge: false).Count > 0);
+
+    /// <summary>Linie faz dnia: przed sesją i po sesji szare i cieńsze, sesja w kolorze zmiany dnia.</summary>
+    private IEnumerable<(ExtendedSession? Phase, string Name, string Color, double Width)> IntradayLineSeries =>
+        new (ExtendedSession? Phase, string Name, string Color, double Width)[]
+        {
+            (ExtendedSession.PreMarket, PhaseName(ExtendedSession.PreMarket), Ctx.Colors.Muted, 1.5),
+            (null, PhaseName(null), IntradayChange is < 0 ? Ctx.Colors.Neg : Ctx.Colors.Pos, 2),
+            (ExtendedSession.AfterHours, PhaseName(ExtendedSession.AfterHours), Ctx.Colors.Muted, 1.5),
+        }.Where(s => s.Phase is null || IntradayPhase(s.Phase, bridge: true).Count > 0);
+
+    /// <summary>Zmiana od zamknięcia poprzedniej sesji do ostatniego notowania (%).</summary>
+    private decimal? IntradayChange => IntradayLast is { } last && intradaySeries?.PreviousClose is > 0 and var previous
+        ? ((decimal)last.Price - previous) / previous * 100
+        : null;
+
+    /// <summary>
+    /// Punkty jednej fazy dnia (sesja: null); <paramref name="bridge"/> - z sąsiednim punktem innej fazy, żeby linia przechodziła bez przerwy
+    /// (świece - bez, każda świeca w jednej fazie).
+    /// </summary>
+    private List<IntradayRow> IntradayPhase(ExtendedSession? phase, bool bridge) => Cached<List<IntradayRow>>($"{nameof(IntradayPhase)}|{phase}|{bridge}", () =>
+    {
+        var rows = IntradayView;
+        var indexes = Enumerable.Range(0, rows.Count).Where(i => rows[i].Session == phase).ToList();
+        if (indexes.Count == 0)
+        {
+            return [];
+        }
+
+        var (first, last) = (Math.Max(0, indexes[0] - 1), Math.Min(rows.Count - 1, indexes[^1] + 1));
+        return !bridge ? rows[indexes[0]..(indexes[^1] + 1)]
+            : phase == ExtendedSession.PreMarket ? rows[indexes[0]..(last + 1)]
+            : phase == ExtendedSession.AfterHours ? rows[first..(indexes[^1] + 1)]
+            : rows[indexes[0]..(indexes[^1] + 1)];
+    });
+
+    private PriceChartStyle chartStyle = PriceChartStyle.Candles;
+    private bool chartStyleLoaded;
+
+    /// <summary>Świece możliwe w bieżącym widoku: historia z otwarciem, maksimum i minimum albo takie świece z bieżącej sesji.</summary>
+    private bool CandlesAvailable => Intraday
+        ? intradaySeries is { Points.Count: > 0 } s && s.Points.Count(p => p.Open is not null && p.High is not null && p.Low is not null) >= s.Points.Count * 0.9
+        : HasOhlc;
+
+    private bool ShowCandles => chartStyle == PriceChartStyle.Candles && CandlesAvailable;
+
+    /// <summary>Typ wykresu dla wszystkich okresów - zapamiętany dla użytkownika (na wspólnym koncie demonstracyjnym tylko do końca wizyty).</summary>
+    private async Task SetChartStyleAsync(PriceChartStyle style)
+    {
+        chartStyle = style;
+        if (!Ctx.IsDemo)
+        {
+            await RunAsync(() => Settings.SetPriceChartStyleAsync(Ctx.UserId, style));
+        }
+    }
+
+    /// <summary>Wybór okresu: „1D” i „1T” - notowania z ciągu dnia odświeżane co minutę, inny - wykres historii z tym okresem.</summary>
+    private async Task ShowPeriodAsync(string period)
+    {
+        StopIntradayRefresh();
+        var choice = ++intradayChoice;
+        IntradayRange? range = period switch { IntradayPeriod => IntradayRange.Day, WeekPeriod => IntradayRange.Week, _ => null };
+        if (range != intradayRange)
+        {
+            // Notowania innego okresu nie mogą się pokazać z osią i opisem nowego.
+            intradaySeries = null;
+            intradayZoom = ChartZoom.Full;
+        }
+
+        intradayRange = range;
+        intradayLoading = range is not null && intradaySeries is null;
+        if (range is null)
+        {
+            selectedPeriod = period;
+            ApplyPeriod(period);
+            return;
+        }
+
+        var accepted = await LoadIntradayAsync();
+        if (choice != intradayChoice)
+        {
+            return;
+        }
+
+        // Wynik odrzucony, bo w międzyczasie zmienił się walor, nie zdejmuje szkieletu - zdejmie go wczytanie nowego waloru (inaczej do tego
+        // czasu widać fałszywe „Brak notowań…”); odświeżanie co minutę rusza i tak.
+        if (accepted)
+        {
+            intradayLoading = false;
+        }
+
+        intradayRefresh = new CancellationTokenSource();
+        _ = RefreshIntradayAsync(intradayRefresh.Token);
+    }
+
+    /// <summary>Notowania wybranego okresu i waloru; false - wynik odrzucony, bo w czasie pobierania wybrano inny okres albo walor.</summary>
+    private async Task<bool> LoadIntradayAsync()
+    {
+        if ((quoteSource ?? instrument) is { } source && intradayRange is { } range)
+        {
+            var series = await MarketData.GetIntradayAsync(source, range);
+            if (intradayRange == range && (quoteSource ?? instrument)?.Id == source.Id)
+            {
+                // W czasie pobierania mógł zostać wybrany inny okres albo walor - jego notowań ten wynik nie zastąpi.
+                intradaySeries = series;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private async Task RefreshIntradayAsync(CancellationToken ct)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromMinutes(1));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(ct))
+            {
+                await InvokeAsync(async () =>
+                {
+                    await LoadIntradayAsync();
+                    StateHasChanged();
+                });
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    private void StopIntradayRefresh()
+    {
+        intradayRefresh?.Cancel();
+        intradayRefresh?.Dispose();
+        intradayRefresh = null;
+    }
+
+    /// <summary>
+    /// Wyjście ze strony w trakcie wczytywania „1D” albo „1T” (wolne Yahoo - do ok. 20 s) unieważnia ten wybór: po odpowiedzi nie ruszy pętla
+    /// odświeżania co minutę, której nic by już nie anulowało (zapytania do Yahoo i obwód w pamięci do restartu procesu).
+    /// </summary>
+    protected override void Dispose(bool disposing)
+    {
+        intradayChoice++;
+        StopIntradayRefresh();
+    }
+
+    private readonly HashSet<string> shownKinds = ["buy", "sell", "dividend"];
+
+    private List<ChartMarker> VisibleMarkers => markers.Where(m => shownKinds.Contains(m.Kind)).ToList();
+
+    private string MarkerTextColor => Ctx.IsDark ? "#0F1A2C" : "#FAF9F6";
+
+    private void ToggleKind(string kind)
+    {
+        if (!shownKinds.Remove(kind))
+        {
+            shownKinds.Add(kind);
+        }
+    }
+
+    /// <summary>Znaczniki z operacji na instrumencie, przypięte do najbliższej sesji z notowaniem (dzień operacji lub wcześniejszy).</summary>
+    private List<ChartMarker> BuildMarkers(IReadOnlyList<TransactionView> txs)
+    {
+        if (history.Count == 0)
+        {
+            return [];
+        }
+
+        var sessions = history.Select(h => h.Date).ToList();
+        DateTime? Session(DateTime date)
+        {
+            var i = sessions.BinarySearch(date.Date);
+            return i >= 0 ? sessions[i] : ~i > 0 ? sessions[~i - 1] : null;
+        }
+
+        // Zamiana akcji (połączenie spółek): na spółce przejmującej - nabycie, na przejmowanej - zbycie.
+        string? Kind(Transaction t) => t.Type switch
+        {
+            TransactionType.Buy or TransactionType.DeliveryIn or TransactionType.SpinOff => "buy",
+            TransactionType.Conversion => t.InstrumentId == instrument!.Id ? "buy" : "sell",
+            TransactionType.Sell or TransactionType.DeliveryOut or TransactionType.Redemption => "sell",
+            TransactionType.Dividend => "dividend",
+            _ => null,
+        };
+
+        string Line(TransactionView t) => t.Transaction.Type == TransactionType.Dividend
+            ? $"{t.TypeName}: {Fmt.Money(t.Transaction.GrossAmount, t.Transaction.Currency)}"
+              + (t.Transaction.Tax > 0 ? $" (podatek {Fmt.Money(t.Transaction.Tax, t.Transaction.Currency)})" : string.Empty) + $" · {t.BrokerAccountName}"
+            : t.Transaction.Type == TransactionType.Conversion
+                ? $"{t.TypeName}: {Fmt.Qty(t.Transaction.Quantity)} szt. {t.Symbol} (×{t.Transaction.SplitRatio:0.####}) · {t.BrokerAccountName}"
+            : $"{t.TypeName}: {Fmt.Qty(t.Transaction.Quantity)} szt. po {Fmt.Price(t.Transaction.Price)} {t.Transaction.PriceCurrency ?? instrument!.Currency} · {t.BrokerAccountName}";
+
+        return txs.Select(t => (Tx: t, Kind: Kind(t.Transaction), Session: Session(t.Transaction.Date)))
+            .Where(x => x.Kind is not null && x.Session is not null)
+            .GroupBy(x => (x.Kind, x.Session))
+            .Select(g => new ChartMarker(g.Key.Kind!, g.Key.Session!.Value,
+                g.Key.Kind switch { "buy" => "K", "sell" => "S", _ => "D" },
+                string.Join("; ", g.OrderBy(x => x.Tx.Transaction.Date).Select(x => Line(x.Tx))),
+                g.Key.Kind switch { "buy" => Ctx.Colors.Pos, "sell" => Ctx.Colors.Neg, _ => Ctx.Colors.Accent }))
+            .OrderBy(m => m.Date)
+            .ToList();
+    }
+
+    /// <summary>Świece, gdy prawie wszystkie notowania mają OHLC - pojedyncze dni z samą ceną zamknięcia (źródło zapasowe) nie przełączają wykresu na liniowy.</summary>
+    private bool HasOhlc;
+
+    /// <summary>
+    /// Zmiana kursu w zakresie widocznym na wykresie historii - od pierwszego do ostatniego widocznego zamknięcia, więc idzie za przyciskami
+    /// okresów i przybliżeniem (dawniej zawsze od początku całej zapisanej historii, bez związku z wybranym okresem).
+    /// </summary>
+    private decimal? PeriodChange => VisibleHistory is { Count: > 1 } rows && rows[0].Close != 0
+        ? (decimal)((rows[^1].Close - rows[0].Close) / rows[0].Close * 100) : null;
+
+    /// <summary>Dzień, od którego liczona jest <see cref="PeriodChange"/> - pierwszy widoczny na wykresie historii.</summary>
+    private DateTime? PeriodChangeFrom => VisibleHistory is { Count: > 1 } rows ? rows[0].Date : null;
+
+    /// <summary>Plik sprawdzany przed zapisem; bez punktu odniesienia (albo przy wątpliwych cenach transakcji) - okno z potwierdzeniem.</summary>
+    private async Task ImportHistoryAsync(InputFileChangeEventArgs e)
+    {
+        await RunAsync(async () =>
+        {
+            using var reader = new StreamReader(e.File.OpenReadStream(20 * 1024 * 1024));
+            var csv = await reader.ReadToEndAsync();
+            var check = await Instruments.CheckHistoryAsync(Ctx.UserId, Id, csv);
+            if (check.NeedsConfirmation)
+            {
+                (pendingCsv, pendingCheck, historyConfirmed, historyDialog) = (csv, check, false, true);
+                return;
+            }
+
+            await SaveHistoryAsync(csv, check, confirmed: false);
+        });
+    }
+
+    private async Task ConfirmHistoryAsync()
+    {
+        if (pendingCsv is { } csv && pendingCheck is { } check && await RunAsync(() => SaveHistoryAsync(csv, check, confirmed: true)))
+        {
+            historyDialog = false;
+            pendingCsv = null;
+        }
+    }
+
+    private async Task SaveHistoryAsync(string csv, HistoryFileCheck check, bool confirmed)
+    {
+        var result = await Instruments.ImportHistoryAsync(Ctx.UserId, Id, csv, confirmed);
+        await LoadAsync();
+        Toast.Success($"Wczytano {result.Count} notowań: {Fmt.Date(result.From)} – {Fmt.Date(result.To)}." + (confirmed ? "" : $" {check.Message}"));
+    }
+
+    /// <summary>Administrator zmienia bazę główną - formularz z danymi bazy, nie z własnej wersji.</summary>
+    private async Task EditBaseAsync()
+    {
+        if (await Instruments.GetAsync(Id) is { } stored)
+        {
+            editDialog!.OpenEdit(stored);
+        }
+    }
+
+    private async Task ResetVersionAsync()
+    {
+        if (await confirm!.AskAsync("Przywrócić dane z bazy głównej?", "Twoje zmiany tego waloru znikną - nazwa, opis i kursy będą znów jak w bazie głównej.", "Przywróć")
+            && await RunAsync(() => Instruments.ResetUserVersionAsync(Ctx.UserId, Id), "Przywrócono dane z bazy głównej."))
+        {
+            await LoadSafeAsync();
+        }
+    }
+
+    protected override async Task LoadAsync()
+    {
+        if (instrument is not null && instrument.Id != Id)
+        {
+            // Inny walor w tej samej stronie (szybka zmiana z wyszukiwarki) - okres wykresu zostaje, ale notowania z ciągu dnia poprzedniego
+            // waloru nie mogą się pokazać pod nagłówkiem nowego: do wczytania szkielet.
+            intradaySeries = null;
+            intradayZoom = ChartZoom.Full;
+            intradayLoading = Intraday;
+            analystTargets = null;
+            cachedValuationTargets = null;
+        }
+
+        // Walor tak, jak widzi go właściciel portfela (z jego wersją); administrator otwiera też cudze walory prywatne.
+        instrument = await Instruments.GetForUserAsync(Ctx.OwnerId, Id) ?? (Ctx.IsAdmin ? await Instruments.GetAsync(Id) : null);
+        isWatched = (await Watchlist.GetIdsAsync(Ctx.UserId)).Contains(Id);
+        if (instrument is null)
+        {
+            return;
+        }
+
+        logoSource = await Logos.GetSourceAsync(instrument.Id);
+        if (instrument.Type != InstrumentType.TreasuryBond)
+        {
+            cachedValuationTargets = await Valuation.GetCachedAnalystTargetAsync(instrument.Id, instrument.Currency);
+            MergeAnalystTargets(CorporateCalendarService.Supports(instrument) ? await Calendar.GetAsync(instrument.Id) : null);
+        }
+        else
+        {
+            hasBondSwitchPro = await Licenses.HasProAsync(Ctx.OwnerId, ProFeature.BondSwitchCalculator);
+            analystTargets = null;
+            cachedValuationTargets = null;
+        }
+
+        if (!chartStyleLoaded)
+        {
+            (chartStyle, chartStyleLoaded) = (await Settings.GetPriceChartStyleAsync(Ctx.UserId), true);
+        }
+
+        var version = await Instruments.GetUserVersionAsync(Ctx.OwnerId, Id);
+        (hasVersion, quoteRedirected) = (version is not null, version?.QuoteInstrumentId is not null);
+        IReadOnlyList<PricePoint> points;
+        var source = await Catalog.GetQuoteSourceAsync(Ctx.OwnerId, Id);
+        quoteSource = source ?? instrument;
+        if (source is not null && source.Id != Id)
+        {
+            await MarketData.GetHistoryAsync(source.Id); // dociąga historię źródła notowań, jeśli jeszcze jej nie ma
+            points = await Catalog.GetHistoryAsync(Ctx.OwnerId, Id);
+        }
+        else
+        {
+            points = await MarketData.GetHistoryAsync(Id);
+            // Widok użytkownika przez katalog, gdy ma własne kursy (Opis.txt pkt 83); bez nich te same notowania.
+            if (await Settings.GetOwnPricesAsync(Ctx.OwnerId) is { } own && own.ContainsKey(Id))
+            {
+                points = await Catalog.GetHistoryAsync(Ctx.OwnerId, Id);
+            }
+        }
+
+        history = points.Select(p => new PriceCandle
+        {
+            Date = p.Date.ToDateTime(TimeOnly.MinValue),
+            Close = (double)p.Close,
+            Open = (double)(p.Open ?? 0),
+            High = (double)(p.High ?? 0),
+            Low = (double)(p.Low ?? 0),
+            Volume = p.Volume ?? 0,
+        }).ToList();
+        HasOhlc = history.Count > 0 && history.Count(h => h.Open > 0 && h.High > 0 && h.Low > 0) >= history.Count * 0.9;
+        // Nowy walor - wybrany okres od nowa; odświeżenie notowań tego samego zostawia zakres z nawigatora albo kalendarza.
+        if (!customRange || chartFor != Id)
+        {
+            ApplyPeriod(selectedPeriod);
+        }
+
+        chartFor = Id;
+        if (HasOhlc)
+        {
+            foreach (var row in history.Where(h => h.Open <= 0 || h.High <= 0 || h.Low <= 0))
+            {
+                (row.Open, row.High, row.Low) = (row.Close, row.Close, row.Close);
+            }
+        }
+
+        // Szkielet zdejmuje tylko przyjęty wynik - odrzucony (w międzyczasie inny okres albo walor) pokazałby „Brak notowań…” przed wynikiem nowego.
+        if (Intraday && await LoadIntradayAsync())
+        {
+            intradayLoading = false;
+        }
+
+        var snapshot = await Portfolio.GetSnapshotAsync(Ctx.UserId, Ctx.OwnerId);
+        positions = snapshot.Holdings.Where(h => h.Instrument.Id == Id).ToList();
+        if (instrument.Type == InstrumentType.TreasuryBond)
+        {
+            await LoadBondChartsAsync(positions);
+        }
+        position = snapshot.AggregatedHoldings.FirstOrDefault(h => h.Instrument.Id == Id);
+        markers = instrument.Type == InstrumentType.TreasuryBond
+            ? []
+            : BuildMarkers(await TransactionsService.GetAsync(Ctx.UserId, Ctx.OwnerId, new TransactionFilter { InstrumentId = Id }));
+    }
+
+    /// <summary>Wykres dla obligacji: posiadane partie oraz pojedyncza obligacja kupiona w dniu pierwszego zakupu (lub na początku sprzedaży serii).</summary>
+    private async Task LoadBondChartsAsync(List<HoldingView> held)
+    {
+        bondChart = await BondsService.GetChartAsync(Ctx.UserId, Ctx.OwnerId, null, Id);
+        bondView = bondChart.Total.Count > 1 ? "mine" : "one";
+        var series = (await BondsService.GetSeriesAsync()).FirstOrDefault(s => s.Series.Equals(instrument!.Symbol, StringComparison.OrdinalIgnoreCase));
+        if (series is null || series.FirstPeriodRate <= 0)
+        {
+            bondSingle = null;
+            return;
+        }
+
+        var today = Clock.Today;
+        var purchase = held.SelectMany(h => h.Lots).Select(l => DateOnly.FromDateTime(l.OpenDate)).DefaultIfEmpty(series.SaleMonth).Min();
+        var maturity = TreasuryBondCalculator.MaturityDate(series.BondType, purchase);
+        var assumed = await BondsService.GetDefaultAssumedInflationAsync();
+        var cpi = (await BondsService.GetCpiTableAsync()).WithProjection(100m + assumed, maturity);
+        var daily = TreasuryBondCalculator.DailySeries(series.ToParameters(), purchase, maturity, cpi);
+        var points = daily.Where((p, i) => i % 7 == 0 || p.Date == today || i == daily.Count - 1)
+            .Select(p => new BondChartPoint(p.Date, p.Value, p.Date > today)).ToList();
+        bondSingle = new BondChartData([new BondChartSeries(series.Series, points)], points, assumed, today);
+    }
+
+    private async Task ToggleWatchAsync()
+    {
+        if (instrument is not null && await RunAsync(() => Watchlist.SetAsync(Ctx.UserId, instrument.Id, !isWatched)))
+        {
+            await LoadSafeAsync();
+        }
+    }
+
+    private async Task RefreshLogoAsync()
+    {
+        if (await RunAsync(() => Instruments.RefreshLogoAsync(Id), "Zaktualizowano logo."))
+        {
+            await LoadSafeAsync();
+        }
+    }
+}

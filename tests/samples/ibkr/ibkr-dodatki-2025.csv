@@ -1,0 +1,38 @@
+Statement,Header,Field Name,Field Value
+Statement,Data,BrokerName,Interactive Brokers LLC
+Statement,Data,Title,Activity Statement
+Statement,Data,Period,"January 1, 2025 - December 31, 2025"
+Account Information,Header,Field Name,Field Value
+Account Information,Data,Name,Konto Testowe
+Account Information,Data,Account,U7654322
+Account Information,Data,Base Currency,USD
+Cash Report,Header,Currency Summary,Currency,Total,Securities,Futures,Month to Date,Year to Date,
+Cash Report,Data,Starting Cash,USD,0,0,0,,,
+Cash Report,Data,Ending Cash,USD,39138.0,39138.0,0,,,
+Trades,Header,DataDiscriminator,Asset Category,Currency,Symbol,Date/Time,Quantity,T. Price,C. Price,Proceeds,Comm/Fee,Basis,Realized P/L,MTM P/L,Code
+Trades,Data,Order,Stocks,USD,TSTA,"2025-01-10, 10:00:00",1000,10,,-10000,-1,10001,0,0,O
+Trades,Data,Trade,Stocks,USD,TSTA,"2025-01-10, 10:00:00",600,10,,-6000,-0.6,6000.6,0,0,O
+Trades,Data,Trade,Stocks,USD,TSTA,"2025-01-10, 10:00:00",400,10,,-4000,-0.4,4000.4,0,0,O
+Trades,Data,Order,Mutual Funds,USD,TSTFX,"2025-01-10, 11:00:00",100,20,,-2000,0,2000,0,0,O
+Trades,Data,Order,Stocks,USD,TSTC,"2025-01-10, 12:00:00",200,15,,-3000,-1,3001,0,0,O
+Trades,Data,Order,Bonds,USD,TSTGOV 4 1/2 12/15/25,"2025-02-03, 10:00:00",10000,99.5,,-9950,-5,9955,0,0,O
+Deposits & Withdrawals,Header,Currency,Settle Date,Description,Amount
+Deposits & Withdrawals,Data,USD,2025-01-06,Electronic Fund Transfer,50000
+Interest,Header,Currency,Date,Description,Amount
+Interest,Data,USD,2025-02-03,Purchased Accrued Interest TSTGOV 4 1/2 12/15/25,-40
+Interest,Data,USD,2025-06-16,TSTGOV 4 1/2 12/15/25 (US0000000GG5) Bond Coupon Payment (Bond Interest Received),225
+Interest,Data,USD,2025-12-15,TSTGOV 4 1/2 12/15/25 (US0000000GG5) Bond Coupon Payment (Bond Interest Received),225
+Dividends,Header,Currency,Date,Description,Amount
+Dividends,Data,USD,2025-09-15,TSTB(US0000000BB2) Payment in Lieu of Dividend (Ordinary Dividend),-15
+Corporate Actions,Header,Asset Category,Currency,Report Date,Date/Time,Description,Quantity,Proceeds,Value,Realized P/L,Code
+Corporate Actions,Data,Stocks,USD,2025-06-02,"2025-06-02, 20:25:00","TSTA(US0000000AA1) Merged(Acquisition) WITH US0000000BB2 1123 FOR 1000 (TSTB, TESTOWA SPOLKA B, US0000000BB2)",-1000,0,-10500,0,
+Corporate Actions,Data,Stocks,USD,2025-06-02,"2025-06-02, 20:25:00","TSTA(US0000000AA1) Merged(Acquisition) WITH US0000000BB2 1123 FOR 1000 (TSTB, TESTOWA SPOLKA B, US0000000BB2)",1123,0,10500,0,
+Corporate Actions,Data,Stocks,USD,2025-07-01,"2025-07-01, 20:25:00","TSTC(US0000000CC3) Merged(Acquisition) FOR USD 18.50 PER SHARE (TSTC, TESTOWA SPOLKA C, US0000000CC3)",-200,3700,0,699,
+Corporate Actions,Data,Stocks,USD,2025-08-01,"2025-08-01, 20:25:00","TSTB(US0000000BB2) Subscribable Rights Issue  1 for 10 (TSTB.RT, TESTOWA SPOLKA B - PRAWA, US0000000RR4)",112,0,0,0,
+Corporate Actions,Data,Bonds,USD,2025-12-15,"2025-12-15, 20:25:00",TSTGOV 4 1/2 12/15/25(US0000000GG5) Bond Maturity,-10000,10000,0,5,
+Financial Instrument Information,Header,Asset Category,Symbol,Description,Conid,Security ID,Listing Exch,Multiplier,Type,Code
+Financial Instrument Information,Data,Stocks,TSTA,TESTOWA SPOLKA A,700201,,NASDAQ,1,COMMON,
+Financial Instrument Information,Data,Stocks,TSTB,TESTOWA SPOLKA B,700202,,NASDAQ,1,COMMON,
+Financial Instrument Information,Data,Stocks,TSTC,TESTOWA SPOLKA C,700203,,NYSE,1,COMMON,
+Financial Instrument Information,Data,Mutual Funds,TSTFX,TESTOWY FUNDUSZ X,700204,,FUNDSERV,1,,
+Financial Instrument Information,Data,Bonds,TSTGOV 4 1/2 12/15/25,TESTOWA OBLIGACJA 4.5% 15.12.2025,700205,,BONDDESK,1,,

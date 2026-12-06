@@ -1,0 +1,16 @@
+<span class="delta-chip @Fmt.Sign(Value)">
+    @if (Value is > 0)
+    {
+        <Icon Name="trending-up" Size="14" Stroke="2.2" />
+    }
+    else if (Value is < 0)
+    {
+        <Icon Name="trending-down" Size="14" Stroke="2.2" />
+    }
+    @Text
+</span>
+
+@code {
+    [Parameter] public decimal? Value { get; set; }
+    [Parameter] public string? Text { get; set; }
+}

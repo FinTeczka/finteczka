@@ -1,0 +1,125 @@
+@page "/taxes"
+@inherits FinTeczkaComponentBase
+@inject PlusUiRegistry PlusUi
+@inject OkiService Oki
+@inject UsEstateTaxService UsEstate
+@inject IAppClock Clock
+@using FinTeczka.Domain.Tax
+
+@if (PlusUi.FullTaxesPageComponent is { } fullPage)
+{
+    <DynamicComponent Type="fullPage" />
+}
+else
+{
+    <PageTitle>Podatki · FinTeczka</PageTitle>
+
+    <PageHeader Title="Podatki" Subtitle="Podatek od aktywów na kontach OKI oraz szacunek amerykańskiego podatku od spadku" IconName="receipt" HelpHref="podatki.html">
+        <Actions>
+            @if (tab == OkiTab && oki is not null)
+            {
+                <SelectField TValue="int" TItem="int" DataSource="@Years" @bind-Value="year" @bind-Value:after="LoadSafeAsync" Width="120px" />
+            }
+        </Actions>
+    </PageHeader>
+
+    @if (loading)
+    {
+        <div class="page-loading"><div class="loader"></div></div>
+    }
+    else if (AvailableTabs.Count == 0)
+    {
+        <div class="card">
+            <h3>OKI i podatek spadkowy w USA</h3>
+            <p class="muted">
+                W edycji Podstawowej na tej stronie pojawiają się automatycznie dwa bezpłatne zestawienia, gdy w portfelu znajdą się odpowiednie aktywa:
+            </p>
+            <ul class="muted small">
+                <li><b>OKI (Osobiste Konto Inwestycyjne)</b> — pojawi się po oznaczeniu rachunku maklerskiego lub bankowego jako <em>OKI</em> w sekcji <a href="accounts">Konta i instytucje</a>.</li>
+                <li><b>Spadek w USA</b> — pojawi się automatycznie, gdy w portfelu znajdą się akcje lub fundusze z siedzibą w USA (monitorowanie progu 60 000 USD dla nierezydentów).</li>
+            </ul>
+        </div>
+    }
+    else
+    {
+        <div class="tabs-bar">
+            @foreach (var t in AvailableTabs)
+            {
+                <button class="tab-btn @(tab == t ? "active" : "")" @onclick="() => tab = t">@t</button>
+            }
+        </div>
+
+        @if (tab == OkiTab && oki is not null)
+        {
+            <OkiTaxPanel Estimate="oki" CanEdit="CanEdit" OnGroupChanged="ChangeOkiGroupAsync" />
+        }
+        else if (tab == UsEstateTab && usEstate is { } us)
+        {
+            <UsEstateTaxPanel Estimate="us" />
+        }
+    }
+}
+
+@code {
+    private const string OkiTab = "OKI";
+    private const string UsEstateTab = "Spadek w USA";
+    private string tab = OkiTab;
+    private int year;
+    private bool loading = true;
+    private OkiTaxEstimate? oki;
+    private UsEstateTaxEstimate? usEstate;
+
+    private bool CanEdit => Ctx.UserId == Ctx.OwnerId && !Ctx.IsReadOnly;
+    private List<int> Years => Enumerable.Range(Clock.Today.Year - 9, 10).Reverse().ToList();
+
+    private List<string> AvailableTabs
+    {
+        get
+        {
+            var list = new List<string>();
+            if (oki is not null)
+            {
+                list.Add(OkiTab);
+            }
+
+            if (usEstate is { Positions.Count: > 0 } or { Uncertain.Count: > 0 })
+            {
+                list.Add(UsEstateTab);
+            }
+
+            return list;
+        }
+    }
+
+    protected override bool ReloadOnMarketData => false;
+
+    protected override void OnInitialized() => year = Clock.Today.Year;
+
+    protected override async Task LoadAsync()
+    {
+        if (PlusUi.FullTaxesPageComponent is not null)
+        {
+            loading = false;
+            return;
+        }
+
+        loading = true;
+        oki = await Oki.GetEstimateAsync(Ctx.UserId, Ctx.OwnerId, year);
+        usEstate = await UsEstate.GetAsync(Ctx.UserId, Ctx.OwnerId);
+        var tabs = AvailableTabs;
+        if (tabs.Count > 0 && !tabs.Contains(tab))
+        {
+            tab = tabs[0];
+        }
+
+        loading = false;
+    }
+
+    private async Task ChangeOkiGroupAsync((Guid InstrumentId, OkiAssetGroup? Group) change)
+    {
+        if (await RunAsync(() => Oki.SetInstrumentGroupAsync(Ctx.UserId, change.InstrumentId, change.Group), "Zaktualizowano grupę OKI."))
+        {
+            oki = await Oki.GetEstimateAsync(Ctx.UserId, Ctx.OwnerId, year);
+        }
+    }
+}

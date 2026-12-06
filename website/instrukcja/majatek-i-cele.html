@@ -1,0 +1,852 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Majątek i cele - Instrukcja FinTeczki</title>
+<meta name="description" content="Majątek netto, konta bankowe w majątku, ruchomości (złoto, srebro, biżuteria, samochód), kredyty z harmonogramem i nadpłatami oraz cele finansowe z prognozą - jak czytać i jak wpisywać dane w FinTeczce.">
+<link rel="canonical" href="https://finteczka.pl/instrukcja/majatek-i-cele.html">
+<link rel="license" href="./#prawa">
+<meta name="color-scheme" content="dark light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="icon" href="../img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/manual.css">
+<script src="../js/manual.js" defer></script>
+</head>
+<body data-chapter="majatek-i-cele">
+<a class="skip" href="#tresc">Przejdź do treści</a>
+<header class="m-top">
+    <a class="m-brand" href="../" aria-label="FinTeczka - strona programu"><img src="../img/logo.svg" width="30" height="30" alt=""><span>Fin<b>Teczka</b></span></a>
+    <a class="m-title" href="./">Instrukcja</a>
+    <div class="m-tools"><a class="m-btn" href="../">Strona programu</a></div>
+</header>
+<div class="m-layout">
+<nav class="m-side" aria-label="Rozdziały"><a href="./">Początek</a><div class="g">Na start</div><a href="pierwsze-kroki.html">Pierwsze kroki</a><a href="bezpieczenstwo.html">Logowanie i ochrona danych</a><div class="g">Przegląd</div><a href="pulpit.html">Pulpit i kalendarz</a><a href="konta.html">Konta i instytucje</a><a href="majatek-i-cele.html" aria-current="page">Majątek i cele</a><div class="g">Inwestycje</div><a href="portfel.html">Portfel i transakcje</a><a href="obligacje.html">Obligacje skarbowe</a><div class="g">Rynek</div><a href="rynek.html">Notowania i instrumenty</a><div class="g">Analiza</div><a href="wskazniki.html">Wskaźniki: wyniki i ryzyko</a><a href="wskazniki-struktura.html">Wskaźniki: struktura i dochód</a><a href="podatki.html">Podatki i symulator podatkowy</a><div class="g">Dom i budżet</div><a href="wydatki.html">Wydatki</a><a href="nieruchomosci.html">Nieruchomości</a><a href="media.html">Media i fotowoltaika</a><div class="g">Dla bliskich</div><a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a><div class="g">Dane</div><a href="import.html">Import, eksport i raporty</a><a href="ustawienia.html">Ustawienia</a><a href="administracja.html">Instalacja i administracja</a><div class="g">Na koniec</div><a href="slownik.html">Słownik pojęć</a></nav>
+<main class="m-doc" id="tresc">
+    <p class="m-crumb">Instrukcja · Przegląd</p>
+    <h1>Majątek i cele</h1>
+    <p class="lead">Strona <span class="ui">Majątek</span> zbiera w jednej liczbie wszystko, co masz, i odejmuje Twoje długi - dziś i miesiąc po miesiącu wstecz. Tu też wpisujesz ruchomości - złoto, srebro, biżuterię, samochód - i kredyty: program pokaże, ile zostało do spłaty, jak wyglądają kolejne raty i co da nadpłata. Strona <span class="ui">Cele</span> odpowiada na pytanie „kiedy uzbieram potrzebną kwotę”, jeśli będziesz odkładać tyle, ile zakładasz.</p>
+
+    <section id="majatek-netto">
+        <h2>Co to jest majątek netto</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Majątek</span></p>
+        <div class="ind" id="pojecie-majatku-netto">
+            <h3>Majątek netto</h3>
+            <p class="plain"><b>Prostymi słowami:</b> to, co masz, minus Twoje długi.</p>
+            <p>Wszystko, co ma wartość i należy do Ciebie - pieniądze na kontach, inwestycje, mieszkanie - nazywa się <a class="term" href="slownik.html#aktywa">aktywami</a>. Wszystko, co musisz komuś oddać - kredyt na mieszkanie, pożyczka - to <a class="term" href="slownik.html#zobowiazania">zobowiązania</a>. <a class="term" href="slownik.html#majatek-netto">Majątek netto</a> to różnica między jednym a drugim: tyle zostałoby Ci w ręku, po sprzedaży dziś wszystkiego i spłacie wszystkich długów.</p>
+            <p class="read"><b>Jak czytać:</b> im większa liczba, tym więcej naprawdę masz. Liczba może być też ujemna - wtedy długi są większe niż to, co posiadasz (tak bywa np. tuż po wzięciu dużego kredytu, zanim nieruchomość zostanie wpisana z wartością).</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Masz mieszkanie warte 500&nbsp;000&nbsp;zł, 20&nbsp;000&nbsp;zł na koncie i inwestycje warte 80&nbsp;000&nbsp;zł. Razem to 600&nbsp;000&nbsp;zł aktywów. Do spłaty zostało Ci 250&nbsp;000&nbsp;zł kredytu. Twój majątek netto to 600&nbsp;000 − 250&nbsp;000 = <b>350&nbsp;000&nbsp;zł</b>.</p></div>
+        </div>
+        <figure><svg viewBox="0 0 720 230" role="img" aria-label="Rysunek: aktywa 600 tysięcy złotych minus zobowiązania 250 tysięcy złotych dają majątek netto 350 tysięcy złotych">
+            <text x="20" y="28" font-size="15" fill="currentColor">To, co masz (aktywa): 600 000 zł</text>
+            <rect x="20" y="40" width="91" height="44" fill="var(--accent)" opacity="0.85"/>
+            <rect x="111" y="40" width="23" height="44" fill="var(--accent)" opacity="0.55"/>
+            <rect x="134" y="40" width="566" height="44" fill="var(--accent)" opacity="0.3"/>
+            <text x="26" y="67" font-size="14" fill="currentColor">inwestycje</text>
+            <text x="146" y="67" font-size="14" fill="currentColor">mieszkanie 500 000 zł</text>
+            <text x="20" y="104" font-size="14" fill="var(--mut)">inwestycje 80 000 zł, konto 20 000 zł (wąski pasek), mieszkanie 500 000 zł</text>
+            <text x="20" y="142" font-size="15" fill="currentColor">Twoje długi (zobowiązania): 250 000 zł</text>
+            <rect x="20" y="154" width="283" height="44" fill="none" stroke="var(--red)" stroke-width="2" stroke-dasharray="6 4"/>
+            <text x="30" y="181" font-size="14" fill="currentColor">kredyt do spłaty</text>
+            <rect x="303" y="154" width="397" height="44" fill="var(--green)" opacity="0.35"/>
+            <text x="315" y="181" font-size="15" fill="currentColor">majątek netto: 350 000 zł</text>
+            <line x1="303" y1="92" x2="303" y2="150" stroke="var(--line-2)" stroke-width="1"/>
+            <line x1="700" y1="92" x2="700" y2="150" stroke="var(--line-2)" stroke-width="1"/>
+            <text x="20" y="220" font-size="14" fill="var(--mut)">Od całości odejmujesz dług - reszta jest naprawdę Twoja.</text>
+        </svg><figcaption>Majątek netto to aktywa pomniejszone o zobowiązania.</figcaption></figure>
+
+        <h3 id="po-co-majatek">Po co śledzić majątek netto</h3>
+        <ul>
+            <li><b>Jedna liczba zamiast wielu.</b> Saldo konta, wartość inwestycji i dług w banku zmieniają się niezależnie od siebie. Majątek netto składa je w jeden wynik, po którym widać, czy idziesz do przodu.</li>
+            <li><b>Widać skutek spłaty kredytu.</b> Gdy płacisz ratę, na koncie ubywa pieniędzy, ale ubywa też długu. Ta część raty, która spłaca dług, nie zmniejsza majątku netto - zmniejszają go tylko odsetki, czyli opłata dla banku za pożyczenie pieniędzy.</li>
+            <li><b>Widać zmianę w czasie.</b> Program zapamiętuje nie tylko stan na dziś - odtwarza też historię miesiąc po miesiącu i rysuje ją na wykresie.</li>
+        </ul>
+
+        <h3 id="co-wchodzi-do-majatku">Co FinTeczka wlicza do majątku</h3>
+        <p>Program nie pyta Cię o listę „wszystkiego, co masz”. Składa majątek z danych, które już są w innych częściach programu, i dolicza do nich kredyty wpisane na tej stronie:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Składnik</th><th>Skąd program go bierze</th><th>Znak</th></tr></thead>
+            <tbody>
+                <tr><td>Inwestycje</td><td>wartość Twojego portfela: papiery wartościowe i pieniądze na rachunkach inwestycyjnych (patrz <a href="portfel.html">Portfel i transakcje</a>)</td><td>plus</td></tr>
+                <tr><td>Konta bankowe</td><td>konta z listy kont bankowych, które mają wpisany stan na wybrany dzień, razem z trwającymi lokatami pod tymi kontami</td><td>plus</td></tr>
+                <tr><td>Nieruchomości</td><td>nieruchomości wpisane w menu <span class="ui">Nieruchomości</span>, które mają podaną wartość</td><td>plus</td></tr>
+                <tr><td>Ruchomości</td><td>kruszce, kamienie, biżuteria, pojazdy i kolekcje wpisane na stronie <span class="ui">Majątek</span> - wartość z notowań kruszców, z Twojej wyceny albo z ceny zakupu</td><td>plus</td></tr>
+                <tr><td>Kredyty</td><td>kredyty i inne zobowiązania wpisane na stronie <span class="ui">Majątek</span> - liczy się kwota, która została do spłaty</td><td>minus</td></tr>
+            </tbody>
+        </table></div>
+        <p>Wszystkie kwoty na tej stronie są w złotych. Szczegóły liczenia każdego składnika znajdziesz niżej, w sekcji <a href="#skladniki">Składniki majątku i zasady liczenia</a>.</p>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Samochód, złote monety, biżuterię czy kolekcję wpiszesz jako ruchomość (sekcja <a href="#ruchomosci">Ruchomości</a>). Osobnej pozycji na pieniądze pożyczone komuś w programie nie ma - majątek liczy tylko pięć grup z tabeli powyżej. Gotówkę trzymaną w domu możesz jednak doliczyć: załóż konto, w którego polu banku wybierzesz z podpowiedzi <span class="ui">Gotówka</span>, i wpisz mu stan - tak samo jak zwykłemu kontu (patrz <a href="#konta-w-majatku">Konta bankowe w majątku</a>). Dług inny niż kredyt bankowy wpiszesz jako kredyt rodzaju <span class="ui">Inne zobowiązanie</span>.</p></div>
+    </section>
+
+    <section id="strona-majatek">
+        <h2>Strona „Majątek”: kafelki i skład</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Majątek</span></p>
+        <p>Pod tytułem strony widnieje jej krótki opis: „Inwestycje, konta bankowe, nieruchomości i ruchomości minus kredyty - dziś i w czasie”. W prawym górnym rogu są przyciski <span class="ui">Dodaj ruchomość</span> i <span class="ui">Dodaj kredyt</span>. Niżej, od góry do dołu, zobaczysz: cztery kafelki z najważniejszymi liczbami, tabelę <span class="ui">Skład majątku</span>, kartę <span class="ui">Konta bankowe</span>, wykres <span class="ui">Majątek w czasie</span>, sekcję <span class="ui">Ruchomości</span> i sekcję <span class="ui">Kredyty</span>.</p>
+        <figure><a href="../img/instrukcja/majatek.webp"><img src="../img/instrukcja/majatek.webp" width="1600" height="1000" loading="lazy" alt="Strona Majątek: kafelki z majątkiem netto, tabela składu majątku i karta kont bankowych"></a><figcaption>Górna część strony „Majątek” (konto demonstracyjne).</figcaption></figure>
+
+        <h3 id="kafelki-majatku">Cztery kafelki u góry</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Kafelek</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr id="kafelek-majatek-netto"><td><span class="ui">Majątek netto</span></td><td>Aktywa minus kredyty - na dziś, w pełnych złotych. Pod liczbą bywa mała plakietka ze strzałką i dopiskiem <span class="ui">w 12 miesięcy</span>: o ile złotych majątek netto zmienił się przez ostatni rok (strzałka w górę i plus - urósł, strzałka w dół - zmalał). Plakietki nie ma, dopóki historia majątku jest krótsza niż rok.</td></tr>
+                <tr id="kafelek-aktywa"><td><span class="ui">Aktywa</span></td><td>Suma tego, co masz: inwestycje, konta bankowe z lokatami, nieruchomości i ruchomości. Pod liczbą dopisek „inwestycje, konta, nieruchomości i ruchomości”.</td></tr>
+                <tr id="kafelek-zobowiazania"><td><span class="ui">Zobowiązania</span></td><td>Suma kwot, które zostały do spłaty ze wszystkich wpisanych kredytów. Pod liczbą - liczba kredytów (np. „2 kredyty”). Gdy masz jakikolwiek dług, liczba ma kolor wartości ujemnych.</td></tr>
+                <tr id="kafelek-raty"><td><span class="ui">Raty w najbliższym miesiącu</span></td><td>Suma najbliższych rat tych kredytów, których rata wypada w ciągu miesiąca od dziś. Pod liczbą dopisek, np. „zadłużenie to 41,7% aktywów” - jaką część tego, co masz, stanowią długi.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="box example"><p class="box-title">Przykład</p><p>Aktywa 600&nbsp;000&nbsp;zł, kredyt do spłaty 250&nbsp;000&nbsp;zł. Kafelek <span class="ui">Majątek netto</span> pokaże 350&nbsp;000&nbsp;zł, a pod ratami zobaczysz „zadłużenie to 41,7% aktywów”, bo 250&nbsp;000 to 41,7% z 600&nbsp;000.</p></div>
+
+        <h3 id="sklad-majatku">Tabela „Skład majątku”</h3>
+        <p>Tabela rozpisuje majątek netto na części - od aktywów, przez kredyty, do wyniku.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Składnik</span></td><td>Nazwa grupy i krótki opis pod nią. Nazwy <span class="ui">Inwestycje</span>, <span class="ui">Konta bankowe</span> i <span class="ui">Nieruchomości</span> są odnośnikami - prowadzą do stron <span class="ui">Portfel</span>, <span class="ui">Wydatki</span> i <span class="ui">Nieruchomości</span>, a <span class="ui">Ruchomości</span> - do sekcji ruchomości niżej na tej stronie.</td></tr>
+                <tr><td><span class="ui">Wartość</span></td><td>Kwota w pełnych złotych. Przy kredytach ze znakiem minus.</td></tr>
+                <tr><td><span class="ui">Udział</span></td><td>Jaką częścią wszystkich aktywów jest dany składnik, w procentach z jednym miejscem po przecinku. Przy kredytach - ile procent aktywów stanowi dług. Gdy aktywów nie ma, w kolumnie stoi kreska.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="tbl"><table>
+            <thead><tr><th>Wiersz</th><th>Co oznacza</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Inwestycje</span></td><td>„Papiery i środki na kontach maklerskich” - wartość całego portfela.</td></tr>
+                <tr><td><span class="ui">Konta bankowe</span></td><td>Suma kont liczonych do majątku razem z lokatami. Pod nazwą liczba kont, a gdy masz też konta bez wpisanego stanu - dopisek, ile jest „poza majątkiem”.</td></tr>
+                <tr><td><span class="ui">Nieruchomości</span></td><td>Suma wartości nieruchomości. Pod nazwą np. „2 wycenione z 3” - ile nieruchomości ma podaną wartość, a ile jest w programie wszystkich.</td></tr>
+                <tr><td><span class="ui">Ruchomości</span></td><td>Suma wartości ruchomości. Pod nazwą liczba pozycji z dopiskiem „kruszce, pojazdy, kosztowności”.</td></tr>
+                <tr><td><span class="ui">Aktywa razem</span></td><td>Suma czterech wierszy powyżej.</td></tr>
+                <tr><td><span class="ui">Kredyty</span></td><td>„Kapitał do spłaty” - suma tego, co zostało do oddania ze wszystkich kredytów.</td></tr>
+                <tr><td><span class="ui">Majątek netto</span></td><td>Aktywa razem minus kredyty - ta sama liczba, co na pierwszym kafelku.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="box tip"><p class="box-title">Wskazówka</p><p>Majątek netto możesz mieć też na <span class="ui">Pulpicie</span> - jako kafelek <span class="ui">Majątek netto</span> z dopiskiem „aktywa … · kredyty …”. Kliknięcie kafelka otwiera stronę <span class="ui">Majątek</span>. Jak dodać kafelek, opisuje rozdział <a href="pulpit.html">Pulpit i kalendarz</a>.</p></div>
+    </section>
+
+    <section id="skladniki">
+        <h2>Składniki majątku i zasady liczenia</h2>
+        <p>Każdą z pięciu grup program liczy trochę inaczej. Poniżej - skąd bierze się każda kwota i co zrobić, żeby była prawdziwa.</p>
+
+        <div class="ind" id="skladnik-inwestycje">
+            <h3>Inwestycje</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile dziś jest wart cały Twój portfel.</p>
+            <p>To wartość wszystkich Twoich <a class="term" href="slownik.html#rachunek-inwestycyjny">rachunków inwestycyjnych</a> razem: papierów wartościowych po bieżących cenach i pieniędzy, które na tych rachunkach leżą. Liczą się wszystkie rachunki z programu - maklerskie, emerytalne, rejestr obligacji skarbowych, giełdy kryptowalut. To ta sama <a class="term" href="slownik.html#wycena">wycena</a> portfela (przeliczenie tego, co masz, na pieniądze po bieżących cenach), z której korzysta reszta programu.</p>
+            <p class="read"><b>Jak czytać:</b> ta liczba zmienia się sama razem z notowaniami - nie musisz jej nigdzie wpisywać. Jeśli jest zerowa, w programie nie ma jeszcze żadnych operacji na rachunkach.</p>
+            <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Obligacje oznaczone jako „poza portfelem” (kupione np. dla dziecka) nie liczą się do wartości portfela, więc nie ma ich też w majątku. Opisuje je rozdział <a href="obligacje.html">Obligacje skarbowe</a>.</p></div>
+        </div>
+
+        <div class="ind" id="skladnik-konta">
+            <h3>Konta bankowe i lokaty</h3>
+            <p class="plain"><b>Prostymi słowami:</b> pieniądze na kontach, które mają podany stan, plus trwające lokaty.</p>
+            <p>FinTeczka nie łączy się z bankiem, więc sama nie wie, ile masz na koncie. Dlatego do majątku liczy tylko te <a class="term" href="slownik.html#konto-bankowe">konta bankowe</a>, które mają wpisany <b>stan</b> - saldo z banku na koniec wybranego dnia. Od tego momentu program sam przesuwa saldo o każdą operację konta, którą zna (z wczytanych wyciągów albo wpisaną ręcznie w <span class="ui">Wydatkach</span>).</p>
+            <p>Do salda konta dochodzą <a class="term" href="slownik.html#lokata">lokaty</a> założone pod tym kontem - pieniądze odłożone w banku na określony czas. Lokata liczy się od dnia założenia do dnia przed końcem; potem program uznaje, że pieniądze wróciły na konto.</p>
+            <p>Poza majątkiem zostają: konta bez wpisanego stanu (np. konto techniczne, przez które tylko przechodzą przelewy) oraz konta przeniesione do archiwum. Szczegóły i wszystkie pola opisuje sekcja <a href="#konta-w-majatku">Konta bankowe w majątku</a>.</p>
+        </div>
+
+        <div class="ind" id="skladnik-nieruchomosci">
+            <h3>Nieruchomości</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile są warte Twoje mieszkania, domy i działki - według wpisanych przez Ciebie wartości.</p>
+            <p>Program bierze nieruchomości z menu <span class="ui">Nieruchomości</span>. Wartością jest kwota z pola <span class="ui">Szacowana wartość dziś (zł)</span>, a gdy to pole jest puste - z pola <span class="ui">Cena zakupu (zł)</span>. Nieruchomość bez żadnej z tych kwot nie liczy się do majątku; widać to w tabeli składu jako np. „1 wyceniona z 2”.</p>
+            <p class="read"><b>Jak czytać:</b> ta kwota nie zmienia się sama. Program nie zna cen rynkowych mieszkań - gdy uznasz, że wartość się zmieniła, popraw pole szacowanej wartości w oknie nieruchomości. Jak to zrobić, opisuje rozdział <a href="nieruchomosci.html">Nieruchomości</a>.</p>
+        </div>
+
+        <div class="ind" id="skladnik-ruchomosci">
+            <h3>Ruchomości</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile są warte Twoje kosztowności i pojazdy - złoto i srebro według dzisiejszych cen, reszta według Twojej wyceny.</p>
+            <p>Ruchomości wpisujesz na tej stronie, w sekcji <a href="#ruchomosci">Ruchomości</a>. Złoto, srebro, platyna i pallad z podaną wagą liczą się z dzisiejszego notowania kruszcu. Kamienie, biżuteria, pojazdy i kolekcje - z Twojej wyceny, a bez niej z ceny zakupu. Ruchomość bez żadnej z tych kwot nie liczy się do majątku.</p>
+            <p class="read"><b>Jak czytać:</b> wartość kruszców zmienia się sama razem z notowaniami. Wartość pozostałych rzeczy - tylko wtedy, gdy poprawisz własną wycenę.</p>
+        </div>
+
+        <div class="ind" id="skladnik-kredyty">
+            <h3>Kredyty i inne zobowiązania</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile jeszcze musisz oddać - bez przyszłych odsetek.</p>
+            <p>Dla każdego <a class="term" href="slownik.html#kredyt">kredytu</a> wpisanego na tej stronie program układa plan spłaty i z niego odczytuje, ile pożyczonych pieniędzy zostało do oddania na dziś. Ta kwota nazywa się <a class="term" href="slownik.html#kapital-do-splaty">kapitałem do spłaty</a>. Nie ma w niej odsetek, które zapłacisz w przyszłości - one nie są jeszcze długiem, staną się nim dopiero z upływem czasu.</p>
+            <p class="read"><b>Jak czytać:</b> kapitał maleje skokowo - w dniu każdej raty i w dniu każdej nadpłaty. Między ratami stoi w miejscu. Kredyty opisuje sekcja <a href="#kredyty">Kredyty</a>.</p>
+        </div>
+
+        <h3 id="waluty-w-majatku">Waluty</h3>
+        <p>Majątek jest liczony w złotych. Konto bankowe może być prowadzone w innej walucie - wtedy w karcie <span class="ui">Konta bankowe</span> widzisz saldo w walucie konta, a do sumy majątku program przelicza je na złote po bieżącym <a class="term" href="slownik.html#kurs-walutowy">kursie walutowym</a> (cenie jednej waluty wyrażonej w drugiej). Inwestycje w walutach obcych przelicza na złote sam portfel. Kredyty i nieruchomości wpisuje się w złotych.</p>
+        <details class="more"><summary>Dla dociekliwych: skąd kurs i co, gdy go brak</summary>
+            <p>Do przeliczenia kont program bierze bieżące notowanie pary walutowej (jeśli zostało odświeżone w ostatnich trzech dniach), a gdy go nie ma - ostatni <a class="term" href="slownik.html#kurs-nbp">kurs średni NBP</a>. Konto w walucie, dla której program nie ma żadnego kursu, zostaje pominięte w sumie (wiersz konta jest widoczny, ale nie dodaje nic do majątku). Na wykresie historii salda walutowe z przeszłości też są przeliczane <b>dzisiejszym</b> kursem - wykres pokazuje więc zmianę stanu konta, a nie wahania kursu waluty.</p>
+        </details>
+
+        <h3 id="czego-nie-ma-w-majatku">Czego w majątku nie ma</h3>
+        <ul>
+            <li>kont bankowych bez wpisanego stanu i kont w archiwum,</li>
+            <li>nieruchomości bez szacowanej wartości i bez ceny zakupu,</li>
+            <li>obligacji oznaczonych jako „poza portfelem”,</li>
+            <li>ruchomości bez wyceny i bez ceny zakupu (kruszec bez wagi albo bez notowania liczy się ceną zakupu),</li>
+            <li>rzeczy, których program w ogóle nie prowadzi: wyposażenia mieszkania, pieniędzy pożyczonych komuś,</li>
+            <li>przyszłych odsetek od kredytów i przyszłych odsetek od lokat.</li>
+        </ul>
+    </section>
+
+    <section id="konta-w-majatku">
+        <h2>Konta bankowe w majątku</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Majątek</span>, karta <span class="ui">Konta bankowe</span></p>
+        <p>Konto bankowe wpisuje się w programie raz i korzystają z niego różne strony: <span class="ui">Wydatki</span> liczą operacje, <span class="ui">Czerwona teczka</span> pokazuje konto bliskim, a <span class="ui">Majątek</span> liczy saldo. Zakładanie kont opisuje rozdział <a href="konta.html">Konta i instytucje</a>. Tutaj dowiesz się, jak sprawić, żeby konto liczyło się do majątku.</p>
+
+        <h3 id="karta-konta-bankowe">Karta „Konta bankowe”</h3>
+        <p>Karta wymienia konta liczone do majątku. Dopóki nie ma żadnego, zobaczysz napis „Żadne konto nie liczy się jeszcze do majątku” z podpowiedzią, co zrobić.</p>
+        <figure><a href="../img/instrukcja/majatek-konta.webp"><img src="../img/instrukcja/majatek-konta.webp" width="1600" height="607" loading="lazy" alt="Karty „Skład majątku” i „Konta bankowe”: trzy konta, w tym konto w PKO BP z saldem 32 800 zł i lokatami 55 000 zł oraz konto w euro; w składzie majątku wiersz „Konta bankowe” 112 689 zł i wiersz „Ruchomości”"></a><figcaption>Trzy konta liczone do majątku: salda kont, trwająca lokata 55&nbsp;000&nbsp;zł pod kontem w PKO BP i konto w euro (po dzisiejszym kursie) dają razem 112&nbsp;689&nbsp;zł w tabeli „Skład majątku” (konto demonstracyjne).</figcaption></figure>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td>(ołówek)</td><td>Otwiera okno konta: stan konta (zmiana, historia, usunięcie z majątku), lokaty i dane konta. To samo okno otwiera się ze stron <span class="ui">Konta i instytucje</span> i <span class="ui">Wydatki</span>.</td></tr>
+                <tr><td><span class="ui">Konto</span></td><td>Nazwa konta.</td></tr>
+                <tr><td><span class="ui">Bank</span></td><td>Bank albo inna instytucja, która prowadzi konto.</td></tr>
+                <tr><td><span class="ui">Saldo konta</span></td><td>Saldo na dziś w walucie konta, bez lokat: ostatni wpisany stan przesunięty o późniejsze operacje.</td></tr>
+                <tr><td><span class="ui">Lokaty</span></td><td>Suma trwających dziś lokat pod tym kontem, w walucie konta. Kreska - konto nie ma trwających lokat. Po najechaniu kursorem zobaczysz nazwy lokat.</td></tr>
+                <tr><td><span class="ui">Stan z dnia</span></td><td>Dzień ostatniego wpisanego stanu. Im starsza data, tym bardziej saldo zależy od tego, czy wczytane są wszystkie późniejsze wyciągi.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Pod tabelą jest przypomnienie zasad, a gdy masz konta bez stanu - także ich liczba i nazwy (najwyżej trzy, reszta jako „i N innych”) z dopiskiem, że dodasz je przyciskiem <span class="ui">Dodaj konto</span>.</p>
+
+        <h3 id="dodanie-konta-do-majatku">Dodanie konta do majątku</h3>
+        <ol class="steps">
+            <li>Zaloguj się do swojego banku i sprawdź saldo konta. Jeśli masz pod kontem lokaty, weź samo saldo konta - bez lokat.</li>
+            <li>W karcie <span class="ui">Konta bankowe</span> kliknij <span class="ui">Dodaj konto</span>. Otworzy się okno <span class="ui">Konto w majątku</span>.</li>
+            <li>W polu <span class="ui">Konto z listy kont bankowych</span> wybierz konto. Jeśli konta nie ma jeszcze w programie, kliknij <span class="ui">Nowe konto</span>, wypełnij okno konta i zapisz - nowe konto od razu będzie wybrane.</li>
+            <li>W polu <span class="ui">Saldo</span> wpisz kwotę z banku, a w polu <span class="ui">Na koniec dnia</span> wybierz dzień, którego dotyczy to saldo.</li>
+            <li>Kliknij <span class="ui">Zapisz</span>. Zobaczysz potwierdzenie „Dodano konto do majątku.”, a konto pojawi się w tabeli.</li>
+        </ol>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Konto z listy kont bankowych</span></td><td>Lista kont, które jeszcze nie liczą się do majątku - każde z nazwą banku i walutą w nawiasie. Gdy wszystkie konta już są w majątku, zamiast listy zobaczysz napis „Wszystkie konta z listy są już w majątku.”</td></tr>
+                <tr><td><span class="ui">Nowe konto</span></td><td>Przycisk otwierający okno zakładania konta bankowego (opis w rozdziale <a href="konta.html">Konta i instytucje</a>).</td></tr>
+                <tr><td><span class="ui">Saldo (PLN)</span></td><td>Saldo z banku na koniec wybranego dnia, bez lokat. W nawiasie jest waluta wybranego konta - kwotę wpisujesz w tej walucie. Saldo może być ujemne.</td></tr>
+                <tr><td><span class="ui">Na koniec dnia</span></td><td>Dzień, na który podajesz saldo - dzisiejszy albo wcześniejszy. Program podpowiada dzisiejszy.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Komunikaty, które możesz zobaczyć w tym oknie: „Wpisz saldo konta z banku.” (puste pole salda), „Stan konta podaj na dzień dzisiejszy albo wcześniejszy.” (data z przyszłości albo sprzed ponad 50 lat) i „Saldo konta jest poza dopuszczalnym zakresem.” (kwota większa niż miliard).</p>
+
+        <h3 id="jak-liczy-sie-saldo">Jak z jednego stanu robi się saldo na każdy dzień</h3>
+        <p class="plain"><b>Prostymi słowami:</b> stan to punkt zaczepienia, a operacje to kroki od niego - w przód i wstecz.</p>
+        <p>Wystarczy jeden wpisany stan. Saldo na każdy późniejszy dzień to ten stan plus wpływy i minus wydatki, które zdarzyły się po nim. Saldo na dni wcześniejsze program odtwarza, cofając operacje sprzed stanu. Dzięki temu konto ma historię także sprzed dnia, od którego je śledzisz - o ile wczytane są starsze wyciągi.</p>
+        <div class="box example"><p class="box-title">Przykład</p><p>Wpisujesz stan 5&nbsp;000&nbsp;zł na koniec 30 września. Potem, 10 października, na konto wpływa 3&nbsp;000&nbsp;zł, a 12 października płacisz rachunki za 800&nbsp;zł. Program pokaże dziś saldo 5&nbsp;000 + 3&nbsp;000 − 800 = <b>7&nbsp;200&nbsp;zł</b>. Jeśli 20 września był jeszcze wydatek 500&nbsp;zł, to saldo sprzed tego wydatku program odtworzy jako 5&nbsp;500&nbsp;zł.</p></div>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Saldo jest tak dokładne, jak operacje w programie. Jeśli po dniu stanu nie wczytasz wyciągu, program nie dowie się o nowych wpływach i wydatkach, a saldo zostanie w miejscu. Wtedy po prostu wpisz nowy stan z banku - opis poniżej.</p></div>
+        <details class="more"><summary>Dla dociekliwych: dokładne zasady liczenia salda</summary>
+            <ul>
+                <li>Dla dnia nie wcześniejszego niż pierwszy stan: program bierze ostatni stan wpisany nie później niż tego dnia i dodaje operacje z dni po tym stanie, do danego dnia włącznie. Operacje z samego dnia stanu są już w stanie (to saldo „na koniec dnia”).</li>
+                <li>Dla dnia sprzed pierwszego stanu: pierwszy stan minus operacje między tym dniem a dniem stanu.</li>
+                <li>Przed pierwszą znaną operacją saldo stoi w miejscu - starszych operacji program nie zna.</li>
+                <li>Konto bez żadnych operacji (np. oszczędnościowe bez wyciągów) ma saldo ostatniego wpisanego stanu. Jeśli pod takim kontem są lokaty, program sam uwzględnia przelew na lokatę w dniu jej założenia i zwrot w dniu końca - z szacowanymi odsetkami po podatku, gdy lokata ma podane oprocentowanie i koniec.</li>
+                <li>Przy koncie z operacjami program zakłada, że przelew na lokatę i jej zwrot są już wśród operacji konta.</li>
+            </ul>
+        </details>
+
+        <h3 id="kolejne-stany">Kolejne stany, historia i usunięcie z majątku</h3>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Majątek</span>, karta <span class="ui">Konta bankowe</span>, ołówek przy koncie → sekcja <span class="ui">Stan konta - do majątku</span></p>
+        <p>Okno konta ma sekcję <span class="ui">Stan konta - do majątku</span>. U góry sekcji widzisz „Saldo dziś” z dopiskiem, od stanu z którego dnia jest liczone. Jeśli konto ma więcej niż jeden wpisany stan, pod spodem jest tabela historii.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Element</th><th>Do czego służy</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Saldo z banku</span></td><td>Nowy stan: saldo z banku w walucie konta, bez lokat.</td></tr>
+                <tr><td><span class="ui">Na koniec dnia</span></td><td>Dzień, którego dotyczy nowy stan.</td></tr>
+                <tr><td><span class="ui">Zapisz stan</span></td><td>Zapisuje nowy stan. Stan z innego dnia <b>dopisuje się</b> do historii, stan z tego samego dnia <b>zastępuje</b> poprzedni. Przy koncie bez żadnego stanu przycisk nazywa się <span class="ui">Dodaj do majątku</span>.</td></tr>
+                <tr><td>Tabela <span class="ui">Stan z dnia</span> / <span class="ui">Saldo</span></td><td>Wszystkie wpisane stany, od najnowszego. Ikona kosza usuwa jeden stan (np. pomyłkę) - po usunięciu obowiązuje wcześniejszy.</td></tr>
+                <tr><td><span class="ui">Usuń z majątku</span></td><td>Usuwa wszystkie wpisane stany. Konto zostaje na listach kont i w Wydatkach, ale przestaje liczyć się do majątku. W każdej chwili możesz wpisać stan ponownie.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Nowy stan zapisuje też przycisk <span class="ui">Zapisz konto</span> na dole okna, jeśli pole salda jest wypełnione. Ostatniego stanu nie usuniesz koszem - program podpowie: „To jedyny wpisany stan - zamiast niego usuń konto z majątku.” Jedno konto może mieć najwyżej 600 wpisanych stanów.</p>
+        <div class="box tip"><p class="box-title">Wskazówka</p><p>Kolejne stany są przydatne przede wszystkim dla kont, do których nie wczytujesz wyciągów - np. konta oszczędnościowego. Wpisując stan raz na miesiąc albo raz na kwartał, budujesz historię takiego konta na wykresie majątku.</p></div>
+
+        <h3 id="lokaty-w-majatku">Lokaty pod kontem</h3>
+        <p>Lokata nie jest osobnym kontem, tylko pozycją pod kontem, z którego poszły na nią pieniądze. Dopisujesz ją w tym samym oknie konta, w sekcji <span class="ui">Lokaty pod kontem</span> (pola opisuje rozdział <a href="konta.html">Konta i instytucje</a>). Dla majątku ważne są trzy rzeczy:</p>
+        <ul>
+            <li>Lokata liczy się razem z kontem od dnia założenia do dnia <b>przed</b> końcem. W dniu końca pieniądze są z powrotem na koncie.</li>
+            <li>Lokata bez wpisanego końca liczy się, dopóki jej nie usuniesz.</li>
+            <li>Żeby lokata doliczała się do majątku, jej konto musi mieć wpisany stan. Stan konta podajesz zawsze <b>bez</b> lokat - inaczej te same pieniądze policzyłyby się dwa razy.</li>
+        </ul>
+        <div class="box example"><p class="box-title">Przykład</p><p>Konto oszczędnościowe ma saldo 12&nbsp;000&nbsp;zł, a pod nim trwa lokata na 5&nbsp;000&nbsp;zł. W tabeli zobaczysz w kolumnie <span class="ui">Saldo konta</span> 12&nbsp;000&nbsp;zł, w kolumnie <span class="ui">Lokaty</span> 5&nbsp;000&nbsp;zł, a do majątku wejdzie razem 17&nbsp;000&nbsp;zł.</p></div>
+
+        <h3 id="archiwum-a-majatek">Konto zamknięte albo usunięte</h3>
+        <p>Konto przeniesione do archiwum znika z majątku, ale jego wpisane stany zostają - po przywróceniu z archiwum konto wraca do majątku. Gdy konto zostanie całkiem usunięte z programu, znikają także jego stany.</p>
+    </section>
+
+    <section id="majatek-w-czasie">
+        <h2>Wykres „Majątek w czasie”</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Majątek</span>, karta <span class="ui">Majątek w czasie</span></p>
+        <p>Wykres pokazuje, jak Twój majątek zmieniał się miesiąc po miesiącu - i z czego się składał. Nie musisz niczego zapisywać co miesiąc: program odtwarza przeszłość z danych, które już ma.</p>
+        <figure><a href="../img/instrukcja/majatek-w-czasie.webp"><img src="../img/instrukcja/majatek-w-czasie.webp" width="1600" height="1000" loading="lazy" alt="Karta „Majątek w czasie” w okresie MAX: pola inwestycji i kont bankowych, przerywana linia kredytów i linia majątku netto z kwotą przy ostatnim punkcie"></a><figcaption>W tym przykładzie kredyt jest większy niż wpisane składniki majątku (mieszkanie nie zostało jeszcze dodane), więc linia majątku netto biegnie poniżej zera.</figcaption></figure>
+
+        <h3 id="wykres-co-widac">Co jest na wykresie</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Element</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td>Pole <span class="ui">Inwestycje</span></td><td>Wartość portfela na koniec miesiąca.</td></tr>
+                <tr><td>Pole <span class="ui">Konta bankowe</span></td><td>Salda kont liczonych do majątku razem z lokatami, w złotych.</td></tr>
+                <tr><td>Pole <span class="ui">Nieruchomości</span></td><td>Wartość nieruchomości.</td></tr>
+                <tr><td>Pole <span class="ui">Ruchomości</span></td><td>Wartość ruchomości. Pole jest na wykresie tylko wtedy, gdy masz choć jedną ruchomość.</td></tr>
+                <tr><td>Przerywana linia <span class="ui">Kredyty</span></td><td>Kapitał do spłaty ze wszystkich kredytów (jako liczba dodatnia - im niżej linia, tym mniej długu).</td></tr>
+                <tr><td>Gruba linia <span class="ui">Majątek netto</span></td><td>Aktywa minus kredyty. Ostatni punkt linii jest wyróżniony i podpisany kwotą - to dzisiejszy majątek netto.</td></tr>
+            </tbody>
+        </table></div>
+        <p><b>Pola leżą jedno na drugim.</b> Na dole są inwestycje, na nich konta bankowe, wyżej nieruchomości, a na samej górze ruchomości. Górna krawędź najwyższego pola to więc suma wszystkich aktywów, a grubość każdego pola - wartość jednego składnika. Dlatego oś kwot zawsze zaczyna się od zera: tylko wtedy grubość pól uczciwie pokazuje, ile który składnik znaczy.</p>
+        <p class="read"><b>Jak czytać:</b> odstęp między górną krawędzią pól a linią <span class="ui">Majątek netto</span> to Twój dług. Gdy spłacasz kredyt, linia majątku netto zbliża się do górnej krawędzi pól. Gdy nie masz kredytów, biegnie dokładnie po niej.</p>
+        <p>Po najechaniu kursorem na wykres zobaczysz pionową linię i dymek z kwotami wszystkich składników w danym miesiącu. Legenda nad wykresem podpisuje kolory. Daty na osi są w postaci miesiąc.rok.</p>
+
+        <h3 id="wykres-okresy">Okresy i przybliżanie</h3>
+        <p>Przyciski w nagłówku karty wybierają okres: <span class="ui">1R</span> (ostatni rok), <span class="ui">3L</span> (trzy lata), <span class="ui">5L</span> (pięć lat) i <span class="ui">MAX</span> (cała historia). Po otwarciu strony wybrany jest <span class="ui">MAX</span>.</p>
+        <p>Wykres da się też przybliżać jak mapę: kółko myszy przybliża i oddala (po kliknięciu wykresu albo po chwili z kursorem nad nim), przeciągnięcie przesuwa w czasie, a na telefonie przybliżasz dwoma palcami. Dwuklik wraca do okresu z przycisku. Najmocniejsze przybliżenie pokazuje około pół roku - punkty są miesięczne, więc węższe okno nie miałoby sensu. Po ręcznym przybliżeniu żaden przycisk okresu nie jest podświetlony. Wspólne zasady wykresów opisuje rozdział <a href="pierwsze-kroki.html">Pierwsze kroki</a>.</p>
+
+        <h3 id="wykres-skad-historia">Z czego powstaje historia</h3>
+        <p>Wykres ma jeden punkt na koniec każdego miesiąca i jeden na dziś. Dla każdego punktu program liczy składniki osobno:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Składnik</th><th>Skąd wartość z przeszłości</th></tr></thead>
+            <tbody>
+                <tr><td>Inwestycje</td><td>Z historii wartości portfela, którą program liczy z Twoich operacji i notowań. Przed pierwszym dniem portfela: zero.</td></tr>
+                <tr><td>Konta bankowe</td><td>Z wpisanych stanów i operacji kont (jak w sekcji <a href="#jak-liczy-sie-saldo">o saldzie</a>) plus lokaty, które trwały w danym dniu. Waluty obce po dzisiejszym kursie.</td></tr>
+                <tr><td>Nieruchomości</td><td>Program zna tylko dwie kwoty: cenę zakupu i dzisiejszą szacowaną wartość. Między dniem zakupu a dziś prowadzi między nimi linię prostą. Przed dniem zakupu: zero.</td></tr>
+                <tr><td>Ruchomości</td><td>Tak samo jak nieruchomości: od ceny zakupu w dniu zakupu do dzisiejszej wartości, linią prostą. Kruszec ma dzisiejszą wartość z dzisiejszego notowania - dawnych wahań ceny złota wykres nie pokazuje.</td></tr>
+                <tr><td>Kredyty</td><td>Kapitał do spłaty z planu spłaty na dany dzień. Przed dniem początkowym kredytu: zero.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="box example"><p class="box-title">Przykład</p><p>Dom kupiony dokładnie rok temu kosztował 400&nbsp;000&nbsp;zł, a dziś szacujesz go na 460&nbsp;000&nbsp;zł. Program nie wie, kiedy dokładnie dom drożał, więc rozkłada wzrost równo: pół roku temu pokaże około 430&nbsp;000&nbsp;zł.</p></div>
+        <p>Historia zaczyna się od najstarszej daty, jaką program zna: pierwszego dnia portfela, dnia zakupu wycenionej nieruchomości albo ruchomości, dnia początkowego kredytu, pierwszej operacji konta liczonego do majątku (a gdy konto nie ma operacji - pierwszego wpisanego stanu) albo dnia założenia lokaty. Nie sięga jednak dalej niż 15 lat wstecz.</p>
+        <p>Jeśli program ma za mało danych na dwa punkty, zamiast wykresu zobaczysz napis „Za mało danych” z wyjaśnieniem, z czego buduje się historia.</p>
+        <div class="box warn"><p class="box-title">Uwaga: to odtworzenie, nie zapis</p><p>Historia majątku jest za każdym razem liczona od nowa z bieżących danych. Gdy poprawisz szacowaną wartość domu, dopiszesz stary wyciąg albo zmienisz kredyt, zmieni się też przeszłość na wykresie. Prosta linia wartości nieruchomości i dzisiejszy kurs walut dla dawnych sald to uproszczenia - wykres dobrze pokazuje kierunek i skalę, ale nie jest dokładnym zapisem każdego miesiąca.</p></div>
+        <details class="more"><summary>Dla dociekliwych: szczegóły historii</summary>
+            <ul>
+                <li>Punkt miesięczny wypada w ostatni dzień miesiąca. Dla inwestycji program bierze ostatnią znaną wartość portfela nie późniejszą niż ten dzień.</li>
+                <li>Dzisiejszy punkt powstaje z bieżących wartości - tych samych, co kafelki u góry strony.</li>
+                <li>Nieruchomość bez daty zakupu ma w całej historii stałą, dzisiejszą wartość. Nieruchomość z datą zakupu, ale tylko z jedną kwotą (samą ceną zakupu albo samą szacowaną wartością), ma tę kwotę stale od dnia zakupu. Ruchomości liczą się tak samo.</li>
+                <li>Plakietka „w 12 miesięcy” na kafelku <span class="ui">Majątek netto</span> to różnica między dzisiejszym majątkiem netto a ostatnim punktem historii sprzed roku albo starszym.</li>
+            </ul>
+        </details>
+    </section>
+
+    <section id="ruchomosci">
+        <h2>Ruchomości: kruszce, kosztowności i pojazdy</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Majątek</span>, sekcja <span class="ui">Ruchomości</span> pod wykresem; nowa ruchomość - przycisk <span class="ui">Dodaj ruchomość</span> u góry</p>
+        <p><a class="term" href="slownik.html#ruchomosci">Ruchomości</a> to rzeczy, które mają wartość i które można przenieść: złote monety i sztabki, srebro, platyna, pallad, kamienie szlachetne, biżuteria, samochód, kolekcja (np. znaczków albo obrazów). Wpisujesz je raz - program dolicza je do majątku, a czerwona teczka sama mówi bliskim, co masz i gdzie to jest.</p>
+        <p>Dopóki nie masz żadnej ruchomości, w sekcji widnieje napis „Brak ruchomości” z przyciskiem <span class="ui">Dodaj ruchomość</span>. Możesz wpisać najwyżej 200 ruchomości.</p>
+
+        <h3 id="ruchomosci-rodzaje">Rodzaje i skąd wartość</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Rodzaj</th><th>Skąd program bierze dzisiejszą wartość</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Złoto</span>, <span class="ui">Srebro</span>, <span class="ui">Platyna</span>, <span class="ui">Pallad</span></td><td>Z dzisiejszego notowania kruszcu: waga czystego kruszcu razy cena uncji przeliczona na złote. Własna wycena zastępuje notowanie.</td></tr>
+                <tr><td><span class="ui">Kamienie szlachetne</span>, <span class="ui">Biżuteria</span>, <span class="ui">Kolekcja</span>, <span class="ui">Inne</span></td><td>Z Twojej wyceny, a bez niej z ceny zakupu.</td></tr>
+                <tr><td><span class="ui">Pojazd</span></td><td>Z Twojej wyceny, a bez niej z ceny zakupu. Pojazd ma też pola na numer rejestracyjny, ubezpieczenie, badanie techniczne i warsztat.</td></tr>
+            </tbody>
+        </table></div>
+
+        <div class="ind" id="wycena-kruszcu">
+            <h3>Wartość kruszcu z notowań</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile czystego złota masz, razy dzisiejsza cena złota.</p>
+            <p>Ceny kruszców na świecie podaje się w dolarach za <a class="term" href="slownik.html#uncja-trojanska">uncję trojańską</a> - jednostkę wagi równą 31,1035&nbsp;g. Program bierze dzisiejsze notowanie kruszcu, przelicza je na złote po bieżącym <a class="term" href="slownik.html#kurs-walutowy">kursie dolara</a> i mnoży przez wagę czystego kruszcu we wszystkich sztukach. Liczy się waga samego kruszcu, a nie całej monety: moneta z próbą 916,7 (22 karaty) waży więcej niż uncja, ale zawiera dokładnie jedną uncję złota - na monecie i w opisie mennicy ta waga jest zwykle podana.</p>
+            <p class="read"><b>Jak czytać:</b> wartość zmienia się sama razem z notowaniami - po każdym odświeżeniu notowań. Po najechaniu kursorem na kolumnę <span class="ui">Skąd wartość</span> zobaczysz cenę uncji w złotych.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Masz 4 monety po 1 uncji złota. Złoto kosztuje 2&nbsp;500 dolarów za uncję, a dolar 4&nbsp;zł - uncja kosztuje więc 10&nbsp;000&nbsp;zł. Monety są warte 4 × 10&nbsp;000 = <b>40&nbsp;000&nbsp;zł</b>. Sztabka 100&nbsp;g to 100 ÷ 31,1035 ≈ 3,215 uncji - przy tej samej cenie około 32&nbsp;150&nbsp;zł.</p></div>
+            <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Notowanie to cena kruszcu na giełdzie. Mennica, która odkupuje monety, płaci zwykle trochę mniej, a sprzedaje drożej. Jeśli wolisz ostrożną wartość, wpisz cenę odkupu mennicy jako własną wycenę - wtedy ona liczy się do majątku zamiast notowania. Tuż po dodaniu pierwszej ruchomości z danego kruszcu program nie ma jeszcze jego notowania; do najbliższego odświeżenia notowań wartością jest cena zakupu.</p></div>
+        </div>
+
+        <h3 id="ruchomosc-dodawanie">Dodawanie ruchomości krok po kroku</h3>
+        <ol class="steps">
+            <li>Kliknij <span class="ui">Dodaj ruchomość</span>. Otworzy się okno <span class="ui">Nowa ruchomość</span>.</li>
+            <li>Wpisz nazwę i wybierz rodzaj. Okno pokaże pola pasujące do rodzaju: przy kruszcu wagę, przy pojeździe numer rejestracyjny i terminy.</li>
+            <li>Przy kruszcu wpisz liczbę sztuk i wagę czystego kruszcu w jednej sztuce, w gramach albo w uncjach.</li>
+            <li>Jeśli chcesz, wpisz dzień i cenę zakupu oraz własną wycenę.</li>
+            <li>Wpisz, gdzie rzecz jest i gdzie są dokumenty - to przeczytają bliscy w czerwonej teczce.</li>
+            <li>Kliknij <span class="ui">Zapisz</span>. Zobaczysz potwierdzenie „Dodano ruchomość.”, a ruchomość pojawi się w tabeli.</li>
+        </ol>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Nazwa, np. Krugerrand 1 oz albo Skoda Octavia</span></td><td>Twoja nazwa, od 2 do 80 znaków.</td></tr>
+                <tr><td><span class="ui">Rodzaj</span></td><td>Jeden z rodzajów z tabeli wyżej. Od rodzaju zależy sposób liczenia wartości i sekcja czerwonej teczki.</td></tr>
+                <tr><td><span class="ui">Liczba sztuk</span></td><td>Ile takich samych rzeczy masz, np. 10 monet. Pojazd to zawsze jedna sztuka - pola nie ma.</td></tr>
+                <tr><td><span class="ui">Czysty kruszec w jednej sztuce</span></td><td>Tylko przy kruszcach. Waga samego kruszcu w jednej monecie albo sztabce.</td></tr>
+                <tr><td><span class="ui">Jednostka wagi</span></td><td><span class="ui">gramy (g)</span> albo <span class="ui">uncje trojańskie (oz)</span>.</td></tr>
+                <tr><td><span class="ui">Dzień zakupu (opcjonalnie)</span></td><td>Od tego dnia ruchomość jest na wykresie majątku.</td></tr>
+                <tr><td><span class="ui">Cena zakupu razem (zł)</span></td><td>Ile zapłacono za wszystkie sztuki razem. Bez notowań i własnej wyceny to jest wartość ruchomości.</td></tr>
+                <tr><td><span class="ui">Własna wycena razem (zł, opcjonalnie)</span></td><td>Twoja dzisiejsza wartość wszystkich sztuk: wycena jubilera albo rzeczoznawcy, cena odkupu mennicy, cena podobnych samochodów w ogłoszeniach. Zastępuje notowanie i cenę zakupu.</td></tr>
+                <tr><td><span class="ui">Dzień wyceny (puste: dziś)</span></td><td>Kiedy powstała własna wycena. Puste pole - program zapisze dzisiejszy dzień.</td></tr>
+                <tr><td><span class="ui">Numer rejestracyjny</span>, <span class="ui">VIN</span></td><td>Tylko przy pojeździe. VIN to numer nadwozia z dowodu rejestracyjnego.</td></tr>
+                <tr><td><span class="ui">Ubezpieczyciel (OC / AC)</span>, <span class="ui">Numer polisy</span>, <span class="ui">Ubezpieczenie do</span></td><td>Tylko przy pojeździe. Koniec ubezpieczenia trafia do kalendarza.</td></tr>
+                <tr><td><span class="ui">Badanie techniczne do</span></td><td>Tylko przy pojeździe. Termin z dowodu rejestracyjnego - trafia do kalendarza.</td></tr>
+                <tr><td><span class="ui">Warsztat (nazwa, telefon)</span></td><td>Tylko przy pojeździe. Gdzie auto jest serwisowane.</td></tr>
+                <tr><td><span class="ui">Gdzie jest (sejf, skrytka bankowa, garaż) i gdzie są dokumenty</span></td><td>Miejsce rzeczy i jej dokumentów (certyfikaty, faktury, dowód rejestracyjny). Do 300 znaków.</td></tr>
+                <tr><td><span class="ui">Notatki</span></td><td>Wszystko inne, np. komu przekazać pamiątkę rodzinną. Do 1000 znaków.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Komunikaty, które możesz zobaczyć przy zapisie: „Nazwa - od 2 do 80 znaków (np. „Krugerrand 1 oz” albo „Samochód Skoda”).”, „Liczba sztuk - od 1 do 100 000.”, „Waga czystego kruszcu w jednej sztuce musi być większa od zera (najwyżej 100 000 uncji).”, „Kwoty - od zera do miliarda złotych.” i „Dzień zakupu i dzień wyceny - dzisiejszy albo wcześniejszy.”</p>
+
+        <h3 id="tabela-ruchomosci">Tabela ruchomości</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td>(ołówek, kosz)</td><td>Ołówek otwiera okno ruchomości do zmian. Kosz usuwa ruchomość po pytaniu „Usunąć ruchomość?” - znika ona z majątku i z czerwonej teczki.</td></tr>
+                <tr><td><span class="ui">Nazwa</span></td><td>Twoja nazwa ruchomości.</td></tr>
+                <tr><td><span class="ui">Rodzaj</span></td><td>Rodzaj z wagą kruszcu (np. „Złoto, 4 × 1 oz”) albo liczbą sztuk.</td></tr>
+                <tr><td><span class="ui">Wartość</span></td><td>Dzisiejsza wartość w pełnych złotych. Kreska - ruchomość nie ma żadnej wartości i nie liczy się do majątku.</td></tr>
+                <tr><td><span class="ui">Od zakupu</span></td><td>O ile wartość jest wyższa (plus) albo niższa (minus) od ceny zakupu. Kreska, gdy wartością jest sama cena zakupu albo ceny zakupu nie ma.</td></tr>
+                <tr><td><span class="ui">Skąd wartość</span></td><td><span class="ui">z notowań</span>, <span class="ui">własna wycena</span>, <span class="ui">cena zakupu</span> albo <span class="ui">bez wartości</span>. Dymek podaje cenę uncji, dzień wyceny albo podpowiedź, czego brakuje do liczenia z notowań.</td></tr>
+                <tr><td><span class="ui">Terminy</span></td><td>Przy pojeździe: „polisa do …” i „przegląd do …”.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="ruchomosci-teczka-kalendarz">Ruchomości w czerwonej teczce i w kalendarzu</h3>
+        <ul>
+            <li><b>Czerwona teczka.</b> Każda ruchomość ma w teczce wpis, który program prowadzi sam: kruszce, kamienie, biżuteria i kolekcje w sekcji <span class="ui">Kosztowności (kruszce, biżuteria, kolekcje)</span>, pojazdy w sekcji <span class="ui">Pojazdy</span>. We wpisie są nazwa, wartość, rodzaj z wagą, miejsce, zakup, skąd wartość i notatki, a przy pojeździe numer rejestracyjny, VIN, ubezpieczenie, badanie techniczne i warsztat. Opis: <a href="dla-bliskich.html#ruchomosci">Czerwona teczka i udostępnianie</a>.</li>
+            <li><b>Kalendarz.</b> Koniec ubezpieczenia pojazdu („Koniec ubezpieczenia: nazwa”) i badanie techniczne („Badanie techniczne: nazwa”) są w menu <span class="ui">Kalendarz</span>, w grupie filtra <span class="ui">Pojazdy</span>. Kliknięcie terminu otwiera tę sekcję strony <span class="ui">Majątek</span>.</li>
+        </ul>
+    </section>
+
+    <section id="kredyty">
+        <h2>Kredyty</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Majątek</span>, sekcja <span class="ui">Kredyty</span> na dole strony; nowy kredyt - przycisk <span class="ui">Dodaj kredyt</span> u góry</p>
+        <p><a class="term" href="slownik.html#kredyt">Kredyt</a> to pieniądze pożyczone z banku, które oddajesz w częściach, zwykle co miesiąc. Każda taka część to <a class="term" href="slownik.html#rata">rata</a>. Za pożyczenie bank pobiera <a class="term" href="slownik.html#odsetki">odsetki</a> - opłatę liczoną od kwoty, która jeszcze została do oddania. Wysokość tej opłaty wyznacza <a class="term" href="slownik.html#oprocentowanie">oprocentowanie</a>: procent długu, który bank dolicza w ciągu roku.</p>
+        <p>FinTeczka nie pobiera danych kredytu z banku. Wpisujesz kilka liczb z umowy albo z harmonogramu banku, a program sam układa plan spłaty i na jego podstawie pokazuje dług w majątku, najbliższą ratę, odsetki do końca i skutki nadpłaty. Możesz wpisać najwyżej 30 kredytów.</p>
+        <p>Dopóki nie masz żadnego kredytu, w sekcji widnieje napis „Brak kredytów” z przyciskiem <span class="ui">Dodaj kredyt</span>.</p>
+
+        <h3 id="kredyt-dwa-sposoby">Dwa sposoby wpisania kredytu</h3>
+        <ul>
+            <li><b>Od początku umowy.</b> Wpisujesz pełną pożyczoną kwotę, dzień uruchomienia kredytu, wszystkie raty i oprocentowanie z początku. Zmiany oprocentowania i nadpłaty, które zdarzyły się po drodze, dopisujesz potem. Zyskujesz pełną historię długu na wykresie majątku.</li>
+            <li><b>Od dziś.</b> Z harmonogramu banku przepisujesz kapitał pozostały do spłaty, liczbę pozostałych rat i bieżące oprocentowanie. To szybsze, ale historia długu na wykresie zacznie się dopiero od wpisanego dnia.</li>
+        </ul>
+
+        <h3 id="kredyt-dodawanie">Dodawanie kredytu krok po kroku</h3>
+        <ol class="steps">
+            <li>Kliknij <span class="ui">Dodaj kredyt</span>. Otworzy się okno <span class="ui">Nowy kredyt</span>.</li>
+            <li>Wpisz nazwę i wybierz rodzaj. Jeśli chcesz, wpisz bank i wskaż nieruchomość, której kredyt dotyczy.</li>
+            <li>Wpisz kapitał do spłaty i dzień, na który go podajesz.</li>
+            <li>Wpisz liczbę rat, oprocentowanie roczne i wybierz rodzaj rat.</li>
+            <li>Jeśli pierwsza rata nie wypada dokładnie miesiąc po dniu początkowym, wpisz jej datę.</li>
+            <li>Kliknij <span class="ui">Zapisz</span>. Zobaczysz potwierdzenie „Dodano kredyt.”, a na dole strony pojawi się karta kredytu.</li>
+        </ol>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Nazwa, np. Kredyt na dom</span></td><td>Twoja nazwa kredytu, od 2 do 80 znaków. Dwa kredyty nie mogą nazywać się tak samo.</td></tr>
+                <tr><td><span class="ui">Rodzaj</span></td><td><span class="ui">Kredyt hipoteczny</span>, <span class="ui">Kredyt gotówkowy</span>, <span class="ui">Kredyt samochodowy / leasing</span> albo <span class="ui">Inne zobowiązanie</span>. Rodzaj jest opisem - nie zmienia sposobu liczenia.</td></tr>
+                <tr><td><span class="ui">Bank albo pożyczkodawca (instytucja)</span></td><td>Kto udzielił kredytu. Wybierz z podpowiedzi albo wpisz nową nazwę (do 120 znaków) - nowa trafi na listę w <span class="ui">Konta i instytucje</span>. Pole może zostać puste.</td></tr>
+                <tr><td><span class="ui">Nieruchomość (opcjonalnie)</span></td><td>Nieruchomość z programu, której dotyczy kredyt. Jej nazwa pojawi się na karcie kredytu i w czerwonej teczce.</td></tr>
+                <tr><td><span class="ui">Kapitał do spłaty (zł)</span></td><td>Kwota długu na dzień początkowy: cała pożyczona kwota (kredyt wpisywany od początku) albo kapitał pozostały do spłaty z harmonogramu banku (kredyt wpisywany od dziś). Sama pożyczona kwota, bez przyszłych odsetek.</td></tr>
+                <tr><td><span class="ui">Na dzień (początek)</span></td><td>Dzień, na który podajesz kapitał: dzień uruchomienia kredytu albo dzień, z którego pochodzi kwota z harmonogramu banku. Od tego dnia kredyt liczy się w majątku.</td></tr>
+                <tr><td><span class="ui">Liczba rat do spłaty</span></td><td>Ile rat zostało od dnia początkowego - od 1 do 600. Kredyt na 30 lat wpisany od początku ma 360 rat.</td></tr>
+                <tr><td><span class="ui">Oprocentowanie roczne (%)</span></td><td>Oprocentowanie obowiązujące w dniu początkowym, od 0 do 50, z dokładnością do czterech miejsc po przecinku. Zwykle to suma marży banku i stawki rynkowej zapisanej w umowie - wpisz wynik, czyli jedną liczbę.</td></tr>
+                <tr><td><span class="ui">Raty</span></td><td><span class="ui">równe (annuitetowe)</span> albo <span class="ui">malejące (stała część kapitałowa)</span> - wyjaśnienie niżej.</td></tr>
+                <tr><td><span class="ui">Pierwsza rata (puste: po miesiącu)</span></td><td>Dzień pierwszej raty. Puste pole oznacza: miesiąc po dniu początkowym. Kolejne raty wypadają co miesiąc, w tym samym dniu miesiąca.</td></tr>
+                <tr><td><span class="ui">Notatki (np. numer umowy, marża, WIBOR)</span></td><td>Dowolny tekst do 1000 znaków. Notatki trafiają też do wpisu kredytu w czerwonej teczce.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Jeśli coś jest nie tak, okno pokaże komunikat, np. „Podaj kapitał do spłaty większy od zera.”, „Liczba rat - od 1 do 600.”, „Oprocentowanie roczne - od 0% do 50%.” albo „Pierwsza rata przypada po dniu początkowym, najpóźniej rok po nim.”</p>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Kredyt wpisujesz w złotych. Program nie przelicza kredytów w walutach obcych.</p></div>
+
+        <h3 id="raty-rowne-i-malejace">Raty równe i malejące</h3>
+        <p>Każda rata składa się z dwóch części. <b>Część odsetkowa</b> to opłata dla banku za ostatni miesiąc. <b>Część kapitałowa</b> to spłata samego długu - tylko ona zmniejsza kapitał do spłaty.</p>
+        <div class="ind" id="raty-rowne">
+            <h4>Raty równe</h4>
+            <p class="plain"><b>Prostymi słowami:</b> co miesiąc płacisz tyle samo; na początku prawie same odsetki, pod koniec prawie sam dług.</p>
+            <p>Przy <a class="term" href="slownik.html#raty-rowne">ratach równych</a> (zwanych też annuitetowymi) kwota raty jest stała przez cały okres, dopóki nie zmieni się oprocentowanie. Na początku dług jest duży, więc duża część raty to odsetki, a dług maleje powoli. Z czasem odsetek jest coraz mniej i coraz większa część raty spłaca dług.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Kredyt 300&nbsp;000&nbsp;zł na 30 lat (360 rat) z oprocentowaniem 6%. Rata wynosi 1&nbsp;798,65&nbsp;zł. W pierwszej racie, za 31 dni, aż 1&nbsp;528,77&nbsp;zł to odsetki, a tylko 269,88&nbsp;zł spłaca dług - po pierwszej racie zostaje do spłaty 299&nbsp;730,12&nbsp;zł.</p></div>
+        </div>
+        <div class="ind" id="raty-malejace">
+            <h4>Raty malejące</h4>
+            <p class="plain"><b>Prostymi słowami:</b> co miesiąc spłacasz taki sam kawałek długu, a odsetki dopłacasz osobno - więc pierwsze raty są najwyższe.</p>
+            <p>Przy <a class="term" href="slownik.html#raty-malejace">ratach malejących</a> dług dzieli się na równe części: kapitał podzielony przez liczbę rat. Do każdej części dochodzą odsetki od tego, co jeszcze zostało. Dług maleje szybciej niż przy ratach równych, więc odsetek w sumie jest mniej, ale początkowe raty są wyraźnie wyższe.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Kredyt 120&nbsp;000&nbsp;zł na 10 lat (120 rat) z oprocentowaniem 6%. Każda rata spłaca 1&nbsp;000&nbsp;zł długu. Pierwsza rata, za 31 dni, to 1&nbsp;000&nbsp;zł długu i 611,51&nbsp;zł odsetek, razem 1&nbsp;611,51&nbsp;zł. Każda następna jest trochę niższa, bo odsetki liczą się od coraz mniejszego długu.</p></div>
+        </div>
+        <figure><svg viewBox="0 0 720 250" role="img" aria-label="Rysunek: przy ratach równych słupki rat mają tę samą wysokość, a udział odsetek maleje; przy ratach malejących część kapitałowa jest stała, a cała rata z czasem się zmniejsza">
+            <text x="20" y="24" font-size="15" fill="currentColor">Raty równe</text>
+            <text x="390" y="24" font-size="15" fill="currentColor">Raty malejące</text>
+            <g>
+                <rect x="20" y="150" width="44" height="60" fill="var(--accent)" opacity="0.9"/><rect x="20" y="60" width="44" height="90" fill="var(--mut)" opacity="0.45"/>
+                <rect x="80" y="130" width="44" height="80" fill="var(--accent)" opacity="0.9"/><rect x="80" y="60" width="44" height="70" fill="var(--mut)" opacity="0.45"/>
+                <rect x="140" y="108" width="44" height="102" fill="var(--accent)" opacity="0.9"/><rect x="140" y="60" width="44" height="48" fill="var(--mut)" opacity="0.45"/>
+                <rect x="200" y="86" width="44" height="124" fill="var(--accent)" opacity="0.9"/><rect x="200" y="60" width="44" height="26" fill="var(--mut)" opacity="0.45"/>
+                <rect x="260" y="68" width="44" height="142" fill="var(--accent)" opacity="0.9"/><rect x="260" y="60" width="44" height="8" fill="var(--mut)" opacity="0.45"/>
+            </g>
+            <g>
+                <rect x="390" y="130" width="44" height="80" fill="var(--accent)" opacity="0.9"/><rect x="390" y="40" width="44" height="90" fill="var(--mut)" opacity="0.45"/>
+                <rect x="450" y="130" width="44" height="80" fill="var(--accent)" opacity="0.9"/><rect x="450" y="62" width="44" height="68" fill="var(--mut)" opacity="0.45"/>
+                <rect x="510" y="130" width="44" height="80" fill="var(--accent)" opacity="0.9"/><rect x="510" y="84" width="44" height="46" fill="var(--mut)" opacity="0.45"/>
+                <rect x="570" y="130" width="44" height="80" fill="var(--accent)" opacity="0.9"/><rect x="570" y="106" width="44" height="24" fill="var(--mut)" opacity="0.45"/>
+                <rect x="630" y="130" width="44" height="80" fill="var(--accent)" opacity="0.9"/><rect x="630" y="124" width="44" height="6" fill="var(--mut)" opacity="0.45"/>
+            </g>
+            <line x1="20" y1="210" x2="304" y2="210" stroke="var(--line-2)" stroke-width="1"/>
+            <line x1="390" y1="210" x2="674" y2="210" stroke="var(--line-2)" stroke-width="1"/>
+            <text x="20" y="234" font-size="14" fill="var(--mut)">początek spłaty → koniec spłaty</text>
+            <text x="390" y="234" font-size="14" fill="var(--mut)">początek spłaty → koniec spłaty</text>
+        </svg><figcaption>Słupek to jedna rata: dolna, ciemniejsza część spłaca dług, górna, jaśniejsza to odsetki. Rysunek poglądowy - bez skali.</figcaption></figure>
+
+        <h3 id="karta-kredytu">Karta kredytu</h3>
+        <p>Każdy kredyt ma na dole strony własną kartę. W nagłówku jest nazwa, a pod nią jedna linijka opisu: rodzaj, bank, powiązana nieruchomość i rodzaj rat (np. „Kredyt hipoteczny · Bank Przykład · Dom · raty równe”).</p>
+        <figure><a href="../img/instrukcja/majatek-kredyt.webp"><img src="../img/instrukcja/majatek-kredyt.webp" width="1600" height="1000" loading="lazy" alt="Karta kredytu z otwartym panelem „Symulacja nadpłaty”: kapitał do spłaty, najbliższa rata, oprocentowanie, koniec spłaty i wynik symulacji nadpłaty jednorazowej"></a><figcaption>Symulacja nadpłaty 20&nbsp;000&nbsp;zł: odsetki niższe o 73&nbsp;320&nbsp;zł, a spłata kończy się o 40 rat wcześniej.</figcaption></figure>
+        <div class="tbl"><table>
+            <thead><tr><th>Liczba na karcie</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Kapitał do spłaty</span></td><td>Ile długu zostało na dziś, z groszami. Ta kwota wchodzi do zobowiązań w majątku.</td></tr>
+                <tr><td><span class="ui">Najbliższa rata</span></td><td>Kwota najbliższej raty, a pod nią jej dzień i część odsetkowa (np. „01.11.2026 · odsetki 950,00 zł”). Przy spłaconym kredycie: kreska i napis „kredyt spłacony”.</td></tr>
+                <tr><td><span class="ui">Oprocentowanie</span></td><td>Oprocentowanie obowiązujące dziś (z ostatniej wpisanej zmiany). Pod spodem „odsetki do końca” - suma odsetek ze wszystkich rat, które jeszcze przed Tobą.</td></tr>
+                <tr><td><span class="ui">Koniec spłaty</span></td><td>Dzień ostatniej raty według planu. Pod spodem liczba rat, które zostały (np. „231 rat przed nami”).</td></tr>
+            </tbody>
+        </table></div>
+        <div class="tbl"><table>
+            <thead><tr><th>Przycisk na karcie</th><th>Co robi</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Harmonogram</span></td><td>Rozwija i zwija tabelę rat.</td></tr>
+                <tr><td><span class="ui">Symulacja nadpłaty</span></td><td>Rozwija i zwija kalkulator „co by było, gdybym nadpłacił”.</td></tr>
+                <tr><td><span class="ui">Nadpłata / stopa</span></td><td>Otwiera okno, w którym zapisujesz prawdziwą nadpłatę albo zmianę oprocentowania.</td></tr>
+                <tr><td>(ołówek)</td><td>Otwiera okno <span class="ui">Edycja kredytu</span> z tymi samymi polami co przy dodawaniu.</td></tr>
+                <tr><td>(kosz)</td><td>Usuwa kredyt po potwierdzeniu. Kredyt znika z majątku razem z nadpłatami i zmianami oprocentowania.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Jeśli kredyt ma zapisane nadpłaty albo zmiany oprocentowania, pod liczbami widać je jako małe etykiety, np. „15.06.2026: nadpłata 20&nbsp;000&nbsp;zł (krótszy okres)” albo „15.08.2026: stopa 5%”. Krzyżyk na etykiecie usuwa dane zdarzenie.</p>
+        <div class="box warn"><p class="box-title">Uwaga przy zmianie dnia początkowego</p><p>Gdy w oknie <span class="ui">Edycja kredytu</span> przesuniesz dzień początkowy na późniejszy, nadpłaty i zmiany oprocentowania sprzed nowego dnia zostaną usunięte - dotyczyły okresu, którego kredyt już nie obejmuje.</p></div>
+
+        <details class="more"><summary>Dla dociekliwych: jak program układa plan spłaty</summary>
+            <ul>
+                <li>Raty wypadają co miesiąc, w tym samym dniu miesiąca co pierwsza rata.</li>
+                <li>Odsetki każdej raty są liczone za rzeczywistą liczbę dni od poprzedniej raty (albo od dnia początkowego), od kapitału, który wtedy pozostawał, przy roku liczącym 365 dni. Dlatego rata obejmująca krótki luty ma trochę mniej odsetek niż rata obejmująca miesiąc 31-dniowy.</li>
+                <li>Rata równa wynika ze wzoru na ratę annuitetową dla pozostałego kapitału, oprocentowania i liczby rat. Część kapitałowa to rata minus odsetki za dany okres.</li>
+                <li>Przy ratach malejących część kapitałowa to kapitał podzielony przez liczbę rat.</li>
+                <li>Kredyt bez oprocentowania (0%) dzieli się po prostu na równe części: 12&nbsp;000&nbsp;zł w 12 ratach to 12 rat po 1&nbsp;000&nbsp;zł.</li>
+                <li>Ostatnia rata spłaca całą resztę kapitału, więc może się nieco różnić od pozostałych - zbiera różnice zaokrągleń i dni.</li>
+                <li>Kapitał do spłaty na dany dzień to kapitał po ostatniej racie albo nadpłacie nie późniejszej niż ten dzień. Przed dniem początkowym wynosi zero.</li>
+                <li>Plan ma najwyżej 600 rat.</li>
+            </ul>
+            <p>To przybliżenie harmonogramu banku. Bank może liczyć dni i zaokrąglenia nieco inaczej, więc kwoty mogą się różnić o grosze albo złotówki.</p>
+        </details>
+    </section>
+
+    <section id="nadplaty">
+        <h2>Harmonogram, nadpłaty i zmiany oprocentowania</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Majątek</span>, karta kredytu - przyciski <span class="ui">Harmonogram</span>, <span class="ui">Symulacja nadpłaty</span> i <span class="ui">Nadpłata / stopa</span></p>
+
+        <h3 id="harmonogram">Harmonogram</h3>
+        <p><a class="term" href="slownik.html#harmonogram-splaty">Harmonogram spłaty</a> to lista wszystkich rat po kolei: kiedy, ile, z czego się składa i ile długu zostaje. Przycisk <span class="ui">Harmonogram</span> rozwija go pod liczbami karty.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Nr</span></td><td>Numer raty, licząc od pierwszej raty wpisanego kredytu.</td></tr>
+                <tr><td><span class="ui">Data</span></td><td>Dzień raty.</td></tr>
+                <tr><td><span class="ui">Rata</span></td><td>Cała kwota do zapłaty: odsetki plus kapitał.</td></tr>
+                <tr><td><span class="ui">Odsetki</span></td><td>Część raty, która jest opłatą dla banku.</td></tr>
+                <tr><td><span class="ui">Kapitał</span></td><td>Część raty, która spłaca dług.</td></tr>
+                <tr><td><span class="ui">Pozostaje</span></td><td>Kapitał do spłaty po tej racie.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Nad tabelą są dwa przyciski: <span class="ui">Od dziś</span> (tylko raty, które jeszcze przed Tobą - tak otwiera się harmonogram) i <span class="ui">Cały</span> (także raty z przeszłości). Tabela pokazuje najpierw 24 raty; przycisk <span class="ui">Pokaż więcej</span> z liczbą pozostałych rat w nawiasie dokłada kolejne 60. Pod tabelą jest suma odsetek z całego harmonogramu.</p>
+        <p class="read"><b>Jak czytać:</b> porównaj kolumny <span class="ui">Odsetki</span> i <span class="ui">Kapitał</span> w pierwszych i ostatnich wierszach. Zobaczysz, jak z czasem coraz większa część raty spłaca dług.</p>
+
+        <h3 id="nadplata">Nadpłata</h3>
+        <p class="plain"><b>Prostymi słowami:</b> oddajesz bankowi dodatkowe pieniądze ponad ratę, żeby szybciej zmniejszyć dług.</p>
+        <p><a class="term" href="slownik.html#nadplata">Nadpłata</a> od razu zmniejsza kapitał do spłaty, a skoro odsetki liczą się od kapitału - w przyszłości płacisz ich mniej. Po nadpłacie masz zwykle do wyboru (zależnie od umowy z bankiem) jeden z dwóch skutków i program liczy oba:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Skutek nadpłaty</th><th>Co się zmienia</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">krótszy okres, rata bez zmian</span></td><td>Płacisz tyle samo co miesiąc, ale kredyt kończy się wcześniej. Odsetek ubywa najwięcej.</td></tr>
+                <tr><td><span class="ui">niższa rata, okres bez zmian</span></td><td>Kredyt trwa tak samo długo, ale każda następna rata jest niższa. Odsetek też ubywa, choć mniej.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="box example"><p class="box-title">Przykład</p><p>Kredyt 300&nbsp;000&nbsp;zł na 30 lat z oprocentowaniem 6% i ratą równą 1&nbsp;798,65&nbsp;zł. Po roku nadpłacasz 50&nbsp;000&nbsp;zł. Przy skutku „krótszy okres” rata zostaje bez zmian, kredyt kończy się o ponad pięć lat wcześniej, a suma odsetek spada o ponad 100&nbsp;000&nbsp;zł. Przy skutku „niższa rata” kredyt nadal ma 360 rat, ale rata spada o ponad 250&nbsp;zł miesięcznie; odsetek ubywa mniej niż w pierwszym wariancie.</p></div>
+        <p>Żeby zapisać nadpłatę naprawdę zrobioną w banku:</p>
+        <ol class="steps">
+            <li>Na karcie kredytu kliknij <span class="ui">Nadpłata / stopa</span>.</li>
+            <li>W polu <span class="ui">Zdarzenie</span> zostaw <span class="ui">Nadpłata kapitału</span>.</li>
+            <li>W polu <span class="ui">Data</span> wybierz dzień nadpłaty, a w polu <span class="ui">Kwota nadpłaty (zł)</span> wpisz kwotę.</li>
+            <li>W polu <span class="ui">Skutek nadpłaty</span> wybierz to, co masz ustalone z bankiem: krótszy okres albo niższą ratę.</li>
+            <li>Kliknij <span class="ui">Zapisz</span>. Zobaczysz potwierdzenie „Dodano nadpłatę.”, a karta, harmonogram i majątek przeliczą się od razu.</li>
+        </ol>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Nadpłata w dniu raty liczy się <b>po</b> tej racie - tak jak w banku, który najpierw księguje ratę. Nadpłata większa niż cały pozostały dług po prostu kończy kredyt. Data nadpłaty nie może być wcześniejsza niż dzień początkowy kredytu. Nadpłata może mieć datę z przyszłości (np. zaplanowaną) - wtedy kapitał zmniejszy się dopiero tego dnia.</p></div>
+
+        <h3 id="zmiana-oprocentowania">Zmiana oprocentowania</h3>
+        <p>Większość kredytów ma oprocentowanie, które bank co jakiś czas zmienia. Gdy dostaniesz z banku nową stawkę, zapisz ją - inaczej raty i odsetki w programie będą liczone po staremu.</p>
+        <ol class="steps">
+            <li>Na karcie kredytu kliknij <span class="ui">Nadpłata / stopa</span>.</li>
+            <li>W polu <span class="ui">Zdarzenie</span> wybierz <span class="ui">Zmiana oprocentowania</span>.</li>
+            <li>W polu <span class="ui">Data</span> wybierz dzień, od którego obowiązuje nowa stawka.</li>
+            <li>W polu <span class="ui">Nowe oprocentowanie roczne (%)</span> wpisz nową stawkę (od 0 do 50).</li>
+            <li>Kliknij <span class="ui">Zapisz</span>. Zobaczysz potwierdzenie „Zapisano zmianę oprocentowania.”</li>
+        </ol>
+        <p>Od tego dnia odsetki liczą się według nowej stawki, a rata zostaje przeliczona na pozostały okres - liczba rat się nie zmienia.</p>
+        <div class="box example"><p class="box-title">Przykład</p><p>Kredyt z przykładu wyżej (300&nbsp;000&nbsp;zł, 6%, rata 1&nbsp;798,65&nbsp;zł). Po roku oprocentowanie rośnie do 8% w połowie miesiąca. Dwunasta rata jest jeszcze po staremu. Trzynasta ma odsetki liczone częściowo po 6% (za dni przed zmianą) i częściowo po 8% (za dni po zmianie), a jej kwota jest już wyższa - przeliczona tak, żeby kredyt nadal skończył się po 360 ratach.</p></div>
+        <p>Jeden kredyt może mieć razem najwyżej 300 nadpłat i zmian oprocentowania.</p>
+
+        <h3 id="symulacja-nadplaty">Symulacja nadpłaty</h3>
+        <p class="plain"><b>Prostymi słowami:</b> kalkulator „co by było, gdyby” - niczego nie zapisuje, dopóki o to nie poprosisz.</p>
+        <p>Przycisk <span class="ui">Symulacja nadpłaty</span> rozwija trzy pola. Wynik pojawia się od razu po wpisaniu kwoty.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Nadpłata jednorazowa dziś (zł)</span></td><td>Jedna dodatkowa wpłata z dzisiejszą datą.</td></tr>
+                <tr><td><span class="ui">Nadpłata co miesiąc z ratą (zł)</span></td><td>Stała kwota dopłacana razem z każdą kolejną ratą, od dziś do końca kredytu.</td></tr>
+                <tr><td><span class="ui">Skutek nadpłaty</span></td><td><span class="ui">krótszy okres, rata bez zmian</span> albo <span class="ui">niższa rata, okres bez zmian</span>.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Możesz wypełnić jedno pole kwoty albo oba naraz. Pod polami program pisze, co się zmieni:</p>
+        <ul>
+            <li>„Odsetki do końca niższe o …” - ile mniej odsetek zapłacisz od dziś do końca kredytu,</li>
+            <li>„Koniec spłaty … zamiast … - o … rat krócej” - gdy kredyt się skraca,</li>
+            <li>„Rata … zamiast …” - gdy rata spada.</li>
+        </ul>
+        <p>Jeśli wpisana jest tylko nadpłata jednorazowa, pod wynikiem pojawia się przycisk <span class="ui">Zapisz tę nadpłatę z dzisiejszą datą</span>. Kliknij go dopiero wtedy, gdy taka nadpłata naprawdę została zrobiona w banku - zamienia on symulację w zapisaną nadpłatę. Nadpłat comiesięcznych symulacja nie zapisuje; każdą prawdziwą nadpłatę dodajesz przyciskiem <span class="ui">Nadpłata / stopa</span>.</p>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Symulacja liczy od dziś i zakłada, że obecne oprocentowanie nie zmieni się do końca kredytu. Harmonogram banku może się różnić o zaokrąglenia i sposób liczenia dni. Program pokazuje skutek liczbowy - nie ocenia, czy nadpłata jest dla Ciebie lepsza niż inne użycie pieniędzy, i nie zna opłat, które bank może pobierać za nadpłatę.</p></div>
+        <details class="more"><summary>Dla dociekliwych: jak program liczy nadpłaty i symulację</summary>
+            <ul>
+                <li>Nadpłata zmniejsza kapitał w swoim dniu; odsetki do tego dnia są liczone od kapitału sprzed nadpłaty, a po nim - od mniejszego.</li>
+                <li>„Krótszy okres” przy ratach równych: program wylicza, ile rat w dotychczasowej wysokości potrzeba do spłaty mniejszego kapitału. Przy ratach malejących kredyt skraca się o tyle rat, ile części kapitałowych pokryła nadpłata (20&nbsp;000&nbsp;zł przy części kapitałowej 1&nbsp;000&nbsp;zł to 20 rat mniej).</li>
+                <li>„Niższa rata”: rata (albo część kapitałowa) jest przeliczana od nowa z mniejszego kapitału na tę samą liczbę pozostałych rat.</li>
+                <li>Symulacja układa dwa harmonogramy - obecny i z dodatkowymi nadpłatami - i porównuje sumę odsetek od dziś, liczbę rat oraz wysokość pierwszej zwykłej raty przypadającej co najmniej miesiąc od dziś.</li>
+                <li>Nadpłata comiesięczna w symulacji jest dopisywana w dniu każdej kolejnej raty obecnego harmonogramu.</li>
+            </ul>
+        </details>
+    </section>
+
+    <section id="kredyt-w-programie">
+        <h2>Kredyt w innych miejscach programu</h2>
+        <p>Kredyt wpisany w <span class="ui">Majątku</span> pojawia się sam w kilku innych miejscach - nie musisz go nigdzie przepisywać.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Miejsce</th><th>Co tam zobaczysz</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Kalendarz</span></td><td>Każda rata jako termin „Rata: nazwa kredytu” z kwotą i dopiskiem, np. „rata 12 z 360”. Raty mają własną grupę <span class="ui">Kredyty</span> w filtrze kalendarza. Kliknięcie terminu otwiera stronę <span class="ui">Majątek</span>. Opis kalendarza: <a href="pulpit.html">Pulpit i kalendarz</a>.</td></tr>
+                <tr><td><span class="ui">Konta i instytucje</span></td><td>Kredyt na karcie banku wpisanego jako pożyczkodawca: nazwa, najbliższa rata z datą i kapitał do spłaty ze znakiem minus. Odnośnik <span class="ui">+ kredyt</span> na karcie instytucji prowadzi do <span class="ui">Majątku</span>, bo kredyty dodaje się tutaj. Opis: <a href="konta.html">Konta i instytucje</a>.</td></tr>
+                <tr><td><span class="ui">Czerwona teczka</span></td><td>Każdy kredyt, który ma jeszcze coś do spłaty, dostaje sam wpis w zobowiązaniach: nazwa, pożyczkodawca, kapitał do spłaty z dniem ostatniej raty albo nadpłaty, rodzaj kredytu i rat, oprocentowanie, najbliższa rata, koniec spłaty, powiązana nieruchomość i notatki. Przy nieruchomości pojawia się dopisek, że jest obciążona kredytem. Wpis znika po spłacie albo usunięciu kredytu. Opis: <a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a>.</td></tr>
+                <tr><td><span class="ui">Pulpit</span></td><td>Suma kredytów w dopisku kafelka <span class="ui">Majątek netto</span>.</td></tr>
+                <tr><td><span class="ui">Cele</span></td><td>Jeśli cel bierze zebrany kapitał z majątku netto, kredyty go pomniejszają.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>W czerwonej teczce do wpisu kredytu możesz dopisać informacje dla bliskich (np. numer umowy, kontakt w banku, miejsce dokumentów) - dane liczbowe program odświeża sam. Jeśli ten sam kredyt jest też wpisany w teczce ręcznie, usuń tamten wpis, żeby dług nie liczył się w niej dwa razy.</p></div>
+    </section>
+
+    <section id="cele">
+        <h2>Cele: po co i jakie rodzaje</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Cele</span></p>
+        <p>Cel to kwota, którą chcesz uzbierać. Strona <span class="ui">Cele</span> (z podtytułem „Kiedy osiągnę kapitał - projekcja przy założonych wpłatach i stopie zwrotu”) porównuje tę kwotę z tym, co już masz, i wylicza, w którym miesiącu ją osiągniesz - jeśli będziesz co miesiąc odkładać tyle, ile zakładasz, a pieniądze będą rosły w założonym tempie. To rachunek „co wyjdzie przy takich założeniach”, a nie obietnica: przyszłych zysków nikt nie zna.</p>
+        <p>Możesz mieć najwyżej 30 celów. Dopóki nie masz żadnego, strona pokazuje napis „Nie masz jeszcze celów” i zachętę do dodania pierwszego przyciskiem <span class="ui">Dodaj cel</span>.</p>
+        <p>Rodzaj celu decyduje o tym, skąd bierze się kwota do uzbierania. Są cztery rodzaje.</p>
+
+        <div class="ind" id="cel-kapital-na-wyplaty">
+            <h3>Kapitał na wypłaty (zasada 3% / 4%)</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile trzeba mieć odłożone, żeby z samych oszczędności pokrywać swoje wydatki.</p>
+            <p>Pomysł jest taki: masz duży kapitał i co roku wyjmujesz z niego niewielki procent na życie. Ten procent to <a class="term" href="slownik.html#stopa-wyplat">stopa wypłat</a>. Im niższa, tym większy kapitał jest potrzebny, ale tym mniejsze ryzyko, że pieniądze się skończą. Najczęściej mówi się o 3% albo 4% - stąd nazwa „zasada 3% / 4%”.</p>
+            <p>Program liczy kwotę celu tak: Twoje roczne wydatki (miesięczne razy 12) podzielone przez stopę wypłat. Przy 3% wychodzi około 33 razy roczne wydatki, przy 4% - 25 razy.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Wydajesz 6&nbsp;000&nbsp;zł miesięcznie, czyli 72&nbsp;000&nbsp;zł rocznie. Przy stopie wypłat 3% kwota celu to 72&nbsp;000 : 0,03 = <b>2&nbsp;400&nbsp;000&nbsp;zł</b>. Przy 4% - 72&nbsp;000 : 0,04 = <b>1&nbsp;800&nbsp;000&nbsp;zł</b>.</p></div>
+            <p class="read"><b>Jak czytać:</b> to umowna miara, nie gwarancja. Program nie sprawdza, czy taki kapitał na pewno wystarczy - pokazuje kwotę wynikającą z wpisanych wydatków i wybranej stopy. Tę samą zasadę zastosowaną do Twojego portfela znajdziesz w menu <span class="ui">Analiza → Wskaźniki</span>, zakładka <span class="ui">Zasada 3%</span> (rozdział <a href="wskazniki-struktura.html">Wskaźniki: struktura i dochód</a>).</p>
+        </div>
+
+        <div class="ind" id="cel-poduszka">
+            <h3>Poduszka finansowa</h3>
+            <p class="plain"><b>Prostymi słowami:</b> zapas pieniędzy na czarną godzinę - na tyle miesięcy życia, ile wybierzesz.</p>
+            <p><a class="term" href="slownik.html#poduszka-finansowa">Poduszka finansowa</a> to pieniądze odłożone na wypadek utraty pracy, choroby albo nagłego wydatku. Jej wielkość podaje się w miesiącach: na ile miesięcy zwykłych wydatków ma wystarczyć. Program mnoży miesięczne wydatki przez liczbę miesięcy.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Wydajesz 6&nbsp;000&nbsp;zł miesięcznie i chcesz mieć zapas na 6 miesięcy. Kwota celu to 6&nbsp;000 × 6 = <b>36&nbsp;000&nbsp;zł</b>.</p></div>
+        </div>
+
+        <div class="ind" id="cel-wklad-wlasny">
+            <h3>Wkład własny</h3>
+            <p class="plain"><b>Prostymi słowami:</b> część ceny mieszkania albo domu, którą musisz mieć z własnych pieniędzy, zanim bank pożyczy resztę.</p>
+            <p><a class="term" href="slownik.html#wklad-wlasny">Wkład własny</a> podaje się jako procent ceny nieruchomości. Program mnoży cenę przez ten procent.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Mieszkanie kosztuje 600&nbsp;000&nbsp;zł, a wkład własny ma wynosić 20%. Kwota celu to 600&nbsp;000 × 20% = <b>120&nbsp;000&nbsp;zł</b>.</p></div>
+        </div>
+
+        <div class="ind" id="cel-wlasna-kwota">
+            <h3>Własna kwota</h3>
+            <p class="plain"><b>Prostymi słowami:</b> po prostu wpisujesz, ile chcesz uzbierać.</p>
+            <p>Na wszystko, co nie pasuje do trzech poprzednich rodzajów: wakacje, samochód, remont, studia dziecka. Kwotą celu jest dokładnie to, co wpiszesz - np. 50&nbsp;000&nbsp;zł.</p>
+        </div>
+    </section>
+
+    <section id="cel-dodawanie">
+        <h2>Dodawanie i zmiana celu</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Cele</span>, przycisk <span class="ui">Dodaj cel</span>; zmiana - ołówek na karcie celu</p>
+        <ol class="steps">
+            <li>Kliknij <span class="ui">Dodaj cel</span>. Otworzy się okno <span class="ui">Nowy cel</span>.</li>
+            <li>Wpisz nazwę i wybierz <span class="ui">Rodzaj celu</span>. Pola pod spodem zmienią się zależnie od rodzaju.</li>
+            <li>Wypełnij pola rodzaju (np. miesięczne wydatki i liczbę miesięcy). Pod nimi program od razu pokazuje wynik: „Kwota celu: …”.</li>
+            <li>W polu <span class="ui">Zebrany kapitał</span> wybierz, co liczy się jako pieniądze już odłożone na ten cel.</li>
+            <li>Wypełnij pola <span class="ui">Wpłata miesięczna (zł)</span> i <span class="ui">Stopa zwrotu rocznie ponad inflację (%)</span>. Jeśli chcesz, podaj termin.</li>
+            <li>Kliknij <span class="ui">Zapisz</span>. Zobaczysz potwierdzenie „Dodano cel.”, a nowy cel od razu będzie wybrany do projekcji.</li>
+        </ol>
+
+        <h3 id="pola-celu">Pola okna celu</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Nazwa, np. Wkład własny na mieszkanie</span></td><td>Twoja nazwa celu, od 2 do 80 znaków. Dwa cele nie mogą nazywać się tak samo.</td></tr>
+                <tr><td><span class="ui">Rodzaj celu</span></td><td><span class="ui">Własna kwota</span>, <span class="ui">Kapitał na wypłaty (zasada 3% / 4%)</span>, <span class="ui">Poduszka finansowa</span> albo <span class="ui">Wkład własny</span>. Nowy cel ma na początku wybrany kapitał na wypłaty.</td></tr>
+                <tr><td><span class="ui">Miesięczne wydatki (zł)</span></td><td>Tylko dla kapitału na wypłaty i poduszki. Ile wydajesz w zwykłym miesiącu. Jeśli średnie wydatki są już wpisane w zakładce <span class="ui">Zasada 3%</span> we Wskaźnikach, program podpowie tę kwotę.</td></tr>
+                <tr><td><span class="ui">Stopa wypłat rocznie (%) - zwykle 3 albo 4</span></td><td>Tylko dla kapitału na wypłaty. Od 0,5 do 20; program podpowiada 3.</td></tr>
+                <tr><td><span class="ui">Na ile miesięcy</span></td><td>Tylko dla poduszki. Od 1 do 120; program podpowiada 6.</td></tr>
+                <tr><td><span class="ui">Cena nieruchomości (zł)</span></td><td>Tylko dla wkładu własnego. Cena mieszkania albo domu, które chcesz kupić.</td></tr>
+                <tr><td><span class="ui">Wkład własny (% ceny)</span></td><td>Tylko dla wkładu własnego. Więcej niż 0, najwyżej 100; program podpowiada 20.</td></tr>
+                <tr><td><span class="ui">Kwota celu (zł)</span></td><td>Tylko dla własnej kwoty. Ile chcesz uzbierać.</td></tr>
+                <tr><td>Wiersz „Kwota celu: …”</td><td>Podgląd wyniku przed zapisaniem, z krótkim wyjaśnieniem, skąd się wziął (np. „miesięczne wydatki razy liczba miesięcy”).</td></tr>
+                <tr><td><span class="ui">Zebrany kapitał</span></td><td>Skąd program bierze kwotę już odłożoną - cztery możliwości opisane niżej.</td></tr>
+                <tr><td><span class="ui">Zebrano dotąd (zł)</span></td><td>Widoczne tylko przy wyborze <span class="ui">Kwota wpisana ręcznie</span>. Ile masz już odłożone na ten cel.</td></tr>
+                <tr><td><span class="ui">Wpłata miesięczna (zł)</span></td><td>Ile zamierzasz dokładać co miesiąc. Może być zero.</td></tr>
+                <tr><td><span class="ui">Stopa zwrotu rocznie ponad inflację (%)</span></td><td>O ile procent rocznie Twoje pieniądze mają rosnąć <b>szybciej niż ceny</b>. Od −20 do 50; program podpowiada 3. Wyjaśnienie w sekcji <a href="#dzisiejsze-zlote">o dzisiejszych złotych</a>.</td></tr>
+                <tr><td><span class="ui">Termin (opcjonalnie)</span></td><td>Dzień, do którego chcesz osiągnąć cel. Musi być w przyszłości. Z terminem program policzy, czy zdążysz, i ile trzeba wpłacać, żeby zdążyć.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Pod polami okno przypomina: wszystkie kwoty podajesz w dzisiejszych złotych, a stopę zwrotu - ponad inflację. Jako przykłady program podaje tam 3% dla portfela akcji i obligacji oraz 0% dla pieniędzy na koncie. To tylko przykładowe założenia - którą stopę przyjąć, to Twoja decyzja.</p>
+
+        <h3 id="zebrany-kapital">Zebrany kapitał - z czego liczony jest stan obecny</h3>
+        <p>To najważniejszy wybór w oknie celu: mówi programowi, które pieniądze uznajesz za już odłożone na ten cel.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Wybór</th><th>Co program bierze jako „zebrano”</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Kwota wpisana ręcznie</span></td><td>Kwotę z pola <span class="ui">Zebrano dotąd (zł)</span>. Nie zmienia się sama - gdy odłożysz więcej, popraw ją w oknie celu.</td></tr>
+                <tr><td><span class="ui">Portfel inwestycyjny</span></td><td>Dzisiejszą wartość całego portfela - tę samą, co wiersz <span class="ui">Inwestycje</span> na stronie Majątek. Nowy cel ma to wybrane na początku.</td></tr>
+                <tr><td><span class="ui">Konta bankowe i lokaty z Majątku</span></td><td>Sumę kont liczonych do majątku razem z trwającymi lokatami - wiersz <span class="ui">Konta bankowe</span> na stronie Majątek.</td></tr>
+                <tr><td><span class="ui">Majątek netto</span></td><td>Cały majątek netto: inwestycje, konta, nieruchomości i ruchomości minus kredyty.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Przy trzech ostatnich wyborach lista pokazuje w nawiasie dzisiejszą kwotę, a obok pojawia się wyjaśnienie: „Kwota bierze się sama z programu i zmienia razem z nim”. Postęp takiego celu zmienia się więc codziennie razem z notowaniami, saldami i ratami.</p>
+        <div class="box warn"><p class="box-title">Uwaga: te same pieniądze w kilku celach</p><p>Każdy cel bierze swoje źródło niezależnie od pozostałych. Jeśli dwa cele mają wybrane <span class="ui">Portfel inwestycyjny</span>, oba pokażą jako „zebrane” cały portfel - program nie dzieli go między cele. Gdy chcesz przypisać do celu tylko część pieniędzy, wybierz <span class="ui">Kwota wpisana ręcznie</span>.</p></div>
+
+        <h3 id="cel-zmiana-usuwanie">Zmiana i usuwanie</h3>
+        <p>Ołówek na karcie celu otwiera okno <span class="ui">Edycja celu</span> z tymi samymi polami. Jeśli zmienisz rodzaj celu, liczby wpisane dla poprzedniego rodzaju nie są przechowywane. Kosz usuwa cel po potwierdzeniu - razem z jego założeniami.</p>
+        <p>Komunikaty, które możesz zobaczyć przy zapisie: „Miesięczne wydatki - podaj kwotę większą od zera.” (podobnie dla ceny nieruchomości i kwoty celu), „Stopa wypłat - od 0,5% do 20% rocznie (zwykle 3% albo 4%).”, „Poduszka finansowa - od 1 do 120 miesięcy wydatków.”, „Stopa zwrotu - od -20% do 50% rocznie.”, „Termin celu musi być w przyszłości.” oraz „Najwyżej 30 celów.”</p>
+    </section>
+
+    <section id="cel-projekcja">
+        <h2>Projekcja: kiedy osiągnę cel</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Cele</span> - karty celów u góry, pod nimi projekcja wybranego celu</p>
+        <figure><a href="../img/instrukcja/cele.webp"><img src="../img/instrukcja/cele.webp" width="1600" height="1000" loading="lazy" alt="Strona „Cele”: dwie karty celów z paskiem postępu i wykres „Projekcja” wybranego celu"></a><figcaption>Dwa cele i projekcja jednego z nich; niżej na stronie są tabele „Warianty stopy zwrotu” i „Rok po roku”.</figcaption></figure>
+
+        <h3 id="karta-celu">Karta celu</h3>
+        <p>Każdy cel ma własną kartę. Karty układają się obok siebie. Pod kartami jest projekcja jednego celu: po otwarciu strony - pierwszego, a potem tego, przy którym klikniesz <span class="ui">Projekcja</span>.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Element karty</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td>Nazwa i mała etykieta</td><td>Nazwa celu oraz jego rodzaj w skrócie: „kapitał na wypłaty”, „poduszka”, „wkład własny” albo „własna kwota”.</td></tr>
+                <tr><td>Kwoty „… z …”</td><td>Ile już zebrano i jaka jest kwota celu, np. „48&nbsp;000&nbsp;zł z 120&nbsp;000&nbsp;zł”.</td></tr>
+                <tr><td>Pasek postępu</td><td>Zebrana część celu. Pełny pasek - cel osiągnięty.</td></tr>
+                <tr><td><span class="ui">Zebrano</span></td><td>Postęp w procentach i brakująca kwota, np. „40,0% - brakuje 72&nbsp;000&nbsp;zł”.</td></tr>
+                <tr><td><span class="ui">Cel osiągnięty</span></td><td>Wynik projekcji: miesiąc i rok z czasem słownie (np. „10.2031 (za 5 lat i 3 mies.)”), „już teraz” - gdy zebrana kwota pokrywa cel, albo „poza zasięgiem - zwiększ wpłaty”.</td></tr>
+                <tr><td><span class="ui">Założenia</span></td><td>Przypomnienie wpisanych założeń, np. „1&nbsp;000&nbsp;zł / mies., 3% rocznie ponad inflację”.</td></tr>
+                <tr><td><span class="ui">Termin</span></td><td>Tylko gdy cel ma termin i nie jest jeszcze osiągnięty. Miesiąc i rok terminu oraz ocena: „zdążysz” albo „potrzeba … / mies.” - tyle trzeba wpłacać co miesiąc, żeby zdążyć.</td></tr>
+                <tr><td><span class="ui">Projekcja</span></td><td>Przycisk: pokazuje pod kartami wykres i tabele tego celu. Wybrana karta jest wyróżniona.</td></tr>
+                <tr><td>(ołówek), (kosz)</td><td>Zmiana i usunięcie celu.</td></tr>
+            </tbody>
+        </table></div>
+
+        <div class="ind" id="dzisiejsze-zlote">
+            <h3>Dzisiejsze złote i stopa zwrotu ponad inflację</h3>
+            <p class="plain"><b>Prostymi słowami:</b> program liczy tak, jakby ceny w sklepach stały w miejscu - a Ty w zamian wpisujesz tylko tę część zysku, która zostaje po odjęciu wzrostu cen.</p>
+            <p>Ceny z roku na rok rosną. To zjawisko nazywa się <a class="term" href="slownik.html#inflacja">inflacją</a>. Przez nią 100&nbsp;000&nbsp;zł za dziesięć lat kupi mniej niż 100&nbsp;000&nbsp;zł dziś. Gdyby program liczył w „przyszłych złotych”, trzeba by zgadywać, ile za dziesięć lat będzie kosztować mieszkanie albo życie przez miesiąc.</p>
+            <p>FinTeczka omija ten kłopot. Wszystko liczy w <a class="term" href="slownik.html#dzisiejsze-zlote">dzisiejszych złotych</a>: kwota celu „100&nbsp;000&nbsp;zł” znaczy „tyle, ile dziś można kupić za 100&nbsp;000&nbsp;zł”. Żeby rachunek się zgadzał, zysk też trzeba podać „po odjęciu inflacji”.</p>
+            <p><a class="term" href="slownik.html#stopa-zwrotu">Stopa zwrotu</a> to procent, o jaki pieniądze rosną w ciągu roku. Stopa zwrotu <b>ponad inflację</b> (inaczej <a class="term" href="slownik.html#stopa-realna">stopa realna</a>) to ta część wzrostu, która naprawdę zwiększa to, co możesz kupić.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Twoje oszczędności rosną o 7% rocznie, a ceny w tym czasie o 4%. Naprawdę stać Cię na około 3% więcej niż rok temu - i właśnie „3” wpisujesz w pole stopy zwrotu. Jeśli pieniądze rosną dokładnie tak szybko jak ceny, wpisujesz 0. Jeśli wolniej niż ceny - wartość ujemną.</p></div>
+            <p class="read"><b>Jak czytać wynik:</b> „cel osiągnięty za 6 lat” znaczy: za 6 lat będziesz mieć tyle, że kupisz za to to samo, co dziś za kwotę celu. Na koncie zobaczysz wtedy większą liczbę złotych niż kwota celu - o tyle, o ile wzrosły ceny.</p>
+            <p>To samo dotyczy wpłat. „Wpłata 1&nbsp;000&nbsp;zł miesięcznie” to w rachunku zawsze dzisiejsze 1&nbsp;000&nbsp;zł. Program zakłada więc, że gdy ceny rosną, Ty z czasem wpłacasz odpowiednio więcej złotych - tak, żeby wpłata była warta wciąż tyle samo.</p>
+        </div>
+
+        <h3 id="jak-liczona-projekcja">Jak powstaje projekcja</h3>
+        <p>Program idzie miesiąc po miesiącu od dziś. W każdym miesiącu kapitał rośnie o jedną dwunastą część rocznej stopy zwrotu (dokładniej - tak, żeby po dwunastu miesiącach wyszła dokładnie roczna stopa), a na koniec miesiąca dochodzi Twoja wpłata. Zysk z poprzednich miesięcy też pracuje w kolejnych - to <a class="term" href="slownik.html#procent-skladany">procent składany</a>. Miesiąc, w którym kapitał pierwszy raz dojdzie do kwoty celu, to wynik w wierszu <span class="ui">Cel osiągnięty</span>.</p>
+        <div class="box example"><p class="box-title">Przykład bez zysku</p><p>Cel 36&nbsp;000&nbsp;zł, zebrane 12&nbsp;000&nbsp;zł, wpłata 1&nbsp;000&nbsp;zł miesięcznie, stopa zwrotu 0%. Brakuje 24&nbsp;000&nbsp;zł, więc potrzeba 24 wpłat: cel będzie osiągnięty za 2 lata.</p></div>
+        <div class="box example"><p class="box-title">Przykład z zyskiem</p><p>Cel 200&nbsp;000&nbsp;zł, zebrane 100&nbsp;000&nbsp;zł, wpłata 1&nbsp;000&nbsp;zł miesięcznie. Bez zysku trwałoby to 100 miesięcy. Ze stopą zwrotu 5% ponad inflację - 63 miesiące, czyli 5 lat i 3 miesiące. Po pierwszym roku byłoby około 117&nbsp;270&nbsp;zł: 100&nbsp;000&nbsp;zł urosło o 5&nbsp;000&nbsp;zł, do tego 12&nbsp;000&nbsp;zł wpłat i niewielki zysk od nich.</p></div>
+        <p><b>„Poza zasięgiem - zwiększ wpłaty”</b> pojawia się, gdy przy tych założeniach cel nie zostałby osiągnięty w ciągu 100 lat albo kapitał w ogóle nie rośnie (np. brak wpłat i stopa zwrotu 0% lub ujemna).</p>
+
+        <h3 id="wykres-projekcji">Wykres „Projekcja”</h3>
+        <p>Karta <span class="ui">Projekcja: nazwa celu</span> ma dopisek „kwoty w dzisiejszych złotych, stopa zwrotu ponad inflację; wpłata na koniec każdego miesiąca”. Wykres ma punkt na dziś i po jednym punkcie na każdy kolejny rok.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Element</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td>Pole <span class="ui">Kapitał i wpłaty</span></td><td>To, co masz dziś, plus suma wpłat do danego roku - bez żadnego zysku.</td></tr>
+                <tr><td>Linia <span class="ui">Wartość z zyskiem</span></td><td>Przewidywana wartość razem z zyskiem z inwestowania.</td></tr>
+                <tr><td>Przerywana linia <span class="ui">Cel</span></td><td>Kwota celu - pozioma, bo liczona w dzisiejszych złotych.</td></tr>
+            </tbody>
+        </table></div>
+        <p class="read"><b>Jak czytać:</b> cel jest osiągnięty tam, gdzie linia wartości przecina przerywaną linię celu. Odstęp między linią wartości a polem to zysk z inwestowania - im dalej w czasie, tym większy, bo zysk pracuje na kolejny zysk. Przy stopie zwrotu 0% linia biegnie po krawędzi pola.</p>
+        <p>Wykres sięga do roku, w którym cel jest osiągnięty, z zapasem jednego roku. Gdy cel jest poza zasięgiem - pokazuje 30 lat. Jeśli cel ma termin, wykres zawsze obejmuje także ten termin; nie sięga dalej niż 60 lat. Wykres można przybliżać kółkiem myszy i przesuwać tak jak inne wykresy czasowe.</p>
+
+        <h3 id="warianty-stopy-zwrotu">Tabela „Warianty stopy zwrotu”</h3>
+        <p>Nikt nie wie, jaka naprawdę będzie stopa zwrotu. Dlatego program liczy ten sam cel trzy razy: z Twoją stopą oraz ze stopą o 2 <a class="term" href="slownik.html#punkt-procentowy">punkty procentowe</a> niższą i wyższą (punkt procentowy to różnica między procentami: z 3% na 5% to 2 punkty procentowe).</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Wariant</span></td><td><span class="ui">Ostrożny</span> (stopa o 2 punkty niższa), <span class="ui">Zakładany</span> (Twoja stopa, pogrubiony) i <span class="ui">Optymistyczny</span> (o 2 punkty wyższa).</td></tr>
+                <tr><td><span class="ui">Stopa zwrotu</span></td><td>Stopa użyta w danym wariancie.</td></tr>
+                <tr><td><span class="ui">Cel osiągnięty</span></td><td>Miesiąc i rok osiągnięcia celu w tym wariancie - w tym samym zapisie co na karcie celu.</td></tr>
+            </tbody>
+        </table></div>
+        <p class="read"><b>Jak czytać:</b> rozstrzał między wariantem ostrożnym a optymistycznym pokazuje, jak bardzo wynik zależy od założenia, którego nie da się sprawdzić z góry. Jeśli różnica to wiele lat, traktuj datę z karty celu jako orientacyjną.</p>
+        <p>Pod tabelą jest jedno zdanie o tym, skąd wzięła się kwota celu, np. „Wydatki 6&nbsp;000&nbsp;zł miesięcznie na 6 miesięcy.” Przy celu z terminem dochodzi drugie zdanie: ile będzie w dniu terminu przy obecnych wpłatach i ile trzeba wpłacać miesięcznie, żeby zdążyć.</p>
+
+        <h3 id="rok-po-roku">Tabela „Rok po roku”</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Rok</span></td><td>Kolejne lata projekcji - stan po 12, 24, 36… miesiącach od dziś.</td></tr>
+                <tr><td><span class="ui">Wartość</span></td><td>Przewidywana wartość razem z zyskiem.</td></tr>
+                <tr><td><span class="ui">Wpłaty od dziś</span></td><td>Suma wpłat miesięcznych od dziś do tego momentu.</td></tr>
+                <tr><td><span class="ui">Zysk od dziś</span></td><td>Wartość minus dzisiejszy kapitał i minus wpłaty - czyli to, co dało samo inwestowanie.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Wiersze, w których wartość dochodzi do kwoty celu albo ją przekracza, są wyróżnione kolorem.</p>
+
+        <h3 id="termin-celu">Termin celu</h3>
+        <p>Termin nie jest obowiązkowy. Gdy go podasz, program odpowiada na dwa dodatkowe pytania: ile będziesz mieć w dniu terminu przy obecnych wpłatach i jaka wpłata miesięczna wystarczy, żeby zdążyć.</p>
+        <div class="box example"><p class="box-title">Przykład</p><p>Cel: wkład własny 120&nbsp;000&nbsp;zł. Masz 48&nbsp;000&nbsp;zł, wpłacasz 1&nbsp;000&nbsp;zł miesięcznie, stopa zwrotu 0%, termin za 3 lata. Do terminu zrobisz 36 wpłat, więc będziesz mieć 48&nbsp;000 + 36&nbsp;000 = 84&nbsp;000&nbsp;zł - za mało. Karta pokaże „potrzeba 2&nbsp;000&nbsp;zł / mies.”, bo brakujące 72&nbsp;000&nbsp;zł podzielone na 36 wpłat to 2&nbsp;000&nbsp;zł. Jeśli zmienisz wpłatę na 2&nbsp;000&nbsp;zł, karta pokaże „zdążysz”.</p></div>
+        <p>Kwota „potrzeba … / mies.” to cała wpłata miesięczna, a nie dopłata do obecnej. Przy dodatniej stopie zwrotu jest niższa niż w rachunku bez zysku, a gdy sam wzrost kapitału wystarczy - wynosi zero.</p>
+        <p>Termin celu pojawia się też w menu <span class="ui">Kalendarz</span> jako „Termin celu: nazwa”, w grupie filtra <span class="ui">Cele</span>. Kliknięcie terminu otwiera stronę <span class="ui">Cele</span>.</p>
+
+        <details class="more"><summary>Dla dociekliwych: dokładne zasady projekcji</summary>
+            <ul>
+                <li>Stopa miesięczna to taka, która złożona dwanaście razy daje stopę roczną (nie zwykła jedna dwunasta). Przy 0% kapitał rośnie tylko o wpłaty.</li>
+                <li>Wpłata dochodzi na koniec miesiąca - nie zarabia więc w miesiącu, w którym została wniesiona.</li>
+                <li>Wpłaty do terminu: liczy się tyle wpłat, ile końców miesiąca przypada od dziś do dnia terminu włącznie. Rozpoczęty miesiąc, którego koniec wypada po terminie, wpłaty już nie daje.</li>
+                <li>Wpłata potrzebna do terminu to taka stała wpłata na koniec miesiąca, przy której kapitał z założoną stopą zwrotu dojdzie do kwoty celu dokładnie w terminie.</li>
+                <li>Granica „poza zasięgiem” to 1200 miesięcy (100 lat).</li>
+                <li>Projekcja nie uwzględnia podatków ani opłat, zakłada stałą wpłatę i stałą stopę zwrotu w każdym miesiącu. Prawdziwe inwestycje rosną nierówno - raz szybciej, raz wolniej, bywa, że tracą.</li>
+            </ul>
+        </details>
+    </section>
+
+    <section id="prywatnosc">
+        <h2>Prywatność: kto widzi Majątek i Cele</h2>
+        <p><b>Majątek i Cele widzisz tylko Ty.</b> To dane prywatne - tak samo jak wydatki i nieruchomości. Kredyty, ruchomości, stany kont i cele są zapisane razem z innymi Twoimi prywatnymi danymi, zaszyfrowane Twoim hasłem (więcej w rozdziale <a href="bezpieczenstwo.html">Logowanie i ochrona danych</a>).</p>
+        <h3 id="prywatnosc-udostepnianie">A jeśli udostępniam komuś portfel?</h3>
+        <p>FinTeczka pozwala pokazać swój portfel inwestycyjny innej osobie (rozdział <a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a>). Taka osoba widzi Twoje inwestycje, ale <b>nie</b> widzi Twojego majątku netto, kont bankowych, nieruchomości, ruchomości, kredytów ani celów:</p>
+        <ul>
+            <li>Gdy ktoś ogląda Twój udostępniony portfel i otworzy stronę <span class="ui">Majątek</span> albo <span class="ui">Cele</span>, zobaczy <b>swoje własne</b> dane, a nad nimi informację: „Majątek jest prywatny - tu widzisz własny, nie właściciela udostępnionego portfela.” (na stronie Cele analogicznie: „Cele są prywatne…”).</li>
+            <li>W <span class="ui">Kalendarzu</span> przy udostępnionym portfelu nie ma rat kredytów, terminów pojazdów, końców lokat ani terminów celów właściciela - są tylko terminy walorów, obligacji i podatków.</li>
+            <li>Na <span class="ui">Pulpicie</span> przy udostępnionym portfelu nie ma kafelka <span class="ui">Majątek netto</span>.</li>
+            <li>Na stronie <span class="ui">Konta i instytucje</span> oglądający widzi tylko rachunki inwestycyjne - bez kont bankowych i kredytów.</li>
+        </ul>
+        <p>To samo działa w drugą stronę: gdy Ty oglądasz czyjś portfel, strony <span class="ui">Majątek</span> i <span class="ui">Cele</span> nadal pokazują Twoje dane i możesz je normalnie zmieniać.</p>
+        <h3 id="prywatnosc-bliscy">Co z majątku trafia do bliskich</h3>
+        <p>Wyjątkiem, o którym decydujesz, jest <a class="term" href="slownik.html#czerwona-teczka">czerwona teczka</a> - zestawienie dla bliskich na wypadek, gdyby musieli zająć się Twoimi sprawami. Trafiają do niej kredyty z kapitałem do spłaty, nieruchomości, wszystkie ruchomości (w sekcjach „Kosztowności” i „Pojazdy”) oraz te konta bankowe zaznaczone przez Ciebie w oknie konta. Celów w teczce nie ma.</p>
+        <h3 id="prywatnosc-demo">Konto demonstracyjne</h3>
+        <p>Na <a class="term" href="slownik.html#konto-demonstracyjne">koncie demonstracyjnym</a> strony Majątek i Cele można tylko oglądać: przyciski dodawania, zmiany i usuwania są widoczne, ale wyłączone. Rozwijanie harmonogramu i symulacja nadpłaty działają, bo niczego nie zapisują.</p>
+    </section>
+
+    <section id="pytania">
+        <h2>Najczęstsze pytania</h2>
+
+        <h3 id="pytanie-konta-nie-ma">Mam konto w Wydatkach, ale nie widzę go w majątku. Dlaczego?</h3>
+        <p>Do majątku liczą się tylko konta, które mają wpisany stan - saldo z banku na wybrany dzień. Kliknij <span class="ui">Dodaj konto</span> w karcie <span class="ui">Konta bankowe</span>, wybierz konto z listy i wpisz saldo. Konta przeniesione do archiwum też są poza majątkiem. Liczbę i nazwy kont bez stanu znajdziesz pod tabelą kont, w dopisku „Poza majątkiem”.</p>
+
+        <h3 id="pytanie-saldo-inne-niz-w-banku">Saldo konta w programie jest inne niż w banku. Co zrobić?</h3>
+        <p>Program liczy saldo od ostatniego wpisanego stanu i przesuwa je o operacje, które zna. Jeśli nowsze wyciągi nie są wczytane albo jakiejś operacji brakuje, saldo się rozjedzie. Otwórz okno konta (ołówek), w sekcji <span class="ui">Stan konta - do majątku</span> wpisz aktualne saldo z banku z dzisiejszą datą i kliknij <span class="ui">Zapisz stan</span>. Od tego dnia program liczy od nowego stanu.</p>
+
+        <h3 id="pytanie-zapisywanie-co-miesiac">Czy muszę co miesiąc zapisywać majątek, żeby mieć wykres?</h3>
+        <p>Nie. Wykres <span class="ui">Majątek w czasie</span> jest odtwarzany z danych, które program już ma: historii portfela, operacji i stanów kont, dat i cen zakupu nieruchomości i ruchomości oraz planów spłaty kredytów. Wyjątkiem są konta bez wyciągów - ich historia jest tak dokładna, jak często wpisujesz im kolejne stany.</p>
+
+        <h3 id="pytanie-rata-inna-niz-w-banku">Rata w programie różni się od raty z banku. Czy to błąd?</h3>
+        <p>Niekoniecznie. Program układa plan spłaty sam i jest to przybliżenie harmonogramu banku - bank może inaczej liczyć dni i zaokrąglenia, więc różnice rzędu groszy lub złotówek są normalne. Większa różnica zwykle oznacza brak wpisanej zmiany oprocentowania albo nadpłaty (przycisk <span class="ui">Nadpłata / stopa</span>), albo że liczba rat, dzień początkowy lub dzień pierwszej raty różnią się od umowy. Kwot pojedynczych rat nie da się wpisać ręcznie.</p>
+
+        <h3 id="pytanie-kredyt-od-kilku-lat">Spłacam kredyt od kilku lat. Jak go najprościej wpisać?</h3>
+        <p>Najszybciej „od dziś”: z harmonogramu banku przepisz kapitał pozostały do spłaty (pole <span class="ui">Kapitał do spłaty (zł)</span>), dzień, którego dotyczy ta kwota (<span class="ui">Na dzień (początek)</span>), liczbę pozostałych rat, bieżące oprocentowanie i dzień najbliższej raty (<span class="ui">Pierwsza rata</span>). Jeśli zależy Ci na historii długu na wykresie majątku, wpisz kredyt od początku umowy i dopisz po kolei zmiany oprocentowania oraz nadpłaty.</p>
+
+        <h3 id="pytanie-poza-zasiegiem">Cel pokazuje „poza zasięgiem - zwiększ wpłaty”. Co to znaczy?</h3>
+        <p>Przy wpisanych założeniach kapitał nie dojdzie do kwoty celu w ciągu 100 lat albo w ogóle nie rośnie - np. gdy wpłata miesięczna to zero, a stopa zwrotu wynosi 0% lub mniej. Sprawdź w oknie celu wpłatę miesięczną, stopę zwrotu i to, skąd bierze się zebrany kapitał.</p>
+
+        <h3 id="pytanie-ten-sam-kapital">Dwa cele pokazują jako „zebrane” tę samą kwotę. To błąd?</h3>
+        <p>Nie. Każdy cel bierze zebrany kapitał z wybranego dla niego źródła, niezależnie od innych celów. Jeśli oba mają <span class="ui">Portfel inwestycyjny</span>, oba pokażą cały portfel. Żeby rozdzielić pieniądze między cele, wybierz w oknie celu <span class="ui">Kwota wpisana ręcznie</span> i wpisz część przeznaczoną na dany cel.</p>
+
+        <h3 id="pytanie-samochod">Gdzie wpisać samochód, gotówkę w domu albo pożyczkę od rodziny?</h3>
+        <p>Samochód wpisz jako ruchomość rodzaju <span class="ui">Pojazd</span> (przycisk <span class="ui">Dodaj ruchomość</span>) - z wyceną, numerem rejestracyjnym i terminami ubezpieczenia i badania technicznego. Gotówkę możesz prowadzić jako konto z bankiem <span class="ui">Gotówka</span> i wpisać mu stan. Pożyczkę, którą musisz oddać, wpisz jako kredyt rodzaju <span class="ui">Inne zobowiązanie</span> - jeśli jest nieoprocentowana, podaj oprocentowanie 0, a program podzieli ją na równe raty.</p>
+    </section>
+</main>
+<aside class="m-toc" aria-label="Na tej stronie"></aside>
+</div>
+<footer class="m-foot">
+    <p>FinTeczka nie jest doradztwem inwestycyjnym ani podatkowym - wyliczenia są pomocnicze, a za decyzje i treść zeznań odpowiada użytkownik.</p>
+    <p>Instrukcja, jej rysunki i zrzuty ekranu są chronione prawem autorskim. Wolno je czytać i podawać do nich odnośniki; kopiowanie i publikowanie w innym miejscu wymaga zgody - <a href="./#prawa">zasady korzystania</a>.</p>
+    <p>Ta strona nie używa ciasteczek, statystyk ani zewnętrznych skryptów. © 2026 FinTeczka</p>
+</footer>
+</body>
+</html>

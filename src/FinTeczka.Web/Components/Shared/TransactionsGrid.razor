@@ -1,0 +1,285 @@
+@inherits FinTeczkaComponentBase
+@inject TransactionService TransactionsService
+
+@if (!Compact)
+{
+<div class="grid-toolbar">
+    <TextField Placeholder="Szukaj (symbol, typ, notatka)…" @bind-Value="search" @bind-Value:after="ApplyFilter" ShowClearButton="true" Width="260px" />
+    <SelectField TValue="TransactionType?" TItem="TypeFilterOption" DataSource="@TypeOptions" @bind-Value="typeFilter" @bind-Value:after="ApplyFilter"
+                 Placeholder="Wszystkie typy" ShowClearButton="true" Width="200px" Text="Label" ValueField="Type" />
+    <DateRangeField Placeholder="Zakres dat" Start="@from" End="@to" Width="240px" Changed="OnRangeChanged" />
+    <span class="spacer"></span>
+    <span class="muted small">@Fmt.Count(shown.Or(filtered).Count, "operacja", "operacje", "operacji")</span>
+</div>
+}
+
+@* Filtry w nagłówkach jak w każdej tabeli (GridFilters), bez widoku skróconego; datę filtruje też zakres na pasku narzędzi. *@
+<AppGrid @ref="grid" TItem="TransactionView" Data="@filtered" SettingsKey="@(Compact ? null : SettingsKey)" AllowGrouping="@(!Compact)" AllowPaging="true" AllowSorting="true" AllowColumnResize="true" AllowFiltering="@(!Compact)" PageSize="@PageSize" Shown="shown" ShownChanged="StateHasChanged">
+    <Columns>
+        @* Zaznaczanie operacji do usunięcia wielu naraz (pasek na dole okna) - poza widokiem skróconym, tylko własne operacje. *@
+        @if (CanSelect)
+        {
+            <SelectColumn TItem="TransactionView" Selection="selection" Rows="@shown.Or(filtered)" Selectable="IsOwn" />
+        }
+        @* Edycja i usuwanie na początku wiersza (jak w partiach Portfela) - na końcu szerokiej tabeli wymagały przewijania w bok
+           i łatwo było ich nie zauważyć. *@
+        @if (CanEdit)
+        {
+            <AppColumn Title="" Width="96px" Sortable="false" Filter="ColumnFilter.None">
+                <Template Context="t"><span class="nowrap">@EditButtons(t)</span></Template>
+            </AppColumn>
+        }
+        @* Sortowanie po dacie z kolejnością operacji jednego dnia jak w saldzie narastająco (TransactionView.Moment). *@
+        <AppColumn Property="@nameof(TransactionView.Moment)" Title="Data" Width="100px" FormatString="{0:dd.MM.yyyy}" Filter="ColumnFilter.None" />
+        <AppColumn Property="@nameof(TransactionView.TypeName)" Title="Operacja" Width="150px">
+            <Template Context="t">
+                <span class="chip @TypeChip(t.Transaction.Type)">@t.TypeName</span>
+            </Template>
+        </AppColumn>
+        @if (ShowAccount)
+        {
+            <AppColumn Property="@nameof(TransactionView.AccountLabel)" Title="Konto" Width="170px">
+                <Template Context="t"><span class="with-broker wrap2" title="@t.AccountLabel"><BrokerIcon Broker="t.Broker" Size="20" /><span class="name">@t.BrokerAccountName</span>@if (t.Wrapper != AccountWrapper.Standard) { <span class="chip pos chip-xs wrapper-chip">@t.Wrapper.DisplayName()</span> }</span></Template>
+            </AppColumn>
+        }
+        @if (!Compact)
+        {
+        <AppColumn Property="@nameof(TransactionView.Symbol)" Title="Instrument" Width="170px">
+            <Template Context="t">
+                @if (t.Instrument is not null)
+                {
+                    <InstrumentLabel Instrument="t.Instrument" ShowName="false" />
+                }
+                else if (t.CounterAccountName is not null)
+                {
+                    <span class="muted small clamp2" title="@t.CounterAccountName">→ @t.CounterAccountName</span>
+                }
+            </Template>
+        </AppColumn>
+        }
+        @* Kwota przed ilością i ceną - najważniejsza liczba widoczna bez przewijania w bok (jak wartość i wynik w Portfelu). *@
+        <AppColumn Property="@nameof(TransactionView.CashEffect)" Title="Kwota" Width="150px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+            <Template Context="t">
+                <span class="@Fmt.Sign(t.CashEffect) nowrap">@(t.CashEffect == 0 ? "" : Fmt.SignedMoney(t.CashEffect, t.Currency))</span>
+            </Template>
+        </AppColumn>
+        <AppColumn Property="@nameof(TransactionView.Quantity)" Title="Ilość" Width="110px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+            <Template Context="t">@(t.Quantity == 0 ? "" : Fmt.Qty(t.Quantity))</Template>
+        </AppColumn>
+        <AppColumn Property="@nameof(TransactionView.Price)" Title="Cena" Width="120px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+            <Template Context="t">@(t.Price == 0 ? "" : Fmt.Price(t.Price))</Template>
+        </AppColumn>
+        @if (!Compact)
+        {
+            <AppColumn Property="@nameof(TransactionView.BalanceAfter)" Title="Saldo" Width="140px" Align="ColumnAlign.Right" Filter="ColumnFilter.None">
+                <Template Context="t">
+                    @if (t.BalanceAfter is { } balance)
+                    {
+                        <div title="@BalanceTooltip(t)">
+                            <div class="nowrap @(balance < 0 ? "neg" : "")">@Fmt.Money(balance, t.BalanceCurrency ?? t.Currency)</div>
+                            @foreach (var other in t.OtherBalances)
+                            {
+                                <div class="nowrap small @(other.Balance < 0 ? "neg" : "muted")">@Fmt.Money(other.Balance, other.Currency)</div>
+                            }
+                        </div>
+                    }
+                </Template>
+            </AppColumn>
+        }
+        <AppColumn Property="@nameof(TransactionView.Fee)" Title="Prowizja" Width="115px" Align="ColumnAlign.Right" FormatString="{0:N2}" Filter="ColumnFilter.Condition" />
+        @if (!Compact)
+        {
+            <AppColumn Property="@nameof(TransactionView.Tax)" Title="Podatek" Width="115px" Align="ColumnAlign.Right" FormatString="{0:N2}" Filter="ColumnFilter.Condition" />
+            <AppColumn Property="@nameof(TransactionView.Note)" Title="Notatka" Width="180px" Filter="ColumnFilter.Text" />
+        }
+    </Columns>
+</AppGrid>
+
+<TransactionDialog @ref="dialog" OnSaved="LoadSafeAsync" />
+<ConfirmDialog @ref="confirm" />
+
+@if (CanSelect)
+{
+    <SelectionBar TItem="TransactionView" Selection="selection" One="operacja" Few="operacje" Many="operacji">
+        <EditLock>
+            <button type="button" class="btn btn-sm btn-danger" title="Usuń zaznaczone operacje - przed usunięciem zobaczysz skutki dla księgi (np. sprzedaż bez zakupu)"
+                    @onclick="DeleteSelectedAsync"><Icon Name="trash" Size="14" /> Usuń zaznaczone</button>
+        </EditLock>
+    </SelectionBar>
+}
+
+@code {
+    [Parameter] public Guid? BrokerAccountId { get; set; }
+    [Parameter] public Guid? InstrumentId { get; set; }
+    [Parameter] public bool ShowAccount { get; set; } = true;
+    [Parameter] public bool AllowEdit { get; set; } = true;
+    [Parameter] public int PageSize { get; set; } = 25;
+    /// <summary>Bez paska wyszukiwania i filtrów (np. w rozwinięciu pozycji).</summary>
+    [Parameter] public bool Compact { get; set; }
+    /// <summary>Klucz zapamiętanego wyglądu tabeli (AppGrid) - osobny dla każdego miejsca, bo kolumny się różnią; widok skrócony bez zapisu.</summary>
+    [Parameter] public string? SettingsKey { get; set; }
+
+    private AppGrid<TransactionView>? grid;
+    private TransactionDialog? dialog;
+    private ConfirmDialog? confirm;
+    private List<TransactionView> all = [];
+    private List<TransactionView> filtered = [];
+    private string? search;
+    private TransactionType? typeFilter;
+    private DateTime? from;
+    private DateTime? to;
+    private readonly GridShownRows<TransactionView> shown = new();
+
+    private bool CanEdit => Ctx.ShowEditControls && AllowEdit;
+
+    /// <summary>Operacje zaznaczone do usunięcia wielu naraz (pola wyboru w pierwszej kolumnie) - poza widokiem skróconym.</summary>
+    private readonly GridSelection<TransactionView> selection = new(t => t.Id);
+
+    private bool CanSelect => CanEdit && !Compact;
+
+    /// <summary>Zmieniać można tylko własne operacje (w portfelu udostępnionym do edycji nie ma takich).</summary>
+    private bool IsOwn(TransactionView t) => t.Transaction.OwnerUserId == Ctx.UserId;
+
+    private static string BalanceTooltip(TransactionView t) =>
+        "Saldo po tej operacji: " + string.Join(", ", new[] { $"{t.BalanceAccountName} {Fmt.Money(t.BalanceAfter ?? 0, t.BalanceCurrency ?? t.Currency)}" }
+            .Concat(t.OtherBalances.Select(o => $"{o.AccountName} {Fmt.Money(o.Balance, o.Currency)}")));
+
+    private RenderFragment EditButtons(TransactionView t) => __builder =>
+    {
+        if (IsOwn(t))
+        {
+            <EditLock>
+                <button class="icon-btn" title="Edytuj" @onclick="() => dialog!.OpenEditAsync(t.Id)"><Icon Name="edit" Size="16" /></button>
+                <button class="icon-btn" title="Usuń" @onclick="() => DeleteAsync(t)"><Icon Name="trash" Size="16" /></button>
+            </EditLock>
+        }
+    };
+
+    private sealed record TypeFilterOption(TransactionType? Type, string Label);
+    private static readonly List<TypeFilterOption> TypeOptions = Enum.GetValues<TransactionType>().Select(t => new TypeFilterOption(t, t.DisplayName())).ToList();
+
+    public Task OpenNewAsync(TransactionType type = TransactionType.Buy) => dialog!.OpenNewAsync(type, BrokerAccountId, InstrumentId);
+
+    protected override bool ReloadOnMarketData => false;
+
+    protected override object? RouteKey => (BrokerAccountId, InstrumentId);
+
+    protected override async Task LoadAsync()
+    {
+        all = (await TransactionsService.GetAsync(Ctx.UserId, Ctx.OwnerId, new TransactionFilter { BrokerAccountId = BrokerAccountId, InstrumentId = InstrumentId })).ToList();
+        ApplyFilter();
+    }
+
+    private void ApplyFilter()
+    {
+        IEnumerable<TransactionView> q = all;
+        if (typeFilter is { } t)
+        {
+            q = q.Where(x => x.Transaction.Type == t || (t == TransactionType.CashTransfer && x.Transaction.Type == TransactionType.CurrencyExchange));
+        }
+
+        if (from is { } f)
+        {
+            q = q.Where(x => x.Date.Date >= f.Date);
+        }
+
+        if (to is { } e)
+        {
+            q = q.Where(x => x.Date.Date <= e.Date);
+        }
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var s = search.Trim();
+            q = q.Where(x => (x.Symbol?.Contains(s, StringComparison.OrdinalIgnoreCase) ?? false)
+                             || (x.Instrument?.Name.Contains(s, StringComparison.OrdinalIgnoreCase) ?? false)
+                             || x.TypeName.Contains(s, StringComparison.OrdinalIgnoreCase)
+                             || x.AccountLabel.Contains(s, StringComparison.OrdinalIgnoreCase)
+                             || (x.Note?.Contains(s, StringComparison.OrdinalIgnoreCase) ?? false));
+        }
+
+        filtered = q.ToList();
+    }
+
+    private void OnRangeChanged(DateRangeValue range)
+    {
+        from = range.Start;
+        to = range.End;
+        ApplyFilter();
+    }
+
+    private async Task DeleteAsync(TransactionView t)
+    {
+        IReadOnlyList<string> problems = [];
+        if (!await RunAsync(async () => problems = await TransactionsService.GetDeletionProblemsAsync(Ctx.UserId, t.Id)))
+        {
+            return;
+        }
+
+        // Skutki dla księgi (np. sprzedaż bez zakupu - bez kosztu w PIT-38) w oknie potwierdzenia.
+        var message = $"{t.TypeName} z {Fmt.Date(t.Date)} {t.Symbol} zostanie trwale usunięta."
+                      + (problems.Count > 0 ? " Uwaga - bez niej: " + string.Join(" ", problems) : string.Empty);
+        if (confirm is null || !await confirm.AskAsync("Usunąć operację?", message, problems.Count > 0 ? "Usuń mimo to" : "Usuń"))
+        {
+            return;
+        }
+
+        if (await RunAsync(() => TransactionsService.DeleteAsync(Ctx.UserId, t.Id, allowShortage: true), "Operacja usunięta."))
+        {
+            await LoadSafeAsync();
+        }
+    }
+
+    private async Task DeleteSelectedAsync()
+    {
+        var selected = selection.Of(shown.Or(filtered));
+        if (selected.Count == 0)
+        {
+            return;
+        }
+
+        if (selected.Count == 1)
+        {
+            await DeleteAsync(selected[0]);
+            return;
+        }
+
+        var ids = selected.Select(t => t.Id).ToList();
+        IReadOnlyList<string> problems = [];
+        if (!await RunAsync(async () => problems = await TransactionsService.GetDeletionProblemsAsync(Ctx.UserId, ids)))
+        {
+            return;
+        }
+
+        // Skutki dla księgi liczone bez wszystkich zaznaczonych naraz - w oknie najwyżej kilka pierwszych, reszta policzona.
+        const int listed = 5;
+        var count = Fmt.Count(selected.Count, "operacja", "operacje", "operacji");
+        var message = $"{count} ({Fmt.Date(selected.Min(t => t.Date))}–{Fmt.Date(selected.Max(t => t.Date))}) - zostaną trwale usunięte."
+                      + (problems.Count > 0
+                          ? " Uwaga - bez nich: " + string.Join(" ", problems.Take(listed))
+                            + (problems.Count > listed ? $" …i {Fmt.Count(problems.Count - listed, "kolejna uwaga", "kolejne uwagi", "kolejnych uwag")}." : string.Empty)
+                          : string.Empty);
+        if (confirm is null || !await confirm.AskAsync($"Usunąć zaznaczone operacje ({selected.Count})?", message, problems.Count > 0 ? "Usuń mimo to" : "Usuń"))
+        {
+            return;
+        }
+
+        if (await RunAsync(() => TransactionsService.DeleteAsync(Ctx.UserId, ids, allowShortage: true), $"Usunięto: {count}."))
+        {
+            selection.Clear();
+            await LoadSafeAsync();
+        }
+    }
+
+    private static string TypeChip(TransactionType type) => type switch
+    {
+        TransactionType.Buy or TransactionType.Deposit or TransactionType.DeliveryIn or TransactionType.SpinOff => "pos",
+        TransactionType.Conversion or TransactionType.Split => "accent",
+        TransactionType.Sell or TransactionType.Withdrawal or TransactionType.DeliveryOut or TransactionType.Redemption => "neg",
+        TransactionType.Dividend or TransactionType.Interest or TransactionType.TaxRefund or TransactionType.FeeRefund or TransactionType.CashInLieu => "accent",
+        TransactionType.Fee or TransactionType.Tax => "warn",
+        TransactionType.DerivativeGain => "pos",
+        TransactionType.DerivativeLoss => "neg",
+        _ => "",
+    };
+}

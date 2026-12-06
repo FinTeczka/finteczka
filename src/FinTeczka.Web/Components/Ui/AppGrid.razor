@@ -1,0 +1,295 @@
+@typeparam TItem where TItem : class
+@inherits RadzenDataGrid<TItem>
+@attribute [CascadingTypeParameter(nameof(TItem))]
+@inject GridSettingsStore GridSettings
+@inject IJSRuntime JS
+
+@* Tabela aplikacji (zamiennik SfGrid, docs/plan-migracji-radzen.md): RadzenDataGrid z ustawieniami jak dotąd w GridFilters - filtr z listą
+   wartości w nagłówkach (kolumny AppColumn zmieniają go na warunek albo „zawiera”), bez rozróżniania wielkości liter; wygląd jak SfGrid
+   (app.css, „.app-grid”); pasek stron własny, jak w Syncfusion: numery w blokach po 8, liczba wierszy z „Wszystkie”, „Strona 1 z 22
+   (pozycji: 547)”. Pasek Radzen zostaje w DOM ukryty - przez niego tabela zmienia stronę. Tabela z kluczem SettingsKey zapamiętuje wygląd
+   (sortowanie, filtry, widoczne kolumny, ich kolejność i szerokości, grupy, liczba wierszy - GridSettingsStore) i ma nad sobą pasek z wyborem
+   kolumn i przyciskiem „Domyślny wygląd”. Sortowanie po kilku kolumnach: Ctrl (albo Shift) + kliknięcie nagłówka, jak w SfGrid.
+   Długa tabela pokazana w całości („Wszystkie”) przewija się w sobie z wirtualizacją - w DOM tylko wiersze w zasięgu wzroku. *@
+@{
+    AllowVirtualization = PageSize >= AllRows && Count > VirtualRows && Template is null && Groups.Count == 0;
+    base.BuildRenderTree(__builder);
+}
+@if (AllowPaging && Count > 0)
+{
+    <div class="app-pager" role="navigation" aria-label="Stronicowanie">
+        <div class="app-pager-pages">
+            <button type="button" class="app-pager-nav" title="Pierwsza strona" disabled="@(CurrentPage == 0)" @onclick="() => GoAsync(0)"><Icon Name="chevrons-left" Size="14" /></button>
+            <button type="button" class="app-pager-nav" title="Poprzednia strona" disabled="@(CurrentPage == 0)" @onclick="() => GoAsync(CurrentPage - 1)"><Icon Name="chevron-left" Size="14" /></button>
+            @if (BlockStart > 0)
+            {
+                <button type="button" class="app-pager-num" title="Poprzednie strony" @onclick="() => GoAsync(BlockStart - 1)">…</button>
+            }
+            @for (var p = BlockStart; p < BlockEnd; p++)
+            {
+                var page = p;
+                <button type="button" class="app-pager-num @(page == CurrentPage ? "active" : null)" aria-current="@(page == CurrentPage ? "page" : null)"
+                        @onclick="() => GoAsync(page)">@(page + 1)</button>
+            }
+            @if (BlockEnd < PageCount)
+            {
+                <button type="button" class="app-pager-num" title="Następne strony" @onclick="() => GoAsync(BlockEnd)">…</button>
+            }
+            <button type="button" class="app-pager-nav" title="Następna strona" disabled="@(CurrentPage >= PageCount - 1)" @onclick="() => GoAsync(CurrentPage + 1)"><Icon Name="chevron-right" Size="14" /></button>
+            <button type="button" class="app-pager-nav" title="Ostatnia strona" disabled="@(CurrentPage >= PageCount - 1)" @onclick="() => GoAsync(PageCount - 1)"><Icon Name="chevrons-right" Size="14" /></button>
+        </div>
+        @if (SizeOptions.Count > 0)
+        {
+            <div class="app-pager-size">
+                <SelectField TValue="string" TItem="SizeOption" DataSource="@SizeOptions" Value="@SizeText(PageSize)" ValueChanged="OnPageSizeAsync"
+                             Text="Label" ValueField="Value" Width="90px" aria-label="Pozycji na stronę" />
+                <span>pozycji na stronę</span>
+            </div>
+        }
+        <div class="app-pager-info">Strona @(CurrentPage + 1) z @PageCount (pozycji: @Count)</div>
+    </div>
+}
+
+@code {
+    /// <summary>
+    /// Wybór liczby wierszy na stronie: liczby i „All” (wszystkie), jak PageSizes w GridPageSettings; null - domyślny (<see cref="DefaultPageSizes"/>),
+    /// pusta lista - bez wyboru.
+    /// </summary>
+    [Parameter] public IReadOnlyList<object>? PageSizes { get; set; }
+    /// <summary>Wiersze widoczne po filtrach z nagłówków (liczniki i sumy nad tabelą) - zamiast GridEvents DataBound.</summary>
+    [Parameter] public GridShownRows<TItem>? Shown { get; set; }
+    /// <summary>Zmiana wierszy w <see cref="Shown"/> - strona odświeża liczniki (np. StateHasChanged).</summary>
+    [Parameter] public EventCallback ShownChanged { get; set; }
+    /// <summary>Klasa CSS wiersza (np. „row-off”) - zamiast GridEvents RowDataBound.</summary>
+    [Parameter] public Func<TItem, string?>? RowClass { get; set; }
+    /// <summary>Nagłówki zawijane do kolejnej linii (GridTextWrapSettings WrapMode.Header).</summary>
+    [Parameter] public bool WrapHeaders { get; set; }
+    /// <summary>
+    /// Klucz zapamiętanego wyglądu tabeli w ustawieniach użytkownika (np. „Portfel.Pozycje”) - z nim pasek nad tabelą: wybór kolumn i powrót
+    /// do wyglądu domyślnego; null - tabela bez zapamiętywania (podglądy, okna).
+    /// </summary>
+    [Parameter] public string? SettingsKey { get; set; }
+    /// <summary>Wybór widocznych kolumn w pasku tabeli z <see cref="SettingsKey"/> (domyślnie tak).</summary>
+    [Parameter] public bool ColumnPicker { get; set; } = true;
+
+    /// <summary>Strony w bloku paska (jak PageCount w Syncfusion).</summary>
+    private const int BlockSize = 8;
+    private const int AllRows = 100_000;
+    /// <summary>Od tylu wierszy tabela pokazana w całości jest wirtualizowana (krótsza wyświetla się zwyczajnie, bez przewijania w sobie).</summary>
+    private const int VirtualRows = 150;
+    /// <summary>Zapamiętane ustawienia czekające na tabelę (Radzen bierze je przez LoadSettings po wyświetleniu).</summary>
+    private DataGridSettings? pendingSettings;
+    private bool hasSavedSettings;
+    /// <summary>Zapamiętany wygląd (zapis z GridSettingsStore.Pack) - wczytany albo ostatnio zapisany; null - jeszcze nieznany.</summary>
+    private string? lastPacked;
+    /// <summary>Przejście na inną stronę naszym paskiem - najbliższa zmiana ustawień od Radzen dotyczy tylko strony.</summary>
+    private bool pageOnly;
+    private int? initialPageSize;
+    private DotNetObjectReference<AppGrid<TItem>>? selfRef;
+
+    public AppGrid()
+    {
+        FilterMode = Radzen.FilterMode.CheckBoxList;
+        FilterCaseSensitivity = Radzen.FilterCaseSensitivity.CaseInsensitive;
+        // Okienko filtra powstaje dopiero po otwarciu: lista wartości kolumny jest w nim cała (AppColumn - „zaznacz wszystko” ma objąć
+        // wszystkie), więc okienka wszystkich kolumn wyrenderowane z góry niosłyby w stronie tysiące ukrytych pozycji.
+        FilterPopupRenderMode = Radzen.PopupRenderMode.OnDemand;
+        GridLines = Radzen.DataGridGridLines.Horizontal;
+        AllowColumnResize = false;
+        // SfGrid nie miał pasków na co drugim wierszu - linie między wierszami wystarczają.
+        AllowAlternatingRows = false;
+    }
+
+    private int PageCount => Math.Max(1, (int)Math.Ceiling(Count / (double)Math.Max(1, PageSize)));
+    private int BlockStart => CurrentPage / BlockSize * BlockSize;
+    private int BlockEnd => Math.Min(PageCount, BlockStart + BlockSize);
+
+    /// <summary>Domyślny wybór liczby wierszy: 10, 25, 50, 100 i początkowa liczba tabeli (np. 20), a na końcu „Wszystkie”.</summary>
+    public static IReadOnlyList<object> DefaultPageSizes(int initial) =>
+        [.. new[] { 10, 25, 50, 100, initial }.Where(size => size is > 0 and < AllRows).Distinct().Order().Cast<object>(), "All"];
+
+    private static string SizeText(int size) => size >= AllRows ? "All" : size.ToString(CultureInfo.InvariantCulture);
+
+    protected override string GetComponentCssClass() =>
+        $"{base.GetComponentCssClass()} app-grid{(WrapHeaders ? " app-grid-wrap" : null)}{(AllowVirtualization ? " app-grid-virtual" : null)}";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        if (SettingsKey is { } key && await GridSettings.LoadAsync(key) is { } stored)
+        {
+            (pendingSettings, hasSavedSettings, lastPacked) = (stored, true, GridSettingsStore.Pack(stored));
+        }
+    }
+
+    /// <summary>Liczba wierszy wybrana w stopce tabeli - wygrywa z wartością ze strony przy kolejnych renderach rodzica.</summary>
+    private int? chosenPageSize;
+
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        // Parametr PageSize ze strony przy każdym jej renderze (np. po filtrze) cofałby wybór użytkownika („Wszystkie” → 50).
+        if (chosenPageSize is { } chosen && parameters.TryGetValue<int>(nameof(PageSize), out var given) && given != chosen)
+        {
+            var values = parameters.ToDictionary().ToDictionary(p => p.Key, p => p.Value);
+            values[nameof(PageSize)] = chosen;
+            parameters = ParameterView.FromDictionary(values);
+        }
+
+        return base.SetParametersAsync(parameters);
+    }
+
+    protected override void OnParametersSet()
+    {
+        initialPageSize ??= PageSize;
+        ShowMultiColumnSortingIndex = true;
+        if (SettingsKey is not null)
+        {
+            SettingsChanged = EventCallback.Factory.Create<DataGridSettings>(this, OnSettingsChangedAsync);
+            LoadSettings = args =>
+            {
+                if (pendingSettings is { } stored)
+                {
+                    args.Settings = stored;
+                    pendingSettings = null;
+                    chosenPageSize = stored.PageSize ?? chosenPageSize; // zapamiętana liczba wierszy też wygrywa z parametrem strony
+                }
+            };
+            AllowColumnPicking = ColumnPicker;
+            HeaderTemplate ??= Tools;
+        }
+
+        GroupHeaderTemplate ??= GroupTitle;
+
+        SizeOptions = [.. (PageSizes ?? DefaultPageSizes(initialPageSize.Value)).Select(size => Convert.ToString(size, CultureInfo.InvariantCulture) ?? "")
+            .Select(text => new SizeOption(text, text == "All" ? "Wszystkie" : text))];
+        if (RowClass is { } rowClass)
+        {
+            RowRender = args =>
+            {
+                if (args.Data is { } row && rowClass(row) is { Length: > 0 } css)
+                {
+                    args.Attributes["class"] = args.Attributes.TryGetValue("class", out var existing) ? $"{existing} {css}" : css;
+                }
+            };
+        }
+
+        base.OnParametersSet();
+    }
+
+    private async Task GoAsync(int page)
+    {
+        page = Math.Clamp(page, 0, PageCount - 1);
+        if (page != CurrentPage)
+        {
+            pageOnly = true; // zmiana ustawień zgłoszona po przejściu to sama strona - bez zapisu wyglądu
+            await GoToPage(page);
+        }
+    }
+
+    /// <summary>Pasek tabeli z zapamiętywaniem: powrót do wyglądu domyślnego (wybór kolumn i grupy Radzen dokłada obok).</summary>
+    private RenderFragment Tools => @<div class="app-grid-tools">
+        <button type="button" class="btn btn-sm" disabled="@(!hasSavedSettings)" @onclick="ResetLayoutAsync"
+                title="Sortowanie, filtry, kolumny, ich szerokości i kolejność, grupy i liczba wierszy jak na początku">
+            <Icon Name="refresh" Size="14" /> Domyślny wygląd
+        </button>
+        <span class="muted small app-grid-hint" title="Ctrl albo Shift + kliknięcie nagłówka dokłada kolumnę do sortowania">Ctrl + klik - sortowanie po kilku kolumnach</span>
+    </div>;
+
+    /// <summary>Nagłówek grupy: kolumna, wartość i liczba pozycji („Operacja: Wymiana walut (7)”).</summary>
+    private static RenderFragment<Radzen.Group> GroupTitle => group => @<span class="app-grid-group">@group.GroupDescriptor?.GetTitle(): <b>@GroupKey(group)</b> <span class="muted">(@(group.Data?.Count ?? 0))</span></span>;
+
+    /// <summary>Wartość grupy w formacie kolumny (np. data „{0:dd.MM.yyyy}”) i w kulturze polskiej, jak w komórkach; pusta - „—”.</summary>
+    private static string GroupKey(Radzen.Group group)
+    {
+        var key = group.Data?.Key;
+        var text = group.GroupDescriptor?.FormatString is { Length: > 0 } format ? string.Format(Fmt.Pl, format, key) : Convert.ToString(key, Fmt.Pl);
+        return string.IsNullOrEmpty(text) ? "—" : text;
+    }
+
+    /// <summary>
+    /// Zapis wyglądu tylko po jego zmianie: Radzen zgłasza zmianę ustawień także przy samej zmianie strony, a numeru strony się nie zapamiętuje
+    /// (GridSettingsStore.Pack) - bez porównania każde przejście na inną stronę zapisywało ustawienie i włączało „Domyślny wygląd”. Pierwsza
+    /// zmiana samej strony bez zapisanego wyglądu daje wygląd domyślny, od którego liczą się zmiany.
+    /// </summary>
+    private async Task OnSettingsChangedAsync(DataGridSettings settings)
+    {
+        var paging = pageOnly;
+        pageOnly = false;
+        if (SettingsKey is not { } key)
+        {
+            return;
+        }
+
+        var packed = GridSettingsStore.Pack(settings);
+        if (packed == lastPacked || paging && lastPacked is null)
+        {
+            lastPacked ??= packed;
+            return;
+        }
+
+        lastPacked = packed;
+        await GridSettings.SaveAsync(key, settings);
+        hasSavedSettings = true;
+    }
+
+    /// <summary>Wygląd jak na początku: bez zapisu, kolumny, sortowanie i filtry z parametrów strony, pierwotna liczba wierszy.</summary>
+    private async Task ResetLayoutAsync()
+    {
+        if (SettingsKey is { } key)
+        {
+            await GridSettings.SaveAsync(key, null);
+        }
+
+        (hasSavedSettings, pendingSettings, lastPacked) = (false, null, null);
+        // Najpierw liczba wierszy - tabela przeładowuje się sama po wyczyszczeniu ustawień (Settings = null: kolumny, sortowanie, filtry
+        // i grupy z parametrów strony, pierwsza strona), bez zapisu nowych ustawień.
+        PageSize = initialPageSize ?? PageSize;
+        chosenPageSize = null;
+        Settings = null;
+    }
+
+    /// <summary>Ctrl, Shift albo Cmd przy kliknięciu nagłówka (finteczka.gridSortKeys, przed obsługą kliknięcia) - kolumna dokładana do sortowania.</summary>
+    [JSInvokable]
+    public void SetMultiSort(bool multi) => AllowMultiColumnSorting = multi;
+
+    public override void Dispose()
+    {
+        selfRef?.Dispose();
+        base.Dispose();
+    }
+
+    private sealed record SizeOption(string Value, string Label);
+
+    private IReadOnlyList<SizeOption> SizeOptions = [];
+
+    private async Task OnPageSizeAsync(string? size)
+    {
+        PageSize = size == "All" ? AllRows : int.Parse(size ?? "25", CultureInfo.InvariantCulture);
+        chosenPageSize = PageSize;
+        await GoToPage(0, forceReload: true);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        pageOnly = false; // Radzen zgłasza zmianę ustawień najpóźniej tutaj - bez zgłoszenia znacznik strony nie może dotknąć kolejnej zmiany
+        if (firstRender && AllowSorting)
+        {
+            selfRef = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("finteczka.gridSortKeys", Element, selfRef);
+        }
+
+        if (Shown is null)
+        {
+            return;
+        }
+
+        // Wiersze po filtrach z nagłówków: bez filtra (tyle samo co w danych) - null, z filtrem - widok tabeli. Porównanie samych liczb nie
+        // wystarcza (inny filtr albo nowe dane z tą samą liczbą wierszy zostawiłyby stare sumy) - Update porównuje wiersze i zgłasza zmianę.
+        var total = Data?.Count() ?? 0;
+        if (Shown.Update(Count == total ? null : View.ToList(), total))
+        {
+            await ShownChanged.InvokeAsync();
+        }
+    }
+}

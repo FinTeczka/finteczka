@@ -1,0 +1,17 @@
+@using FinTeczka.Application.Ai
+@* Tekst od modelu AI z wyróżnieniami **pogrubienie** - zawsze jako tekst (Blazor koduje znaki), nigdy jako znaczniki HTML. *@
+@foreach (var run in AiText.Runs(Text))
+{
+    if (run.Bold)
+    {
+        <strong>@run.Text</strong>
+    }
+    else
+    {
+        @run.Text
+    }
+}
+
+@code {
+    [Parameter] public string? Text { get; set; }
+}

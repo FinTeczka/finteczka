@@ -1,0 +1,876 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wskaźniki: struktura i dochód - Instrukcja FinTeczki</title>
+<meta name="description" content="Zakładki Struktura, Dochód pasywny, Rebalansowanie i Zasada 3%: z czego składa się portfel, ile wypłaca sam z siebie i jak go wyrównać.">
+<link rel="canonical" href="https://finteczka.pl/instrukcja/wskazniki-struktura.html">
+<link rel="license" href="./#prawa">
+<meta name="color-scheme" content="dark light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="icon" href="../img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/manual.css">
+<script src="../js/manual.js" defer></script>
+</head>
+<body data-chapter="wskazniki-struktura">
+<a class="skip" href="#tresc">Przejdź do treści</a>
+<header class="m-top">
+    <a class="m-brand" href="../" aria-label="FinTeczka - strona programu"><img src="../img/logo.svg" width="30" height="30" alt=""><span>Fin<b>Teczka</b></span></a>
+    <a class="m-title" href="./">Instrukcja</a>
+    <div class="m-tools"><a class="m-btn" href="../">Strona programu</a></div>
+</header>
+<div class="m-layout">
+<nav class="m-side" aria-label="Rozdziały"><a href="./">Początek</a><div class="g">Na start</div><a href="pierwsze-kroki.html">Pierwsze kroki</a><a href="bezpieczenstwo.html">Logowanie i ochrona danych</a><div class="g">Przegląd</div><a href="pulpit.html">Pulpit i kalendarz</a><a href="konta.html">Konta i instytucje</a><a href="majatek-i-cele.html">Majątek i cele</a><div class="g">Inwestycje</div><a href="portfel.html">Portfel i transakcje</a><a href="obligacje.html">Obligacje skarbowe</a><div class="g">Rynek</div><a href="rynek.html">Notowania i instrumenty</a><div class="g">Analiza</div><a href="wskazniki.html">Wskaźniki: wyniki i ryzyko</a><a href="wskazniki-struktura.html" aria-current="page">Wskaźniki: struktura i dochód</a><a href="podatki.html">Podatki i symulator podatkowy</a><div class="g">Dom i budżet</div><a href="wydatki.html">Wydatki</a><a href="nieruchomosci.html">Nieruchomości</a><a href="media.html">Media i fotowoltaika</a><div class="g">Dla bliskich</div><a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a><div class="g">Dane</div><a href="import.html">Import, eksport i raporty</a><a href="ustawienia.html">Ustawienia</a><a href="administracja.html">Instalacja i administracja</a><div class="g">Na koniec</div><a href="slownik.html">Słownik pojęć</a></nav>
+<main class="m-doc" id="tresc">
+    <p class="m-crumb">Instrukcja · Analiza</p>
+    <h1>Wskaźniki: struktura i dochód</h1>
+    <p class="lead">Ten rozdział opisuje cztery zakładki strony <span class="ui">Wskaźniki</span>: <span class="ui">Struktura</span> (z czego składa się Twój portfel), <span class="ui">Dochód pasywny</span> (ile portfel wypłaca Ci sam z siebie), <span class="ui">Rebalansowanie</span> (jak wrócić do zaplanowanych proporcji) i <span class="ui">Zasada 3%</span> (czy z portfela dałoby się żyć). Każdy kafelek, wykres i każda kolumna są tu wytłumaczone od zera - nie musisz znać się na finansach.</p>
+
+    <section id="o-rozdziale">
+        <h2>Zanim zaczniesz</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Analiza → Wskaźniki</span></p>
+        <p>Strona <span class="ui">Wskaźniki</span> ma osiem zakładek: <span class="ui">Przegląd</span>, <span class="ui">Porównanie</span>, <span class="ui">Dochód pasywny</span>, <span class="ui">Wkład pozycji</span>, <span class="ui">Ryzyko</span>, <span class="ui">Struktura</span>, <span class="ui">Rebalansowanie</span> i <span class="ui">Zasada 3%</span>. Zakładki <span class="ui">Przegląd</span>, <span class="ui">Porównanie</span>, <span class="ui">Wkład pozycji</span> i <span class="ui">Ryzyko</span> oraz nagłówek strony (wybór kont i okresu) opisuje rozdział <a href="wskazniki.html">Wskaźniki: wyniki i ryzyko</a>. Tutaj znajdziesz pozostałe cztery.</p>
+        <p>Kilka słów, które wracają w całym rozdziale:</p>
+        <ul>
+            <li><a class="term" href="slownik.html#portfel">Portfel</a> - wszystko, co masz na rachunkach inwestycyjnych wpisanych do programu: papiery wartościowe i pieniądze czekające na zakup.</li>
+            <li><a class="term" href="slownik.html#walor">Walor</a> - jeden rodzaj papieru wartościowego, np. akcje jednej spółki albo jeden fundusz.</li>
+            <li><a class="term" href="slownik.html#pozycja">Pozycja</a> - to, ile danego waloru masz w portfelu (np. 20 akcji Spółki A).</li>
+            <li><a class="term" href="slownik.html#gotowka">Gotówka</a> - pieniądze leżące na rachunku inwestycyjnym, za które jeszcze niczego nie kupiono.</li>
+            <li>Wszystkie kwoty są w złotych. Papiery w obcych walutach program przelicza na złote.</li>
+        </ul>
+
+        <h3 id="okres-i-konta">Jak wybór kont i okresu wpływa na te zakładki</h3>
+        <p>U góry strony wybierasz konta (lista z napisem <span class="ui">Wszystkie konta</span>) i okres (<span class="ui">YTD</span>, <span class="ui">1R</span>, <span class="ui">3L</span>, <span class="ui">5L</span>, <span class="ui">MAX</span>). Sam wybór opisuje rozdział <a href="wskazniki.html">Wskaźniki: wyniki i ryzyko</a>. W zakładkach z tego rozdziału działa on tak:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Zakładka</th><th>Wybrane konta</th><th>Wybrany okres</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Struktura</span></td><td>Liczą się tylko papiery i gotówka z wybranych kont.</td><td>Kafelki, paski i mapa pokazują stan na koniec okresu, czyli dzisiaj. Okres decyduje tylko o tym, jak daleko wstecz sięgają dwa wykresy „w czasie”.</td></tr>
+                <tr><td><span class="ui">Dochód pasywny</span></td><td>Liczą się wypłaty z wybranych kont. Najem nieruchomości widać tylko przy wszystkich kontach.</td><td>Sumy i tabela obejmują wypłaty z wybranego okresu. Kalendarz dywidend zawsze patrzy 12 miesięcy w przód.</td></tr>
+                <tr><td><span class="ui">Rebalansowanie</span></td><td>Plan liczy się dla wybranych kont.</td><td>Bez znaczenia - plan zawsze dotyczy stanu na dziś.</td></tr>
+                <tr><td><span class="ui">Zasada 3%</span></td><td>Wartość portfela to wartość wybranych kont.</td><td>Decyduje o zakresie wykresu.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Zakładki pojawiają się dopiero wtedy, gdy portfel ma historię z co najmniej dwóch dni. Wcześniej zobaczysz komunikat <span class="ui">Za mało danych</span> z wyjaśnieniem „Wskaźniki pojawią się po zaksięgowaniu operacji z co najmniej dwóch dni”.</p></div>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Gdy oglądasz portfel, który ktoś Ci udostępnił, widzisz te same zakładki, ale bez możliwości zmiany ustawień właściciela (docelowej struktury, składu funduszy, wydatków do zasady 3%). Na <a class="term" href="slownik.html#konto-demonstracyjne">koncie demonstracyjnym</a> niczego nie da się zapisać.</p></div>
+    </section>
+
+    <section id="struktura">
+        <h2>Struktura: z czego składa się portfel</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Analiza → Wskaźniki</span>, zakładka <span class="ui">Struktura</span></p>
+        <p>Ta zakładka odpowiada na pytanie: „w czym właściwie są moje pieniądze?”. Nie pokazuje zysków ani strat. Pokazuje podział wartości portfela - na największe pozycje, waluty, branże i kraje.</p>
+        <p>Cztery pojęcia, które pomogą Ci czytać tę zakładkę:</p>
+        <ul>
+            <li><a class="term" href="slownik.html#alokacja">Alokacja</a> - podział pieniędzy między różne rzeczy. „Mam 60% w akcjach i 40% w obligacjach” to opis alokacji.</li>
+            <li><a class="term" href="slownik.html#dywersyfikacja">Dywersyfikacja</a> - rozłożenie pieniędzy na wiele różnych papierów, krajów i branż. To zasada „nie wkładaj wszystkich jajek do jednego koszyka”: kłopoty jednej spółki albo jednego kraju dotykają wtedy tylko części portfela.</li>
+            <li><a class="term" href="slownik.html#koncentracja">Koncentracja</a> - odwrotność dywersyfikacji: duża część pieniędzy w kilku pozycjach. Im większa koncentracja, tym mocniej wynik całego portfela zależy od tych kilku pozycji - w obie strony.</li>
+            <li><a class="term" href="slownik.html#ekspozycja">Ekspozycja</a> - to, jak duża część Twoich pieniędzy zależy od czegoś: od jednej waluty, jednego kraju, jednej branży albo jednej spółki. „Ekspozycja na dolara 40%” znaczy, że 40% wartości portfela jest w papierach notowanych w dolarach.</li>
+        </ul>
+        <p>Gdy w wybranych kontach nie ma żadnych papierów, zobaczysz komunikat <span class="ui">Brak pozycji</span> („Struktura pojawi się po zakupie papierów”).</p>
+        <figure><a href="../img/instrukcja/struktura.webp"><img src="../img/instrukcja/struktura.webp" width="1600" height="1000" loading="lazy" alt="Zakładka Struktura: trzy kafelki oraz karty największych pozycji, walut i sektorów"></a><figcaption>Zakładka „Struktura”.</figcaption></figure>
+
+        <h3 id="paski-udzialow">Jak czytać paski udziałów</h3>
+        <p>Większość kart w tej zakładce to lista pasków. Każdy wiersz ma nazwę (np. symbol waloru, walutę albo branżę), kwotę w złotych, udział w procentach i poziomy pasek. Najdłuższy pasek ma zawsze największa pozycja z listy, a pozostałe są rysowane w proporcji do niej. Długość paska nie oznacza więc „ile ze 100%” - od tego jest liczba obok. Symbol waloru jest odnośnikiem do strony tego waloru (opisuje ją rozdział <a href="rynek.html">Notowania i instrumenty</a>).</p>
+
+        <div class="ind" id="udzial-10-najwiekszych">
+            <h3>Kafelek „Udział 10 największych pozycji”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> jaka część wartości Twoich papierów siedzi w dziesięciu największych pozycjach.</p>
+            <p>Program ustawia pozycje od największej do najmniejszej, bierze dziesięć pierwszych i sprawdza, ile razem znaczą w wartości wszystkich papierów. Pod liczbą jest dopisek „w wartości papierów, na koniec okresu” - gotówka na rachunkach nie jest tu liczona.</p>
+            <p class="read"><b>Jak czytać:</b> im bliżej 100%, tym bardziej portfel opiera się na kilku pozycjach. Jeśli masz dziesięć pozycji albo mniej, kafelek zawsze pokaże 100% - wtedy więcej powie Ci kafelek obok.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Masz 25 pozycji wartych razem 100&nbsp;000&nbsp;zł. Dziesięć największych jest warte 80&nbsp;000&nbsp;zł. Kafelek pokaże 80%: pozostałych piętnaście pozycji to tylko jedna piąta portfela.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary><p>Liczą się pozycje o dodatniej wartości na ostatni dzień wybranego okresu, wycenione w złotych. Ten sam walor trzymany na kilku wybranych kontach to jedna pozycja. Fundusz albo ETF jest tu jedną pozycją - bez względu na to, ile spółek ma w środku.</p></details>
+        </div>
+
+        <div class="ind" id="efektywna-liczba-pozycji">
+            <h3>Kafelek „Efektywna liczba pozycji”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile pozycji „naprawdę” masz, jeśli wziąć pod uwagę, że jedne są duże, a inne malutkie.</p>
+            <p>Sama liczba pozycji bywa myląca. Portfel z 20 pozycjami, w którym jedna zajmuje 90%, zachowuje się prawie tak, jakby była w nim jedna pozycja. <a class="term" href="slownik.html#efektywna-liczba-pozycji">Efektywna liczba pozycji</a> mówi, ile <em>równych</em> pozycji dawałoby taką samą koncentrację jak Twój portfel. Pod liczbą program dopisuje, z ilu pozycji ją policzył: „z 12 pozycji · tyle równych pozycji dawałoby taką koncentrację”.</p>
+            <p class="read"><b>Jak czytać:</b> liczba bliska faktycznej liczbie pozycji znaczy, że pozycje są podobnej wielkości. Liczba dużo mniejsza - że kilka pozycji dominuje. Liczba nigdy nie jest większa od faktycznej liczby pozycji.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Cztery pozycje po 25% dają wynik 4,0 - są równe. Cztery pozycje w proporcjach 70%, 10%, 10% i 10% dają wynik około 1,9: portfel zachowuje się tak, jakby miał niecałe dwie równe pozycje.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary><p>Program bierze udział każdej pozycji w wartości papierów (jako ułamek), podnosi każdy udział do kwadratu, sumuje kwadraty i dzieli jedynkę przez tę sumę. W przykładzie: 0,7 × 0,7 + 3 × (0,1 × 0,1) = 0,52, a 1 podzielone przez 0,52 to około 1,9. W finansach ta miara jest znana jako odwrotność indeksu Herfindahla. Gotówka nie jest liczona, a fundusz to jedna pozycja.</p></details>
+        </div>
+
+        <div class="ind" id="najwieksza-pozycja">
+            <h3>Kafelek „Największa pozycja”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> walor, w którym masz najwięcej pieniędzy.</p>
+            <p>Kafelek pokazuje symbol waloru (kliknij go, żeby przejść na stronę waloru), a pod nim wartość pozycji w złotych i jej udział w wartości wszystkich papierów.</p>
+            <p class="read"><b>Jak czytać:</b> udział 30% znaczy, że prawie co trzecia złotówka w papierach jest w tym jednym walorze. Jego wzrost albo spadek o 10% zmieni wartość papierów o około 3%.</p>
+        </div>
+
+        <div class="ind" id="wazony-koszt-etf">
+            <h3>Kafelek „Ważony koszt ETF-ów (TER)”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile procent i ile złotych rocznie kosztuje Cię zarządzanie wszystkimi ETF-ami w portfelu.</p>
+            <p>Każdy <a class="term" href="slownik.html#etf">ETF</a> pobiera co roku opłatę za zarządzanie — to <a class="term" href="slownik.html#ter">TER</a> (Total Expense Ratio), zaszyty bezpośrednio w wycenie jednostek funduszu. Kafelek liczy średnią ważoną wartością Twoich pozycji w ETF-ach oraz szacowaną łączną kwotę opłat w złotych na rok (pod spodem widać też, dla ilu z Twoich funduszy program zna koszt TER).</p>
+            <p class="read"><b>Jak czytać:</b> dla szerokich ETF-ów indeksowych TER wynosi zwykle od 0,07% do 0,25% rocznie; powyżej 0,50% to fundusze tematyczne lub aktywne. Różnica 0,5 punktu procentowego przy portfelu 200&nbsp;000&nbsp;zł to około 1&nbsp;000&nbsp;zł rocznie.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Masz dwa ETF-y: 80&nbsp;000&nbsp;zł w funduszu o TER 0,20% (160&nbsp;zł/rok) i 20&nbsp;000&nbsp;zł w funduszu o TER 0,60% (120&nbsp;zł/rok). Kafelek pokaże ważony TER 0,28% oraz dopisek „ok. 280,00&nbsp;zł/rok · 2 z 2 funduszy”.</p></div>
+            <details class="more"><summary>Dla dociekliwych: skąd program bierze TER</summary><p>Wskaźnik TER pochodzi z profilu funduszu w serwisie Eulerpool (po numerze <a class="term" href="slownik.html#isin">ISIN</a>) i pojawia się po wpisaniu darmowego klucza Eulerpool w <a href="ustawienia.html#eulerpool">Ustawieniach → Źródła danych</a>. Kafelek jest widoczny wtedy, gdy choć jeden z Twoich funduszy ma pobrany koszt TER. Fundusze bez znanego TER nie zaniżają średniej — nie wchodzą do mianownika wagi.</p></details>
+        </div>
+
+        <div class="ind" id="dziesiec-najwiekszych">
+            <h3>Karta „10 największych pozycji”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> lista dziesięciu walorów, w których masz najwięcej pieniędzy.</p>
+            <p>Każdy wiersz to symbol waloru, wartość pozycji w złotych, udział w wartości papierów i pasek. To rozwinięcie pierwszego kafelka: tam widzisz sumę, tutaj - z czego się składa.</p>
+            <p class="read"><b>Jak czytać:</b> spójrz, czy paski maleją łagodnie (pozycje podobnej wielkości), czy pierwszy jest dużo dłuższy od reszty (jedna pozycja dominuje).</p>
+        </div>
+
+        <div class="ind" id="waluty">
+            <h3>Karta „Waluty”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> w jakich walutach są Twoje pieniądze.</p>
+            <p>To Twoja <a class="term" href="slownik.html#ekspozycja">ekspozycja</a> walutowa. Jeśli masz akcje notowane w dolarach, ich wartość w złotych zależy nie tylko od ceny akcji, ale też od kursu dolara: gdy dolar tanieje, w złotych masz mniej, nawet jeśli cena akcji stoi w miejscu. Karta ma dopisek „papiery w walucie notowań i gotówka” - każdy walor liczy się do waluty, w której jest notowany, a do tego dochodzi gotówka na rachunkach w danej walucie. Wszystkie kwoty są przeliczone na złote.</p>
+            <p class="read"><b>Jak czytać:</b> „USD 40%” znaczy, że 40% wartości portfela (papierów i gotówki razem) jest w dolarach. Im większy udział walut obcych, tym mocniej wartość portfela w złotych reaguje na zmiany kursów.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Masz akcje notowane w złotych warte 5&nbsp;000&nbsp;zł, 1&nbsp;000&nbsp;zł gotówki oraz akcje notowane w dolarach warte po przeliczeniu 4&nbsp;000&nbsp;zł. Karta pokaże: PLN 6&nbsp;000&nbsp;zł (60%) i USD 4&nbsp;000&nbsp;zł (40%).</p></div>
+            <div class="box warn"><p class="box-title">Uwaga</p><p>Liczy się waluta, w której walor jest notowany, a nie to, w co inwestuje. Fundusz kupujący akcje amerykańskie, ale notowany w euro, trafi tu do euro - choć jego wartość zależy w praktyce także od dolara. Ta karta nie zagląda do środka funduszy.</p></div>
+        </div>
+
+        <div class="ind" id="sektory">
+            <h3>Karta „Sektory”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> w jakich branżach działają spółki, których akcje masz.</p>
+            <p><a class="term" href="slownik.html#sektor">Sektor</a> to branża gospodarki, np. technologia, finanse albo ochrona zdrowia. Spółki z jednej branży często drożeją i tanieją razem, dlatego warto wiedzieć, czy portfel nie opiera się na jednej z nich. Dopisek na karcie mówi, skąd są dane: „z profilu spółki (Yahoo) albo wpisane w katalogu instrumentów; fundusze ze znanym składem - sektory ich pozycji”.</p>
+            <p>Oprócz nazw branż zobaczysz tu kilka wierszy zbiorczych:</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Wiersz</th><th>Co oznacza</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">ETF i fundusze</span></td><td>Fundusze i ETF-y, których składu program nie zna - liczone w całości jako jedna pozycja.</td></tr>
+                    <tr><td><span class="ui">Obligacje</span></td><td>Obligacje, które masz bezpośrednio (także skarbowe), oraz obligacje w środku funduszy ze znanym składem.</td></tr>
+                    <tr><td><span class="ui">Gotówka i inne</span></td><td>Część funduszy ze znanym składem, która nie jest ani akcjami, ani obligacjami (np. gotówka trzymana przez fundusz).</td></tr>
+                    <tr><td><span class="ui">Brak danych o sektorze</span></td><td>Walory, które nie mają wpisanego sektora (i nie są funduszami ani obligacjami).</td></tr>
+                </tbody>
+            </table></div>
+            <p class="read"><b>Jak czytać:</b> „Technologia 45%” znaczy, że prawie połowa wartości papierów zależy od jednej branży. Duży wiersz <span class="ui">Brak danych o sektorze</span> znaczy tylko tyle, że programowi brakuje informacji - warto ją uzupełnić.</p>
+            <p>Jeśli żaden walor nie ma sektora, zamiast pasków zobaczysz komunikat <span class="ui">Brak sektorów</span>. Sektor akcji pobiera się sam przy odświeżaniu notowań. Brakujący wpiszesz ręcznie: otwórz walor w menu <span class="ui">Rynek → Instrumenty</span>, wejdź w jego edycję i wypełnij pole <span class="ui">Sektor</span> (szczegóły w rozdziale <a href="rynek.html">Notowania i instrumenty</a>).</p>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary><p>Walor z wpisanym sektorem trafia do tego sektora całą swoją wartością. Fundusz albo ETF ze znanym składem jest rozkładany na sektory swoich pozycji (patrz <a href="#fundusze-na-wskros">Fundusze i ETF-y „na wskroś”</a>). Różni dostawcy danych nazywają te same branże inaczej - program sprowadza je do jednych polskich nazw, żeby ta sama branża nie pojawiała się na liście dwa razy. Udziały liczą się od wartości papierów, bez gotówki na rachunkach.</p></details>
+        </div>
+
+        <div class="ind" id="ekspozycje-z-funduszami">
+            <h3>Karta „Największe ekspozycje łącznie z funduszami”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile naprawdę masz w poszczególnych spółkach, jeśli doliczyć to, co trzymają za Ciebie fundusze.</p>
+            <p>Możesz mieć akcje Spółki A kupione bezpośrednio i jednocześnie fundusz, który też ma w środku Spółkę A. Na zwykłej liście pozycji to dwie różne rzeczy. Ta karta je łączy - ma dopisek „spółka trzymana bezpośrednio i przez fundusze to jedna pozycja · zestawienie poglądowe (z największych pozycji funduszy)”. Lista ma najwyżej 15 wierszy. Karta pojawia się tylko wtedy, gdy program zna listę pozycji choć jednego z Twoich funduszy.</p>
+            <p>Wiersz „SYMBOL - pozostałe pozycje” to ta część funduszu, której program nie umie rozpisać na pojedyncze spółki: fundusz ma często tysiące pozycji, a program przechowuje tylko największe.</p>
+            <p class="read"><b>Jak czytać:</b> jeśli Spółka A ma tu 12%, a na karcie <span class="ui">10 największych pozycji</span> tylko 10%, to brakujące 2 punkty trzymasz pośrednio - przez fundusze.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Masz akcje Spółki A za 1&nbsp;000&nbsp;zł i fundusz za 2&nbsp;000&nbsp;zł, w którym Spółka A stanowi 10%. Przez fundusz masz więc jeszcze 200&nbsp;zł w Spółce A. Karta pokaże Spółkę A z kwotą 1&nbsp;200&nbsp;zł.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary><p>Pozycję funduszu program łączy z Twoją pozycją bezpośrednią po numerze <a class="term" href="slownik.html#isin">ISIN</a> (międzynarodowym numerze papieru wartościowego). Gdy źródło składu nie podaje ISIN, łączy po symbolu i kraju. To przybliżenie - stąd słowo „poglądowe”. Do rozkładu brane są tylko największe pozycje każdego funduszu (najwyżej 30), reszta zostaje w wierszu „pozostałe pozycje”. Fundusz bez listy pozycji jest tu jedną pozycją, jak na zwykłej liście. Udziały liczą się od wartości wszystkich papierów.</p></details>
+        </div>
+    </section>
+
+    <section id="kraje">
+        <h2>Kraje: mapa i tabela</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Analiza → Wskaźniki</span>, zakładka <span class="ui">Struktura</span>, karta <span class="ui">Kraje</span></p>
+        <p>Karta <span class="ui">Kraje</span> pokazuje, z jakich krajów pochodzą spółki i państwa, których papiery masz. Kraj emitenta to kraj firmy albo państwa, które wypuściło dany papier (<a class="term" href="slownik.html#emitent">emitent</a> to ten, kto papier wypuścił). Dopisek na karcie wyjaśnia źródło: „kraj emitenta (z karty instrumentu albo ISIN); fundusze ze znanym składem - kraje ich pozycji”.</p>
+        <p>W prawym górnym rogu karty jest przełącznik <span class="ui">Mapa</span> / <span class="ui">Tabela</span>. Oba widoki pokazują te same dane.</p>
+        <figure><a href="../img/instrukcja/struktura-kraje.webp"><img src="../img/instrukcja/struktura-kraje.webp" width="1600" height="1000" loading="lazy" alt="Karta Kraje w widoku mapy: lista największych udziałów i mapa świata z zaznaczonymi krajami"></a><figcaption>Karta „Kraje” w widoku „Mapa”.</figcaption></figure>
+
+        <div class="ind" id="kraje-mapa">
+            <h3>Widok „Mapa”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> mapa świata, na której kraj jest tym ciemniejszy, im więcej Twoich pieniędzy w nim pracuje.</p>
+            <p>Po lewej stronie jest lista <span class="ui">Największe udziały</span>: osiem krajów o największym udziale, każdy z kwotą, procentem i paskiem. Najedź kursorem na kraj z listy, a podświetli się na mapie. Jeśli krajów jest więcej, pod listą zobaczysz odnośnik w rodzaju „i jeszcze 12 krajów (4,5%) - tabela” - kliknięcie przełącza na tabelę.</p>
+            <p>Na mapie kolor kraju zależy od jego udziału. Legenda pod mapą ma cztery przedziały i kolor dla krajów, w których nic nie masz:</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Legenda</th><th>Co oznacza</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">do 2%</span></td><td>Kraj ma mniej niż 2% wartości papierów - najjaśniejszy kolor.</td></tr>
+                    <tr><td><span class="ui">2-10%</span></td><td>Udział od 2% do 10%.</td></tr>
+                    <tr><td><span class="ui">10-30%</span></td><td>Udział od 10% do 30%.</td></tr>
+                    <tr><td><span class="ui">ponad 30%</span></td><td>Kraj ma co najmniej 30% wartości papierów - najmocniejszy kolor.</td></tr>
+                    <tr><td><span class="ui">brak papierów</span></td><td>Nie masz papierów z tego kraju.</td></tr>
+                </tbody>
+            </table></div>
+            <p>Najechanie na kraj na mapie pokazuje dymek z nazwą, udziałem i kwotą. Mapę przybliżasz kółkiem myszy, dwuklikiem, dwoma palcami na telefonie albo przyciskami w rogu: <span class="ui">Przybliż</span>, <span class="ui">Oddal</span> i <span class="ui">Cała mapa</span> (powrót do widoku całego świata). Przybliżoną mapę przesuwasz, przeciągając ją.</p>
+            <p>Pod mapą bywa wiersz <span class="ui">Poza mapą:</span>. Trafiają tam małe terytoria, których w tej skali nie da się narysować (np. Hongkong, Singapur, Jersey), oraz pozycja „kraj nieustalony” - papiery i części funduszy, którym program nie umiał przypisać kraju.</p>
+            <p class="read"><b>Jak czytać:</b> jeden bardzo ciemny kraj i reszta mapy jasna albo szara to portfel zależny od jednej gospodarki. Wiele krajów w średnich odcieniach to portfel rozłożony po świecie.</p>
+        </div>
+
+        <div class="ind" id="kraje-tabela">
+            <h3>Widok „Tabela”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> pełna lista krajów z kwotami - do sortowania i przeszukiwania.</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Kraj</span></td><td>Polska nazwa kraju i jego dwuliterowy kod (np. „Niemcy DE”).</td></tr>
+                    <tr><td><span class="ui">Wartość</span></td><td>Ile złotych z wartości Twoich papierów przypada na ten kraj.</td></tr>
+                    <tr><td><span class="ui">Udział</span></td><td>Ten sam udział w procentach, z paskiem. Tabela jest domyślnie ułożona od największego udziału.</td></tr>
+                </tbody>
+            </table></div>
+            <p>Tabela pokazuje 15 krajów na stronie; liczbę wierszy możesz zmienić na 30 albo na wszystkie. Sortowanie i filtry w nagłówkach działają jak w każdej tabeli programu (rozdział <a href="pierwsze-kroki.html">Pierwsze kroki</a>). Pozycji „kraj nieustalony” w tabeli nie ma - widać ją tylko pod mapą.</p>
+        </div>
+
+        <h3 id="skad-kraj">Skąd program zna kraj waloru</h3>
+        <p>Kraj jest zapisany w danych waloru, w polu <span class="ui">Kraj emitenta (ISO, np. PL, US, IE)</span> (edycja waloru w menu <span class="ui">Rynek → Instrumenty</span>). Gdy pole jest puste, program bierze kraj z dwóch pierwszych liter numeru <a class="term" href="slownik.html#isin">ISIN</a>. ISIN to dwunastoznakowy międzynarodowy numer papieru wartościowego, a jego dwie pierwsze litery to kod kraju, w którym papier zarejestrowano - np. „PL” dla Polski, „US” dla Stanów Zjednoczonych.</p>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Fundusze i ETF-y sprzedawane w Europie są najczęściej zarejestrowane w Irlandii albo Luksemburgu, choć inwestują na całym świecie. Fundusz, którego składu program nie zna, liczy się więc w całości do kraju rejestracji - i mapa pokazuje „Irlandię” zamiast krajów, w które fundusz naprawdę inwestuje. Gdy skład jest znany, fundusz rozkłada się na kraje swoich pozycji. Jak to sprawdzić i poprawić - w następnej sekcji.</p></div>
+        <p>Gdy karta nie ma czego pokazać, zobaczysz w niej napis <span class="ui">Brak danych.</span></p>
+    </section>
+
+    <section id="fundusze-na-wskros">
+        <h2>Fundusze i ETF-y „na wskroś”</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Analiza → Wskaźniki</span>, zakładka <span class="ui">Struktura</span>, karta <span class="ui">Skład funduszy i ETF-ów</span></p>
+        <p><a class="term" href="slownik.html#fundusz-inwestycyjny">Fundusz inwestycyjny</a> to wspólny koszyk: wiele osób wpłaca pieniądze, a fundusz kupuje za nie setki albo tysiące różnych papierów. <a class="term" href="slownik.html#etf">ETF</a> to taki fundusz, który kupuje się i sprzedaje na giełdzie jak zwykłą akcję. Kupując jedną jednostkę funduszu „na cały świat”, stajesz się w maleńkiej części właścicielem tysięcy spółek z kilkudziesięciu krajów.</p>
+        <p>Dlatego fundusz policzony jako „jedna pozycja z Irlandii” mówi niewiele. Spojrzenie <a class="term" href="slownik.html#na-wskros">„na wskroś”</a> polega na tym, że program zagląda do środka funduszu i rozkłada jego wartość na kraje, sektory i spółki, w które fundusz naprawdę inwestuje.</p>
+        <figure><svg viewBox="0 0 720 250" role="img" aria-label="Fundusz wart 2000 zł rozłożony na kraje swoich pozycji: Stany Zjednoczone 1300 zł, Niemcy 400 zł, Japonia 100 zł i 200 zł bez kraju">
+            <rect x="20" y="85" width="230" height="80" rx="8" fill="none" stroke="var(--accent)" stroke-width="2"/>
+            <text x="135" y="118" text-anchor="middle" font-size="16" fill="currentColor">Fundusz „Świat”</text>
+            <text x="135" y="144" text-anchor="middle" font-size="15" fill="currentColor">Twoje jednostki: 2 000 zł</text>
+            <g stroke="var(--mut)" stroke-width="1.5" fill="none">
+                <path d="M250 125 C330 125 330 35 410 35"/>
+                <path d="M250 125 C330 125 330 95 410 95"/>
+                <path d="M250 125 C330 125 330 155 410 155"/>
+                <path d="M250 125 C330 125 330 215 410 215"/>
+            </g>
+            <g fill="none" stroke="var(--line-2)" stroke-width="1.5">
+                <rect x="410" y="14" width="290" height="42" rx="6"/>
+                <rect x="410" y="74" width="290" height="42" rx="6"/>
+                <rect x="410" y="134" width="290" height="42" rx="6"/>
+                <rect x="410" y="194" width="290" height="42" rx="6"/>
+            </g>
+            <text x="424" y="41" font-size="15" fill="currentColor">Stany Zjednoczone 65% = 1 300 zł</text>
+            <text x="424" y="101" font-size="15" fill="currentColor">Niemcy 20% = 400 zł</text>
+            <text x="424" y="161" font-size="15" fill="currentColor">Japonia 5% = 100 zł</text>
+            <text x="424" y="221" font-size="15" fill="currentColor">bez kraju (gotówka) 10% = 200 zł</text>
+        </svg><figcaption>Fundusz ze znanym składem liczy się do krajów swoich pozycji, a nie do kraju, w którym go zarejestrowano. Tak samo rozkłada się na sektory.</figcaption></figure>
+        <p>Rozkład „na wskroś” wpływa na trzy miejsca zakładki: kartę <span class="ui">Sektory</span>, kartę <span class="ui">Kraje</span> (także mapę) i kartę <span class="ui">Największe ekspozycje łącznie z funduszami</span>. Nie zmienia kafelków u góry, karty <span class="ui">10 największych pozycji</span> ani karty <span class="ui">Waluty</span> - tam fundusz zawsze jest jedną pozycją.</p>
+
+        <div class="ind" id="tabela-skladow">
+            <h3>Karta „Skład funduszy i ETF-ów”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> lista Twoich funduszy z informacją, czy i skąd program zna ich zawartość.</p>
+            <p>Karta pojawia się, gdy masz choć jeden fundusz albo ETF. Każdy wiersz to jeden fundusz:</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Fundusz</span></td><td>Symbol (odnośnik do strony waloru) i pełna nazwa funduszu.</td></tr>
+                    <tr><td><span class="ui">Wartość</span></td><td>Wartość Twoich jednostek w złotych, a pod spodem ich udział w wartości wszystkich papierów.</td></tr>
+                    <tr><td><span class="ui">TER</span></td><td>Roczny koszt zarządzania ETF-u w procentach oraz szacowany roczny koszt dla Twojej pozycji w złotych (pobierany z profilu funduszu w Eulerpool po numerze ISIN).</td></tr>
+                    <tr><td><span class="ui">Źródło składu</span></td><td>Skąd pochodzi skład, np. nazwa firmy prowadzącej fundusz. Dwie nazwy połączone plusem znaczą, że część danych (zwykle sektory) dołożyło drugie źródło. „nie pobrano” - program jeszcze nie pytał o ten fundusz. „brak w źródłach” - pytał, ale żadne źródło funduszu nie zna. Dopisek „kraje wpisane ręcznie” - kraje pochodzą z tabeli, którą wkleił właściciel portfela.</td></tr>
+                    <tr><td><span class="ui">Stan na</span></td><td>Dzień, na który źródło podało skład. Firmy prowadzące fundusze publikują składy z różnym opóźnieniem - jedne codziennie, inne raz w miesiącu.</td></tr>
+                    <tr><td><span class="ui">Pozycji</span></td><td>Ile różnych papierów (akcji i obligacji) ma fundusz według źródła. Kreska oznacza, że źródło podało tylko gotowe podziały, bez listy pozycji.</td></tr>
+                    <tr><td><span class="ui">Kraje</span></td><td>Trzy kraje o największym udziale w funduszu. Najedź kursorem, żeby zobaczyć dłuższą listę (do dwunastu).</td></tr>
+                    <tr><td><span class="ui">Sektory</span></td><td>Trzy sektory o największym udziale; po najechaniu - dłuższa lista.</td></tr>
+                    <tr><td>(przyciski)</td><td>Ikona listy - <span class="ui">Pokaż skład: kraje, sektory i największe pozycje</span>. Ikona ołówka - <span class="ui">Wklej kraje funduszu (tabela „kraj – procent”)</span>. Ikona odświeżania - <span class="ui">Pobierz skład tego funduszu od nowa</span>.</td></tr>
+                </tbody>
+            </table></div>
+            <p class="read"><b>Jak czytać:</b> wiersz ze źródłem i datą to fundusz, który program rozkłada na kraje i sektory. Wiersz „nie pobrano” albo „brak w źródłach” to fundusz liczony jak jedna pozycja: w sektorach jako <span class="ui">ETF i fundusze</span>, w krajach - jako kraj rejestracji.</p>
+            <p>Ikonę ołówka widzi tylko właściciel portfela. Ikony odświeżania nie ma na koncie demonstracyjnym ani wtedy, gdy oglądasz portfel udostępniony przez kogoś innego.</p>
+        </div>
+
+        <h3 id="zrodla-skladow">Skąd pochodzą składy</h3>
+        <p>Składy funduszy to dane publiczne. Program szuka ich po kolei w trzech miejscach:</p>
+        <ol class="steps">
+            <li><b>U firmy prowadzącej fundusz.</b> Program obsługuje pięć firm: Vanguard, iShares, Xtrackers, Amundi i SPDR. Od nich dostaje pełną listę pozycji, a z niej sam wylicza kraje i sektory. Funduszu szuka po numerze ISIN; firmę rozpoznaje po nazwie funduszu.</li>
+            <li><b>W serwisie Eulerpool</b> - dla funduszy innych firm, o ile <a class="term" href="slownik.html#administrator">administrator</a> programu wpisał w ustawieniach klucz do tego serwisu. Stąd pochodzi gotowy podział na kraje i sektory oraz lista pozycji. Dodatkowo dla wszystkich ETF-ów z numerem ISIN (także tych z punktem 1 i 3) Eulerpool uzupełnia parametry funduszu: <a class="term" href="slownik.html#ter">TER</a>, aktywa (AUM), emitenta, domicyl i śledzony indeks.</li>
+            <li><b>W źródle notowań (Yahoo Finance)</b> - gdy dwa pierwsze miejsca nie pomogły. Stąd program dostaje same sektory i dziesięć największych pozycji. Krajów to źródło nie podaje.</li>
+        </ol>
+        <p>Kilka szczególnych przypadków:</p>
+        <ul>
+            <li><b>Fundusz funduszy</b> (fundusz, który zamiast akcji trzyma inne fundusze) program rozwija dalej - na pozycje funduszy składowych. Ta sama spółka trzymana przez kilka funduszy składowych liczy się raz.</li>
+            <li><b><a class="term" href="slownik.html#fundusz-syntetyczny">Fundusz syntetyczny</a></b> (ze słowem „Swap” albo „Synthetic” w nazwie) nie kupuje spółek, które naśladuje - trzyma zastępczy koszyk papierów i umowę z bankiem. Lista jego pozycji nie mówi, w co naprawdę inwestuje, więc program ją pomija i bierze same sektory ze źródła notowań.</li>
+            <li><b>Fundusz bez ISIN</b> (np. dodany z wyszukiwarki notowań) jest szukany po nazwie, ale tylko u części firm. Xtrackers i Amundi wymagają numeru ISIN.</li>
+            <li>Kontrakty walutowe i inne instrumenty pochodne ze składu funduszu są pomijane - to zabezpieczenia, a nie ulokowane pieniądze.</li>
+        </ul>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Dane firm prowadzących fundusze i źródła notowań nie są oficjalnymi usługami dla programów. Gdy któraś firma zmieni sposób publikowania, program zostawia ostatnio pobrany skład i próbuje ponownie przy następnym odświeżeniu. Składy są orientacyjne - wiążące są dokumenty funduszu.</p></div>
+
+        <h3 id="odswiezanie-skladow">Kiedy składy się odświeżają</h3>
+        <ul>
+            <li><b>Same, raz w tygodniu</b> - dla funduszy, które ktokolwiek ma w swoich operacjach. Program robi to w tle, po kilkanaście funduszy na dobę, więc przy wielu funduszach pierwsze pobranie może potrwać kilka dni.</li>
+            <li><b>Po dopisaniu albo zmianie ISIN waloru</b> - przy najbliższym odświeżeniu, bez czekania tygodnia.</li>
+            <li><b>Przyciskiem <span class="ui">Odśwież składy</span></b> w nagłówku karty - od razu, dla wszystkich Twoich funduszy. W trakcie przycisk ma napis <span class="ui">Pobieram składy…</span>; fundusz funduszy potrafi zająć około minuty. Składy pobrane w ostatniej godzinie są pomijane. Na koniec zobaczysz komunikat „Pobrano składy funduszy: 3.” albo „Brak nowych składów - źródła nie znają tych funduszy albo składy są sprzed chwili.”</li>
+            <li><b>Ikoną odświeżania przy jednym funduszu</b> - zawsze od nowa, nawet jeśli skład jest sprzed chwili. Przydaje się po poprawieniu ISIN albo nazwy funduszu. Komunikat „Źródła nie znają funduszu… - sprawdź ISIN i nazwę w karcie instrumentu albo wklej kraje ręcznie” znaczy, że żadne z trzech miejsc funduszu nie rozpoznało; dotychczasowy skład zostaje.</li>
+        </ul>
+        <p>Składy są wspólne dla wszystkich użytkowników tej samej instalacji programu - jeśli ktoś inny ma ten sam fundusz, korzystacie z jednego pobrania.</p>
+
+        <div class="ind" id="okno-skladu">
+            <h3>Okno „Skład: …”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> zajrzenie do środka jednego funduszu.</p>
+            <p>Otwiera je ikona listy w wierszu funduszu. U góry jest jedna linia opisu: nazwa funduszu, źródło, dzień składu („stan na…”), liczba pozycji i przypomnienie „udziały w aktywach funduszu, kwoty dla posiadanych jednostek”. Znaczy to, że procenty opisują cały fundusz, a kwoty w złotych - tylko Twoją część.</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Część okna</th><th>Co pokazuje</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Kraje</span></td><td>Paski: każdy kraj z udziałem w funduszu i kwotą, jaka przypada na Twoje jednostki.</td></tr>
+                    <tr><td><span class="ui">Sektory</span></td><td>Paski sektorów - tak samo. Obligacje i gotówka funduszu mają tu własne wiersze.</td></tr>
+                    <tr><td><span class="ui">Największe pozycje</span></td><td>Tabela największych pozycji funduszu (najwyżej 30). Kolumny: <span class="ui">Pozycja</span> (nazwa papieru), <span class="ui">Kraj</span>, <span class="ui">Udział</span> (w całym funduszu) i <span class="ui">Wartość</span> (Twoja część w złotych).</td></tr>
+                </tbody>
+            </table></div>
+            <div class="box example"><p class="box-title">Przykład</p><p>Twoje jednostki funduszu są warte 10&nbsp;000&nbsp;zł. Spółka A ma w funduszu udział 5%. W kolumnie <span class="ui">Wartość</span> zobaczysz 500&nbsp;zł - tyle Twoich pieniędzy pracuje w Spółce A za pośrednictwem tego funduszu.</p></div>
+            <p>Okno zamyka przycisk <span class="ui">Zamknij</span>.</p>
+        </div>
+
+        <div class="ind" id="kraje-recznie">
+            <h3>Okno „Kraje funduszu: …” - wklejanie krajów ręcznie</h3>
+            <p class="plain"><b>Prostymi słowami:</b> gdy program nie zna krajów funduszu, możesz je podać ręcznie, wklejając tabelkę ze strony funduszu.</p>
+            <p>Otwiera je ikona ołówka. Okno ma jedno pole: <span class="ui">Kraj – procent, po jednym w wierszu</span>. W każdym wierszu wpisz kraj i jego udział w procentach, np. „Stany Zjednoczone 62,5%”. Kraj może być po polsku, po angielsku albo jako dwuliterowy kod. Wiersze „Inne” i „Gotówka” są pomijane - nie mają kraju. Suma nie musi wynosić 100%; brakująca reszta trafi do pozycji „kraj nieustalony”.</p>
+            <ol class="steps">
+                <li>Na stronie firmy prowadzącej fundusz albo w porównywarce funduszy znajdź tabelę z podziałem na kraje i skopiuj ją.</li>
+                <li>W wierszu funduszu kliknij ikonę ołówka.</li>
+                <li>Wklej skopiowane wiersze do pola <span class="ui">Kraj – procent, po jednym w wierszu</span>.</li>
+                <li>Kliknij <span class="ui">Zapisz</span>. Program potwierdzi, jaka część aktywów jest opisana, np. „Zapisano kraje funduszu (97,5% aktywów).”</li>
+            </ol>
+            <p>Jeśli części wierszy program nie rozpozna, zapisze resztę i wymieni nierozpoznane („Zapisano 8 krajów; nie rozpoznano: …”). Dwa przypadki kończą się odmową zapisu: gdy nie rozpozna żadnego kraju oraz gdy udziały dają razem wyraźnie ponad 100%.</p>
+            <p class="read"><b>Jak czytać:</b> wklejone kraje zastępują kraje ze źródła - mają pierwszeństwo, nawet jeśli źródło później poda własne. W tabeli funduszy pojawi się dopisek „kraje wpisane ręcznie”. Sektory i lista pozycji nadal pochodzą ze źródła.</p>
+            <p>Żeby wrócić do krajów ze źródła, otwórz okno ponownie, wyczyść pole i kliknij <span class="ui">Zapisz</span> - zobaczysz komunikat „Usunięto kraje wpisane ręcznie.”. Przycisk <span class="ui">Anuluj</span> zamyka okno bez zmian. Kraje wpisane ręcznie dotyczą tylko Twojego portfela i może je zmieniać wyłącznie jego właściciel.</p>
+        </div>
+
+        <h3 id="brak-skladu">Co zrobić, gdy fundusz nie ma składu</h3>
+        <ol class="steps">
+            <li>Sprawdź, czy walor ma numer ISIN: menu <span class="ui">Rynek → Instrumenty</span>, edycja waloru, pole <span class="ui">ISIN</span>. Numer znajdziesz w dokumentach funduszu albo w potwierdzeniu zakupu od brokera.</li>
+            <li>Sprawdź, czy nazwa waloru zawiera nazwę firmy prowadzącej fundusz (np. „Vanguard…”, „iShares…”) - po niej program rozpoznaje, kogo pytać.</li>
+            <li>Wróć do zakładki <span class="ui">Struktura</span> i kliknij ikonę odświeżania w wierszu funduszu.</li>
+            <li>Jeśli nadal widzisz „brak w źródłach” albo fundusz ma sektory bez krajów - wklej kraje ręcznie ikoną ołówka.</li>
+        </ol>
+        <p>Program szuka składu po numerze ISIN zapisanym w głównych danych waloru. Dla walorów wspólnych dla wszystkich użytkowników zmienia go administrator - jeśli nim nie jesteś, poproś go o uzupełnienie numeru albo wklej kraje ręcznie. Edycję waloru opisuje rozdział <a href="rynek.html">Notowania i instrumenty</a>.</p>
+    </section>
+
+    <section id="struktura-w-czasie">
+        <h2>Struktura w czasie</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Analiza → Wskaźniki</span>, zakładka <span class="ui">Struktura</span>, dół strony</p>
+        <p>Dwa ostatnie wykresy zakładki pokazują, jak struktura zmieniała się w wybranym okresie. Punkty są liczone na koniec każdego miesiąca (ostatni - na dziś). Wykresy pojawiają się, gdy okres obejmuje co najmniej dwa takie punkty. Oba można przybliżać kółkiem myszy i przesuwać - jak wszystkie wykresy czasowe (rozdział <a href="pierwsze-kroki.html">Pierwsze kroki</a>).</p>
+
+        <div class="ind" id="udzial-walut-w-czasie">
+            <h3>Wykres „Udział walut w czasie”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> jak z miesiąca na miesiąc zmieniał się podział portfela między waluty.</p>
+            <p>Wykres ma dopisek „koniec każdego miesiąca · papiery i gotówka”. Cała wysokość wykresu to zawsze 100% portfela, a kolorowe warstwy to waluty - złoty na dole, pozostałe nad nim. Grubość warstwy to udział waluty w danym miesiącu. Dymek po najechaniu podaje dokładny procent każdej waluty.</p>
+            <p class="read"><b>Jak czytać:</b> warstwa, która się poszerza, to waluta zyskująca na znaczeniu - bo doszły papiery w tej walucie, bo podrożały albo bo umocniła się sama waluta. Wykres nie pokazuje kwot, tylko proporcje: portfel może rosnąć, a udział waluty maleć.</p>
+        </div>
+
+        <div class="ind" id="koncentracja-w-czasie">
+            <h3>Wykres „Koncentracja w czasie”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> czy portfel z czasem coraz bardziej opiera się na kilku pozycjach, czy coraz mniej.</p>
+            <p>To historia pierwszego kafelka zakładki - dopisek brzmi „udział 10 największych pozycji w wartości papierów”. Oś pionowa ma zakres od 0 do 100%.</p>
+            <p class="read"><b>Jak czytać:</b> linia opadająca znaczy, że dokupujesz nowe pozycje i rozkładasz pieniądze szerzej. Linia rosnąca - że największe pozycje rosną szybciej niż reszta albo że sprzedajesz mniejsze. Płaska linia na 100% oznacza po prostu, że masz dziesięć pozycji albo mniej.</p>
+        </div>
+    </section>
+
+    <section id="dochod-pasywny">
+        <h2>Dochód pasywny: ile portfel wypłaca sam z siebie</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Analiza → Wskaźniki</span>, zakładka <span class="ui">Dochód pasywny</span></p>
+        <p><a class="term" href="slownik.html#dochod-pasywny">Dochód pasywny</a> to pieniądze, które dostajesz za samo posiadanie czegoś - bez sprzedawania. Program zbiera tu trzy jego rodzaje:</p>
+        <ul>
+            <li><a class="term" href="slownik.html#dywidenda">Dywidenda</a> - część zysku spółki wypłacana jej właścicielom, czyli posiadaczom akcji. Masz 100 akcji, spółka wypłaca 2&nbsp;zł na akcję - dostajesz 200&nbsp;zł. Dywidendy wypłacają też niektóre fundusze i ETF-y.</li>
+            <li><a class="term" href="slownik.html#odsetki">Odsetki</a> - wynagrodzenie za pożyczenie komuś pieniędzy: od gotówki leżącej na rachunku albo od obligacji.</li>
+            <li>Najem - czynsz z nieruchomości, które wynajmujesz, pomniejszony o koszty i podatek (jeśli prowadzisz je w menu <span class="ui">Dom i budżet → Nieruchomości</span>).</li>
+        </ul>
+        <p>Zysk ze wzrostu cen akcji nie jest dochodem pasywnym - żeby go dostać, trzeba akcje sprzedać. Tego zysku ta zakładka nie pokazuje.</p>
+
+        <h3 id="brutto-netto">Brutto, podatek i netto</h3>
+        <p>Te trzy słowa wracają w każdej karcie. <a class="term" href="slownik.html#brutto-i-netto">Brutto</a> to pełna kwota przyznana przez spółkę albo bank. Podatek to część, którą potrącono, zanim pieniądze trafiły na Twój rachunek - przy dywidendach zagranicznych jest to <a class="term" href="slownik.html#podatek-u-zrodla">podatek u źródła</a>, pobierany w kraju spółki. Netto to kwota, która naprawdę wpłynęła: brutto minus podatek.</p>
+        <div class="box example"><p class="box-title">Przykład</p><p>Spółka przyznała Ci 100&nbsp;zł dywidendy (brutto). Potrącono 19&nbsp;zł podatku. Na rachunek wpłynęło 81&nbsp;zł (netto).</p></div>
+        <p>Wszystkie kwoty są w złotych. Wypłaty w obcych walutach program przelicza po <a class="term" href="slownik.html#kurs-nbp">kursie NBP</a> (kursie Narodowego Banku Polskiego) z dnia wypłaty.</p>
+        <p>Gdy w wybranym okresie nie było żadnych wypłat, zobaczysz komunikat <span class="ui">Brak dywidend i odsetek</span>. Kalendarz dywidend pod spodem działa mimo to - patrzy w przyszłość, nie w przeszłość.</p>
+        <figure><a href="../img/instrukcja/dochod-pasywny.webp"><img src="../img/instrukcja/dochod-pasywny.webp" width="1600" height="1000" loading="lazy" alt="Zakładka Dochód pasywny: cztery kafelki, wykres dywidend i odsetek oraz początek kalendarza dywidend"></a><figcaption>Zakładka „Dochód pasywny”.</figcaption></figure>
+
+        <div class="ind" id="dochod-netto-w-okresie">
+            <h3>Kafelek „Dochód netto w okresie”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile pieniędzy z dywidend, odsetek i najmu naprawdę wpłynęło w wybranym okresie.</p>
+            <p>Pod kwotą jest rozbicie: „dywidendy … · odsetki …”, a jeśli masz najem - także „najem …”.</p>
+            <p class="read"><b>Jak czytać:</b> to suma „na rękę”, po potrąconych podatkach. Zależy od okresu wybranego u góry strony: przy <span class="ui">1R</span> to ostatnie dwanaście miesięcy, przy <span class="ui">MAX</span> - cała historia portfela.</p>
+        </div>
+
+        <div class="ind" id="podatek-pobrany">
+            <h3>Kafelek „Podatek pobrany”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile podatku potrącono z Twoich wypłat w wybranym okresie.</p>
+            <p>Pod kwotą jest dopisek „brutto …” - pełna kwota wypłat przed podatkiem. Podatek i dochód netto z pierwszego kafelka dają razem kwotę brutto.</p>
+            <p class="read"><b>Jak czytać:</b> to podatek zapisany przy operacjach dywidend i odsetek (oraz podatek od najmu). Nie jest to rozliczenie roczne - o tym, czy do dywidend zagranicznych trzeba coś dopłacić w zeznaniu, mówi rozdział <a href="podatki.html">Podatki i symulator podatkowy</a>.</p>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary><p>Do podatku program dolicza też opłatę zapisaną przy samej wypłacie (jeśli broker ją pobrał), bo ona również pomniejsza kwotę, która wpływa na rachunek. Przy najmie „brutto” oznacza przychody z najmu pomniejszone o koszty, a podatkiem jest ryczałt od najmu.</p></details>
+        </div>
+
+        <div class="ind" id="szacunek-12-miesiecy">
+            <h3>Kafelek „Szacunek na 12 miesięcy (netto)”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile dostaniesz przez najbliższy rok, jeśli spółki wypłacą tyle samo co przez ostatni rok, a Ty niczego nie kupisz ani nie sprzedasz.</p>
+            <p>Dopisek pod kwotą ma trzy części: skąd szacunek („dywidendy z posiadanych akcji”, a przy najmie także „i najem z ostatnich 12 mies.”), ta sama kwota „brutto …” oraz „ostatnie 12 mies. …” - czyli ile naprawdę wpłynęło przez ostatnie dwanaście miesięcy.</p>
+            <p class="read"><b>Jak czytać:</b> porównaj szacunek z kwotą „ostatnie 12 mies.”. Szacunek wyższy znaczy zwykle, że akcji przybyło i kolejne wypłaty obejmą ich więcej. Niższy - że część spółek wypłacających dywidendy jest już sprzedana albo że sporą część zeszłorocznego dochodu stanowiły odsetki, których szacunek nie obejmuje.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Pół roku temu było 10 akcji Spółki A i wpłynęło 50&nbsp;zł dywidendy, czyli 5&nbsp;zł na akcję. Potem doszło 10 akcji. Szacunek brutto to 5&nbsp;zł × 20 akcji = 100&nbsp;zł - choć naprawdę wpłynęło dotąd tylko 50&nbsp;zł.</p></div>
+            <div class="box warn"><p class="box-title">Uwaga</p><p>To powtórzenie przeszłości, nie obietnica. Spółka może dywidendę podnieść, obniżyć albo wstrzymać. Szacunek nie obejmuje odsetek (od gotówki i obligacji) ani walorów, z których nie było jeszcze żadnej wypłaty.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary><p>Program bierze dywidendy otrzymane w ciągu ostatnich 365 dni od walorów, które nadal masz. Dla każdej wypłaty liczy kwotę na jedną akcję (wypłata podzielona przez liczbę akcji posiadanych w dniu wypłaty) i mnoży ją przez liczbę akcji posiadanych dziś. Jeśli po wypłacie był podział akcji (split), kwota na akcję jest przeliczana na dzisiejsze akcje. Ta sama dywidenda wypłacona na kilka Twoich rachunków liczy się raz. Wersja netto zachowuje proporcję podatku z faktycznych wypłat. Najem to po prostu najem netto z ostatnich dwunastu miesięcy.</p></details>
+        </div>
+
+        <div class="ind" id="stopa-dywidendy">
+            <h3>Kafelek „Stopa dywidendy”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile procent rocznie „płacą” Ci akcje w samych dywidendach - trochę jak oprocentowanie lokaty.</p>
+            <p><a class="term" href="slownik.html#stopa-dywidendy">Stopa dywidendy</a> to roczna dywidenda podzielona przez wartość akcji. Kafelek pokazuje ją w dwóch wersjach:</p>
+            <ul>
+                <li>duża liczba - stopa <b>bieżąca</b>: roczna dywidenda w stosunku do tego, ile akcje są warte dziś;</li>
+                <li>dopisek „od kosztu zakupu …” - ta sama dywidenda w stosunku do kosztu zakupu akcji.</li>
+            </ul>
+            <p>Dopisek kończy się słowami „brutto, spółki wypłacające”: stopa jest liczona przed podatkiem i tylko z tych pozycji, z których w ostatnim roku wpłynęła dywidenda. Akcje, które dywidendy nie płacą, nie zaniżają wyniku.</p>
+            <p class="read"><b>Jak czytać:</b> 4% znaczy, że każde 1&nbsp;000&nbsp;zł w akcjach dywidendowych przynosi około 40&nbsp;zł dywidend rocznie przed podatkiem. Jeśli akcje od zakupu podrożały, stopa „od kosztu zakupu” jest wyższa od bieżącej; jeśli potaniały - niższa. Wysoka stopa bieżąca nie musi być dobrą wiadomością: stopa rośnie także wtedy, gdy kurs akcji mocno spada.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Akcje kupione za 2&nbsp;000&nbsp;zł są dziś warte 2&nbsp;500&nbsp;zł, a szacowana dywidenda roczna to 100&nbsp;zł brutto. Stopa bieżąca: 100 z 2&nbsp;500, czyli 4%. Stopa od kosztu zakupu: 100 z 2&nbsp;000, czyli 5%.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary><p>Licznikiem jest szacunek dywidend brutto na 12 miesięcy z poprzedniego kafelka (bez najmu i odsetek). Mianownikiem - łączna dzisiejsza wartość (stopa bieżąca) albo łączny koszt zakupu (stopa od kosztu) tych pozycji, które w tym szacunku uczestniczą. Najem ma własną stopę zwrotu na stronie nieruchomości.</p></details>
+        </div>
+
+        <div class="ind" id="wykres-dochodu">
+            <h3>Wykres „Dywidendy i odsetki netto”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> słupki pokazujące, ile dochodu pasywnego wpłynęło w kolejnych latach albo miesiącach.</p>
+            <p>Gdy masz najem, wykres nazywa się <span class="ui">Dywidendy, odsetki i najem netto</span>. Przełącznik w nagłówku karty wybiera, czy jeden słupek to rok (<span class="ui">Lata</span>), czy miesiąc (<span class="ui">Miesiące</span>). Każdy słupek składa się z części ułożonych jedna na drugiej:</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Element wykresu</th><th>Co pokazuje</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Dywidendy netto</span></td><td>Dywidendy po podatku, które wpłynęły w danym roku albo miesiącu.</td></tr>
+                    <tr><td><span class="ui">Odsetki netto</span></td><td>Odsetki po podatku.</td></tr>
+                    <tr><td><span class="ui">Najem netto</span></td><td>Czynsz pomniejszony o koszty i podatek (tylko gdy masz najem). W miesiącu, w którym były same koszty, ta część jest ujemna.</td></tr>
+                    <tr><td><span class="ui">Podatek pobrany</span> (linia)</td><td>Podatek potrącony w danym roku albo miesiącu - dla porównania z tym, co zostało.</td></tr>
+                </tbody>
+            </table></div>
+            <p class="read"><b>Jak czytać:</b> w widoku <span class="ui">Lata</span> rosnące słupki znaczą, że portfel z roku na rok wypłaca więcej. Pierwszy i bieżący rok są zwykle niepełne, więc bywają niższe. W widoku <span class="ui">Miesiące</span> zobaczysz sezonowość - wiele spółek płaci dywidendę raz w roku, więc część miesięcy jest pusta. Najedź na słupek, żeby zobaczyć dokładne kwoty wszystkich części naraz.</p>
+        </div>
+
+        <div class="ind" id="zrodla-dochodu">
+            <h3>Tabela „Źródła dochodu”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> lista wszystkiego, co w wybranym okresie coś Ci wypłaciło - od największego dochodu netto.</p>
+            <p>Dopisek w nagłówku przypomina, skąd bierze się szacunek: „szacunek 12 mies. = wypłaty na akcję z ostatnich 12 mies. × liczba akcji dziś”.</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Źródło</span></td><td>Symbol waloru (odnośnik do jego strony), „Odsetki od gotówki” albo „Najem: nazwa nieruchomości”. Znaczek <span class="ui">sprzedany</span> oznacza walor, którego już nie masz - wypłacił coś w okresie, ale na przyszłość się nie liczy.</td></tr>
+                    <tr><td><span class="ui">Kraj</span></td><td>Kraj emitenta waloru (dla najmu - Polska). Kreska, gdy kraju nie ustalono.</td></tr>
+                    <tr><td><span class="ui">Wypłat</span></td><td>Ile razy źródło wypłaciło pieniądze w wybranym okresie.</td></tr>
+                    <tr><td><span class="ui">Brutto</span></td><td>Suma wypłat przed podatkiem. Dla najmu: przychody minus koszty.</td></tr>
+                    <tr><td><span class="ui">Podatek</span></td><td>Suma potrąconego podatku. Dla najmu: ryczałt od najmu.</td></tr>
+                    <tr><td><span class="ui">Netto</span></td><td>Brutto minus podatek - to, co wpłynęło.</td></tr>
+                    <tr><td><span class="ui">12 mies. (netto)</span></td><td>Szacunek na najbliższe dwanaście miesięcy dla tego źródła. Kreska, gdy szacunku nie ma (walor sprzedany, odsetki).</td></tr>
+                    <tr><td><span class="ui">Od kosztu</span></td><td>Stopa dywidendy tej pozycji liczona od kosztu zakupu.</td></tr>
+                    <tr><td><span class="ui">Bieżąca</span></td><td>Stopa dywidendy tej pozycji liczona od dzisiejszej wartości.</td></tr>
+                </tbody>
+            </table></div>
+            <p class="read"><b>Jak czytać:</b> ułóż tabelę według kolumny <span class="ui">Netto</span>, żeby zobaczyć, od których walorów zależy Twój dochód. Jeśli jedno źródło daje większość dochodu, obniżka jego dywidendy uderzy w całość.</p>
+            <p>Tabela pokazuje 25 wierszy na stronie; sortowanie, filtry i wybór kolumn działają jak w każdej tabeli programu (rozdział <a href="pierwsze-kroki.html">Pierwsze kroki</a>).</p>
+        </div>
+
+        <div class="ind" id="kraje-dochodu">
+            <h3>Karta „Kraje” (dochód według krajów)</h3>
+            <p class="plain"><b>Prostymi słowami:</b> z jakich krajów pochodzi Twój dochód pasywny.</p>
+            <p>Karta ma dopisek „netto w okresie”. Każdy wiersz to kraj z kwotą netto i paskiem. Odsetki od gotówki mają osobny wiersz „Odsetki od gotówki”, a walory bez ustalonego kraju - wiersz „Nieustalony”. Najem liczy się do Polski.</p>
+            <p class="read"><b>Jak czytać:</b> od kraju spółki zależy podatek potrącany z dywidendy za granicą. Ta karta pomaga zorientować się, ile dochodu podlega zagranicznym potrąceniom. Nie myl jej z kartą <span class="ui">Kraje</span> w zakładce <span class="ui">Struktura</span> - tam liczy się wartość papierów, tu wypłacony dochód.</p>
+        </div>
+
+        <h3 id="najem-w-dochodzie">Najem w dochodzie pasywnym</h3>
+        <p>Jeśli w menu <span class="ui">Dom i budżet → Nieruchomości</span> zapisujesz przychody i koszty najmu, program dolicza je do tej zakładki. Każda wynajmowana nieruchomość jest osobnym źródłem „Najem: …”. Podatkiem jest <a class="term" href="slownik.html#ryczalt-od-najmu">ryczałt od najmu</a> - uproszczony podatek liczony od przychodu z najmu. Program wylicza go sam z Twoich przychodów albo bierze kwoty wpisane ręcznie, zależnie od ustawienia na stronie nieruchomości (rozdział <a href="nieruchomosci.html">Nieruchomości</a>).</p>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Najem widać tylko wtedy, gdy oglądasz własny portfel i na liście kont u góry strony nic nie jest zaznaczone (napis <span class="ui">Wszystkie konta</span>). Nieruchomości nie należą do żadnego rachunku inwestycyjnego, więc po zaznaczeniu konkretnych kont najem znika z kafelków, wykresu i tabeli. Osoba z dostępem do Twojego portfela, Twojego najmu nie widzi.</p></div>
+    </section>
+
+    <section id="kalendarz-dywidend">
+        <h2>Kalendarz dywidend</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Analiza → Wskaźniki</span>, zakładka <span class="ui">Dochód pasywny</span>, karty <span class="ui">Kalendarz dywidend - prognoza na 12 miesięcy</span> i <span class="ui">Dywidendy posiadanych walorów</span></p>
+        <p>Poprzednie karty patrzyły wstecz - na to, co już wpłynęło. Kalendarz patrzy w przód: kiedy i ile dywidend możesz dostać przez najbliższe dwanaście miesięcy z akcji i ETF-ów, które masz dziś. Karty pojawiają się, gdy choć jeden z Twoich walorów ma w źródle notowań historię dywidend. Liczą się walory z kont wybranych u góry strony; wybrany okres nie ma tu znaczenia.</p>
+
+        <h3 id="dni-dywidendy">Dwa ważne dni każdej dywidendy</h3>
+        <p>Spółka nie płaci dywidendy każdemu, kto ma akcje w dniu przelewu. Liczą się dwa terminy:</p>
+        <ul>
+            <li><a class="term" href="slownik.html#dzien-bez-prawa-do-dywidendy">Pierwszy dzień notowań bez prawa do dywidendy</a> - od tego dnia kupione akcje nie dają już prawa do najbliższej wypłaty. Żeby dostać dywidendę, akcje trzeba mieć najpóźniej dzień wcześniej. Tego dnia kurs akcji zwykle spada mniej więcej o wartość dywidendy.</li>
+            <li>Dzień wypłaty - dzień, w którym spółka wysyła pieniądze. Bywa kilka dni albo kilka tygodni później.</li>
+        </ul>
+
+        <div class="ind" id="prognoza-12-miesiecy">
+            <h3>Wykres „Kalendarz dywidend - prognoza na 12 miesięcy”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> dwanaście słupków - ile dywidend brutto przypada na każdy z najbliższych miesięcy.</p>
+            <p>Dopisek w nagłówku podaje sumę z całego roku („brutto …”) i zasadę: „według dni ustalenia prawa: ostatnie kwoty na akcję × liczba akcji dziś”. Pierwszy słupek to bieżący miesiąc. Dywidenda trafia do miesiąca, w którym wypada pierwszy dzień notowań bez prawa do niej - pieniądze mogą więc wpłynąć miesiąc później, niż pokazuje słupek.</p>
+            <p class="read"><b>Jak czytać:</b> wysokie słupki to miesiące, w których „ustala się” najwięcej Twoich dywidend. Puste miesiące są normalne - wiele spółek płaci raz w roku. Kwoty są brutto, przed podatkiem.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Masz 100 akcji Spółki A. Rok temu w czerwcu wypłaciła 3&nbsp;zł na akcję. Nowej dywidendy jeszcze nie ogłosiła, więc program zakłada powtórkę: w słupku czerwca zobaczysz 300&nbsp;zł.</p></div>
+        </div>
+
+        <div class="ind" id="dywidendy-posiadanych-walorow">
+            <h3>Tabela „Dywidendy posiadanych walorów”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> lista Twoich walorów płacących dywidendy - z najbliższym terminem i kwotą.</p>
+            <p>Dopisek w nagłówku brzmi „daty ze źródła notowań - orientacyjne” i podaje dzień, z którego pochodzą dane („stan z …”). Wiersze są ułożone od najbliższego terminu.</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Walor</span></td><td>Symbol (odnośnik do strony waloru) i nazwa.</td></tr>
+                    <tr><td><span class="ui">Akcje</span></td><td>Ile sztuk masz dziś na wybranych kontach.</td></tr>
+                    <tr><td><span class="ui">Bez prawa do dywidendy od</span></td><td>Najbliższy pierwszy dzień notowań bez prawa do dywidendy, ze znaczkiem <span class="ui">ogłoszona</span> albo <span class="ui">prognoza</span> (wyjaśnienie niżej).</td></tr>
+                    <tr><td><span class="ui">Wypłata</span></td><td>Dzień wypłaty pieniędzy - tylko dla dywidendy ogłoszonej. Przy prognozie jest kreska.</td></tr>
+                    <tr><td><span class="ui">Na akcję</span></td><td>Kwota najbliższej dywidendy na jedną akcję, w walucie notowań waloru.</td></tr>
+                    <tr><td><span class="ui">Najbliższa brutto</span></td><td>Najbliższa dywidenda dla wszystkich Twoich akcji, w złotych, przed podatkiem.</td></tr>
+                    <tr><td><span class="ui">12 mies. brutto</span></td><td>Suma wszystkich dywidend tego waloru oczekiwanych w najbliższych dwunastu miesiącach, w złotych.</td></tr>
+                    <tr><td><span class="ui">Od ceny zakupu</span></td><td>Stopa dywidendy: roczna dywidenda na akcję w stosunku do Twojej <a class="term" href="slownik.html#srednia-cena">średniej ceny</a> zakupu.</td></tr>
+                    <tr><td><span class="ui">Od kursu</span></td><td>Stopa dywidendy: roczna dywidenda na akcję w stosunku do bieżącego <a class="term" href="slownik.html#kurs">kursu</a>, czyli dzisiejszej ceny akcji.</td></tr>
+                </tbody>
+            </table></div>
+            <p>Pod tabelą program przypomina: „Żeby dostać dywidendę, akcje trzeba mieć najpóźniej dzień przed pierwszym dniem notowań bez prawa do niej. Kwoty brutto, przed podatkiem u źródła; prognoza powtarza zeszłoroczne wypłaty - spółka może je zmienić albo wstrzymać.”</p>
+        </div>
+
+        <div class="ind" id="ogloszona-a-prognoza">
+            <h3>„Ogłoszona” a „prognoza”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> „ogłoszona” to termin podany przez źródło notowań, „prognoza” to przypuszczenie programu, że spółka zrobi to samo co rok temu.</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Znaczek</th><th>Co oznacza</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">ogłoszona</span></td><td>Źródło notowań podaje ten termin jako najbliższą dywidendę spółki. Zwykle znany jest też dzień wypłaty.</td></tr>
+                    <tr><td><span class="ui">prognoza</span></td><td>Spółka jeszcze niczego nie ogłosiła. Program wziął zeszłoroczną wypłatę i przesunął ją o rok do przodu - z tą samą kwotą na akcję.</td></tr>
+                </tbody>
+            </table></div>
+            <p class="read"><b>Jak czytać:</b> na dacie ze znaczkiem <span class="ui">ogłoszona</span> można polegać bardziej, choć i ona pochodzi z serwisu z notowaniami, a nie z komunikatu spółki. Datę i kwotę ze znaczkiem <span class="ui">prognoza</span> traktuj jako „mniej więcej w tym czasie, o ile spółka nie zmieni zdania”.</p>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary>
+                <p>Dane o dywidendach (historia kwot na akcję z dniami bez prawa do dywidendy oraz najbliższy termin) pochodzą z Yahoo Finance. Program pobiera je raz na dobę dla akcji i ETF-ów, które ktoś ma albo obserwuje, a dodatkowo przy otwarciu strony waloru. Gdy to źródło nie odpowiada albo nie zna spółki, a administrator wpisał klucz do serwisu Eulerpool, brakujące dane uzupełnia Eulerpool.</p>
+                <p>Prognoza na dwanaście miesięcy składa się z dwóch części: dywidend już ogłoszonych z terminem w przyszłości oraz powtórzenia wypłat z ostatnich dwunastu miesięcy rok później. Jeśli ogłoszona dywidenda wypada w odległości najwyżej 45 dni od powtórzonej zeszłorocznej, zastępuje ją - żeby tej samej wypłaty nie policzyć dwa razy. Kwotę w złotych daje: kwota na akcję × liczba akcji dziś × bieżący kurs waluty.</p>
+                <p>Roczna dywidenda na akcję (do obu stóp dywidendy) to stawka roczna podana przez źródło, a gdy jej brak - suma wypłat z ostatnich dwunastu miesięcy. Stopa „od ceny zakupu” dzieli ją przez średni koszt jednej akcji, stopa „od kursu” - przez bieżący kurs; obie liczą się w walucie waloru.</p>
+            </details>
+        </div>
+
+        <h3 id="kalendarz-a-szacunek">Czym kalendarz różni się od kafelka „Szacunek na 12 miesięcy”</h3>
+        <p>Obie liczby mówią o najbliższym roku, ale powstają inaczej, więc rzadko są równe:</p>
+        <div class="tbl"><table>
+            <thead><tr><th></th><th>Kafelek <span class="ui">Szacunek na 12 miesięcy (netto)</span></th><th>Kalendarz dywidend</th></tr></thead>
+            <tbody>
+                <tr><td>Skąd dane</td><td>Z dywidend, które naprawdę wpłynęły na Twoje rachunki w ostatnim roku.</td><td>Z historii dywidend spółek w źródle notowań.</td></tr>
+                <tr><td>Kwoty</td><td>Netto (po podatku), z kwotą brutto w dopisku.</td><td>Brutto.</td></tr>
+                <tr><td>Nowo kupione walory</td><td>Pomijane, dopóki nie wypłacą pierwszej dywidendy.</td><td>Liczone od razu.</td></tr>
+                <tr><td>Ogłoszona najbliższa dywidenda</td><td>Nieuwzględniona.</td><td>Uwzględniona, gdy źródło ją podaje.</td></tr>
+                <tr><td>Najem</td><td>Doliczony.</td><td>Nie ma go.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Terminy dywidend zobaczysz też na stronie <span class="ui">Kalendarz</span> i na Pulpicie (rozdział <a href="pulpit.html">Pulpit i kalendarz</a>), a historię dywidend jednej spółki - na stronie waloru (rozdział <a href="rynek.html">Notowania i instrumenty</a>).</p>
+    </section>
+
+    <section id="rebalansowanie">
+        <h2>Rebalansowanie: powrót do zaplanowanych proporcji</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Analiza → Wskaźniki</span>, zakładka <span class="ui">Rebalansowanie</span></p>
+        <p>Wiele osób ustala sobie proporcje portfela, np. „połowa w akcjach, 40% w obligacjach, 10% w gotówce”. Z czasem proporcje same się rozjeżdżają: to, co drożeje szybciej, zajmuje coraz większą część. <a class="term" href="slownik.html#rebalansowanie">Rebalansowanie</a> to przywracanie zaplanowanych proporcji - przez dokupienie tego, czego jest za mało, albo sprzedaż tego, czego jest za dużo.</p>
+        <p><a class="term" href="slownik.html#klasa-aktywow">Klasa aktywów</a> to rodzaj inwestycji o podobnym charakterze. W programie klasy odpowiadają rodzajom walorów z Portfela oraz gotówce: <span class="ui">Akcje</span>, <span class="ui">ETF</span>, <span class="ui">Obligacje skarbowe</span>, <span class="ui">Obligacje</span>, <span class="ui">Fundusz</span>, <span class="ui">Surowiec</span>, <span class="ui">Kryptowaluta</span>, <span class="ui">Inne</span> i <span class="ui">Gotówka</span>. Gotówka to pieniądze na rachunkach inwestycyjnych wybranych u góry strony - bez kont bankowych.</p>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Ta zakładka to kalkulator. Liczy, jakie kwoty wyrównałyby portfel do proporcji ustawionych przez Ciebie. Nie ocenia, czy te proporcje są dobre, nie wskazuje konkretnych papierów do kupienia i nie składa żadnych zleceń. Napisy „kup” i „sprzedaj” to wynik rachunku, a nie rekomendacja.</p></div>
+        <figure><svg viewBox="0 0 720 200" role="img" aria-label="Porównanie struktury portfela dziś (akcje 60%, obligacje 30%, gotówka 10%) z celem (akcje 50%, obligacje 40%, gotówka 10%)">
+            <text x="20" y="57" font-size="16" fill="currentColor">Dziś</text>
+            <rect x="90" y="35" width="360" height="32" fill="var(--accent)"/>
+            <rect x="450" y="35" width="180" height="32" fill="var(--green)"/>
+            <rect x="630" y="35" width="60" height="32" fill="var(--mut)"/>
+            <text x="90" y="88" font-size="14" fill="currentColor">Akcje 60%</text>
+            <text x="450" y="88" font-size="14" fill="currentColor">Obligacje 30%</text>
+            <text x="690" y="88" font-size="14" text-anchor="end" fill="currentColor">Gotówka 10%</text>
+            <text x="20" y="147" font-size="16" fill="currentColor">Cel</text>
+            <rect x="90" y="125" width="300" height="32" fill="var(--accent)"/>
+            <rect x="390" y="125" width="240" height="32" fill="var(--green)"/>
+            <rect x="630" y="125" width="60" height="32" fill="var(--mut)"/>
+            <text x="90" y="178" font-size="14" fill="currentColor">Akcje 50%</text>
+            <text x="390" y="178" font-size="14" fill="currentColor">Obligacje 40%</text>
+            <text x="690" y="178" font-size="14" text-anchor="end" fill="currentColor">Gotówka 10%</text>
+        </svg><figcaption>Akcje urosły i zajmują 60% zamiast zaplanowanych 50%, obligacji jest 30% zamiast 40%. Odchylenie akcji to +10 punktów procentowych, obligacji -10.</figcaption></figure>
+        <p>Kolejność na stronie jest taka: najpierw kafelki i plan (widoczne dopiero po ustawieniu celów), potem skład funduszy, a na dole formularz docelowej struktury. Opis zaczyna się od formularza, bo od niego trzeba zacząć.</p>
+
+        <div class="ind" id="docelowa-struktura">
+            <h3>Karta „Docelowa struktura”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> miejsce, w którym wpisujesz, jaką część portfela ma zajmować każda klasa aktywów.</p>
+            <p>Karta ma dziewięć pól - po jednym na klasę - opisanych nazwą klasy i znakiem procentu, np. <span class="ui">Akcje (%)</span>, <span class="ui">Obligacje skarbowe (%)</span>, <span class="ui">Gotówka (%)</span>. Dopóki nic nie jest zapisane, w nagłówku jest dopisek „nie ustawiono”; potem - „udziały klas aktywów - razem 100%”.</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Co wpisać w pole klasy</th><th>Co to oznacza</th></tr></thead>
+                <tbody>
+                    <tr><td>Liczbę, np. 50</td><td>Klasa ma stanowić 50% tej części portfela, którą obejmuje plan.</td></tr>
+                    <tr><td>0</td><td>Tej klasy ma nie być. W trybie ze sprzedażą plan zaproponuje sprzedaż całości.</td></tr>
+                    <tr><td>Nic (puste pole)</td><td>Klasa zostaje poza planem: program jej nie rusza i nie wlicza do celów.</td></tr>
+                </tbody>
+            </table></div>
+            <p>Pod polami jest licznik <span class="ui">Razem: …</span> - sumuje wpisane procenty i zmienia kolor na zielony, gdy wychodzi dokładnie 100%. Przycisk <span class="ui">Zapisz cele</span> zapisuje plan. Jeśli suma nie daje 100%, program odmówi z komunikatem „Docelowe udziały muszą dawać razem 100% (teraz …%)”. Przycisk <span class="ui">Usuń plan</span> (widoczny, gdy plan istnieje) czyści wszystkie cele - kafelki i plan znikają.</p>
+            <ol class="steps">
+                <li>Otwórz <span class="ui">Analiza → Wskaźniki</span> i zakładkę <span class="ui">Rebalansowanie</span>.</li>
+                <li>Przewiń do karty <span class="ui">Docelowa struktura</span>.</li>
+                <li>Wpisz procenty przy klasach, które chcesz objąć planem. Pozostałe pola zostaw puste.</li>
+                <li>Sprawdź, czy licznik <span class="ui">Razem</span> pokazuje 100%.</li>
+                <li>Kliknij <span class="ui">Zapisz cele</span>. Nad kartą pojawią się kafelki i plan.</li>
+            </ol>
+            <p class="read"><b>Jak czytać:</b> cele dotyczą całego Twojego portfela i są zapamiętane na stałe. Zmienia je tylko właściciel portfela. Osoba z dostępem do Twojego portfela, widzi cele jako listę do odczytu, a gdy ich nie ma - komunikat <span class="ui">Brak docelowej struktury</span>.</p>
+        </div>
+
+        <div class="ind" id="najwieksze-odchylenie">
+            <h3>Kafelek „Największe odchylenie od celu”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> jak daleko od planu jest ta klasa, która odbiegła najbardziej.</p>
+            <p>Wynik jest w punktach procentowych, w skrócie „pp”. <a class="term" href="slownik.html#punkt-procentowy">Punkt procentowy</a> to zwykła różnica między dwoma procentami: jeśli akcje mają stanowić 50%, a stanowią 60%, odchylenie to 10 pp. Kafelek nie mówi, czy klasy jest za dużo, czy za mało - to widać w tabeli planu.</p>
+            <p class="read"><b>Jak czytać:</b> pod liczbą program dopisuje jedną z trzech ocen: „portfel jest przy celu” (poniżej 1 pp), „niewielkie - rebalansowanie nie jest pilne” (poniżej 5 pp) albo „warto wyrównać” (5 pp i więcej). To umowne progi wpisane w program, a nie porada.</p>
+        </div>
+
+        <div class="ind" id="do-kupienia">
+            <h3>Kafelek „Do kupienia”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> łączna kwota zakupów, które proponuje plan.</p>
+            <p>To suma wszystkich kwot „kup” z tabeli planu (bez gotówki). Dopisek mówi, skąd wziąć pieniądze: „w tym dopłata …” - gdy wpisana jest dopłata, albo „z gotówki ponad cel” - gdy zakupy mają pójść z gotówki, której masz więcej, niż zakłada plan. W trybie ze sprzedażą dochodzi „i ze sprzedaży”.</p>
+        </div>
+
+        <div class="ind" id="kafelek-sprzedaz">
+            <h3>Kafelek „Sprzedaż” albo „Podatek od sprzedaży (szacunek)”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile podatku kosztowałoby wyrównanie portfela przez sprzedaż.</p>
+            <p>W trybie <span class="ui">Tylko zakupy</span> kafelek nazywa się <span class="ui">Sprzedaż</span> i pokazuje „bez sprzedaży” z dopiskiem „tylko zakupy - bez podatku”. W trybie <span class="ui">Ze sprzedażą</span> nazywa się <span class="ui">Podatek od sprzedaży (szacunek)</span> i pokazuje szacowany podatek, a pod nim łączną kwotę sprzedaży i „wynik na kontach opodatkowanych” - zysk albo stratę, od których ten podatek policzono.</p>
+            <p class="read"><b>Jak czytać:</b> im wyższy podatek, tym drożej kosztuje wyrównanie przez sprzedaż w porównaniu z wyrównaniem samymi zakupami. Jak powstaje ten szacunek - w opisie karty <a href="#podpowiedz-sprzedazy">Podpowiedź sprzedaży</a>.</p>
+        </div>
+
+        <div class="ind" id="plan-rebalansowania">
+            <h3>Karta „Plan rebalansowania”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> tabela, która dla każdej klasy mówi: ile masz, ile miało być i jaką kwotę kupić albo sprzedać, żeby się zgadzało.</p>
+            <p>W nagłówku karty wybierasz jeden z dwóch trybów, a pod nim możesz wpisać dopłatę:</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Element</th><th>Co robi</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Tylko zakupy</span></td><td>Niczego nie sprzedajesz. Dopłata i gotówka ponad cel są dzielone między klasy, których jest za mało - tym więcej, im większy brak. Klas, których jest za dużo, plan nie rusza, więc portfel zbliża się do celu, ale nie zawsze go osiąga.</td></tr>
+                    <tr><td><span class="ui">Ze sprzedażą</span></td><td>Każda klasa wraca dokładnie do celu: nadwyżki są do sprzedania, braki do dokupienia.</td></tr>
+                    <tr><td><span class="ui">Dopłata do portfela (zł)</span></td><td>Kwota nowych pieniędzy, które zamierzasz wpłacić. Plan od razu rozdziela ją między klasy. Zostaw puste, jeśli nic nie dopłacasz.</td></tr>
+                </tbody>
+            </table></div>
+            <p>Tryb i dopłata służą do sprawdzania wariantów „co by było” - nie są zapisywane i po ponownym otwarciu zakładki wracają do ustawień początkowych (tylko zakupy, bez dopłaty).</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Klasa aktywów</span></td><td>Nazwa klasy. Dopisek „w tym przez fundusze i ETF-y …” mówi, jaka część tej klasy jest trzymana w funduszach z podanym składem.</td></tr>
+                    <tr><td><span class="ui">Wartość</span></td><td>Ile złotych masz dziś w tej klasie na wybranych kontach.</td></tr>
+                    <tr><td><span class="ui">Udział</span></td><td>Jaki to procent całego portfela na wybranych kontach (razem z klasami poza planem).</td></tr>
+                    <tr><td><span class="ui">Cel</span></td><td>Zapisany cel tej klasy. Kreska oznacza klasę poza planem.</td></tr>
+                    <tr><td><span class="ui">Odchylenie</span></td><td>Udział minus cel, w punktach procentowych. Plus - klasy jest za dużo, minus - za mało. Odchylenie 5 pp i większe jest wyróżnione kolorem. „poza planem” - klasa bez celu.</td></tr>
+                    <tr><td><span class="ui">Do zrobienia</span></td><td>Kwota do kupienia („kup …”) albo sprzedania („sprzedaj …”). Przy gotówce: „zostaw …” (tyle ma dojść do gotówki) albo „wydaj …” (tyle gotówki przeznaczyć na zakupy). Kreska - nic do zrobienia.</td></tr>
+                </tbody>
+            </table></div>
+            <p>Pod tabelą jest przypomnienie: cele liczą się od wartości klas objętych planem (razem z dopłatą - kwota w nawiasie), udział - w całym portfelu dla wybranych kont, a „co kupić w ramach klasy, wybierasz samodzielnie”. Program podaje więc kwotę na klasę, np. „kup akcje za 5&nbsp;000&nbsp;zł”, ale nie mówi, które akcje.</p>
+            <div class="box example"><p class="box-title">Przykład: tylko zakupy</p><p>Masz akcje za 60&nbsp;000&nbsp;zł, obligacje skarbowe za 30&nbsp;000&nbsp;zł i 10&nbsp;000&nbsp;zł gotówki - razem 100&nbsp;000&nbsp;zł. Cel: 50%, 40% i 10%. Wpisujesz dopłatę 20&nbsp;000&nbsp;zł. Po dopłacie portfel ma być wart 120&nbsp;000&nbsp;zł, więc cele w złotych to 60&nbsp;000, 48&nbsp;000 i 12&nbsp;000. Akcji jest tyle, ile trzeba. Obligacji brakuje 18&nbsp;000&nbsp;zł, gotówki 2&nbsp;000&nbsp;zł. Plan pokaże: obligacje skarbowe „kup 18&nbsp;000&nbsp;zł”, gotówka „zostaw 2&nbsp;000&nbsp;zł”.</p></div>
+            <div class="box example"><p class="box-title">Przykład: ze sprzedażą</p><p>Masz akcje za 65&nbsp;000&nbsp;zł, obligacje skarbowe za 20&nbsp;000&nbsp;zł i 15&nbsp;000&nbsp;zł gotówki - razem 100&nbsp;000&nbsp;zł. Cel jak wyżej, bez dopłaty. Plan pokaże: akcje „sprzedaj 15&nbsp;000&nbsp;zł”, obligacje skarbowe „kup 20&nbsp;000&nbsp;zł”, gotówka „wydaj 5&nbsp;000&nbsp;zł”. Zakup obligacji za 20&nbsp;000&nbsp;zł finansuje sprzedaż akcji i nadwyżka gotówki.</p></div>
+            <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Gdy część klas zostawisz poza planem, kolumna <span class="ui">Udział</span> nadal liczy procent całego portfela, a <span class="ui">Cel</span> dotyczy tylko klas objętych planem. Odchylenia mogą wtedy wyglądać na większe, niż są w obrębie samego planu. Kwoty w kolumnie <span class="ui">Do zrobienia</span> są liczone wyłącznie od wartości klas objętych planem.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary>
+                <p>Program sumuje wartość klas objętych planem i dodaje dopłatę. Tę kwotę dzieli według zapisanych celów - to docelowe wartości klas.</p>
+                <p>W trybie <span class="ui">Ze sprzedażą</span> kwota „do zrobienia” to po prostu docelowa wartość minus obecna.</p>
+                <p>W trybie <span class="ui">Tylko zakupy</span> do rozdania jest dopłata i ta część gotówki, która przekracza cel gotówki (o ile gotówka ma cel). Program liczy, ile brakuje każdej klasie do jej docelowej wartości, i dzieli pieniądze proporcjonalnie do tych braków - nie więcej, niż wynosi suma braków. Jeśli część zakupów idzie z gotówki ponad cel, przy gotówce pojawia się „wydaj …”.</p>
+                <p>Klasy, które masz, a które nie mają celu, są wypisane pod klasami z planu, od największej. Wiersz gotówki pojawia się, gdy masz gotówkę albo gdy gotówka ma cel.</p>
+            </details>
+        </div>
+
+        <div class="ind" id="podpowiedz-sprzedazy">
+            <h3>Karta „Podpowiedź sprzedaży”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> które pozycje sprzedać, żeby zebrać potrzebną kwotę i zapłacić przy tym jak najmniej podatku.</p>
+            <p>Karta pojawia się tylko w trybie <span class="ui">Ze sprzedażą</span>, gdy plan zakłada sprzedaż jakiejś klasy. Ma dopisek „najpierw pozycje o najniższym podatku”. Od zysku ze sprzedaży papierów płaci się w Polsce 19% podatku (tzw. <a class="term" href="slownik.html#podatek-belki">podatek Belki</a>). Sprzedaż ze stratą podatku nie rodzi, a nawet go obniża, a sprzedaż na kontach emerytalnych, np. <a class="term" href="slownik.html#ike">IKE</a> albo <a class="term" href="slownik.html#ikze">IKZE</a>, nie powoduje podatku od zysku w chwili sprzedaży. Dlatego kolejność sprzedaży ma znaczenie.</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Walor</span></td><td>Symbol pozycji do sprzedania (odnośnik do strony waloru).</td></tr>
+                    <tr><td><span class="ui">Konto</span></td><td>Rachunek, na którym leży ta pozycja.</td></tr>
+                    <tr><td><span class="ui">Sprzedaż</span></td><td>Za jaką kwotę sprzedać. To nie musi być cała pozycja.</td></tr>
+                    <tr><td><span class="ui">Wynik</span></td><td>Zysk (na plusie) albo strata (na minusie), które ujawni ta sprzedaż.</td></tr>
+                    <tr><td><span class="ui">Podatek 19%</span></td><td>19% wyniku. Przy stracie kwota jest ujemna - o tyle spadnie podatek od pozostałych sprzedaży. „bez podatku” - pozycja na koncie, na którym sprzedaż nie rodzi podatku.</td></tr>
+                    <tr><td>Wiersz <span class="ui">Razem</span></td><td>Suma sprzedaży, suma wyników i łączny szacowany podatek.</td></tr>
+                </tbody>
+            </table></div>
+            <p class="read"><b>Jak czytać:</b> lista jest ułożona od sprzedaży „najtańszej podatkowo”: najpierw pozycje ze stratą na zwykłym rachunku, potem pozycje z kont bez podatku, na końcu pozycje z zyskiem - zaczynając od tych, gdzie zysk stanowi najmniejszą część wartości.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Plan każe sprzedać akcje za 10&nbsp;000&nbsp;zł. Najstarszą część pozycji wartą dziś 10&nbsp;000&nbsp;zł kupiono kiedyś za 2&nbsp;500&nbsp;zł. Wynik to 7&nbsp;500&nbsp;zł zysku, a szacowany podatek - 19% z tej kwoty, czyli 1&nbsp;425&nbsp;zł.</p></div>
+            <div class="box warn"><p class="box-title">Uwaga</p><p>To szacunek. Program sam zaznacza pod tabelą, że liczy 19% „bez prowizji, strat z lat ubiegłych i opłaty za przedterminowy wykup obligacji skarbowych”. Dokładne wyliczenie skutków konkretnej sprzedaży daje <span class="ui">Symulator podatkowy</span> (rozdział <a href="podatki.html">Podatki i symulator podatkowy</a>).</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary>
+                <p>Każda pozycja składa się z <a class="term" href="slownik.html#partia">partii</a> - osobnych zakupów, każdy z własną ceną. Szacunek zakłada, że sprzedajesz partie od najstarszej (kolejność <a class="term" href="slownik.html#fifo">FIFO</a>, „pierwsze kupione - pierwsze sprzedane”), i porównuje wartość sprzedawanej części z jej kosztem zakupu w złotych.</p>
+                <p>Łączny podatek to 19% sumy wyników z kont opodatkowanych, o ile suma jest dodatnia; straty pomniejszają zyski z innych pozycji. Wyniki z kont bez podatku do tej sumy nie wchodzą.</p>
+                <p>Do sprzedaży w danej klasie kandydują pozycje tej klasy. Fundusz z podanym składem mieszanym kandyduje w tej klasie, która jest jego największym składnikiem.</p>
+            </details>
+        </div>
+
+        <div class="ind" id="sklad-funduszy-w-klasach">
+            <h3>Karta „Skład funduszy i ETF-ów” (w rebalansowaniu)</h3>
+            <p class="plain"><b>Prostymi słowami:</b> tu mówisz programowi, co fundusz ma w środku - akcje, obligacje czy coś innego - żeby liczył go do właściwej klasy.</p>
+            <p>ETF na akcje to w gruncie rzeczy akcje, a ETF na obligacje - obligacje. Bez podpowiedzi program wrzuca oba do klasy <span class="ui">ETF</span> i nie wie, że pierwszy powinien liczyć się do celu akcji. Dopisek na karcie mówi: „z podanym składem fundusz liczy się do akcji, obligacji, surowców… zamiast do klasy „ETF””. Karta pojawia się, gdy masz choć jeden fundusz albo ETF.</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Fundusz</span></td><td>Symbol (odnośnik), rodzaj waloru (<span class="ui">ETF</span> albo <span class="ui">Fundusz</span>) i nazwa.</td></tr>
+                    <tr><td><span class="ui">Wartość</span></td><td>Wartość Twoich jednostek w złotych.</td></tr>
+                    <tr><td><span class="ui">Skład</span></td><td>Zapisany skład, np. „Akcje 80%, Obligacje 20%”, albo „bez składu - liczy się jako „ETF””.</td></tr>
+                    <tr><td>(przycisk)</td><td><span class="ui">Skład</span> - otwiera okno, w którym podajesz albo zmieniasz skład. Widzi go tylko właściciel portfela.</td></tr>
+                </tbody>
+            </table></div>
+            <div class="box example"><p class="box-title">Przykład</p><p>Masz akcje za 40&nbsp;000&nbsp;zł i fundusz mieszany za 50&nbsp;000&nbsp;zł z podanym składem: akcje 80%, obligacje 20%. W planie klasa <span class="ui">Akcje</span> będzie miała 80&nbsp;000&nbsp;zł (40&nbsp;000 bezpośrednio i 40&nbsp;000 przez fundusz, z dopiskiem „w tym przez fundusze i ETF-y 40&nbsp;000&nbsp;zł”), a klasa <span class="ui">Obligacje</span> - 10&nbsp;000&nbsp;zł.</p></div>
+            <div class="box note"><p class="box-title">Warto wiedzieć</p><p>To nie ten sam „skład” co w zakładce <span class="ui">Struktura</span>. Tam program sam pobiera kraje, sektory i spółki funduszu. Tu Ty podajesz podział na klasy aktywów, używany wyłącznie w planie rebalansowania. Jedno nie wpływa na drugie.</p></div>
+        </div>
+
+        <div class="ind" id="okno-skladu-klas">
+            <h3>Okno „Skład: …” (podział funduszu na klasy)</h3>
+            <p class="plain"><b>Prostymi słowami:</b> formularz, w którym wpisujesz, ile procent funduszu to akcje, obligacje, surowce i tak dalej.</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Element okna</th><th>Co robi / co wpisać</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Akcje 100%</span>, <span class="ui">Obligacje 100%</span>, <span class="ui">Surowce 100%</span></td><td>Skróty: jednym kliknięciem wypełniają formularz dla funduszu, który ma w środku tylko jedną klasę.</td></tr>
+                    <tr><td><span class="ui">Ze źródła notowań</span></td><td>Pobiera podział na akcje, obligacje i gotówkę ze źródła notowań i wpisuje go do pól. To propozycja - sprawdź ją przed zapisem. Gdy źródło podziału nie zna, zobaczysz komunikat „Źródło notowań nie podaje składu tego funduszu - wpisz go ręcznie.”</td></tr>
+                    <tr><td><span class="ui">Akcje (%)</span>, <span class="ui">Obligacje (%)</span>, <span class="ui">Surowiec (%)</span>, <span class="ui">Kryptowaluta (%)</span>, <span class="ui">Inne (%)</span>, <span class="ui">Gotówka (%)</span></td><td>Udział każdego składnika w funduszu. Puste pole znaczy zero.</td></tr>
+                    <tr><td><span class="ui">Razem: …</span></td><td>Suma wpisanych procentów - zielona przy 100%. Program nie zapisze składu, który nie daje razem 100%.</td></tr>
+                    <tr><td><span class="ui">Zapisz</span></td><td>Zapisuje skład. Od tej chwili wartość funduszu jest w planie dzielona między wpisane klasy.</td></tr>
+                    <tr><td><span class="ui">Usuń skład</span></td><td>Widoczny, gdy skład już istnieje. Fundusz wraca do klasy <span class="ui">ETF</span> albo <span class="ui">Fundusz</span>.</td></tr>
+                    <tr><td><span class="ui">Anuluj</span></td><td>Zamyka okno bez zmian.</td></tr>
+                </tbody>
+            </table></div>
+            <p>Obligacje w środku funduszu liczą się do klasy <span class="ui">Obligacje</span>, nie do <span class="ui">Obligacje skarbowe</span>. Gotówka w środku funduszu jest doliczana do gotówki na rachunkach. Skład jest Twoim ustawieniem - nie zmienia danych waloru u innych użytkowników.</p>
+        </div>
+        <figure><a href="../img/instrukcja/rebalansowanie.webp"><img src="../img/instrukcja/rebalansowanie.webp" width="1600" height="1000" loading="lazy" alt="Zakładka Rebalansowanie: kafelki z największym odchyleniem od celu, kwotą do kupienia i sprzedażą, tabela „Plan rebalansowania” z klasami aktywów oraz karta składu funduszy i ETF-ów"></a><figcaption>Zakładka „Rebalansowanie” z ustawioną docelową strukturą (konto demonstracyjne): plan pokazuje, których klas dokupić.</figcaption></figure>
+    </section>
+
+    <section id="zasada-3-procent">
+        <h2>Zasada 3%: czy z portfela dałoby się żyć</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Analiza → Wskaźniki</span>, zakładka <span class="ui">Zasada 3%</span></p>
+        <p>Ta zakładka odpowiada na pytanie: „ile trzeba mieć, żeby utrzymywać się z samego portfela - i jak daleko mi do tego?”. Opiera się na trzech pojęciach:</p>
+        <ul>
+            <li><a class="term" href="slownik.html#stopa-wyplat">Stopa wypłat</a> - jaką część portfela wypłacasz w ciągu roku na życie. Wypłacanie 30&nbsp;000&nbsp;zł rocznie z portfela wartego 1&nbsp;000&nbsp;000&nbsp;zł to stopa wypłat 3%.</li>
+            <li><a class="term" href="slownik.html#zasada-4-procent">Zasada 4%</a> - znana reguła z amerykańskiego badania (tzw. badanie Trinity): w przeszłości portfel wystarczał na 30 lat, jeśli w pierwszym roku wypłacano z niego 4% wartości, a potem co roku tę samą kwotę powiększoną o inflację. Wynika z niej prosty rachunek: potrzebujesz kapitału równego 25 rocznym wydatkom.</li>
+            <li>Zasada 3% - ostrożniejsza wersja, na dłuższy czas: potrzebny kapitał to 33 i jedna trzecia rocznych wydatków. Program stawia ją na pierwszym miejscu, a zasadę 4% pokazuje obok.</li>
+        </ul>
+        <p><a class="term" href="slownik.html#inflacja">Inflacja</a> to wzrost cen: za te same zakupy z roku na rok płacisz więcej. Dlatego program co roku sam podnosi Twoje wydatki o inflację ogłaszaną przez GUS (Główny Urząd Statystyczny) - żeby rachunek dotyczył tego samego poziomu życia, a nie tej samej kwoty.</p>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>To prosty rachunek na dziś, a nie symulacja przyszłości. Program niczego nie prognozuje: nie zakłada stóp zwrotu, nie losuje scenariuszy i nie sprawdza, na ile lat wystarczy pieniędzy. Zasady 3% i 4% wynikają z danych historycznych z innego rynku i nie są gwarancją. Słowo „bezpieczna” w nazwie kafelka to zwyczajowa nazwa tej reguły, a nie obietnica.</p></div>
+
+        <div class="ind" id="wydatki-do-zasady">
+            <h3>Karta „Wydatki” - od niej zacznij</h3>
+            <p class="plain"><b>Prostymi słowami:</b> podajesz, ile średnio wydajesz miesięcznie - reszta zakładki liczy się z tej jednej liczby.</p>
+            <p>Dopóki nie podasz wydatków, zakładka pokazuje tylko komunikat <span class="ui">Zasada 3% i 4%</span> z formularzem. Potem ten sam formularz jest w karcie <span class="ui">Wydatki</span> (dopisek „średnio miesięcznie w wybranym roku”).</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Rok</span></td><td>Rok, z którego pochodzi kwota wydatków - od 2000 do bieżącego. Program podpowiada poprzedni rok, bo to ostatni pełny. To tzw. rok bazowy.</td></tr>
+                    <tr><td><span class="ui">Średnie miesięczne wydatki (zł)</span></td><td>Ile średnio w miesiącu kosztowało Cię życie w tym roku - wszystko, co ma być pokrywane z portfela. Kwota musi być większa od zera.</td></tr>
+                    <tr><td><span class="ui">Zapisz</span></td><td>Zapisuje wydatki i przelicza zakładkę („Zapisano wydatki - zasada 3% i 4% przeliczona.”).</td></tr>
+                </tbody>
+            </table></div>
+            <p>Pod formularzem program wyjaśnia, co stanie się dalej: „W każdym kolejnym roku do kwoty doliczana jest inflacja GUS z roku poprzedniego (grudzień do grudnia)”. Nie musisz więc poprawiać kwoty co roku - wystarczy to zrobić, gdy Twój styl życia naprawdę się zmieni.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Wpisujesz rok 2024 i 5&nbsp;000&nbsp;zł miesięcznie. Inflacja w 2024 roku wyniosła 4%, więc na 2025 rok program przyjmie 5&nbsp;200&nbsp;zł. Inflacja w 2025 roku wyniosła 5%, więc na 2026 rok przyjmie 5&nbsp;460&nbsp;zł.</p></div>
+            <p>Wydatki zmienia tylko właściciel portfela. Osoba z dostępem do Twojego portfela, widzi w tej karcie Twój rok i kwotę - bez możliwości zmiany.</p>
+            <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Kwotę wpisujesz ręcznie - zakładka nie pobiera jej ze strony <span class="ui">Wydatki</span>. Jeśli prowadzisz tam swoje wydatki z wyciągów bankowych (rozdział <a href="wydatki.html">Wydatki</a>), możesz na ich podstawie policzyć średnią i przepisać ją tutaj.</p></div>
+        </div>
+
+        <div class="ind" id="do-zasady-brakuje">
+            <h3>Kafelek „Do zasady 3% brakuje” albo „Zasada 3% spełniona - nadwyżka”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile złotych dzieli Twój portfel od kwoty, przy której roczne wydatki stanowiłyby 3% jego wartości.</p>
+            <p>Gdy portfel jest za mały, kafelek nazywa się <span class="ui">Do zasady 3% brakuje</span> i pokazuje brakującą kwotę. Gdy jest wystarczający - <span class="ui">Zasada 3% spełniona - nadwyżka</span> i pokazuje, o ile przekracza potrzebny kapitał. Pod kwotą są dwie linie:</p>
+            <ul>
+                <li>„potrzebny kapitał … · pokrycie …” - ile trzeba mieć według zasady 3% i jaką część tej kwoty już masz;</li>
+                <li>to samo dla zasady 4%: „Zasada 4%: brakuje … · kapitał … · pokrycie …” albo „Zasada 4%: spełniona · nadwyżka …”.</li>
+            </ul>
+            <p class="read"><b>Jak czytać:</b> pokrycie 60% znaczy, że masz 60% potrzebnego kapitału. Pokrycie 100% i więcej oznacza spełnioną zasadę. Kapitał dla zasady 4% jest zawsze mniejszy niż dla 3%, więc zasada 4% zostaje spełniona wcześniej.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Wydajesz 5&nbsp;000&nbsp;zł miesięcznie, czyli 60&nbsp;000&nbsp;zł rocznie. Potrzebny kapitał według zasady 3% to 2&nbsp;000&nbsp;000&nbsp;zł, według zasady 4% - 1&nbsp;500&nbsp;000&nbsp;zł. Portfel jest wart 1&nbsp;200&nbsp;000&nbsp;zł. Do zasady 3% brakuje 800&nbsp;000&nbsp;zł (pokrycie 60%), do zasady 4% - 300&nbsp;000&nbsp;zł (pokrycie 80%).</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary><p>Potrzebny kapitał to wydatki miesięczne bieżącego roku pomnożone przez 12 i podzielone przez 3% (albo 4%), zaokrąglone do pełnych złotych. Wartość portfela to wycena papierów i gotówki na wybranych rachunkach inwestycyjnych na ostatni dzień okresu, przed podatkiem. Pokrycie to wartość portfela podzielona przez potrzebny kapitał.</p></details>
+        </div>
+
+        <div class="ind" id="wydatki-w-roku">
+            <h3>Kafelek „Wydatki w …” (z bieżącym rokiem)</h3>
+            <p class="plain"><b>Prostymi słowami:</b> Twoje miesięczne wydatki przeliczone na ceny bieżącego roku.</p>
+            <p>Nazwa kafelka kończy się numerem bieżącego roku, np. „Wydatki w 2026”. Duża liczba to kwota „na miesiąc” w tym roku. Dopisek podaje to samo „rocznie”, a jeśli rok bazowy jest wcześniejszy - skąd wzięła się różnica, np. „2024: 5&nbsp;000&nbsp;zł + inflacja 9,2%”. Czasem dochodzi informacja „inflacja … wstępna (GUS do …)”.</p>
+            <p class="read"><b>Jak czytać:</b> „wstępna” oznacza, że GUS nie ogłosił jeszcze danych za grudzień poprzedniego roku. Program policzył wtedy inflację do ostatniego znanego miesiąca i poprawi kwotę sam, gdy dane się pojawią.</p>
+        </div>
+
+        <div class="ind" id="bezpieczna-wyplata">
+            <h3>Kafelek „Bezpieczna wypłata z portfela (3%)”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> odwrócenie pytania - nie „ile mi brakuje”, tylko „na jaką miesięczną wypłatę pozwala portfel, który mam dziś”.</p>
+            <p>Duża liczba to miesięczna kwota przy stopie wypłat 3%, mniejsza obok („4%: … / mies.”) - przy stopie 4%. W dopisku jest wartość portfela, a gdy sprzedaż wszystkiego wiązałaby się z podatkiem - także wartość „po podatku przy sprzedaży wszystkiego”.</p>
+            <p class="read"><b>Jak czytać:</b> jeśli ta kwota jest wyższa od Twoich miesięcznych wydatków, zasada 3% jest spełniona. Kwota jest liczona od wartości portfela przed podatkiem; wartość po podatku jest podana tylko dla orientacji.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Portfel jest wart 1&nbsp;200&nbsp;000&nbsp;zł. 3% tej kwoty to 36&nbsp;000&nbsp;zł rocznie, czyli 3&nbsp;000&nbsp;zł miesięcznie. Przy stopie 4% byłoby to 48&nbsp;000&nbsp;zł rocznie, czyli 4&nbsp;000&nbsp;zł miesięcznie.</p></div>
+        </div>
+
+        <div class="ind" id="portfel-na-tle-kapitalu">
+            <h3>Wykres „Portfel na tle potrzebnego kapitału”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> jak z miesiąca na miesiąc portfel gonił kwotę potrzebną do życia z niego.</p>
+            <p>Dopisek: „koniec każdego miesiąca · kapitał = wydatki roczne / 3% (4%)”. Wykres ma trzy elementy:</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Element</th><th>Co pokazuje</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Portfel</span> (wypełnione pole)</td><td>Wartość portfela na koniec każdego miesiąca wybranego okresu.</td></tr>
+                    <tr><td><span class="ui">Kapitał dla zasady 3%</span> (linia ciągła)</td><td>Ile trzeba było mieć w danym roku. Linia ma kształt schodków: zmienia się raz w roku, razem z wydatkami powiększonymi o inflację.</td></tr>
+                    <tr><td><span class="ui">Kapitał dla zasady 4%</span> (linia przerywana)</td><td>To samo dla zasady 4% - zawsze niżej.</td></tr>
+                </tbody>
+            </table></div>
+            <p class="read"><b>Jak czytać:</b> gdy pole portfela sięga ponad linię, zasada była w tym czasie spełniona. Odstęp między polem a linią to brakująca kwota. Jeśli linia „schodków” rośnie szybciej niż portfel, inflacja oddala Cię od celu mimo wzrostu portfela.</p>
+            <p>Dla lat sprzed roku bazowego program robi odwrotny rachunek - pomniejsza wydatki o inflację, żeby pokazać ten sam poziom życia w dawnych cenach (pod wykresem pojawia się wtedy stosowna uwaga). Wykres potrzebuje co najmniej dwóch miesięcy historii; wcześniej zobaczysz komunikat <span class="ui">Za mało danych</span>. Zakres wykresu wybierasz przyciskami okresu u góry strony.</p>
+        </div>
+
+        <div class="ind" id="tabela-lat">
+            <h3>Tabela „Wydatki i potrzebny kapitał w kolejnych latach”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ten sam rachunek rok po roku - od roku bazowego do dziś.</p>
+            <p>Dopisek: „portfel - wartość na koniec roku (bieżący rok - dziś)”. Najnowszy rok jest na górze.</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Rok</span></td><td>Rok kalendarzowy. Znaczek <span class="ui">rok bazowy</span> wskazuje rok, dla którego podane są wydatki.</td></tr>
+                    <tr><td><span class="ui">Inflacja w roku poprzednim</span></td><td>O ile wzrosły ceny w poprzednim roku (od grudnia do grudnia) - o tyle program podniósł wydatki. Dopisek „(wstępna)” - dane GUS za ten rok są jeszcze niepełne. W roku bazowym kreska.</td></tr>
+                    <tr><td><span class="ui">Wydatki mies.</span></td><td>Miesięczne wydatki przyjęte na ten rok.</td></tr>
+                    <tr><td><span class="ui">Wydatki roczne</span></td><td>Dwanaście razy tyle.</td></tr>
+                    <tr><td><span class="ui">Kapitał 3%</span></td><td>Potrzebny kapitał według zasady 3%.</td></tr>
+                    <tr><td><span class="ui">Kapitał 4%</span></td><td>Potrzebny kapitał według zasady 4%.</td></tr>
+                    <tr><td><span class="ui">Portfel</span></td><td>Wartość portfela na koniec tego roku, a w bieżącym roku - dziś. Kreska, gdy z tego roku nie ma historii portfela.</td></tr>
+                    <tr><td><span class="ui">Pokrycie 3%</span></td><td>Jaką część kapitału dla zasady 3% stanowił portfel. Wartość 100% i więcej jest wyróżniona kolorem.</td></tr>
+                    <tr><td><span class="ui">Pokrycie 4%</span></td><td>To samo dla zasady 4%.</td></tr>
+                </tbody>
+            </table></div>
+            <p class="read"><b>Jak czytać:</b> patrz na kolumny pokrycia z góry na dół. Rosnące procenty znaczą, że portfel rośnie szybciej niż Twoje wydatki z inflacją - zbliżasz się do celu.</p>
+        </div>
+
+        <h3 id="ograniczenia-zasady">Czego ta zakładka nie uwzględnia</h3>
+        <ul>
+            <li><b>Liczy tylko portfel inwestycyjny</b> - papiery i gotówkę na rachunkach inwestycyjnych wybranych u góry strony. Kont bankowych, lokat, nieruchomości i kredytów tu nie ma.</li>
+            <li><b>Nie uwzględnia innych dochodów</b> - emerytury, pensji, najmu. Zakłada, że całe wydatki pokrywa portfel.</li>
+            <li><b>Podatek przy wypłatach</b> nie pomniejsza wyniku. Wartość „po podatku przy sprzedaży wszystkiego” jest tylko informacją.</li>
+            <li><b>Nie patrzy w przyszłość.</b> Jeśli chcesz zobaczyć, kiedy przy danych wpłatach i założonej stopie zwrotu zbierzesz potrzebny kapitał, użyj strony <span class="ui">Cele</span> - można tam założyć cel oparty na tej samej zasadzie 3% albo 4% (rozdział <a href="majatek-i-cele.html">Majątek i cele</a>).</li>
+        </ul>
+    </section>
+
+    <section id="tabela-przestawna">
+        <h2>Tabela przestawna: własne przekroje danych</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Analiza → Tabela przestawna</span></p>
+        <p class="plain"><b>Prostymi słowami:</b> narzędzie do układania dowolnych zestawień z Twoich danych — jak tabela przestawna w arkuszu kalkulacyjnym, ale wprost w programie i z zapisem ulubionych układów.</p>
+        <p>Gdy gotowe zakładki wskaźników nie odpowiadają na konkretne pytanie (np. „ile dywidend netto dostałem w każdym roku w rozbiciu na kraj i walutę?” albo „jaki jest wynik na typach aktywów u poszczególnych brokerów?”), otwórz stronę <span class="ui">Tabela przestawna</span>. Wybierasz źródło danych, układasz wiersze, kolumny, miary i filtry, a gotowy przekrój zapisujesz jako własny profil albo eksportujesz do Excela.</p>
+        <figure><a href="../img/instrukcja/tabela-przestawna.webp"><img src="../img/instrukcja/tabela-przestawna.webp" width="1600" height="1000" loading="lazy" alt="Strona Tabela przestawna: lista profili, zakładki źródeł danych, wymiary i wartości do wyboru, strefy wierszy, kolumn, wartości i filtrów oraz początek tabeli kont według klas aktywów"></a><figcaption>Strona „Tabela przestawna” z otwartym konfiguratorem pól.</figcaption></figure>
+
+        <h3 id="pivot-zbiory">Pięć źródeł danych</h3>
+        <p>Źródło wybierasz zakładką u góry konfiguratora. Każde ma własne wymiary (to, po czym grupujesz) i wartości (to, co liczysz).</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Źródło</th><th>Co można w nim przekroić</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Pozycje portfela</span></td><td>Bieżący stan papierów według konta, instytucji, rodzaju konta (IKE, IKZE, OKI, zwykłe), klasy aktywów, waluty, sektora, kraju i waloru, a także według tego, czy pozycja jest dziś na plusie (<span class="ui">Wynik pozycji</span>: Zysk albo Strata). Wartości: wartość, koszt i wynik w złotych i w walucie waloru, <span class="ui">Wynik %</span>, <span class="ui">Dziś %</span>, <span class="ui">Udział %</span>, ilość. Gotówki na rachunkach to źródło nie obejmuje.</td></tr>
+                <tr><td><span class="ui">Sprzedaże (wynik zrealizowany)</span><br>w planie FinTeczka Plus</td><td>Sprzedane i wykupione papiery z <a class="term" href="slownik.html#zysk-zrealizowany">wynikiem zrealizowanym</a>: przychód, koszt, wynik i <span class="ui">Wynik %</span> według roku, kwartału, konta, klasy aktywów, waloru, tego, czy sprzedaż dała zysk (<span class="ui">Wynik sprzedaży</span>), i tego, jak długo papier był w portfelu (<span class="ui">Okres posiadania</span>). Suma wyniku to ta sama kwota co „zrealizowany” na stronie Portfel. Sprzedaż papieru, którego zakupu nie ma w historii (albo bez kursu waluty z dnia operacji), ma przychód, ale jej wyniku nie da się policzyć - w wymiarze <span class="ui">Wynik sprzedaży</span> tworzy osobną grupę <span class="ui">Niepełne dane</span>, a nad tabelą pojawia się o tym informacja.</td></tr>
+                <tr><td><span class="ui">Operacje inwestycyjne</span></td><td>Historia operacji według roku, kwartału, miesiąca, rodzaju operacji, konta, instytucji, klasy aktywów, sektora, kraju, waluty i waloru - kwoty, przepływy gotówki, prowizje (także jako <span class="ui">Prowizja %</span> - prowizje kupna i sprzedaży podzielone przez ich obrót; wpłaty, dywidendy i inne operacje bez prowizji tego procentu nie zaniżają) i podatki, w złotych i w walucie rachunku, oraz liczba operacji.</td></tr>
+                <tr><td><span class="ui">Dywidendy i odsetki</span></td><td>Otrzymane dywidendy i odsetki: kwota brutto, podatek (także jako <span class="ui">Podatek %</span> kwoty brutto) i kwota netto, w układzie lat, miesięcy, krajów, sektorów, walut i walorów. Wymiar <span class="ui">Miesiąc roku</span> (styczeń, luty… bez roku) pozwala porównać te same miesiące w kolejnych latach.</td></tr>
+                <tr><td><span class="ui">Wydatki i wpływy</span></td><td>Operacje z kont bankowych według roku, miesiąca, grupy kategorii, kategorii, konta i kontrahenta - wydatki, wpływy, bilans i <span class="ui">Udział w wydatkach %</span>. Przy oglądaniu cudzego udostępnionego portfela wydatki pozostają prywatne (program pokazuje tylko Twoje własne konta bankowe).</td></tr>
+            </tbody>
+        </table></div>
+        <div class="box note">
+            <p class="box-title">Sprzedaże to nie PIT-38</p>
+            <p>Źródło <span class="ui">Sprzedaże (wynik zrealizowany)</span> liczy tak jak strona Portfel: rok według dnia transakcji i kurs waluty z dnia operacji. Rozliczenie podatkowe ma własne zasady (dzień rozrachunku, kurs z dnia poprzedniego) - opisuje je rozdział <a href="podatki.html">Podatki i symulator podatkowy</a>.</p>
+            <p>To źródło należy do planu FinTeczka Plus (do końca 2026 r. jest otwarte dla wszystkich, jak pozostałe funkcje Plus). Bez klucza zakładka i jej szablony mają znaczek <span class="ui">PLUS</span>, a zamiast tabeli widać kartę z informacją; pozostałe cztery źródła działają bez klucza. Co obejmuje plan, opisuje rozdział <a href="ustawienia.html#plus-co-obejmuje">Ustawienia</a>.</p>
+        </div>
+
+        <h3 id="pivot-uklad">Układ pól, filtry i wartości</h3>
+        <p>W górnej karcie konfiguratora (zwiniesz ją przyciskiem <span class="ui">Ukryj układ</span>, a przywrócisz przyciskiem <span class="ui">Układ pól</span>) przenosisz wymiary i wartości metodą przeciągnij i upuść albo przyciskami przy nazwie pola: <span class="ui">+W</span> (do wierszy), <span class="ui">+K</span> (do kolumn), <span class="ui">+F</span> (filtr wstępny) i <span class="ui">+</span> (wartość).</p>
+        <ul>
+            <li><b>Kolejność i rozwijanie.</b> Kolejność pól w wierszach i kolumnach zmieniasz strzałkami. Gdy w wierszach jest kilka wymiarów, tabela pokazuje najpierw pierwszy z nich; strzałka przy nazwie wiersza rozwija kolejny poziom, a wiersz nadrzędny zawsze pokazuje sumę swoich wierszy podrzędnych. Przyciski <span class="ui">Rozwiń wszystko</span> i <span class="ui">Zwiń</span> nad tabelą robią to dla wszystkich wierszy naraz. Po wyłączeniu opcji <span class="ui">Rozwijanie</span> wszystkie poziomy są widoczne na stałe. Nazwa waloru w wierszach (wymiary <span class="ui">Walor</span> i <span class="ui">Nazwa</span>) jest odnośnikiem do strony tego waloru.</li>
+            <li><b>Grupy kolumn.</b> Gdy w kolumnach jest kilka wymiarów (np. rok, a pod nim kategoria), każda grupa o kilku kolumnach ma na końcu własną kolumnę <span class="ui">Razem</span> z sumą tej grupy. Strzałka przy nazwie grupy zwija ją do tej jednej kolumny i rozwija z powrotem - tak z szerokiej tabeli zostają same sumy lat.</li>
+            <li><b>Układanie wierszy.</b> Wiersze są ułożone po nazwie. Kliknięcie nagłówka wartości (np. <span class="ui">Wynik PLN</span>) układa je według tej wartości z sumy wiersza - malejąco; drugie kliknięcie - rosnąco, trzecie wraca do układu po nazwie. Strzałka w nagłówku pokazuje, według czego tabela jest ułożona. Układ trzyma się wybranej wartości także wtedy, gdy przestawisz albo dodasz inne wartości; po usunięciu tej wartości z tabeli wiersze wracają do układu po nazwie.</li>
+            <li><b>Sumy.</b> Przełączniki <span class="ui">Sumy wierszy</span> i <span class="ui">Sumy kolumn</span> pokazują kolumnę <span class="ui">Razem</span> po prawej i wiersz <span class="ui">Razem</span> na dole. Kolumny <span class="ui">Razem</span> poszczególnych grup kolumn są w tabeli niezależnie od tych przełączników.</li>
+            <li><b>Ograniczenie wielkości.</b> Listy <span class="ui">Top wierszy</span> i <span class="ui">Top kolumn</span> zostawiają największe grupy według pierwszej wartości - takiej, jaką dla grupy pokazuje tabela (przy wartości procentowej liczy się procent grupy, a nie liczba jej pozycji) - a resztę zbierają w jednej pozycji <span class="ui">Pozostałe</span>. Przy latach, kwartałach i miesiącach zostają najnowsze okresy, a starsze trafiają do pozycji <span class="ui">Wcześniejsze</span>, która stoi przed nimi, na początku osi czasu (w wierszach ułożonych według wartości - na końcu, jak <span class="ui">Pozostałe</span>) - „Top 12” przy miesiącach to ostatnie 12 miesięcy. Okres zostaje w całości: gdy w kolumnach pod rokiem jest kategoria, „Top 6” oznacza sześć ostatnich lat ze wszystkimi ich kategoriami. Tabela ma najwyżej 60 kolumn szczegółowych (kolumny <span class="ui">Razem</span> grup do tego limitu się nie liczą) i pokazuje pierwsze 500 wierszy; gdy danych jest więcej, informuje o tym pasek nad tabelą, a komplet wierszy jest w pliku Excela.</li>
+            <li><b>Procenty liczone z kwot.</b> Wartości procentowe (<span class="ui">Wynik %</span>, <span class="ui">Dziś %</span>, <span class="ui">Udział %</span>, <span class="ui">Podatek %</span>, <span class="ui">Prowizja %</span>) w każdej komórce, w wierszach nadrzędnych i w sumach są liczone z kwot tej komórki (np. wynik podzielony przez koszt), a nie jako średnia z procentów pojedynczych pozycji. Przykład: pozycja za 1000 zł z wynikiem +10% i pozycja za 9000 zł z wynikiem -10% dają razem -8%, a nie 0%.</li>
+            <li><b>Waluta oryginalna.</b> Wartości z dopiskiem „(waluta)” nie sumują różnych walut: komórka, w której spotykają się np. dolary i euro, pokazuje kreskę. Dodaj wtedy wymiar <span class="ui">Waluta</span> do wierszy, kolumn albo filtru.</li>
+            <li><b>Filtry wstępne.</b> Każdy wymiar dodany do strefy filtrów pozwala zaznaczyć wybrane wartości (np. tylko konkretne lata albo wybrane konta) przed zbudowaniem tabeli.</li>
+        </ul>
+        <figure><a href="../img/instrukcja/tabela-przestawna-grupy.webp"><img src="../img/instrukcja/tabela-przestawna-grupy.webp" width="1600" height="1000" loading="lazy" alt="Tabela wydatków według grup kategorii, lat i kwartałów: rozwinięta grupa z kategoriami, kwartały roku 2026 z własną kolumną Razem, kolumna Razem całości i wiersz sum"></a><figcaption>Dwa wymiary w kolumnach (rok, a pod nim kwartał): rozwinięty wiersz z kategoriami, kolumna „Razem” roku 2026 i suma całości. Konfigurator jest tu ukryty.</figcaption></figure>
+
+        <h3 id="pivot-profile">Szablony, własne profile i eksport do Excela</h3>
+        <p>Lista u góry strony zawiera gotowe szablony pogrupowane według źródła danych, m.in.:</p>
+        <ul>
+            <li><em>Pozycje: Konto × Klasa aktywów</em>, <em>Pozycje: Waluta × Klasa aktywów (ekspozycja walutowa)</em>, <em>Pozycje: Instytucja × Rodzaj konta</em>, <em>Pozycje: Zyski i straty na otwartych pozycjach</em>, <em>Pozycje: Największe walory</em>,</li>
+            <li><em>Sprzedaże: Rok i konto (przychód, koszt, wynik)</em>, <em>Sprzedaże: Walor × Rok</em>,</li>
+            <li><em>Operacje: Wpłaty i wypłaty wg roku</em>, <em>Operacje: Prowizje od kupna i sprzedaży</em>, <em>Operacje: Kupno i sprzedaż wg waloru</em>,</li>
+            <li><em>Dywidendy i odsetki: Kraj × Rok z podatkiem</em>, <em>Dywidendy i odsetki: Miesiąc roku × Rok (sezonowość)</em>,</li>
+            <li><em>Wydatki: Kategoria × Miesiąc</em>, <em>Wydatki: Struktura (udział kategorii)</em>, <em>Wydatki: Najwięksi kontrahenci</em>, <em>Wydatki i wpływy: Bilans miesięczny</em>.</li>
+        </ul>
+        <p>Szablonu nie da się zmienić ani usunąć, ale możesz go dowolnie przestawić i zapisać pod własną nazwą przyciskiem <span class="ui">Zapisz jako</span>. Własny profil zaktualizujesz przyciskiem <span class="ui">Zapisz</span> i usuniesz ikoną kosza; pamięta on także wybrany sposób ułożenia wierszy. Profile są zapisane na Twoim koncie (na koncie demonstracyjnym zapis jest wyłączony).</p>
+        <p>Przycisk <span class="ui">Excel</span> pobiera arkusz z dwiema zakładkami: pierwsza zawiera tę samą tabelę co na ekranie, rozpisaną do najniższego poziomu wierszy i kolumn, z sumami (bez kolumn <span class="ui">Razem</span> poszczególnych grup); druga - przefiltrowane wiersze źródłowe, na których możesz dalej pracować w arkuszu kalkulacyjnym.</p>
+    </section>
+
+    <section id="pytania">
+        <h2>Najczęstsze pytania</h2>
+
+        <h3 id="pytanie-etf-irlandia">Mam fundusz „na cały świat”, a mapa pokazuje Irlandię. Dlaczego?</h3>
+        <p>Program nie zna składu tego funduszu, więc liczy go do kraju rejestracji - a fundusze sprzedawane w Europie są najczęściej zarejestrowane w Irlandii albo Luksemburgu. Sprawdź wiersz funduszu w karcie <span class="ui">Skład funduszy i ETF-ów</span> w zakładce <span class="ui">Struktura</span>. Jeśli w kolumnie <span class="ui">Źródło składu</span> jest „nie pobrano” albo „brak w źródłach”, uzupełnij numer ISIN waloru i kliknij ikonę odświeżania przy funduszu. Jeśli skład jest, ale bez krajów (same sektory), wklej kraje ręcznie ikoną ołówka. Opis krok po kroku: <a href="#brak-skladu">Co zrobić, gdy fundusz nie ma składu</a>.</p>
+
+        <h3 id="pytanie-brak-sektora">Skąd na karcie „Sektory” wiersz „Brak danych o sektorze”?</h3>
+        <p>Trafiają tam walory, które nie mają wpisanego sektora. Sektor akcji pobiera się sam przy odświeżaniu notowań, ale nie każda spółka ma go w źródle. Brakujący wpiszesz w edycji waloru (menu <span class="ui">Rynek → Instrumenty</span>, pole <span class="ui">Sektor</span>). Osobny wiersz <span class="ui">ETF i fundusze</span> to fundusze bez znanego składu - znika, gdy program pobierze ich skład.</p>
+
+        <h3 id="pytanie-szacunek-a-kalendarz">Dlaczego „Szacunek na 12 miesięcy” to inna kwota niż suma w kalendarzu dywidend?</h3>
+        <p>Bo to dwa różne rachunki. Kafelek liczy kwotę netto z dywidend, które naprawdę wpłynęły na Twoje rachunki w ostatnim roku, przeliczonych na dzisiejszą liczbę akcji - i dolicza najem. Kalendarz liczy kwotę brutto z historii dywidend spółek w źródle notowań, obejmuje także walory kupione niedawno i dywidendy już ogłoszone. Porównanie punkt po punkcie: <a href="#kalendarz-a-szacunek">Czym kalendarz różni się od kafelka</a>.</p>
+
+        <h3 id="pytanie-brak-najmu">Wynajmuję mieszkanie, a w dochodzie pasywnym nie ma najmu. Dlaczego?</h3>
+        <p>Najem pojawia się tylko wtedy, gdy oglądasz własny portfel, a na liście kont u góry strony nic nie jest zaznaczone (widać napis <span class="ui">Wszystkie konta</span>). Po zaznaczeniu konkretnych kont najem znika, bo nieruchomości nie należą do żadnego rachunku. Sprawdź też, czy przychody z najmu są zapisane w menu <span class="ui">Dom i budżet → Nieruchomości</span> i czy mieszczą się w wybranym okresie.</p>
+
+        <h3 id="pytanie-kup-sprzedaj">Czy „kup” i „sprzedaj” w planie rebalansowania to rekomendacja?</h3>
+        <p>Nie. To wynik rachunku: jakie kwoty doprowadziłyby portfel do proporcji wpisanych przez Ciebie w karcie <span class="ui">Docelowa struktura</span>. Program nie ocenia tych proporcji, nie wskazuje konkretnych papierów („co kupić w ramach klasy, wybierasz samodzielnie”) i niczego za Ciebie nie kupuje ani nie sprzedaje.</p>
+
+        <h3 id="pytanie-podatek-szacunek">Dlaczego podatek w „Podpowiedzi sprzedaży” różni się od wyliczenia w Symulatorze podatkowym?</h3>
+        <p>Podpowiedź to szybki szacunek: 19% zysku liczonego po partiach od najstarszej, bez prowizji, bez strat z lat ubiegłych i bez opłaty za przedterminowy wykup obligacji skarbowych. <span class="ui">Symulator podatkowy</span> liczy konkretną sprzedaż dokładniej i z uwzględnieniem reszty roku podatkowego - opisuje go rozdział <a href="podatki.html">Podatki i symulator podatkowy</a>.</p>
+
+        <h3 id="pytanie-zasada-majatek">Czy zasada 3% bierze pod uwagę moje konta bankowe i mieszkanie?</h3>
+        <p>Nie. Zakładka <span class="ui">Zasada 3%</span> liczy wyłącznie portfel inwestycyjny - papiery i gotówkę na rachunkach inwestycyjnych wybranych u góry strony. Jeśli chcesz oprzeć rachunek na szerszym kapitale albo zobaczyć prognozę dojścia do celu, załóż cel na stronie <span class="ui">Cele</span> (rozdział <a href="majatek-i-cele.html">Majątek i cele</a>).</p>
+
+        <h3 id="pytanie-nie-moge-zapisac">Nie widzę przycisków do zmiany celów, składu albo wydatków. Dlaczego?</h3>
+        <p>Docelową strukturę, skład funduszy, kraje wpisane ręcznie i wydatki do zasady 3% zmienia tylko właściciel portfela. Gdy oglądasz portfel udostępniony przez kogoś innego, widzisz te dane tylko do odczytu. Na koncie demonstracyjnym formularze są zablokowane - niczego nie da się tam zapisać. Zasady udostępniania opisuje rozdział <a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a>.</p>
+    </section>
+</main>
+<aside class="m-toc" aria-label="Na tej stronie"></aside>
+</div>
+<footer class="m-foot">
+    <p>FinTeczka nie jest doradztwem inwestycyjnym ani podatkowym - wyliczenia są pomocnicze, a za decyzje i treść zeznań odpowiada użytkownik.</p>
+    <p>Instrukcja, jej rysunki i zrzuty ekranu są chronione prawem autorskim. Wolno je czytać i podawać do nich odnośniki; kopiowanie i publikowanie w innym miejscu wymaga zgody - <a href="./#prawa">zasady korzystania</a>.</p>
+    <p>Ta strona nie używa ciasteczek, statystyk ani zewnętrznych skryptów. © 2026 FinTeczka</p>
+</footer>
+</body>
+</html>

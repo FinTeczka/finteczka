@@ -1,0 +1,275 @@
+@page "/calendar"
+@inherits FinTeczkaComponentBase
+@inject AgendaService Agenda
+@inject IAppClock Clock
+
+@* Kalendarz terminów z całego programu (AgendaService): miesiąc w RadzenScheduler albo lista najbliższych 90 dni; filtr rodzajów terminów.
+   Kliknięcie terminu otwiera jego stronę (walor, obligacje, podatki, nieruchomość, majątek, konta, cele). *@
+
+<PageTitle>Kalendarz · FinTeczka</PageTitle>
+
+<PageHeader Title="Kalendarz" Subtitle="Terminy z całego programu - dywidendy i wyniki spółek, obligacje, podatki, nieruchomości, kredyty, lokaty i cele" IconName="calendar" HelpHref="pulpit.html#kalendarz">
+    <Actions>
+        <div class="tabs-bar mb-0" role="group" aria-label="Widok kalendarza">
+            <button class="tab-btn @(list ? null : "active")" aria-pressed="@(!list)" @onclick="() => list = false"><Icon Name="calendar" Size="15" /> Miesiąc</button>
+            <button class="tab-btn @(list ? "active" : null)" aria-pressed="@list" @onclick="ShowListAsync"><Icon Name="list" Size="15" /> Najbliższe 90 dni</button>
+        </div>
+    </Actions>
+</PageHeader>
+
+@if (Ctx.IsViewingShared)
+{
+    <div class="alert alert-info mb-2"><Icon Name="info" Size="18" /><span>Udostępniony portfel: terminy walorów, obligacji i podatków właściciela. Nieruchomości, pojazdy, kredyty, lokaty i cele są prywatne.</span></div>
+}
+
+<div class="agenda-filters mb-2" role="group" aria-label="Rodzaje terminów">
+    @foreach (var group in Groups)
+    {
+        if (Ctx.IsViewingShared && group.Private)
+        {
+            continue;
+        }
+
+        var shown = !hidden.Contains(group.Name);
+        <button type="button" class="agenda-chip @(shown ? "on" : null)" aria-pressed="@shown" style="--ag-color:@Color(group)" @onclick="() => Toggle(group.Name)">
+            <span class="agenda-dot"></span>@group.Name
+        </button>
+    }
+</div>
+
+@if (!viewChosen)
+{
+    <div class="card"><div class="page-loading"><div class="loader"></div></div></div>
+}
+else if (list)
+{
+    <div class="card">
+        @if (upcoming is null)
+        {
+            <div class="page-loading"><div class="loader"></div></div>
+        }
+        else if (Visible(upcoming).ToList() is { Count: 0 })
+        {
+            <EmptyState IconName="calendar" Title="Brak terminów w najbliższych 90 dniach" />
+        }
+        else
+        {
+            @foreach (var day in Visible(upcoming).GroupBy(i => i.Date))
+            {
+                <div class="agenda-day">
+                    <div class="agenda-date @(day.Key == Clock.Today ? "today" : null)">@DayTitle(day.Key)</div>
+                    @foreach (var item in day)
+                    {
+                        <div class="agenda-row @(item.Watched ? "watched" : null)" style="--ag-color:@Color(GroupOf(item.Kind))">
+                            <span class="agenda-dot"></span>
+                            <div class="grow">
+                                @if (item.Href is { } href)
+                                {
+                                    <a href="@href">@item.Title</a>
+                                }
+                                else
+                                {
+                                    @item.Title
+                                }
+                                @if (Note(item) is { } note)
+                                {
+                                    <span class="muted small"> · @note</span>
+                                }
+                            </div>
+                            @if (item.Amount is { } amount)
+                            {
+                                <span class="num">@Fmt.Money(amount, item.Currency)</span>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        }
+    </div>
+}
+else
+{
+    <div class="card flush agenda-month">
+        <RadzenScheduler TItem="Appointment" Data="@appointments" StartProperty="@nameof(Appointment.Start)" EndProperty="@nameof(Appointment.End)"
+                         TextProperty="@nameof(Appointment.Text)" LoadData="OnLoadDataAsync" AppointmentRender="OnAppointmentRender"
+                         AppointmentSelect="OnAppointmentSelect" SlotRender="OnSlotRender" SelectedIndex="0" Style="height:760px">
+            <Template Context="a"><span class="agenda-cell-text">@a.Text</span></Template>
+            <ChildContent>
+                <RadzenMonthView MaxAppointmentsInSlot="4" />
+            </ChildContent>
+        </RadzenScheduler>
+    </div>
+}
+<p class="muted small mt-1">Wyniki i dywidendy pochodzą z kalendarzy spółek (posiadane i obserwowane walory, od dziś); kwota dywidendy to brutto dla posiadanych akcji
+    z ostatniej kwoty na akcję. Odsetki obligacji z kuponem mają kwotę po wypłacie. Ryczałt od najmu jest w kalendarzu przy przypomnieniach włączonych w nieruchomościach.</p>
+
+@code {
+    /// <summary>Grupa rodzajów terminów: nazwa w filtrze, kolor serii i czy dane są prywatne (nie ma ich przy cudzym portfelu).</summary>
+    private sealed record KindGroup(string Name, int ColorIndex, bool Private, AgendaKind[] Kinds);
+
+    private sealed record Appointment(DateTime Start, DateTime End, string Text, AgendaItem Item);
+
+    private static readonly KindGroup[] Groups =
+    [
+        new("Spółki", 0, false, [AgendaKind.Earnings, AgendaKind.ExDividend, AgendaKind.DividendPay]),
+        new("Obligacje", 1, false, [AgendaKind.BondInterest, AgendaKind.BondMaturity]),
+        new("Podatki", 2, false, [AgendaKind.Tax]),
+        new("Nieruchomości", 3, true, [AgendaKind.Estate]),
+        new("Kredyty", 4, true, [AgendaKind.Loan]),
+        new("Lokaty", 5, true, [AgendaKind.Deposit]),
+        new("Cele", 6, true, [AgendaKind.Goal]),
+        new("Opcje", 7, false, [AgendaKind.OptionExpiry]),
+        new("Pojazdy", 2, true, [AgendaKind.Vehicle]), // kolor 2 jest wolny - Podatki mają kolor wartości ujemnych
+        new("Stałe obciążenia", 10, true, [AgendaKind.RecurringCharge]), // szary - sprawy bieżące, bez terminu do dopilnowania
+    ];
+
+    private const int UpcomingDays = 90;
+    /// <summary>Poniżej tylu terminów w bieżącym miesiącu siatka miesiąca jest prawie pusta - strona otwiera się listą najbliższych 90 dni.</summary>
+    private const int MonthViewMinimum = 6;
+    private bool list;
+    private bool viewChosen;
+    private readonly HashSet<string> hidden = [];
+    private IReadOnlyList<AgendaItem>? upcoming;
+    private IReadOnlyList<AgendaItem> monthItems = [];
+    private IReadOnlyList<Appointment> appointments = [];
+    private (DateOnly From, DateOnly To)? monthRange;
+    /// <summary>Ostatnio wczytane terminy z ich zakresem - widok o zakresie w środku bierze je stąd, bez liczenia od nowa (do odświeżenia strony).</summary>
+    private (DateOnly From, DateOnly To, IReadOnlyList<AgendaItem> Items)? loaded;
+
+    /// <summary>Terminy widoku, który jest otwarty (lista albo miesiąc) - drugi wczytuje się dopiero po przełączeniu.</summary>
+    protected override async Task LoadAsync()
+    {
+        loaded = null;
+        if (!viewChosen)
+        {
+            // Pierwsze otwarcie strony: widok wybiera program według liczby terminów w bieżącym miesiącu; potem decyduje przełącznik.
+            // Jedno liczenie na wybór i dane widoku: zakres obejmuje siatkę miesiąca (od tygodnia przed 1. dniem, 6 tygodni) i 90 dni listy.
+            var today = Clock.Today;
+            var first = new DateOnly(today.Year, today.Month, 1);
+            var last = first.AddMonths(1).AddDays(-1);
+            var all = await ItemsAsync(first.AddDays(-7), today.AddDays(UpcomingDays));
+            list = all.Count(i => i.Date >= first && i.Date <= last) < MonthViewMinimum;
+            viewChosen = true;
+        }
+
+        if (list)
+        {
+            await LoadUpcomingAsync();
+        }
+        else if (monthRange is { } range)
+        {
+            await LoadMonthAsync(range.From, range.To);
+        }
+    }
+
+    private async Task LoadUpcomingAsync()
+    {
+        var today = Clock.Today;
+        upcoming = await ItemsAsync(today, today.AddDays(UpcomingDays));
+    }
+
+    /// <summary>Terminy od <paramref name="from"/> do <paramref name="to"/> - z ostatnio wczytanych, gdy ich zakres obejmuje ten (serwis filtruje tylko po dacie).</summary>
+    private async Task<IReadOnlyList<AgendaItem>> ItemsAsync(DateOnly from, DateOnly to)
+    {
+        if (loaded is { } known && known.From <= from && to <= known.To)
+        {
+            return [.. known.Items.Where(i => i.Date >= from && i.Date <= to)];
+        }
+
+        var items = await Agenda.GetAsync(Ctx.UserId, Ctx.OwnerId, from, to);
+        loaded = (from, to, items);
+        return items;
+    }
+
+    /// <summary>Lista po przełączeniu - wczytana na nowo albo z terminów z ostatniego odświeżenia strony (w widoku miesiąca odświeżenie notowań jej nie odnawia).</summary>
+    private async Task ShowListAsync()
+    {
+        list = true;
+        await RunAsync(LoadUpcomingAsync);
+    }
+
+    private async Task OnLoadDataAsync(Radzen.SchedulerLoadDataEventArgs args)
+    {
+        // Koniec zakresu widoku miesiąca to początek dnia po ostatnim widocznym.
+        var range = (DateOnly.FromDateTime(args.Start), DateOnly.FromDateTime(args.End).AddDays(-1));
+        monthRange = range;
+        await RunAsync(() => LoadMonthAsync(range.Item1, range.Item2));
+    }
+
+    private async Task LoadMonthAsync(DateOnly from, DateOnly to)
+    {
+        monthItems = await ItemsAsync(from, to);
+        BuildAppointments();
+    }
+
+    /// <summary>Terminy widoczne w miesiącu (bez ukrytych rodzajów) - dywidendy pokazują kwotę od razu w kafelku dnia, nie dopiero w dymku.</summary>
+    private void BuildAppointments() => appointments = [.. Visible(monthItems).Select(i =>
+        new Appointment(i.Date.ToDateTime(TimeOnly.MinValue), i.Date.ToDateTime(new TimeOnly(23, 59)), AppointmentText(i), i))];
+
+    private static string AppointmentText(AgendaItem item) =>
+        item.Kind is AgendaKind.ExDividend or AgendaKind.DividendPay && item.Amount is { } amount
+            ? $"{item.Title} · {Fmt.Money(amount, item.Currency)}"
+            : item.Title;
+
+    private IEnumerable<AgendaItem> Visible(IEnumerable<AgendaItem> items) => items.Where(i => !hidden.Contains(GroupOf(i.Kind).Name));
+
+    private void Toggle(string group)
+    {
+        if (!hidden.Remove(group))
+        {
+            hidden.Add(group);
+        }
+
+        BuildAppointments();
+    }
+
+    private static KindGroup GroupOf(AgendaKind kind) => Groups.First(g => g.Kinds.Contains(kind));
+
+    private string Color(KindGroup group) => group.Name == "Podatki" ? Ctx.Colors.Neg : Ctx.Colors.At(group.ColorIndex);
+
+    private void OnAppointmentRender(Radzen.SchedulerAppointmentRenderEventArgs<Appointment> args)
+    {
+        if (args.Data is not { Item: var item })
+        {
+            return;
+        }
+
+        args.Attributes["style"] = $"--ag-color:{Color(GroupOf(item.Kind))}";
+        args.Attributes["class"] = item.Watched ? "agenda-appt watched" : "agenda-appt";
+        args.Attributes["title"] = string.Join(" · ", new[] { item.Title, Note(item), item.Amount is { } amount ? Fmt.Money(amount, item.Currency) : null }
+            .Where(t => !string.IsNullOrEmpty(t)));
+    }
+
+    /// <summary>Dzisiejszy dzień zaznaczony na kartce miesiąca (app.css, „data-today”).</summary>
+    private void OnSlotRender(Radzen.SchedulerSlotRenderEventArgs args)
+    {
+        if (DateOnly.FromDateTime(args.Start) == Clock.Today)
+        {
+            args.Attributes["data-today"] = "true";
+        }
+    }
+
+    private void OnAppointmentSelect(Radzen.SchedulerAppointmentSelectEventArgs<Appointment> args)
+    {
+        if (args.Data?.Item.Href is { } href)
+        {
+            Nav.NavigateTo(href);
+        }
+    }
+
+    /// <summary>Dopisek terminu: szczegóły z serwisu i „obserwowany” przy walorze spoza portfela.</summary>
+    private static string? Note(AgendaItem item) =>
+        string.Join(" · ", new[] { item.Detail, item.Watched ? "obserwowany" : null }.Where(t => t is not null)) is { Length: > 0 } text ? text : null;
+
+    private string DayTitle(DateOnly day)
+    {
+        var text = Fmt.Pl.TextInfo.ToTitleCase(day.ToString("dddd", Fmt.Pl)) + ", " + day.ToString("d MMMM yyyy", Fmt.Pl);
+        var days = day.DayNumber - Clock.Today.DayNumber;
+        return days switch
+        {
+            0 => $"Dziś · {text}",
+            1 => $"Jutro · {text}",
+            _ => text,
+        };
+    }
+}

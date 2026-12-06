@@ -1,0 +1,30 @@
+@using System.Net.Http
+@using System.Globalization
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.AspNetCore.Components.Routing
+@using Microsoft.AspNetCore.Components.Web
+@using static Microsoft.AspNetCore.Components.Web.RenderMode
+@using Microsoft.AspNetCore.Components.Web.Virtualization
+@using Microsoft.JSInterop
+@using FinTeczka.Web
+@using FinTeczka.Web.Components
+@using FinTeczka.Web.Components.Layout
+@using FinTeczka.Web.Components.Shared
+@using FinTeczka.Web.Components.Ui
+@using FinTeczka.Web.Components.Analytics
+@using FinTeczka.Web.Components.Estates
+@using FinTeczka.Web.Services
+@using FinTeczka.Application.Services
+@using FinTeczka.Application.Common
+@using FinTeczka.Application.Abstractions
+@using FinTeczka.Application.Import
+@using FinTeczka.Application.Notifications
+@using FinTeczka.Domain.Common
+@using FinTeczka.Domain.Accounts
+@using FinTeczka.Domain.Instruments
+@using FinTeczka.Domain.Transactions
+@* Komponenty Radzen. Bez @using Radzen: jego NotificationService, DialogService, FilterMode, SortOrder… kolidują z nazwami aplikacji -
+   typy z tej przestrzeni pisze się pełną nazwą (Radzen.FilterMode.CheckBoxList). *@
+@using Radzen.Blazor

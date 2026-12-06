@@ -1,0 +1,48 @@
+@implements IDisposable
+@inject WatchlistService Watchlist
+@inject UserContext Ctx
+@inject AppEvents Events
+@inject NavigationManager Nav
+
+<div class="ticker" title="Indeksy i kursy - odświeżane automatycznie">
+    @if (items.Count > 0)
+    {
+        <div class="ticker-track" style="--ticker-duration: @(Math.Max(30, items.Count * 6))s">
+            @for (var pass = 0; pass < 2; pass++)
+            {
+                @foreach (var i in items)
+                {
+                    <a class="ticker-item" href="instruments/@i.Id" aria-hidden="@(pass == 1)">
+                        <span class="ticker-symbol">@i.Symbol</span>
+                        <span class="ticker-price">@Fmt.Price(i.LastPrice)</span>
+                        <span class="ticker-change @Fmt.Sign(i.DayChangePercent)">@Fmt.Pct(i.DayChangePercent)</span>
+                    </a>
+                }
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private List<Instrument> items = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        Events.MarketDataUpdated += OnUpdated;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        await Ctx.InitializeAsync();
+        items = (await Watchlist.GetAsync(Ctx.UserId)).Where(i => i.LastPrice is not null).ToList();
+    }
+
+    private void OnUpdated() => InvokeAsync(async () =>
+    {
+        await LoadAsync();
+        StateHasChanged();
+    });
+
+    public void Dispose() => Events.MarketDataUpdated -= OnUpdated;
+}

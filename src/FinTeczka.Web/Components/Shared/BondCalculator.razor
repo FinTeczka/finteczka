@@ -1,0 +1,125 @@
+@inject BondService BondsService
+@inject UserContext Ctx
+@using FinTeczka.Domain.Bonds
+@inject IAppClock Clock
+
+<div class="grid grid-main">
+    <div class="card">
+        <div class="card-header"><h3><Icon Name="activity" Size="18" /> Wartość obligacji w czasie</h3><span class="card-sub">wzór z listów emisyjnych MF: N · Π(1+rᵢ) · (1 + rₖ·aₖ/ACT)</span></div>
+        @if (error is not null)
+        {
+            <div class="alert alert-error">@error</div>
+        }
+        else if (series.Count > 1)
+        {
+            <ChartZoomArea Context="zoom" Key="@series">
+            <RadzenChart Style="height:340px">
+                <RadzenLegend Visible="false" />
+                <RadzenCategoryAxis Formatter="@ChartLabels.Date("MMM yy")" />
+                <RadzenValueAxis Formatter="@ChartLabels.Amount2" TickDistance="@ChartLabels.ValueTickDistance" StrokeWidth="0">
+                    <RadzenGridLines Visible="true" />
+                </RadzenValueAxis>
+                <RadzenLineSeries Data="@zoom.Slice(series, p => p.Date)" CategoryProperty="Date" ValueProperty="Value" Title="Wartość" Stroke="@Ctx.Colors.Pos" StrokeWidth="2.2">
+                    <TooltipTemplate Context="point">@point.Date.ToString("MMM yy", Fmt.Pl): <b>@Fmt.Num(point.Value, 2) zł</b></TooltipTemplate>
+                </RadzenLineSeries>
+            </RadzenChart>
+            </ChartZoomArea>
+        }
+        @if (valuation is not null)
+        {
+            <div class="table-wrap mt-2">
+                <table class="simple">
+                    <thead><tr><th>Okres</th><th>Od</th><th>Do</th><th>CPI</th><th class="num">Stopa</th></tr></thead>
+                    <tbody>
+                        @foreach (var p in valuation.Periods)
+                        {
+                            <tr><td>@p.Number</td><td>@Fmt.Date(p.Start)</td><td>@Fmt.Date(p.End)</td>
+                                <td>@(p.CpiIndex is null ? "stała" : $"{p.CpiYear}-{p.CpiMonth:00}: {Fmt.Num(p.CpiIndex.Value - 100, 1)}%")@(p.IsRateEstimated ? " (szac.)" : "")</td>
+                                <td class="num">@Fmt.Num(p.RatePercent)%</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+    <div class="card">
+        <div class="card-header"><h3><Icon Name="percent" Size="18" /> Parametry</h3></div>
+        <div class="form-grid">
+            <div class="field full">
+                <SelectField TValue="TreasuryBondType" TItem="Opt" DataSource="@Types" @bind-Value="type" @bind-Value:after="Calculate" Label="Rodzaj" Text="Label" ValueField="Type" />
+            </div>
+            <div class="field"><DateField TValue="DateOnly" @bind-Value="purchase" @bind-Value:after="Calculate" Format="dd.MM.yyyy" Label="Data zakupu" /></div>
+            <div class="field"><DateField TValue="DateOnly" @bind-Value="asOf" @bind-Value:after="Calculate" Format="dd.MM.yyyy" Label="Wycena na dzień" /></div>
+            <div class="field"><NumberField TValue="decimal" @bind-Value="firstRate" @bind-Value:after="Calculate" Decimals="2" Format="n2" Label="I okres %" /></div>
+            <div class="field"><NumberField TValue="decimal" @bind-Value="margin" @bind-Value:after="Calculate" Decimals="2" Format="n2" Label="Marża %" /></div>
+            <div class="field"><NumberField TValue="int" @bind-Value="quantity" @bind-Value:after="Calculate" Min="1" Format="n0" Label="Liczba obligacji" /></div>
+            <div class="field"><NumberField TValue="decimal" @bind-Value="fee" @bind-Value:after="Calculate" Decimals="2" Format="n2" Label="Opłata za wykup" /></div>
+        </div>
+        @if (valuation is not null && quote is not null)
+        {
+            <div class="summary-box mt-2">
+                <div class="stat-line"><span>Wartość 1 obligacji</span><span>@Fmt.Money(valuation.Value)</span></div>
+                <div class="stat-line"><span>Bieżąca stopa (okres @valuation.CurrentPeriod)</span><span>@Fmt.Num(valuation.CurrentRatePercent)%</span></div>
+                <div class="stat-line"><span>Wartość pakietu</span><span>@Fmt.Money(quote.GrossValue)</span></div>
+                <div class="stat-line"><span>@(quote.IsEarly ? "Opłata za przedterminowy wykup" : "Opłata")</span><span>@Fmt.Money(quote.Fee)</span></div>
+                <div class="stat-line"><span>Podatek Belki</span><span>@Fmt.Money(quote.Tax)</span></div>
+                <div class="stat-line"><span>Netto do wypłaty</span><span class="pos">@Fmt.Money(quote.NetProceeds)</span></div>
+                <div class="stat-line"><span>Wykup w terminie</span><span>@Fmt.Date(valuation.MaturityDate)</span></div>
+                @if (valuation.TotalCouponsPaid > 0) { <div class="stat-line"><span>Wypłacone kupony (1 szt.)</span><span>@Fmt.Money(valuation.TotalCouponsPaid)</span></div> }
+            </div>
+            @foreach (var w in valuation.Warnings) { <div class="alert alert-warn mt-1 small">@w</div> }
+        }
+    </div>
+</div>
+
+@code {
+    private TreasuryBondType type = TreasuryBondType.Edo;
+    private DateOnly purchase;
+    private DateOnly asOf;
+    private decimal firstRate = 6.55m;
+    private decimal margin = 1.50m;
+    private int quantity = 100;
+    private decimal fee = 3m;
+    private string? error;
+    private BondValuation? valuation;
+    private BondRedemptionQuote? quote;
+    private List<Point> series = [];
+    private CpiTable cpi = CpiTable.Empty;
+
+    public sealed record Opt(TreasuryBondType Type, string Label);
+    private sealed record Point(DateTime Date, decimal Value);
+    private static readonly List<Opt> Types = TreasuryBondDefinition.All.Values.Select(d => new Opt(d.Type, $"{d.Code} - {d.Name}")).ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        (purchase, asOf) = (Clock.Today.AddYears(-2), Clock.Today);
+        cpi = await BondsService.GetCpiTableAsync();
+        Calculate();
+    }
+
+    private void Calculate()
+    {
+        try
+        {
+            error = null;
+            var p = new TreasuryBondParameters(type, firstRate, margin);
+            valuation = TreasuryBondCalculator.Value(p, purchase, asOf, cpi);
+            quote = TreasuryBondCalculator.QuoteRedemption(valuation, quantity, 100m, fee);
+            var to = TreasuryBondCalculator.MaturityDate(type, purchase);
+            if (to > asOf)
+            {
+                to = asOf;
+            }
+
+            var daily = TreasuryBondCalculator.DailySeries(p, purchase, to, cpi);
+            series = daily.Where((_, i) => i % 3 == 0 || i == daily.Count - 1).Select(d => new Point(d.Date.ToDateTime(TimeOnly.MinValue), d.Value)).ToList();
+        }
+        catch (DomainException ex)
+        {
+            error = ex.Message;
+            valuation = null;
+            quote = null;
+            series = [];
+        }
+    }
+}

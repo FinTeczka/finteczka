@@ -1,0 +1,207 @@
+@inject EstateService Estates
+@inject ToastService Toast
+@inject UserContext Ctx
+@using FinTeczka.Domain.Estates
+@inject IAppClock Clock
+
+<div class="card flush mb-2">
+    <div class="card-header">
+        <h3><Icon Name="calendar" Size="18" /> Terminy przeglądów</h3>
+        <EditLock><button class="btn btn-sm btn-primary" @onclick="() => Open(null, null)"><Icon Name="plus" Size="15" /> Dodaj przegląd</button></EditLock>
+    </div>
+    @if (Details.InspectionStatuses.Count == 0)
+    {
+        <EmptyState IconName="wrench" Title="Brak przeglądów"
+                    Text="Wpisz wykonany przegląd - aplikacja przypomni o następnym. Obowiązkowe (Prawo budowlane, art. 62): co roku instalacja gazowa i przewody kominowe, co 5 lat instalacja elektryczna i piorunochronna oraz stan techniczny budynku." />
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="simple fixed-cols" style="min-width:900px">
+                <colgroup><col style="width:60px" /><col style="width:240px" /><col style="width:110px" /><col style="width:250px" /><col style="width:240px" /></colgroup>
+                <thead><tr><th></th><th>Przegląd</th><th>Ostatni</th><th>Następny</th><th>Wykonawca</th></tr></thead>
+                <tbody>
+                    @foreach (var s in Details.InspectionStatuses)
+                    {
+                        var status = s;
+                        <tr>
+                            <td class="nowrap">
+                                <EditLock><button class="icon-btn" title="Wpisz kolejny wykonany przegląd tego rodzaju" @onclick="() => Open(null, status.Last)"><Icon Name="check" Size="16" /></button></EditLock>
+                            </td>
+                            <td><div class="clamp2">@status.Last.DisplayName</div></td>
+                            <td>@Fmt.Date(status.Last.Date)</td>
+                            <td>
+                                @if (status.NextDate is { } nextDate)
+                                {
+                                    <span class="chip @EstateFormat.Chip(status.State)">@EstateFormat.Due(nextDate, status.State, Clock.Today)</span>
+                                }
+                                else
+                                {
+                                    <span class="muted">bez następnego</span>
+                                }
+                            </td>
+                            <td><div class="clamp2">@(status.Last.Performer ?? "—")</div></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="muted small" style="padding: 0 16px 12px">Następny przegląd: data ostatniego plus odstęp wpisany przy przeglądzie. „Wkrótce” - mniej niż @EstateCalculator.SoonDays dni.</p>
+    }
+</div>
+
+@if (Details.Inspections.Count > 0)
+{
+    <div class="card flush">
+        <div class="card-header"><h3><Icon Name="list" Size="18" /> Historia przeglądów</h3></div>
+        <div class="table-wrap">
+            <table class="simple fixed-cols" style="min-width:1030px">
+                <colgroup><col style="width:92px" /><col style="width:110px" /><col style="width:220px" /><col style="width:200px" /><col style="width:110px" /><col style="width:110px" /><col style="width:188px" /></colgroup>
+                <thead><tr><th></th><th>Data</th><th>Przegląd</th><th>Wykonawca</th><th class="num">Koszt</th><th>Następny</th><th>Notatka</th></tr></thead>
+                <tbody>
+                    @foreach (var i in Details.Inspections)
+                    {
+                        var inspection = i;
+                        <tr>
+                            <td class="nowrap">
+                                <EditLock>
+                                    <button class="icon-btn" title="Edytuj" @onclick="() => Open(inspection, null)"><Icon Name="edit" Size="16" /></button>
+                                    <button class="icon-btn" title="Usuń" @onclick="() => DeleteAsync(inspection)"><Icon Name="trash" Size="16" /></button>
+                                </EditLock>
+                            </td>
+                            <td>@Fmt.Date(inspection.Date)</td>
+                            <td><div class="clamp2">@inspection.DisplayName</div></td>
+                            <td><div class="clamp2">@(inspection.Performer ?? "—")</div></td>
+                            <td class="num">@Fmt.Money(inspection.Cost)</td>
+                            <td>@Fmt.Date(inspection.NextDate)</td>
+                            <td><div class="clamp2 small">@inspection.Note</div></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+<AppDialog @bind-Visible="dialog" Width="560px" IsModal="true" ShowCloseIcon="true">
+    <Header>@(editedId is null ? "Nowy przegląd" : "Przegląd")</Header>
+    <Content>
+        @if (error is not null)
+        {
+            <div class="alert alert-error"><Icon Name="alert" Size="18" /><span>@error</span></div>
+        }
+        <div class="form-grid">
+            <div class="field full">
+                <label class="small muted">Rodzaj</label>
+                <select class="input input-sm" value="@kind" @onchange="OnKindChanged">
+                    @foreach (var k in Enum.GetValues<InspectionKind>()) { <option value="@k">@k.DisplayName()</option> }
+                </select>
+                <div class="hint">@kind.Hint()</div>
+            </div>
+            @if (kind == InspectionKind.Other)
+            {
+                <div class="field full"><TextField @bind-Value="title" Label="Nazwa przeglądu (np. szambo, brama garażowa)" /></div>
+            }
+            <div class="field">
+                <DateField TValue="DateOnly" @bind-Value="date" Format="dd.MM.yyyy" Max="@Clock.LocalNow.Date" Label="Data wykonania" />
+            </div>
+            <div class="field">
+                <NumberField TValue="int" @bind-Value="interval" Min="0" Max="240" Format="0" Label="Następny za (miesięcy, 0 - bez)" />
+            </div>
+            <div class="field"><TextField @bind-Value="performer" Label="Wykonawca" /></div>
+            <div class="field">
+                <NumberField TValue="decimal?" @bind-Value="cost" Min="0" Decimals="2" Format="n2" Label="Koszt (zł)" ShowSpinButton="false" />
+            </div>
+            <div class="field full"><TextField @bind-Value="note" Multiline="true" Label="Notatka (np. numer protokołu, zalecenia)" FloatAuto="true" /></div>
+        </div>
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => dialog = false">Anuluj</button>
+        <button class="btn btn-primary" @onclick="SaveAsync" disabled="@saving">Zapisz</button>
+    </FooterTemplate>
+</AppDialog>
+<ConfirmDialog @ref="confirm" />
+
+@code {
+    [Parameter, EditorRequired] public EstateView Details { get; set; } = default!;
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private ConfirmDialog? confirm;
+    private bool dialog, saving;
+    private string? error;
+    private Guid? editedId;
+    private InspectionKind kind;
+    private string? title, performer, note;
+    private DateOnly date;
+    private int interval;
+    private decimal? cost;
+
+    /// <param name="inspection">Edytowany przegląd (null - nowy).</param>
+    /// <param name="previous">Nowy przegląd tego samego rodzaju co wcześniejszy (rodzaj, nazwa, odstęp i wykonawca z niego, data - dziś).</param>
+    private void Open(EstateInspection? inspection, EstateInspection? previous)
+    {
+        var source = inspection ?? previous;
+        (editedId, error) = (inspection?.Id, null);
+        kind = source?.Kind ?? InspectionKind.Chimney;
+        (title, performer, note) = (source?.Title, source?.Performer, inspection?.Note);
+        date = inspection?.Date ?? Clock.Today;
+        interval = source?.IntervalMonths ?? kind.DefaultIntervalMonths();
+        cost = inspection?.Cost;
+        dialog = true;
+    }
+
+    private void OnKindChanged(Microsoft.AspNetCore.Components.ChangeEventArgs e)
+    {
+        var previousDefault = kind.DefaultIntervalMonths();
+        kind = Enum.Parse<InspectionKind>(e.Value as string ?? nameof(InspectionKind.Other));
+        if (interval == previousDefault)
+        {
+            interval = kind.DefaultIntervalMonths();
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (saving)
+        {
+            return;
+        }
+
+        saving = true;
+        error = null;
+        try
+        {
+            await Estates.SaveInspectionAsync(Ctx.UserId, editedId, new InspectionInput(Details.Estate.Id, kind, date, interval, title, performer, cost, note));
+            dialog = false;
+            Toast.Success("Zapisano przegląd.");
+            await OnChanged.InvokeAsync();
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private async Task DeleteAsync(EstateInspection inspection)
+    {
+        if (!await confirm!.AskAsync("Usunąć przegląd?", $"{inspection.DisplayName} z {Fmt.Date(inspection.Date)} zostanie usunięty.", "Usuń"))
+        {
+            return;
+        }
+
+        try
+        {
+            await Estates.DeleteInspectionAsync(Ctx.UserId, inspection.Id);
+            Toast.Success("Usunięto przegląd.");
+            await OnChanged.InvokeAsync();
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+        {
+            Toast.Error(ex.Message);
+        }
+    }
+}

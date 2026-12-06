@@ -1,0 +1,321 @@
+@* Tabela przestawna z własnego wyliczenia (PivotCatalog.BuildGrid): jedna kolumna nagłówków wierszy z wcięciami i rozwijaniem,
+   nagłówki kolumn w tylu rzędach, ile jest wymiarów kolumn, pod nimi miary; wiersz nadrzędny niesie sumy częściowe, grupa kolumn -
+   kolumnę „Razem”, do której się zwija. Każda komórka jest policzona z własnych rekordów (także procenty i waluty oryginalne),
+   więc ekran pokazuje to samo co eksport. *@
+
+@if (hiddenRows > 0 || Grid.HiddenColumns > 0)
+{
+    <div class="alert alert-info pivot-cap">
+        <Icon Name="info" Size="18" />
+        <span>
+            @if (hiddenRows > 0)
+            {
+                <span>Pokazano pierwsze @MaxRows wierszy z @(MaxRows + hiddenRows) - zawęź dane filtrem, zwiń grupy albo ustaw „Top wierszy”. </span>
+            }
+            @if (Grid.HiddenColumns > 0 && Grid.Columns.FirstOrDefault(c => c.IsRest) is { } rest)
+            {
+                <span>Kolumn jest za dużo na jedną tabelę: @Grid.HiddenColumns @(rest.Label == PivotCatalog.EarlierLabel ? "najstarszych" : "najmniejszych") trafiło do kolumny „@rest.Label”. </span>
+            }
+            Eksport do Excela zawiera wszystkie wiersze.
+        </span>
+    </div>
+}
+
+<div class="table-wrap pivot-table-wrap">
+    <table class="simple fixed-cols pivot-table" style="width:@(RowHeadWidth + (shown.Count + (Grid.HasTotalColumn ? 1 : 0)) * Measures * ValueWidth)px">
+        <colgroup>
+            <col style="width:@(RowHeadWidth)px" />
+            @for (var i = 0; i < (shown.Count + (Grid.HasTotalColumn ? 1 : 0)) * Measures; i++)
+            {
+                <col style="width:@(ValueWidth)px" />
+            }
+        </colgroup>
+        <thead>
+            @for (var level = 0; level < Grid.ColumnFields.Count; level++)
+            {
+                var lvl = level;
+                <tr>
+                    @if (lvl == 0)
+                    {
+                        <th class="pivot-corner" rowspan="@(Grid.ColumnFields.Count + 1)">@Corner</th>
+                    }
+                    @foreach (var span in HeaderSpans(lvl))
+                    {
+                        var s = span;
+                        <th class="pivot-col-head @(s.IsRest ? "rest" : null) @(s.IsSubtotal ? "pivot-total-col" : null)" colspan="@(s.Columns * Measures)"
+                            title="@Grid.ColumnFields[lvl].Title">
+                            @if (s.TogglePath is { } path)
+                            {
+                                <button type="button" class="pivot-caret" aria-expanded="@(s.Collapsed ? "false" : "true")"
+                                        title="@(s.Collapsed ? "Rozwiń kolumny tej grupy" : "Zwiń grupę do kolumny „Razem”")"
+                                        @onclick="() => OnToggleColumn.InvokeAsync(path)">@(s.Collapsed ? "▸" : "▾")</button>
+                            }
+                            @s.Label
+                        </th>
+                    }
+                    @if (lvl == 0 && Grid.HasTotalColumn)
+                    {
+                        <th class="pivot-col-head pivot-total-col" colspan="@Measures" rowspan="@Grid.ColumnFields.Count">Razem</th>
+                    }
+                </tr>
+            }
+            <tr>
+                @if (Grid.ColumnFields.Count == 0)
+                {
+                    <th class="pivot-corner">@Corner</th>
+                }
+                @for (var position = 0; position < shown.Count + (Grid.HasTotalColumn ? 1 : 0); position++)
+                {
+                    var summary = position == shown.Count || Grid.Columns[shown[position]].IsSubtotal;
+                    @for (var measure = 0; measure < Measures; measure++)
+                    {
+                        var m = measure;
+                        var sorted = Grid.SortMeasure == m;
+                        <th class="num pivot-measure-head @(summary ? "pivot-total-col" : null) @(sorted ? "sorted" : null)"
+                            aria-sort="@(!sorted ? "none" : Grid.Profile.SortDescending ? "descending" : "ascending")">
+                            <button type="button" class="pivot-sort" @onclick="() => OnSort.InvokeAsync(m)"
+                                    title="Ułóż wiersze według tej miary (wartość z sumy wiersza); kolejne kliknięcia: malejąco, rosnąco, po nazwie">
+                                @titles[m]@(sorted ? (Grid.Profile.SortDescending ? " ▼" : " ▲") : null)
+                            </button>
+                        </th>
+                    }
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var row in visible)
+            {
+                var r = row;
+                var expandable = AllowDrillDown && r.Children.Count > 0;
+                var open = expandable && Expanded.Contains(r.Path);
+                <tr class="@(r.Children.Count > 0 ? "pivot-parent" : null) @(r.IsRest ? "pivot-rest" : null)">
+                    <th class="pivot-row-head" scope="row" style="padding-left:@(10 + r.Level * 18)px">
+                        <div class="pivot-row-inner">
+                            @if (expandable)
+                            {
+                                <button type="button" class="pivot-caret" aria-expanded="@(open ? "true" : "false")" title="@(open ? "Zwiń" : "Rozwiń")"
+                                        @onclick="() => OnToggle.InvokeAsync(r.Path)">@(open ? "▾" : "▸")</button>
+                            }
+                            @if (r.InstrumentId is { } instrument)
+                            {
+                                <SymbolLink Id="@instrument" Text="@r.Label" Class="pivot-row-label plain" />
+                            }
+                            else
+                            {
+                                <span class="pivot-row-label" title="@r.Label">@r.Label</span>
+                            }
+                        </div>
+                    </th>
+                    @Cells(r.Cells)
+                </tr>
+            }
+        </tbody>
+        @if (Grid.Totals is { } totals)
+        {
+            <tfoot>
+                <tr class="total-row">
+                    <th class="pivot-row-head" scope="row">Razem</th>
+                    @Cells(totals)
+                </tr>
+            </tfoot>
+        }
+    </table>
+</div>
+
+@code {
+    /// <summary>Najwyżej tyle wierszy rysuje strona (reszta - w eksporcie); setki wierszy razy kolumny to dziesiątki tysięcy komórek do przesłania.</summary>
+    public const int MaxRows = 500;
+
+    private const int ValueWidth = 128;
+    private const char PathSeparator = '\u001f';
+
+    [Parameter, EditorRequired] public PivotGrid Grid { get; set; } = default!;
+    /// <summary>Ścieżki rozwiniętych wierszy nadrzędnych (stan trzyma strona).</summary>
+    [Parameter, EditorRequired] public IReadOnlySet<string> Expanded { get; set; } = default!;
+    /// <summary>Ścieżki grup kolumn zwiniętych do swojej sumy częściowej (stan trzyma strona).</summary>
+    [Parameter, EditorRequired] public IReadOnlySet<string> CollapsedColumns { get; set; } = default!;
+    /// <summary>Rozwijanie wierszy; wyłączone - wszystkie poziomy są rozwinięte na stałe.</summary>
+    [Parameter] public bool AllowDrillDown { get; set; } = true;
+    [Parameter] public EventCallback<string> OnToggle { get; set; }
+    [Parameter] public EventCallback<string> OnToggleColumn { get; set; }
+    [Parameter] public EventCallback<int> OnSort { get; set; }
+
+    private List<PivotGridRow> visible = [];
+    private int hiddenRows;
+    private string[] titles = [];
+
+    // Widoczne kolumny (indeksy w Grid.Columns) po zwinięciu grup oraz grupy, które da się zwinąć (mają sumę częściową).
+    private List<int> shown = [];
+    private HashSet<string> collapsible = new(StringComparer.Ordinal);
+
+    private int Measures => Grid.MeasureDefs.Count;
+    private int RowHeadWidth => Grid.RowFields.Count > 1 ? 320 : 260;
+    private string Corner => Grid.RowFields.Count == 0 ? "Zakres" : string.Join(" › ", Grid.RowFields.Select(f => f.Title));
+
+    protected override void OnParametersSet()
+    {
+        titles = Grid.Profile.Measures.Select((spec, i) => PivotCatalog.MeasureTitle(spec, Grid.MeasureDefs[i])).ToArray();
+        visible = new List<PivotGridRow>(Math.Min(MaxRows, 64));
+        hiddenRows = 0;
+        Collect(Grid.Rows);
+
+        collapsible = Grid.Columns.Where(c => c.IsSubtotal).Select(c => PathOf(c, c.SubtotalLevel)).ToHashSet(StringComparer.Ordinal);
+        shown = Enumerable.Range(0, Grid.Columns.Count).Where(IsShown).ToList();
+    }
+
+    private void Collect(IReadOnlyList<PivotGridRow> rows)
+    {
+        foreach (var row in rows)
+        {
+            if (visible.Count < MaxRows)
+            {
+                visible.Add(row);
+            }
+            else
+            {
+                hiddenRows++;
+            }
+
+            if (row.Children.Count > 0 && (!AllowDrillDown || Expanded.Contains(row.Path)))
+            {
+                Collect(row.Children);
+            }
+        }
+    }
+
+    private static string PathOf(PivotColumn column, int level) => string.Join(PathSeparator, column.Keys.Take(level + 1));
+
+    private bool IsCollapsed(string path) => collapsible.Contains(path) && CollapsedColumns.Contains(path);
+
+    /// <summary>
+    /// Kolumnę widać, gdy żadna grupa nad nią nie jest zwinięta: liść chowa każda zwinięta grupa, do której należy, sumę częściową -
+    /// tylko grupy wyższego poziomu (zwinięta grupa pokazuje właśnie swoją sumę). Zwinąć można tylko grupę, która ma sumę częściową.
+    /// </summary>
+    private bool IsShown(int index)
+    {
+        var column = Grid.Columns[index];
+        if (column.IsRest)
+        {
+            return true;
+        }
+
+        var levels = column.IsSubtotal ? column.SubtotalLevel : column.Keys.Count - 1;
+        for (var level = 0; level < levels; level++)
+        {
+            if (IsCollapsed(PathOf(column, level)))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private sealed record HeaderSpan(string Label, int Columns, bool IsRest, bool IsSubtotal, string? TogglePath, bool Collapsed);
+
+    /// <summary>Napis kolumny na poziomie nagłówka: wartość wymiaru, a pod grupą w kolumnie sumy częściowej - „Razem”.</summary>
+    private static string HeaderLabel(PivotColumn column, int level) =>
+        !column.IsSubtotal || level <= column.SubtotalLevel ? column.Keys[level]
+        : level == column.SubtotalLevel + 1 ? "Razem"
+        : string.Empty;
+
+    private static bool IsSummaryPart(PivotColumn column, int level) => column.IsSubtotal && level > column.SubtotalLevel;
+
+    /// <summary>
+    /// Komórki nagłówka jednego poziomu kolumn: sąsiednie widoczne kolumny o tych samych wartościach do tego poziomu łączą się w jedną.
+    /// Grupa z sumą częściową dostaje strzałkę zwijania.
+    /// </summary>
+    private IEnumerable<HeaderSpan> HeaderSpans(int level)
+    {
+        var start = 0;
+        for (var i = 1; i <= shown.Count; i++)
+        {
+            var first = Grid.Columns[shown[start]];
+            if (i < shown.Count && SamePrefix(first, Grid.Columns[shown[i]], level))
+            {
+                continue;
+            }
+
+            var summary = IsSummaryPart(first, level);
+            var path = first.IsRest || summary || level >= first.Keys.Count - 1 ? null : PathOf(first, level);
+            var toggle = path is not null && collapsible.Contains(path) ? path : null;
+            yield return new HeaderSpan(HeaderLabel(first, level), i - start, first.IsRest, summary, toggle, toggle is not null && CollapsedColumns.Contains(toggle));
+            start = i;
+        }
+    }
+
+    private static bool SamePrefix(PivotColumn a, PivotColumn b, int level)
+    {
+        if (a.IsRest != b.IsRest || IsSummaryPart(a, level) != IsSummaryPart(b, level))
+        {
+            return false;
+        }
+
+        for (var i = 0; i <= level; i++)
+        {
+            if (!string.Equals(HeaderLabel(a, i), HeaderLabel(b, i), StringComparison.Ordinal))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private RenderFragment Cells(IReadOnlyList<PivotCell> cells) => builder =>
+    {
+        for (var position = 0; position <= shown.Count; position++)
+        {
+            var total = position == shown.Count;
+            if (total && !Grid.HasTotalColumn)
+            {
+                break;
+            }
+
+            var summary = total || Grid.Columns[shown[position]].IsSubtotal;
+            var offset = total ? Grid.TotalOffset : shown[position] * Measures;
+            for (var measure = 0; measure < Measures; measure++)
+            {
+                var (text, css, title) = View(cells[offset + measure], measure);
+                builder.OpenElement(0, "td");
+                builder.AddAttribute(1, "class", summary ? $"num pivot-total-col {css}" : $"num {css}");
+                if (title is not null)
+                {
+                    builder.AddAttribute(2, "title", title);
+                }
+
+                builder.AddContent(3, text);
+                builder.CloseElement();
+            }
+        }
+    };
+
+    private (string Text, string? Css, string? Title) View(PivotCell cell, int measure)
+    {
+        if (cell.MixedCurrencies)
+        {
+            return ("—", "muted", "Różne waluty - zgrupuj albo przefiltruj według waluty");
+        }
+
+        if (cell.Value is not { } value)
+        {
+            return (string.Empty, null, null);
+        }
+
+        var spec = Grid.Profile.Measures[measure];
+        var format = spec.Aggregate == PivotAggregateKind.Count ? PivotValueFormat.Integer : Grid.MeasureDefs[measure].Format;
+        return format switch
+        {
+            PivotValueFormat.SignedMoney => (Fmt.SignedMoney(value), Fmt.Sign(value), null),
+            PivotValueFormat.OrigMoney => (cell.Currency is { } currency ? Fmt.Money(value, currency) : Fmt.Num(value, 2), null, null),
+            PivotValueFormat.SignedOrigMoney => (cell.Currency is { } currency
+                ? Fmt.SignedMoney(value, currency)
+                : (value > 0 ? "+" : string.Empty) + Fmt.Num(value, 2), Fmt.Sign(value), null),
+            PivotValueFormat.Percent => ($"{Fmt.Num(value, 2)}%", null, null),
+            PivotValueFormat.SignedPercent => (Fmt.Pct(value), Fmt.Sign(value), null),
+            PivotValueFormat.Quantity => (Fmt.Qty(value), null, null),
+            PivotValueFormat.Integer => (Fmt.Num(value, 0), null, null),
+            _ => (Fmt.Money(value), null, null),
+        };
+    }
+}

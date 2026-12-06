@@ -1,0 +1,847 @@
+@page "/bonds"
+@inherits FinTeczkaComponentBase
+@inject BondService BondsService
+@inject AccessService Access
+@inject SettingsService Settings
+@inject IFeatureGate Licenses
+@inject PlusUiRegistry PlusUi
+@using FinTeczka.Domain.Bonds
+@using FinTeczka.Domain.Licensing
+@using FinTeczka.Domain.Market
+@inject IAppClock Clock
+
+<PageTitle>Obligacje skarbowe · FinTeczka</PageTitle>
+
+<PageHeader Title="Obligacje skarbowe" Subtitle="Detaliczne obligacje indeksowane inflacją (EDO, COI, ROS, ROD) i stałoprocentowe (TOS, OTS) - wycena codzienna" IconName="landmark" HelpHref="obligacje.html">
+    <Actions>
+        <button class="btn" @onclick="RefreshDataAsync" disabled="@refreshing"><Icon Name="refresh" Size="18" /> CPI i oferta</button>
+        @if (Ctx.ShowEditControls)
+        {
+            <EditLock>
+                <button class="btn" @onclick="BookCouponsAsync" disabled="@busy"><Icon Name="coins" Size="18" /> Zaksięguj kupony</button>
+                <button class="btn btn-primary" @onclick="OpenPurchase"><Icon Name="plus" Size="18" /> Kup obligacje</button>
+            </EditLock>
+        }
+    </Actions>
+</PageHeader>
+
+<div class="tabs-bar">
+    @foreach (var t in VisibleTabs)
+    {
+        <button class="tab-btn @(tab == t ? "active" : "")" @onclick="() => tab = t">@t @if (hasSwitchPro == false && t == SwitchTab) { <span class="pro-stamp pro-stamp-sm" title="Funkcja dostępna w planie FinTeczka Plus">PLUS</span> }</button>
+    }
+</div>
+
+@if (tab == HoldingsTab)
+{
+    <div class="grid grid-4">
+        <KpiCard Hero="true" Label="Wartość obligacji" Value="@Fmt.Money(owned.Sum(h => h.Value))" IconName="landmark"
+                 HelpHref="obligacje.html#co-to-jest-obligacja" HelpText="Bieżąca wartość wszystkich partii obligacji skarbowych wyliczona z listów emisyjnych i CPI GUS">
+            <span class="muted">@Fmt.Qty(owned.Sum(h => h.Quantity)) szt. w @owned.Select(h => h.Instrument.Id).Distinct().Count() seriach</span>
+        </KpiCard>
+        <KpiCard Label="Koszt zakupu" Value="@Fmt.Money(owned.Sum(h => h.Cost))" IconName="coins" />
+        <KpiCard Label="Narosłe odsetki" Value="@Fmt.SignedMoney(owned.Sum(h => h.Gain))" ValueClass="pos" IconName="percent"
+                 HelpHref="obligacje.html#kapitalizacja-a-wyplata" HelpText="Odsetki naliczone od zakupu (z kapitalizacją lub wypłacane w kuponach), przed podatkiem Belki">
+            <span class="muted">przed podatkiem Belki</span>
+        </KpiCard>
+        <KpiCard Label="Gdyby wykupić dziś (netto)" Value="@Fmt.Money(owned.Sum(h => h.EarlyRedemption?.NetProceeds ?? h.Value))" IconName="banknote"
+                 HelpHref="obligacje.html#wykup-i-przedterminowy-wykup" HelpText="Kwota na rękę przy przedterminowym wykupie dziś — po opłacie za wykup i podatku Belki">
+            <span class="muted">opłaty @Fmt.Money(owned.Sum(h => h.EarlyRedemption?.Fee ?? 0)) · podatek @Fmt.Money(owned.Sum(h => h.EarlyRedemption?.Tax ?? 0))</span>
+        </KpiCard>
+    </div>
+
+    @if (outsideHoldings.Count > 0)
+    {
+        @* Opis.txt pkt 37: partie poza portfelem (np. obligacje dzieci) - w tabeli niżej z etykietą, poza sumami wyżej, wykresem i wynikami portfela. *@
+        <div class="card mt-2">
+            <div class="card-header">
+                <div>
+                    <h3><Icon Name="users" Size="18" /> Poza portfelem</h3>
+                    <div class="card-sub">Np. obligacje dzieci - partie w tabeli niżej (kolumna „Dla kogo”), bez wpływu na sumy wyżej, wykres i wyniki portfela</div>
+                </div>
+                <div class="account-section-totals">
+                    @foreach (var holder in outsideHoldings.GroupBy(h => h.Holder))
+                    {
+                        <div><span class="muted small">@holder.Key · @Fmt.Qty(holder.Sum(h => h.Quantity)) szt.</span><b>@Fmt.Money(holder.Sum(h => h.Value))</b></div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (owned.Count > 0)
+    {
+        <div class="card mt-2">
+            <div class="card-header">
+                <h3><Icon Name="activity" Size="18" /> Wartość obligacji w czasie</h3>
+                <div class="flex gap-1 flex-wrap">
+                    <div class="tabs-bar mb-0">
+                        <button class="tab-btn btn-sm @(chartMode == BondValueChart.BondChartMode.Stacked ? "active" : "")" title="@(ChartGroups is null ? "Serie jedna na drugiej" : "Grupy serii jedna na drugiej")"
+                                @onclick="() => chartMode = BondValueChart.BondChartMode.Stacked">Wg serii</button>
+                        <button class="tab-btn btn-sm @(chartMode == BondValueChart.BondChartMode.Lines ? "active" : "")" title="@(ChartGroups is null ? "Każda seria osobną linią" : "Każda grupa serii osobną linią")"
+                                @onclick="() => chartMode = BondValueChart.BondChartMode.Lines">Osobno</button>
+                        <button class="tab-btn btn-sm @(chartMode == BondValueChart.BondChartMode.Total ? "active" : "")"
+                                @onclick="() => chartMode = BondValueChart.BondChartMode.Total">Łącznie</button>
+                    </div>
+                    <NumberField TValue="decimal" @bind-Value="assumedInflation" @bind-Value:after="LoadChartAsync" Decimals="1" Format="n1" Min="-5" Max="30" Step="0.5"
+                                 Width="200px" Label="Zakładana inflacja (prognoza) %" />
+                </div>
+            </div>
+            <BondValueChart Data="chart" Mode="chartMode" />
+            <p class="muted small mt-1">Do dziś - wartość wyliczona ze wskaźników CPI GUS. Dalej - symulacja do wykupu przy stałej inflacji (domyślnie ostatni odczyt GUS);
+                po wykupie partia znika z wykresu, a kupony COI trafiają na rachunek pieniężny.@(ChartGroups is { } groups ? $" {groups}" : null)</p>
+        </div>
+    }
+
+    <div class="card flush mt-2">
+        <div class="card-header"><h3><Icon Name="landmark" Size="18" /> Partie obligacji</h3><span class="card-sub">Każdy zakup ma własne okresy odsetkowe liczone od dnia zakupu</span></div>
+        @if (holdings.Count == 0)
+        {
+            <EmptyState IconName="landmark" Title="Brak obligacji" Text="Dodaj zakup obligacji - wartość będzie przeliczana codziennie wg wskaźników CPI z GUS.">
+                @if (Ctx.ShowEditControls) { <EditLock><button class="btn btn-primary" @onclick="OpenPurchase">Kup obligacje</button></EditLock> }
+            </EmptyState>
+        }
+        else
+        {
+            @* Filtry w nagłówkach jak w każdej tabeli (GridFilters). Klucz z kolumną „Dla kogo” - tabela dopisuje kolumnę dodaną po pierwszym
+               renderze na końcu, więc przy pojawieniu się (zniknięciu) partii poza portfelem tabela powstaje od nowa. *@
+            <AppGrid @key="@(outsideHoldings.Count > 0)" TItem="BondHoldingView" Data="@holdings" SettingsKey="Obligacje.Pozycje" AllowSorting="true" AllowFiltering="true" Shown="holdingsShown" ShownChanged="StateHasChanged">
+                @* Stopka „Razem” pod kolumnami (jak w tabelach Wydatków) - z partii widocznych po filtrach z nagłówków; sumy liczone tutaj, a nie przez
+                   tabelę, żeby kwoty miały ten sam format co wiersze. *@
+                <Template Context="h">
+                    <div class="lots">
+                        @if (h.Problem is not null) { <div class="alert alert-warn">@h.Problem</div> }
+                        @if (h.Valuation is { } v)
+                        {
+                            <table class="simple">
+                                <thead><tr><th>Okres</th><th>Od</th><th>Do</th><th class="num">Dni</th><th>CPI (miesiąc)</th><th class="num">Stopa</th></tr></thead>
+                                <tbody>
+                                    @foreach (var p in v.Periods)
+                                    {
+                                        <tr class="@(p.Number == v.CurrentPeriod && !v.IsMatured ? "current-row" : "")">
+                                            <td>@p.Number</td>
+                                            <td>@Fmt.Date(p.Start)</td>
+                                            <td>@Fmt.Date(p.End)</td>
+                                            <td class="num">@p.Days</td>
+                                            <td>@(p.CpiIndex is null ? "stała" : $"{p.CpiYear}-{p.CpiMonth:00}: {Fmt.Num(p.CpiIndex.Value - 100, 1)}%")@(p.IsRateEstimated ? " (szac.)" : "")</td>
+                                            <td class="num"><b>@Fmt.Num(p.RatePercent)%</b></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                            @if (v.PaidCoupons.Count > 0)
+                            {
+                                <div class="muted small mt-1">Wypłacone kupony: @string.Join(", ", v.PaidCoupons.Select(c => $"{Fmt.Date(c.PaymentDate)}: {Fmt.Money(c.Amount)}/szt."))</div>
+                            }
+                        }
+                    </div>
+                </Template>
+                <Columns>
+                    @* Zaznaczanie partii do działania na wielu naraz (pasek na dole okna) - tylko partie, które da się przenieść poza portfel. *@
+                    @if (Ctx.ShowEditControls)
+                    {
+                        <SelectColumn TItem="BondHoldingView" Selection="selection" Rows="@Visible" Selectable="CanSelect" />
+                    }
+                    <AppColumn Property="@nameof(BondHoldingView.Symbol)" Title="Seria" Width="150px">
+                        <FooterTemplate><b>@(holdingsShown.IsFiltered ? "Razem po filtrach" : outsideHoldings.Count > 0 ? "Razem (z poza portfelem)" : "Razem")</b>
+                                    <div class="muted small">@Fmt.Count(Visible.Count, "partia", "partie", "partii")</div></FooterTemplate>
+                        <Template Context="h">
+                            <div class="instrument-symbol"><SymbolLink Id="h.Instrument.Id" Text="@h.Instrument.Symbol" Class="plain" /></div>
+                            <div class="instrument-name">@h.BrokerAccountName</div>
+                        </Template>
+                    </AppColumn>
+                    @if (outsideHoldings.Count > 0)
+                    {
+                        <AppColumn Property="@nameof(BondHoldingView.Holder)" Title="Dla kogo" Width="140px">
+                            <Template Context="h">
+                                @if (h.OutsidePortfolio)
+                                {
+                                    <span class="chip" title="Poza portfelem - bez wpływu na sumy, wykres i wyniki portfela">@h.Holder</span>
+                                }
+                                else
+                                {
+                                    <span class="muted">@h.Holder</span>
+                                }
+                            </Template>
+                        </AppColumn>
+                    }
+                    <AppColumn Property="@nameof(BondHoldingView.PurchaseDate)" Title="Zakup" Width="110px" Filter="ColumnFilter.Condition">
+                        <Template Context="h">@Fmt.Date(h.Lot.OpenDate)<div class="muted small">@Fmt.Price(h.PurchasePrice) zł</div></Template>
+                    </AppColumn>
+                    <AppColumn Property="@nameof(BondHoldingView.Quantity)" Title="Ilość" Width="90px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                        <FooterTemplate><b>@Fmt.Qty(Visible.Sum(h => h.Quantity))</b></FooterTemplate>
+                        <Template Context="h">@Fmt.Qty(h.Quantity)</Template>
+                    </AppColumn>
+                    <AppColumn Property="@nameof(BondHoldingView.CurrentRatePercent)" Title="Oprocentowanie" Width="160px" Filter="ColumnFilter.Condition">
+                        <Template Context="h">
+                            @if (h.Valuation is { } v)
+                            {
+                                <div><b>@Fmt.Num(v.CurrentRatePercent)%</b> <span class="muted small">okres @v.CurrentPeriod</span></div>
+                                @if (v.NextPeriodRatePercent is { } next) { <div class="small">od @Fmt.Date(v.NextPeriodStart): <b>@Fmt.Num(next)%</b></div> }
+                            }
+                        </Template>
+                    </AppColumn>
+                    <AppColumn Property="@nameof(BondHoldingView.AnnualReturn)" Title="Stopa zwrotu" Width="120px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                        <FooterTemplate><b title="średnia ważona kosztem partii">@ReturnText(AverageReturn(Visible))</b></FooterTemplate>
+                        <Template Context="h"><span title="średnia roczna od zakupu, przed podatkiem (z wypłaconymi kuponami)">@ReturnText(h.AnnualReturn)</span></Template>
+                    </AppColumn>
+                    <AppColumn Property="@nameof(BondHoldingView.UnitValue)" Title="Wartość 1 szt." Width="125px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                        <Template Context="h">@(h.Valuation is { } v ? Fmt.Money(v.Value) : "—")</Template>
+                    </AppColumn>
+                    <AppColumn Property="@nameof(BondHoldingView.Value)" Title="Wartość" Width="140px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                        <FooterTemplate><b>@Fmt.Money(Visible.Sum(h => h.Value))</b><div class="small pos">@Fmt.SignedMoney(Visible.Sum(h => h.Gain))</div></FooterTemplate>
+                        <Template Context="h"><b>@Fmt.Money(h.Value)</b><div class="small pos">@Fmt.SignedMoney(h.Gain)</div></Template>
+                    </AppColumn>
+                    <AppColumn Property="@nameof(BondHoldingView.RedemptionNet)" Title="Wykup dziś (netto)" Width="155px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                        <FooterTemplate><b>@Fmt.Money(Visible.Sum(h => h.RedemptionNet ?? h.Value))</b></FooterTemplate>
+                        <Template Context="h">@(h.EarlyRedemption is { } q ? Fmt.Money(q.NetProceeds) : "—")</Template>
+                    </AppColumn>
+                    <AppColumn Property="@nameof(BondHoldingView.MaturityDate)" Title="Wykup" Width="115px" Filter="ColumnFilter.Condition">
+                        <Template Context="h">@(h.Valuation is { } v ? Fmt.Date(v.MaturityDate) : "—")</Template>
+                    </AppColumn>
+                    @* Porównanie z bieżącą serią - także w podglądzie (niczego nie zapisuje); zmiany partii - tylko we własnym portfelu. *@
+                    <AppColumn Title="" Width="@(Ctx.ShowEditControls ? "160px" : "60px")" Align="ColumnAlign.Right" Filter="ColumnFilter.None" Sortable="false">
+                        <Template Context="h">
+                            <div class="row-actions">
+                                @if (Licenses.IsPlusInstalled && h.Valuation is { IsMatured: false })
+                                {
+                                    <button class="icon-btn" title="@(hasSwitchPro == false ? "Kalkulator wykupu i nowej serii (FinTeczka Plus) - porównaj wcześniejszy wykup z kupnem serii z bieżącej oferty" : "Kalkulator wykupu i nowej serii - porównaj wcześniejszy wykup z kupnem serii z bieżącej oferty")" @onclick="() => CompareSwitch(h)"><Icon Name="exchange" Size="16" /></button>
+                                }
+                                @if (Ctx.ShowEditControls)
+                                {
+                                    <EditLock>
+                                        @if (h.Wrapper == AccountWrapper.Standard)
+                                        {
+                                            <button class="icon-btn" title="@(h.OutsidePortfolio ? "Zmień etykietę albo przywróć do portfela" : "Poza portfel - np. obligacje dziecka (do wglądu, bez wpływu na sumy i wyniki)")"
+                                                    @onclick="() => outside!.Open(h.Lot.OpenTransactionId, LotDescription(h), h.OutsidePortfolio, h.HolderLabel, HolderLabels)"><Icon Name="users" Size="16" /></button>
+                                        }
+                                        <button class="btn btn-sm" @onclick="() => OpenRedeem(h)">Wykup</button>
+                                    </EditLock>
+                                }
+                            </div>
+                        </Template>
+                    </AppColumn>
+                </Columns>
+            </AppGrid>
+        }
+    </div>
+}
+else if (tab == "Serie")
+{
+    <div class="card">
+        <div class="card-header">
+            <h3>Katalog serii</h3>
+            <div class="flex gap-1">
+                <button class="btn btn-sm" @onclick="RefreshOfferAsync"><Icon Name="download" Size="15" /> Pobierz bieżącą ofertę</button>
+                @if (CanEditSeries)
+                {
+                    <button class="btn btn-sm btn-primary" @onclick="() => OpenSeries(null)"><Icon Name="plus" Size="15" /> Dodaj serię</button>
+                }
+            </div>
+        </div>
+        <p class="muted small">Parametry z listów emisyjnych: oprocentowanie w pierwszym okresie i marża ponad inflację. Bieżąca oferta pobierana jest codziennie z obligacjeskarbowe.pl; starsze serie @(Ctx.IsAdmin ? "uzupełnij ręcznie (np. z potwierdzenia zakupu)." : "uzupełnia ręcznie administrator - katalog jest wspólny dla wszystkich użytkowników.")</p>
+        @* Filtry w nagłówkach jak w każdej tabeli (GridFilters). *@
+        <AppGrid TItem="TreasuryBondSeries" Data="@series" SettingsKey="Obligacje.Serie" AllowSorting="true" AllowPaging="true" AllowFiltering="true" PageSize="20">
+            <Columns>
+                <AppColumn Property="@nameof(TreasuryBondSeries.Series)" Title="Seria" Width="110px">
+                    <Template Context="s"><SymbolLink Id="s.InstrumentId" Text="@s.Series" Class="plain" /></Template>
+                </AppColumn>
+                <AppColumn Property="@nameof(TreasuryBondSeries.KindName)" Title="Rodzaj" Width="190px" />
+                <AppColumn Property="@nameof(TreasuryBondSeries.SaleDate)" Title="Sprzedaż" Width="115px" Filter="ColumnFilter.Condition">
+                    <Template Context="s">@s.SaleMonth.ToString("MM.yyyy")</Template>
+                </AppColumn>
+                <AppColumn Property="@nameof(TreasuryBondSeries.FirstPeriodRate)" Title="I okres %" Width="110px" FormatString="{0:N2}" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition" />
+                <AppColumn Property="@nameof(TreasuryBondSeries.Margin)" Title="Marża %" Width="105px" FormatString="{0:N2}" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition" />
+                <AppColumn Property="@nameof(TreasuryBondSeries.EarlyRedemptionFee)" Title="Opłata" Width="100px" FormatString="{0:N2}" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition" />
+                <AppColumn Property="@nameof(TreasuryBondSeries.Source)" Title="Źródło" Width="160px" />
+                @* Katalog jest wspólny - zmiany i usuwanie tylko dla administratora. *@
+                @if (CanEditSeries)
+                {
+                    <AppColumn Title="" Width="104px" Align="ColumnAlign.Right" Filter="ColumnFilter.None" Sortable="false">
+                        <Template Context="s">
+                            <button class="icon-btn" @onclick="() => OpenSeries(s)"><Icon Name="edit" Size="16" /></button>
+                            <button class="icon-btn" @onclick="() => DeleteSeriesAsync(s)"><Icon Name="trash" Size="16" /></button>
+                        </Template>
+                    </AppColumn>
+                }
+            </Columns>
+        </AppGrid>
+    </div>
+}
+else if (tab == "Inflacja (CPI)")
+{
+    <div class="card">
+        <div class="card-header">
+            <h3>Inflacja r/r (CPI, GUS)</h3>
+            <span class="card-sub">@cpiStatus</span>
+        </div>
+        <ChartZoomArea Context="zoom">
+        <RadzenChart Style="height:320px">
+            <RadzenLegend Visible="false" />
+            @* Oś dat: Radzen nie wylicza wtedy szerokości słupka (wychodzi zero) - szerokość z liczby widocznych miesięcy. *@
+            <RadzenColumnOptions Radius="3" CategoryGap="0.2" Width="@CpiColumnWidth(zoom.Slice(CpiChart, p => p.Date).Count)" />
+            <RadzenCategoryAxis Formatter="@ChartLabels.Date("MMM yy")" />
+            <RadzenValueAxis Formatter="@ChartLabels.Percent" TickDistance="@ChartLabels.ValueTickDistance" StrokeWidth="0">
+                <RadzenGridLines Visible="true" />
+            </RadzenValueAxis>
+            <RadzenColumnSeries Data="@zoom.Slice(CpiChart, p => p.Date)" CategoryProperty="Date" ValueProperty="Value" Title="CPI r/r" Fill="@ChartColors.Fade(Ctx.Colors.At(3), Ctx.Colors.Fill)">
+                <TooltipTemplate Context="point">@point.Date.ToString("MMM yy", Fmt.Pl): <b>@Fmt.Num(point.Value, 1)%</b></TooltipTemplate>
+            </RadzenColumnSeries>
+        </RadzenChart>
+        </ChartZoomArea>
+        <p class="muted small mt-2">Stopa obligacji indeksowanych w kolejnym okresie = marża + CPI r/r ogłoszony w miesiącu poprzedzającym okres (czyli wskaźnik za miesiąc start − 2). Przy deflacji przyjmuje się 0%.</p>
+        <div class="table-wrap">
+            <table class="simple">
+                <thead><tr><th>Rok</th>@for (var m = 1; m <= 12; m++) { <th class="num">@m</th> }</tr></thead>
+                <tbody>
+                    @foreach (var year in cpi.Select(c => c.Year).Distinct().OrderByDescending(y => y).Take(8))
+                    {
+                        <tr>
+                            <td><b>@year</b></td>
+                            @for (var m = 1; m <= 12; m++)
+                            {
+                                var r = cpi.FirstOrDefault(c => c.Year == year && c.Month == m);
+                                <td class="num">@(r is null ? "" : Fmt.Num(r.InflationPercent, 1))</td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+else if (tab == "Kalkulator")
+{
+    <BondCalculator />
+}
+else if (hasSwitchPro is null)
+{
+    <div class="page-loading"><div class="loader"></div></div>
+}
+else if (!hasSwitchPro.Value)
+{
+    @if (PlusUi.ProGateComponent is { } proGate)
+    {
+        <DynamicComponent Type="proGate" Parameters="@SwitchGateParameters" />
+    }
+}
+else if (PlusUi.BondSwitchComparisonComponent is { } switchComponent)
+{
+    <DynamicComponent Type="switchComponent" Parameters="@SwitchParameters" />
+}
+
+<AppDialog @bind-Visible="purchaseVisible" Width="560px" IsModal="true" ShowCloseIcon="true">
+    <Header>Zakup obligacji</Header>
+    <Content>
+        <div class="form-grid">
+            <div class="field">
+                <SelectField TValue="TreasuryBondType" TItem="BondTypeOption" DataSource="@BondTypes" Value="@purchaseType" ValueChanged="OnPurchaseTypeChanged" Label="Rodzaj" Text="Label" ValueField="Type" />
+            </div>
+            <div class="field">
+                <DateField TValue="DateOnly" Value="@purchase.PurchaseDate" ValueChanged="OnPurchaseDateChanged" Format="dd.MM.yyyy" Label="Data zakupu" />
+            </div>
+            <div class="field">
+                <TextField @bind-Value="purchase.Series" Label="Seria" />
+                <div class="hint">@(KnownSeries is not null ? $"W katalogu: {Fmt.Num(KnownSeries.FirstPeriodRate)}% / marża {Fmt.Num(KnownSeries.Margin)}%"
+                                    : Ctx.IsAdmin ? "Seria spoza katalogu - podaj parametry."
+                                    : "Seria spoza katalogu - parametry z obligacjeskarbowe.pl (brakujące uzupełnia administrator).")</div>
+            </div>
+            <div class="field">
+                <NumberField TValue="int" @bind-Value="purchase.Quantity" Min="1" Format="n0" Label="Liczba obligacji (po 100 zł)" />
+            </div>
+            @if (KnownSeries is null && Ctx.IsAdmin)
+            {
+                <div class="field"><NumberField TValue="decimal?" @bind-Value="purchase.FirstPeriodRate" Decimals="2" Format="n2" Label="Oprocentowanie I okresu %" /></div>
+                <div class="field"><NumberField TValue="decimal?" @bind-Value="purchase.Margin" Decimals="2" Format="n2" Label="Marża %" /></div>
+            }
+            <div class="field">
+                <SelectField TValue="Guid" TItem="BrokerAccount" DataSource="@ownAccounts" @bind-Value="purchase.BrokerAccountId" Label="Konto" Text="Name" ValueField="Id" />
+            </div>
+            <div class="field"><CheckField @bind-Checked="purchase.IsRollover" Label="Zakup w drodze zamiany" /></div>
+            @if (purchase.IsRollover)
+            {
+                @* Opis.txt pkt 85: cena zamiany bywa w ofercie niższa niż zwykła (np. 99,80 zł) - do wpisania, domyślnie z katalogu serii. *@
+                <div class="field">
+                    <NumberField TValue="decimal?" Value="@PurchasePrice" ValueChanged="v => purchase.RolloverPrice = v" Decimals="2" Format="n2" Min="0" Max="100"
+                                 Step="0.01" Label="Cena przy zamianie (zł)" />
+                    <div class="hint">Cena jednej obligacji z oferty zamiany@(KnownSeries is not null ? $" - w katalogu serii {Fmt.Num(KnownSeries.RolloverPrice)} zł" : "").</div>
+                </div>
+            }
+            <div class="field"><CheckField @bind-Checked="purchase.OutsidePortfolio" Label="Poza portfelem (np. dla dziecka)" /></div>
+            @if (purchase.OutsidePortfolio)
+            {
+                <div class="field"><TextField @bind-Value="purchase.HolderLabel" Label="Dla kogo (etykieta, np. Dziecko X)" /></div>
+            }
+        </div>
+        <div class="summary-box mt-2">
+            <div class="stat-line"><span>Kwota zakupu</span><span>@Fmt.Money(purchase.Quantity * PurchasePrice)</span></div>
+            <div class="stat-line"><span>Wykup</span><span>@Fmt.Date(TreasuryBondCalculator.MaturityDate(purchaseType, purchase.PurchaseDate))</span></div>
+        </div>
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => purchaseVisible = false">Anuluj</button>
+        <button class="btn btn-primary" @onclick="PurchaseAsync" disabled="@busy">Zapisz zakup</button>
+    </FooterTemplate>
+</AppDialog>
+
+<AppDialog @bind-Visible="redeemVisible" Width="480px" IsModal="true" ShowCloseIcon="true">
+    <Header>Wykup obligacji @redeemHolding?.Instrument.Symbol</Header>
+    <Content>
+        @if (redeemHolding is not null)
+        {
+            <div class="form-grid">
+                <div class="field"><NumberField TValue="decimal" @bind-Value="redeemQuantity" @bind-Value:after="QuoteRedeemAsync" Min="1" Max="@(RedeemLot(redeemHolding) is null ? decimal.MaxValue : redeemHolding.Quantity)" Format="n0" Label="Liczba" /></div>
+                <div class="field"><DateField TValue="DateOnly" @bind-Value="redeemDate" @bind-Value:after="QuoteRedeemAsync" Format="dd.MM.yyyy" Label="Data wykupu" /></div>
+            </div>
+            @if (redeemQuote is { } q)
+            {
+                <div class="summary-box mt-2">
+                    <div class="stat-line"><span>Wartość (@q.Quantity.ToString("N0", Fmt.Pl) szt. na @Fmt.Date(redeemDate))</span><span>@Fmt.Money(q.GrossValue)</span></div>
+                    <div class="stat-line"><span>Opłata za wcześniejszy wykup</span><span>@Fmt.Money(q.Fee)</span></div>
+                    @if (redeemHolding.Taxed)
+                    {
+                        <div class="stat-line"><span>Podatek Belki 19%</span><span>@Fmt.Money(q.Tax)</span></div>
+                    }
+                    else
+                    {
+                        <div class="stat-line"><span>Podatek Belki</span><span>bez podatku (rachunek @redeemHolding.Wrapper.DisplayName())</span></div>
+                    }
+                    <div class="stat-line"><span>Otrzymasz (netto)</span><span class="pos">@Fmt.Money(q.NetProceeds)</span></div>
+                </div>
+            }
+            else if (redeemQuoteError is not null)
+            {
+                <p class="neg small mt-2">@redeemQuoteError</p>
+            }
+
+            <p class="muted small mt-1">@(RedeemLot(redeemHolding) is null
+                ? "Wyliczone dla wybranej liczby i daty - FIFO po partiach tej serii na rachunku, od najstarszej - i tak zaksięgowane jako wykup."
+                : "Wyliczone dla wybranej liczby i daty - tylko z tej partii (w serii są też obligacje poza portfelem albo to one), i tak zaksięgowane jako wykup.")</p>
+        }
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => redeemVisible = false">Anuluj</button>
+        <button class="btn btn-primary" @onclick="RedeemAsync" disabled="@busy">Zaksięguj wykup</button>
+    </FooterTemplate>
+</AppDialog>
+
+<AppDialog @bind-Visible="seriesVisible" Width="480px" IsModal="true" ShowCloseIcon="true">
+    <Header>Seria obligacji</Header>
+    <Content>
+        <div class="form-grid">
+            <div class="field full"><TextField @bind-Value="editSeries.Series" @bind-Value:after="SeriesCodeChanged" Readonly="@(!seriesIsNew)" Label="Kod serii, np. EDO0435" /></div>
+            <div class="field"><NumberField TValue="decimal" @bind-Value="editSeries.FirstPeriodRate" Decimals="2" Format="n2" Label="I okres %" /></div>
+            <div class="field"><NumberField TValue="decimal" @bind-Value="editSeries.Margin" Decimals="2" Format="n2" Label="Marża %" /></div>
+            <div class="field"><NumberField TValue="decimal" @bind-Value="editSeries.EarlyRedemptionFee" Decimals="2" Format="n2" Label="Opłata za wykup (zł)" /></div>
+            <div class="field"><NumberField TValue="decimal" @bind-Value="editSeries.RolloverPrice" Decimals="2" Format="n2" Label="Cena przy zamianie" /></div>
+        </div>
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => seriesVisible = false">Anuluj</button>
+        <button class="btn btn-primary" @onclick="SaveSeriesAsync">Zapisz</button>
+    </FooterTemplate>
+</AppDialog>
+<ConfirmDialog @ref="confirm" />
+<OutsidePortfolioDialog @ref="outside" Saved="DeselectSaved" />
+
+@* Pasek zaznaczonych partii tylko przy tabeli partii - w pozostałych zakładkach tabeli nie widać, więc działanie na zaznaczonych
+   dotyczyłoby wierszy spoza ekranu. Zaznaczenie zostaje do powrotu na zakładkę. *@
+@if (tab == HoldingsTab)
+{
+    <SelectionBar TItem="BondHoldingView" Selection="selection" One="partia" Few="partie" Many="partii">
+        <EditLock>
+            <button type="button" class="btn btn-sm btn-primary" title="Zaznaczone partie poza portfel (np. obligacje dziecka) z jedną etykietą albo z powrotem do portfela"
+                    @onclick="OpenOutsideForSelected"><Icon Name="users" Size="14" /> Poza portfel…</button>
+        </EditLock>
+    </SelectionBar>
+}
+
+@code {
+    private const string HoldingsTab = "Moje obligacje";
+    private string tab = HoldingsTab;
+    private const string SwitchTab = "Kalkulator wykupu i nowej serii";
+    private bool? hasSwitchPro;
+    /// <summary>Partia do porównania w zakładce „Kalkulator wykupu i nowej serii” (przycisk w wierszu partii) i numer tego wyboru.</summary>
+    private Guid? switchLot;
+    private int switchRequest;
+
+    private void CompareSwitch(BondHoldingView h)
+    {
+        (switchLot, switchRequest, tab) = (h.Lot.OpenTransactionId, switchRequest + 1, SwitchTab);
+    }
+
+    /// <summary>Zakładka z adresu: „?tab=wykup” - Kalkulator wykupu i nowej serii (ze strony serii, z „&amp;seria=…”).</summary>
+    [SupplyParameterFromQuery(Name = "tab")] public string? TabQuery { get; set; }
+
+    /// <summary>Seria do porównania z adresu (strona serii): jej najstarsza partia albo seria wpisana ręcznie.</summary>
+    [SupplyParameterFromQuery(Name = "seria")] public string? SeriesQuery { get; set; }
+
+    protected override void OnInitialized()
+    {
+        if (Licenses.IsPlusInstalled && string.Equals(TabQuery, "wykup", StringComparison.OrdinalIgnoreCase))
+        {
+            tab = SwitchTab;
+        }
+    }
+    private BondChartData? chart;
+    private BondValueChart.BondChartMode chartMode = BondValueChart.BondChartMode.Stacked;
+    private decimal assumedInflation;
+    private bool assumedInitialized;
+    private List<BondHoldingView> holdings = [];
+    /// <summary>Partie właściciela (sumy i wykres) i poza portfelem (np. obligacje dzieci, Opis.txt pkt 37 - tylko do wglądu).</summary>
+    private List<BondHoldingView> owned = [], outsideHoldings = [];
+    private OutsidePortfolioDialog? outside;
+    /// <summary>
+    /// Partie zaznaczone w tabeli (pola wyboru w pierwszej kolumnie). Klucz z rachunkiem - partia przeniesiona w części na inny rachunek
+    /// ma w obu miejscach tę samą operację nabycia.
+    /// </summary>
+    private readonly GridSelection<BondHoldingView> selection = new(h => (h.Lot.OpenTransactionId, h.Lot.BrokerAccountId, h.Lot.SecuritiesAccountId));
+
+    /// <summary>Poza portfel można przenieść tylko partie ze zwykłego rachunku (jak przycisk w wierszu).</summary>
+    private static bool CanSelect(BondHoldingView h) => h.Wrapper == AccountWrapper.Standard;
+
+    /// <summary>Po zapisie w oknie „Poza portfelem” odznaczane są partie, których dotyczył - zapis jednej partii z przycisku w wierszu nie rusza zaznaczenia pozostałych.</summary>
+    private void DeselectSaved(IReadOnlyList<Guid> acquisitionIds) =>
+        selection.SetAll(holdings.Where(h => acquisitionIds.Contains(h.Lot.OpenTransactionId)), false);
+
+    private void OpenOutsideForSelected()
+    {
+        var lots = selection.Of(Visible);
+        if (lots.Count == 0)
+        {
+            return;
+        }
+
+        var series = lots.Select(h => h.Instrument.Symbol).Distinct().ToList();
+        var description = lots.Count == 1 ? LotDescription(lots[0])
+            : $"{Fmt.Count(lots.Count, "partia", "partie", "partii")} · {Fmt.Qty(lots.Sum(h => h.Quantity))} szt. · "
+              + $"{string.Join(", ", series.Take(6))}{(series.Count > 6 ? $" i {Fmt.Count(series.Count - 6, "inna seria", "inne serie", "innych serii")}" : null)}";
+        outside!.OpenMany(lots.Select(h => (h.Lot.OpenTransactionId, h.OutsidePortfolio, h.HolderLabel)).ToList(), description, HolderLabels);
+    }
+    /// <summary>Partie widoczne po filtrach z nagłówków tabeli - do stopki „Razem”.</summary>
+    private readonly GridShownRows<BondHoldingView> holdingsShown = new();
+
+    private IReadOnlyList<BondHoldingView> Visible => holdingsShown.Or(holdings);
+
+    /// <summary>Średnia stopa zwrotu partii ważona ich kosztem.</summary>
+    private static decimal? AverageReturn(IReadOnlyList<BondHoldingView> lots)
+    {
+        var withReturn = lots.Where(h => h.AnnualReturn is not null && h.Cost > 0).ToList();
+        var cost = withReturn.Sum(h => h.Cost);
+        return cost > 0 ? withReturn.Sum(h => h.AnnualReturn!.Value * h.Cost) / cost : null;
+    }
+
+    private static string ReturnText(decimal? rate) => rate is { } r ? $"{Fmt.Num(r * 100)}%" : "—";
+    private List<TreasuryBondSeries> series = [];
+    private List<InflationRate> cpi = [];
+    private List<BrokerAccount> ownAccounts = [];
+    private string cpiStatus = "";
+    private bool refreshing;
+    private ConfirmDialog? confirm;
+
+    private bool purchaseVisible;
+    private TreasuryBondType purchaseType = TreasuryBondType.Edo;
+    private BondPurchaseInput purchase = new();
+
+    private bool redeemVisible;
+    private BondHoldingView? redeemHolding;
+    private decimal redeemQuantity;
+    private DateOnly redeemDate;
+    private BondRedemptionQuote? redeemQuote;
+    private string? redeemQuoteError;
+    private int redeemQuoteVersion;
+
+    private bool seriesVisible;
+    private TreasuryBondSeries editSeries = new();
+    private decimal standardFee;
+    private bool seriesIsNew;
+
+    public sealed record BondTypeOption(TreasuryBondType Type, string Label);
+    private static readonly List<BondTypeOption> BondTypes = TreasuryBondDefinition.All.Values.Select(d => new BondTypeOption(d.Type, $"{d.Code} - {d.Name}")).ToList();
+    private sealed record CpiPoint(DateTime Date, decimal Value);
+
+    private bool CanEditSeries => Ctx.IsAdmin && !Ctx.IsReadOnly;
+    private TreasuryBondSeries? KnownSeries => series.FirstOrDefault(s => s.Series.Equals(purchase.Series?.Trim(), StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>Cena jednej obligacji w oknie zakupu: nominał albo przy zamianie cena wpisana, a bez niej - z katalogu serii (zwykle 99,90 zł).</summary>
+    private decimal PurchasePrice => purchase.IsRollover ? purchase.RolloverPrice ?? KnownSeries?.RolloverPrice ?? new TreasuryBondSeries().RolloverPrice : 100m;
+    /// <summary>Szerokość słupka CPI: około 600 pikseli wykresu na widoczne miesiące, z odstępem (2-24 px).</summary>
+    private static double CpiColumnWidth(int months) => Math.Clamp(600.0 / Math.Max(months, 1) * 0.7, 2, 24);
+
+    private readonly SeriesMemo memo = new(); // seria CPI liczona raz dla wczytanych danych - nowa lista przy każdym renderze odświeżałaby wykres bez końca
+    private List<CpiPoint> CpiChart => memo.Get<List<CpiPoint>>(cpi, nameof(CpiChart), () => cpi.Where(c => c.Year >= Clock.Today.Year - 6)
+        .OrderBy(c => c.Year).ThenBy(c => c.Month).Select(c => new CpiPoint(new DateTime(c.Year, c.Month, 1), c.InflationPercent)).ToList());
+
+    private static readonly Dictionary<string, object?> SwitchGateParameters = new()
+    {
+        ["Title"] = "Kalkulator wykupu i nowej serii",
+        ["Description"] = "Porównanie wcześniejszego wykupu posiadanych obligacji i zakupu serii z bieżącej oferty z pozostawieniem ich do terminu wykupu - wraz z progiem inflacji, wykresem przewagi w czasie i analizą wszystkich partii naraz - jest dostępne w planie FinTeczka Plus. Standardowy kalkulator pojedynczej obligacji w zakładce „Kalkulator” działa bez klucza.",
+    };
+
+    private string[] VisibleTabs => Licenses.IsPlusInstalled && PlusUi.BondSwitchComparisonComponent is not null
+        ? [HoldingsTab, "Serie", "Inflacja (CPI)", "Kalkulator", SwitchTab]
+        : [HoldingsTab, "Serie", "Inflacja (CPI)", "Kalkulator"];
+
+    private Dictionary<string, object?> SwitchParameters => new()
+    {
+        ["Holdings"] = holdings,
+        ["LotId"] = switchLot,
+        ["LotRequest"] = switchRequest,
+        ["Series"] = SeriesQuery,
+    };
+
+    protected override async Task LoadAsync()
+    {
+        hasSwitchPro = await Licenses.HasProAsync(Ctx.OwnerId, ProFeature.BondSwitchCalculator);
+        holdings = (await BondsService.GetHoldingsAsync(Ctx.UserId, Ctx.OwnerId)).ToList();
+        owned = holdings.Where(h => !h.OutsidePortfolio).ToList();
+        outsideHoldings = holdings.Where(h => h.OutsidePortfolio).ToList();
+        if (!assumedInitialized)
+        {
+            assumedInflation = await BondsService.GetDefaultAssumedInflationAsync();
+            assumedInitialized = true;
+        }
+
+        await LoadChartAsync();
+        series = (await BondsService.GetSeriesAsync()).OrderByDescending(s => s.SaleMonth).ToList();
+        cpi = (await BondsService.GetCpiAsync()).ToList();
+        var last = await Settings.GetTimestampAsync(FinTeczka.Domain.Settings.SettingKeys.LastCpiRefreshUtc);
+        var latest = cpi.FirstOrDefault();
+        cpiStatus = $"Ostatni odczyt: {(latest is null ? "—" : $"{latest.Year}-{latest.Month:00}")} · aktualizacja z GUS: {Fmt.Ago(last)}";
+        if (Ctx.ShowEditControls)
+        {
+            ownAccounts = (await Access.GetOwnAccountsAsync(Ctx.UserId)).Where(a => !a.IsArchived).ToList();
+        }
+    }
+
+    private async Task LoadChartAsync() =>
+        chart = await BondsService.GetChartAsync(owned, assumedInflation); // partie z LoadAsync - bez drugiego przebiegu FIFO
+
+    /// <summary>Zdanie pod wykresem, gdy serii jest więcej niż warstw wykresu i są połączone w grupy; null - każda seria osobno.</summary>
+    private string? ChartGroups => chart?.Grouping switch
+    {
+        BondChartGrouping.TypeAndMaturityYear =>
+            $"Serii jest {chart.SeriesCount} - na wykresie są połączone według rodzaju obligacji i roku wykupu (np. „EDO 2035” to wszystkie serie EDO z wykupem w 2035 r.).",
+        BondChartGrouping.Type => $"Serii jest {chart.SeriesCount} - na wykresie są połączone według rodzaju obligacji.",
+        _ => null,
+    };
+
+    /// <summary>Etykiety partii poza portfelem (np. imiona dzieci) - do wyboru przy kolejnych partiach.</summary>
+    private IReadOnlyList<string> HolderLabels => outsideHoldings.Select(h => h.HolderLabel).OfType<string>().Distinct().ToList();
+
+    private static string LotDescription(BondHoldingView h) =>
+        $"{h.Instrument.Symbol} · {h.BrokerAccountName} · zakup {Fmt.Date(h.Lot.OpenDate)} · {Fmt.Qty(h.Quantity)} szt.";
+
+    /// <summary>
+    /// Wykup tylko z partii z wiersza, gdy w tej serii na tym rachunku są też partie poza portfelem (np. obligacje dziecka obok własnych) -
+    /// inaczej FIFO zdjęłoby najstarszą, także cudzą. Bez takich partii - jak zawsze, od najstarszej.
+    /// </summary>
+    private Guid? RedeemLot(BondHoldingView h) =>
+        h.OutsidePortfolio
+        || holdings.Any(o => o.OutsidePortfolio && o.Instrument.Id == h.Instrument.Id && o.Lot.SecuritiesAccountId == h.Lot.SecuritiesAccountId)
+            ? h.Lot.OpenTransactionId
+            : null;
+
+    private void OpenPurchase()
+    {
+        if (ownAccounts.Count == 0)
+        {
+            Toast.Warning("Najpierw dodaj konto (np. „Obligacje skarbowe”).");
+            return;
+        }
+
+        purchaseType = TreasuryBondType.Edo;
+        var today = Clock.Today;
+        purchase = new BondPurchaseInput
+        {
+            PurchaseDate = today,
+            Quantity = 10,
+            Series = TreasuryBondSeries.SeriesCodeFor(purchaseType, today),
+            BrokerAccountId = (ownAccounts.FirstOrDefault(a => a.Broker == BrokerKind.TreasuryBonds) ?? ownAccounts[0]).Id,
+        };
+        purchaseVisible = true;
+    }
+
+    private void OnPurchaseTypeChanged(TreasuryBondType type)
+    {
+        purchaseType = type;
+        purchase.Series = TreasuryBondSeries.SeriesCodeFor(type, purchase.PurchaseDate);
+    }
+
+    private void OnPurchaseDateChanged(DateOnly date)
+    {
+        purchase.PurchaseDate = date;
+        purchase.Series = TreasuryBondSeries.SeriesCodeFor(purchaseType, date);
+    }
+
+    private bool busy;
+
+    /// <summary>Zapis tylko raz - drugie kliknięcie przed renderem z wyłączonym przyciskiem zdublowałoby transakcję.</summary>
+    private async Task OnceAsync(Func<Task> action)
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            await action();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private Task PurchaseAsync() => OnceAsync(async () =>
+    {
+        OperationResult<Transaction>? result = null;
+        if (await RunAsync(async () => result = await BondsService.PurchaseAsync(Ctx.UserId, purchase), "Zapisano zakup obligacji."))
+        {
+            foreach (var warning in result!.Warnings)
+            {
+                Toast.Warning(warning);
+            }
+
+            purchaseVisible = false;
+            await LoadSafeAsync();
+        }
+    });
+
+    private async Task OpenRedeem(BondHoldingView h)
+    {
+        redeemHolding = h;
+        redeemQuantity = h.Quantity;
+        redeemDate = Clock.Today;
+        redeemVisible = true;
+        await QuoteRedeemAsync();
+    }
+
+    /// <summary>Podgląd kwot dla wpisanej liczby i daty - ta sama wycena FIFO, którą zaksięguje wykup.</summary>
+    private async Task QuoteRedeemAsync()
+    {
+        if (redeemHolding is not { } h)
+        {
+            return;
+        }
+
+        var version = ++redeemQuoteVersion;
+        BondRedemptionQuote? quote = null;
+        string? error = null;
+        try
+        {
+            quote = await BondsService.QuoteRedeemAsync(Ctx.UserId, h.Lot.SecuritiesAccountId, h.Instrument.Id, redeemQuantity, redeemDate, RedeemLot(h));
+        }
+        catch (DomainException ex)
+        {
+            error = ex.Message;
+        }
+
+        if (version == redeemQuoteVersion) // starsza odpowiedź po szybkiej zmianie pól nie nadpisuje nowszej
+        {
+            (redeemQuote, redeemQuoteError) = (quote, error);
+        }
+    }
+
+    private Task RedeemAsync() => OnceAsync(async () =>
+    {
+        var h = redeemHolding!;
+        if (await RunAsync(() => BondsService.RedeemAsync(Ctx.UserId, h.Lot.BrokerAccountId, h.Lot.SecuritiesAccountId, h.Instrument.Id, redeemQuantity, redeemDate, null,
+                    RedeemLot(h)),
+                "Zaksięgowano wykup obligacji."))
+        {
+            redeemVisible = false;
+            await LoadSafeAsync();
+        }
+    });
+
+    private Task BookCouponsAsync() => OnceAsync(async () =>
+    {
+        var count = 0;
+        if (await RunAsync(async () => count = await BondsService.BookCouponsAsync(Ctx.UserId)))
+        {
+            Toast.Info(count == 0 ? "Wszystkie należne kupony są już zaksięgowane." : $"Zaksięgowano {count} kuponów.");
+            await LoadSafeAsync();
+        }
+    });
+
+    private async Task RefreshDataAsync()
+    {
+        refreshing = true;
+        var source = "";
+        var added = 0;
+        if (await RunAsync(async () =>
+            {
+                source = await BondsService.RefreshCpiAsync();
+                added = await BondsService.RefreshOfferAsync();
+            }))
+        {
+            Toast.Success($"CPI: {source}. Nowe lub uzupełnione serie: {added}.");
+            await LoadSafeAsync();
+        }
+
+        refreshing = false;
+    }
+
+    private async Task RefreshOfferAsync()
+    {
+        var added = 0;
+        if (await RunAsync(async () => added = await BondsService.RefreshOfferAsync()))
+        {
+            Toast.Info($"Nowe lub uzupełnione serie z obligacjeskarbowe.pl: {added}.");
+            await LoadSafeAsync();
+        }
+    }
+
+    private void OpenSeries(TreasuryBondSeries? s)
+    {
+        editSeries = s is null
+            ? new TreasuryBondSeries { Series = TreasuryBondSeries.SeriesCodeFor(TreasuryBondType.Edo, Clock.Today), Source = "Ręcznie" }
+            : new TreasuryBondSeries
+            {
+                Id = s.Id, Series = s.Series, BondType = s.BondType, FirstPeriodRate = s.FirstPeriodRate, Margin = s.Margin, Nominal = s.Nominal,
+                EarlyRedemptionFee = s.EarlyRedemptionFee, RolloverPrice = s.RolloverPrice, InstrumentId = s.InstrumentId, Source = s.Source,
+            };
+        seriesIsNew = s is null; // kod istniejącej serii jest stały - inny kod to inna seria
+        standardFee = s?.StandardEarlyRedemptionFee ?? editSeries.EarlyRedemptionFee;
+        SeriesCodeChanged();
+        seriesVisible = true;
+    }
+
+    /// <summary>Opłata za wykup wg miesiąca sprzedaży z kodu serii - dopóki użytkownik nie wpisał własnej.</summary>
+    private void SeriesCodeChanged()
+    {
+        if (!TreasuryBondSeries.TryParse(editSeries.Series, out var type, out _))
+        {
+            return;
+        }
+
+        var fee = new TreasuryBondSeries { Series = editSeries.Series.Trim(), BondType = type }.StandardEarlyRedemptionFee;
+        if (editSeries.EarlyRedemptionFee == standardFee)
+        {
+            editSeries.EarlyRedemptionFee = fee;
+        }
+
+        standardFee = fee;
+    }
+
+    private async Task SaveSeriesAsync()
+    {
+        if (await RunAsync(() => BondsService.SaveSeriesAsync(Ctx.UserId, editSeries), "Zapisano serię."))
+        {
+            seriesVisible = false;
+            await LoadSafeAsync();
+        }
+    }
+
+    private async Task DeleteSeriesAsync(TreasuryBondSeries s)
+    {
+        if (await confirm!.AskAsync("Usunąć serię?", $"Seria {s.Series} zostanie usunięta z katalogu.", "Usuń")
+            && await RunAsync(() => BondsService.DeleteSeriesAsync(Ctx.UserId, s.Id), "Usunięto serię."))
+        {
+            await LoadSafeAsync();
+        }
+    }
+}

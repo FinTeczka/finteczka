@@ -5,7 +5,7 @@
 #   bash -c "$(curl -fsSL https://raw.githubusercontent.com/finteczka/finteczka/main/proxmox-lxc.sh)"
 #
 # Tryb bez pytań (zmienne opcjonalne):
-#   UNATTENDED=1 CTID=107 IP=10.1.0.107/24 GW=10.1.0.1 STORAGE=local-lvm BRIDGE=vmbr0 HOSTKEY=1 \
+#   UNATTENDED=1 CTID=120 IP=192.168.1.50/24 GW=192.168.1.1 STORAGE=local-lvm BRIDGE=vmbr0 HOSTKEY=1 \
 #     bash -c "$(curl -fsSL https://raw.githubusercontent.com/finteczka/finteczka/main/proxmox-lxc.sh)"
 set -euo pipefail
 
@@ -45,7 +45,7 @@ ask_yn() {
   esac
 }
 
-DEFAULT_CTID="${CTID:-$(pvesh get /cluster/nextid 2>/dev/null || echo 107)}"
+DEFAULT_CTID="${CTID:-$(pvesh get /cluster/nextid 2>/dev/null || echo 120)}"
 DEFAULT_HOSTNAME="${HOSTNAME_CT:-finteczka}"
 DEFAULT_CORES="${CORES:-2}"
 DEFAULT_MEMORY="${MEMORY:-1024}"
@@ -85,7 +85,7 @@ CORES="$(ask "Liczba rdzeni CPU" "$DEFAULT_CORES")"
 MEMORY="$(ask "Pamięć RAM (MB)" "$DEFAULT_MEMORY")"
 DISK_GB="$(ask "Rozmiar dysku (GB)" "$DEFAULT_DISK")"
 BRIDGE="$(ask "Mostek sieciowy" "$DEFAULT_BRIDGE")"
-IP="$(ask "Adres IP (dhcp albo np. 10.1.0.107/24)" "$DEFAULT_IP")"
+IP="$(ask "Adres IP (dhcp albo np. 192.168.1.50/24)" "$DEFAULT_IP")"
 GW_CFG=""
 if [ "$IP" != "dhcp" ]; then
   GW="$(ask "Brama domyślna (gateway)" "$DEFAULT_GW")"

@@ -1,0 +1,225 @@
+@page "/holdings"
+@inherits FinTeczkaComponentBase
+@inject PortfolioService Portfolio
+
+<PageTitle>Portfel · FinTeczka</PageTitle>
+
+<PageHeader Title="Portfel" Subtitle="Wszystkie posiadane papiery wartościowe - wycena na żywo" IconName="pie" HelpHref="portfel.html">
+    <Actions>
+        <a class="btn" href="@($"export/holdings.xlsx?owner={Ctx.OwnerId}")" target="_blank" title="Pozycje i gotówka w arkuszu Excela (CSV i raporty: Eksport i raporty)">
+            <Icon Name="download" Size="18" /> Excel</a>
+        <div class="tabs-bar mb-0">
+            <button class="tab-btn @(aggregate ? "active" : "")" @onclick="() => aggregate = true">Łącznie</button>
+            <button class="tab-btn @(!aggregate ? "active" : "")" @onclick="() => aggregate = false">Wg kont</button>
+        </div>
+    </Actions>
+</PageHeader>
+
+@if (snapshot is null)
+{
+    <div class="page-loading"><div class="loader"></div></div>
+}
+else
+{
+    <div class="grid grid-4">
+        <KpiCard Hero="true" Label="Wartość papierów" Value="@Fmt.Money(snapshot.SecuritiesPln)" IconName="briefcase"
+                 HelpHref="portfel.html#strona-portfel" HelpText="Bieżąca wycena posiadanych papierów wartościowych (bez wolnej gotówki)">
+            <DeltaChip Value="snapshot.DayChangePln" Text="@($"{Fmt.SignedMoney(snapshot.DayChangePln)} dziś")" />
+        </KpiCard>
+        <KpiCard Label="Koszt nabycia" Value="@Fmt.Money(snapshot.CostPln)" IconName="coins" />
+        <KpiCard Label="Wynik niezrealizowany" Value="@Fmt.SignedMoney(snapshot.UnrealizedPln)" ValueClass="@Fmt.Sign(snapshot.UnrealizedPln)" IconName="activity"
+                 HelpHref="portfel.html#wynik-walutowy" HelpText="Zysk lub strata na otwartych pozycjach z rozbiciem na zmianę kursu waloru i waluty">
+            <DeltaChip Value="snapshot.UnrealizedPercent" Text="@Fmt.Pct(snapshot.UnrealizedPercent)" />
+            @if (snapshot.CurrencyResultPln is { } currencyResult)
+            {
+                <span class="muted" title="@CurrencySplit.Explanation"> w tym z kursów walut <span class="@Fmt.Sign(currencyResult)">@Fmt.SignedMoney(currencyResult)</span></span>
+            }
+        </KpiCard>
+        <KpiCard Label="Dywidendy i odsetki (netto)" Value="@Fmt.Money(snapshot.DividendsPln + snapshot.InterestPln)" IconName="coins">
+            <span class="muted">w tym @Clock.Today.Year: @Fmt.Money(snapshot.DividendsYtdPln + snapshot.InterestYtdPln)</span>
+        </KpiCard>
+    </div>
+
+    @if (!snapshot.Holdings.Any())
+    {
+        <div class="card mt-2">
+            <EmptyState IconName="briefcase" Title="Brak pozycji" Text="Dodaj operację kupna albo zaimportuj historię transakcji.">
+                <a class="btn btn-primary" href="transactions">Przejdź do transakcji</a>
+            </EmptyState>
+        </div>
+    }
+    else if (aggregate)
+    {
+        <div class="card flush mt-2">
+            <div class="card-header">
+                <h3><Icon Name="briefcase" Size="18" /> Pozycje łącznie</h3>
+                <span class="card-sub">@snapshot.AggregatedHoldings.Count instrumentów · ten sam papier z różnych kont zsumowany · rozwiń wiersz, aby zobaczyć partie FIFO</span>
+            </div>
+            <HoldingsGrid @key="@("all")" Items="@snapshot.AggregatedHoldings" SettingsKey="Portfel.Pozycje" ShowAccount="true" AccountHeader="Konta" PerAccount="false" HolderLabels="@HolderLabels" />
+        </div>
+    }
+    else
+    {
+        @foreach (var account in snapshot.Accounts.Where(a => a.Holdings.Count > 0))
+        {
+            <div class="card flush mt-2 account-section" style="--account-color:@(account.Account.Color ?? "#2B549A")">
+                <div class="card-header">
+                    <div>
+                        <h3 class="with-broker"><BrokerIcon Broker="account.Account.Broker" Size="24" /> <a href="accounts/@account.Account.Id">@account.Account.Name</a></h3>
+                        <div class="card-sub">@account.Account.InstitutionDisplayName · @account.Account.Wrapper.DisplayName() · @account.Holdings.Count pozycji</div>
+                    </div>
+                    <div class="account-section-totals">
+                        <div><span class="muted small">Wartość</span><b>@Fmt.Money(account.SecuritiesPln)</b></div>
+                        <div><span class="muted small">Wynik</span><b class="@Fmt.Sign(account.UnrealizedPln)">@Fmt.SignedMoney(account.UnrealizedPln)</b></div>
+                        <div><span class="muted small">Wynik %</span><b class="@Fmt.Sign(account.UnrealizedPln)">@Fmt.Pct(account.UnrealizedPercent)</b></div>
+                        <div><span class="muted small">Dziś</span><b class="@Fmt.Sign(account.DayChangePln)">@Fmt.SignedMoney(account.DayChangePln)</b></div>
+                        <div><span class="muted small">Dziś %</span><b class="@Fmt.Sign(account.DayChangePln)">@Fmt.Pct(account.DayChangePercent)</b></div>
+                        <div><span class="muted small">Udział</span><b>@Fmt.Num(snapshot.TotalPln == 0 ? 0 : account.SecuritiesPln / snapshot.TotalPln * 100, 1)%</b></div>
+                    </div>
+                </div>
+                <HoldingsGrid @key="account.Account.Id" Items="account.Holdings" SettingsKey="Portfel.PozycjeKonta" ShowAccount="false" HolderLabels="@HolderLabels" />
+            </div>
+        }
+    }
+
+    @if (snapshot.OutsideGroups.Count > 0)
+    {
+        @* Opis.txt pkt 37: partie poza portfelem (np. obligacje dzieci) pogrupowane wg etykiety „Dla kogo” - do wglądu, poza sumami i wskaźnikami portfela. *@
+        @foreach (var group in snapshot.OutsideGroups)
+        {
+            <div class="card flush mt-2 account-section" style="--account-color:var(--text-3)">
+                <div class="card-header">
+                    <div>
+                        <h3><Icon Name="users" Size="18" /> @group.Label <span class="chip chip-xs">Poza portfelem</span></h3>
+                        <div class="card-sub">@Fmt.Count(group.Lots.Count, "partia", "partie", "partii") · do wglądu, bez wpływu na wartość, wyniki, wskaźniki i podatek portfela</div>
+                    </div>
+                    <div class="account-section-totals">
+                        <div><span class="muted small">Wartość</span><b>@Fmt.Money(group.ValuePln)</b></div>
+                        <div><span class="muted small">Wynik</span><b class="@Fmt.Sign(group.ResultPln)">@Fmt.SignedMoney(group.ResultPln)</b></div>
+                        <div><span class="muted small">Wynik %</span><b class="@Fmt.Sign(group.ResultPln)">@Fmt.Pct(group.ResultPercent)</b></div>
+                        <div><span class="muted small">Dziś</span><b class="@Fmt.Sign(group.DayChangePln)">@Fmt.SignedMoney(group.DayChangePln)</b></div>
+                        <div><span class="muted small">Dziś %</span><b class="@Fmt.Sign(group.DayChangePln)">@Fmt.Pct(group.DayChangePercent)</b></div>
+                    </div>
+                </div>
+                <AppGrid @key="group.Label" TItem="OutsideLotView" Data="@group.Lots" SettingsKey="Portfel.PozaPortfelem.Grupa" AllowSorting="true" AllowColumnResize="true" AllowFiltering="true">
+                    <Columns>
+                        <AppColumn Property="@nameof(OutsideLotView.Symbol)" Title="Instrument" Width="220px">
+                            <Template Context="o"><InstrumentLabel Instrument="o.Holding.Instrument" /></Template>
+                        </AppColumn>
+                        <AppColumn SortOrder="Radzen.SortOrder.Descending" Property="@nameof(OutsideLotView.ValuePln)" Title="Wartość" Width="140px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                            <Template Context="o">
+                                <b>@Fmt.Money(o.ValuePln)</b>
+                                @if (!Currencies.IsPln(o.Holding.Currency))
+                                {
+                                    <div class="muted small">@Fmt.Money(o.Holding.ValueInCurrency, o.Holding.Currency)</div>
+                                }
+                            </Template>
+                        </AppColumn>
+                        <AppColumn Property="@nameof(OutsideLotView.ResultPln)" Title="Wynik" Width="145px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                            <Template Context="o">
+                                <div title="@CurrencySplit.Hint(o.Holding)">
+                                    <div class="@Fmt.Sign(o.ResultPln)">@Fmt.SignedMoney(o.ResultPln)</div>
+                                    <div class="small @Fmt.Sign(o.ResultPln)">@Fmt.Pct(o.ResultPercent)</div>
+                                </div>
+                            </Template>
+                        </AppColumn>
+                        <AppColumn Property="@nameof(OutsideLotView.DayChangePln)" Title="Dziś" Width="120px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                            <Template Context="o">
+                                <div class="@Fmt.Sign(o.DayChangePln)">@Fmt.SignedMoney(o.DayChangePln)</div>
+                                <div class="small @Fmt.Sign(o.DayChangePln)">@Fmt.Pct(o.DayChangePercent)</div>
+                            </Template>
+                        </AppColumn>
+                        <AppColumn Property="@nameof(OutsideLotView.Price)" Title="Kurs" Width="135px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                            <Template Context="o">
+                                <span title="@(o.Holding.HasLivePrice ? "" : "Brak bieżącego notowania - cena z ostatniej transakcji")">@Fmt.Price(o.Price) <span class="muted small">@o.Holding.Currency</span>@(o.Holding.HasLivePrice ? "" : " *")</span>
+                            </Template>
+                        </AppColumn>
+                        <AppColumn Property="@nameof(OutsideLotView.Quantity)" Title="Ilość" Width="95px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                            <Template Context="o"><span title="@Fmt.QtyFullTitle(o.Quantity)">@Fmt.QtyShort(o.Quantity)</span></Template>
+                        </AppColumn>
+                        <AppColumn Property="@nameof(OutsideLotView.AveragePrice)" Title="Śr. cena" Width="105px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                            <Template Context="o">@Fmt.Price(o.AveragePrice)</Template>
+                        </AppColumn>
+                        <AppColumn Property="@nameof(OutsideLotView.CostPln)" Title="Koszt" Width="130px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                            <Template Context="o">@Fmt.Money(o.CostPln)</Template>
+                        </AppColumn>
+                        <AppColumn Property="@nameof(OutsideLotView.PurchaseDate)" Title="Zakup" Width="115px" FormatString="{0:dd.MM.yyyy}" Filter="ColumnFilter.Condition" />
+                        <AppColumn Property="@nameof(OutsideLotView.WeightPercent)" Title="Udział" Width="100px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                            <Template Context="o">
+                                <div>@Fmt.Num(o.WeightPercent, 1)%</div>
+                                <div class="progress mt-1"><span style="width:@(Math.Min(100, o.WeightPercent).ToString(CultureInfo.InvariantCulture))%"></span></div>
+                            </Template>
+                        </AppColumn>
+                        <AppColumn Property="@nameof(OutsideLotView.Account)" Title="Konto" Width="170px">
+                            <Template Context="o">
+                                <span class="with-broker wrap2" title="@o.Account"><BrokerIcon Broker="o.Holding.Broker" Size="20" /><span class="name">@o.Holding.BrokerAccountName</span></span>
+                            </Template>
+                        </AppColumn>
+                        @if (Ctx.ShowEditControls)
+                        {
+                            <AppColumn Title="" Width="60px" Filter="ColumnFilter.None" Sortable="false">
+                                <Template Context="o">
+                                    @{ var lot = o.Holding.Lots[0]; }
+                                    <EditLock>
+                                        <button class="icon-btn" title="Zmień etykietę albo przywróć do portfela"
+                                                @onclick="() => outside!.Open(o.TransactionId, HoldingsGrid.LotDescription(o.Holding, lot), true, o.Label, HolderLabels)"><Icon Name="edit" Size="16" /></button>
+                                    </EditLock>
+                                </Template>
+                            </AppColumn>
+                        }
+                    </Columns>
+                </AppGrid>
+            </div>
+        }
+        <OutsidePortfolioDialog @ref="outside" />
+    }
+
+    @if (snapshot.Holdings.Any())
+    {
+        <PositionsMap Items="@snapshot.Holdings" />
+    }
+
+    <div class="grid grid-2 mt-2">
+        <div class="card">
+            <div class="card-header"><h3>Struktura wg instrumentów</h3></div>
+            <RadzenChart Style="@($"height:300px;--fm-slice-opacity:{Ctx.Colors.Fill.ToString(CultureInfo.InvariantCulture)}")">
+                <RadzenLegend Position="LegendPosition.Right" />
+                <RadzenDonutSeries Data="@snapshot.ByInstrument" CategoryProperty="Label" ValueProperty="ValuePln" Radius="97" InnerRadius="58"
+                                   Fills="@Ctx.Colors.Series" Strokes="@Ctx.Colors.Series" StrokeWidth="1">
+                    <TooltipTemplate Context="slice">@slice.Label: <b>@Fmt.Money(slice.ValuePln, "PLN", 0)</b></TooltipTemplate>
+                </RadzenDonutSeries>
+            </RadzenChart>
+        </div>
+        <div class="card">
+            <div class="card-header"><h3>Struktura walutowa</h3></div>
+            <RadzenChart Style="height:300px">
+                <RadzenLegend Visible="false" />
+                <RadzenColumnOptions Radius="8" CategoryGap="0.5" />
+                <RadzenCategoryAxis LabelAutoRotation="0" />
+                <RadzenValueAxis Min="0" Max="100" Step="20" Formatter="@ChartLabels.Percent" StrokeWidth="0">
+                    <RadzenGridLines Visible="true" />
+                </RadzenValueAxis>
+                @* Etykieta nad słupkiem w kolorze tekstu (app.css) - biały napis na jasnym słupku był nieczytelny. *@
+                <RadzenColumnSeries Data="@snapshot.ByCurrency" CategoryProperty="Label" ValueProperty="Percent" Title="Udział" Fill="@ChartColors.Fade(Ctx.Colors.Accent, Ctx.Colors.Fill)">
+                    <ChildContent>
+                        <RadzenSeriesDataLabels Visible="true" Position="DataLabelPosition.Top" Appearance="DataLabelAppearance.Plain"
+                                                Formatter="@ChartLabels.Percent2" />
+                    </ChildContent>
+                    <TooltipTemplate Context="slice">@slice.Label: <b>@Fmt.Num(slice.Percent, 2)%</b></TooltipTemplate>
+                </RadzenColumnSeries>
+            </RadzenChart>
+        </div>
+    </div>
+}
+
+@code {
+    [Inject] private IAppClock Clock { get; set; } = default!;
+    private PortfolioSnapshot? snapshot;
+    private bool aggregate = true;
+    private OutsidePortfolioDialog? outside;
+
+    /// <summary>Etykiety partii poza portfelem (np. imiona dzieci) - do wyboru przy kolejnych partiach.</summary>
+    private IReadOnlyList<string> HolderLabels => snapshot?.OutsideLots.Select(o => o.Label).OfType<string>().Distinct().ToList() ?? [];
+
+    protected override async Task LoadAsync() => snapshot = await Portfolio.GetSnapshotAsync(Ctx.UserId, Ctx.OwnerId);
+}

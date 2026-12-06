@@ -1,0 +1,905 @@
+@page "/pivot"
+@inherits FinTeczkaComponentBase
+@inject PivotService PivotData
+@inject IFeatureGate Licenses
+@inject PlusUiRegistry PlusUi
+@using FinTeczka.Domain.Licensing
+@inject PivotExportTickets ExportTickets
+@inject IJSRuntime JS
+
+<PageTitle>Tabela przestawna · FinTeczka</PageTitle>
+
+<PageHeader Title="Tabela przestawna" Subtitle="@(Licenses.IsPlusInstalled ? "Własne przekroje portfela, sprzedaży, operacji, dywidend i wydatków - z zapisem profili" : "Własne przekroje portfela, operacji, dywidend i wydatków - z zapisem profili")" IconName="table"
+            HelpHref="wskazniki-struktura.html#tabela-przestawna" HelpText="Jak budować własne przekroje portfela, zapisywać profile i eksportować tabelę przestawną do Excela">
+    <Actions>
+        <div class="pivot-profile-bar">
+            <select class="pivot-select" aria-label="Wybierz profil tabeli przestawnej" value="@activeProfileId" @onchange="OnProfileSelectedAsync">
+                @if (VisibleUserProfiles.Count > 0)
+                {
+                    <optgroup label="Twoje profile">
+                        @foreach (var p in VisibleUserProfiles)
+                        {
+                            <option value="@p.Id">@p.Name</option>
+                        }
+                    </optgroup>
+                }
+                @foreach (var ds in VisibleDatasets)
+                {
+                    <optgroup label="@TemplateGroup(ds)">
+                        @foreach (var p in PivotCatalog.BuiltInProfiles.Where(b => b.Dataset == ds))
+                        {
+                            <option value="@p.Id">@p.Name</option>
+                        }
+                    </optgroup>
+                }
+            </select>
+            @if (!Ctx.IsDemo)
+            {
+                @if (!profile.IsBuiltIn && userProfiles.Any(p => p.Id == profile.Id))
+                {
+                    <button class="btn btn-sm" @onclick="SaveCurrentAsync" title="Zapisz zmiany w bieżącym profilu"><Icon Name="check" Size="15" /> Zapisz</button>
+                }
+                <button class="btn btn-sm" @onclick="OpenSaveAs" title="Zapisz bieżący układ jako nowy profil"><Icon Name="plus" Size="15" /> Zapisz jako</button>
+                @if (!profile.IsBuiltIn && userProfiles.Any(p => p.Id == profile.Id))
+                {
+                    <button class="icon-btn" @onclick="DeleteCurrentAsync" title="Usuń bieżący profil"><Icon Name="trash" Size="16" /></button>
+                }
+            }
+        </div>
+        <button class="btn btn-sm" @onclick="() => showDesigner = !showDesigner" title="Pokaż albo ukryj konfigurator pól">
+            <Icon Name="layout" Size="15" /> @(showDesigner ? "Ukryj układ" : "Układ pól")
+        </button>
+        <button class="btn btn-sm" @onclick="ExportXlsxAsync" disabled="@(filteredRows.Count == 0)" title="Eksportuj przekrój i dane źródłowe do arkusza Excela">
+            <Icon Name="download" Size="15" /> Excel
+        </button>
+    </Actions>
+</PageHeader>
+
+@if (saveAsOpen)
+{
+    <div class="card mb-2 pivot-save-bar">
+        <div class="pivot-save-row">
+            <input class="pivot-name-input" type="text" maxlength="80" placeholder="Nazwa nowego profilu, np. Dywidendy USA wg lat"
+                   @bind="saveAsName" @bind:event="oninput" @onkeydown="OnSaveAsKeyDown" />
+            <button class="btn btn-primary btn-sm" @onclick="ConfirmSaveAsAsync" disabled="@string.IsNullOrWhiteSpace(saveAsName)">Zapisz profil</button>
+            <button class="btn btn-ghost btn-sm" @onclick="() => saveAsOpen = false">Anuluj</button>
+        </div>
+    </div>
+}
+
+@if (Ctx.IsViewingShared && profile.Dataset == PivotDataset.Expenses)
+{
+    <div class="alert alert-info mb-2"><Icon Name="info" Size="18" /><span>Wydatki są prywatne - tu widzisz własne konta bankowe, nie konta właściciela udostępnionego portfela.</span></div>
+}
+
+@if (showDesigner)
+{
+    <div class="card mb-2 pivot-designer">
+        <div class="pivot-designer-top">
+            <div class="tabs-bar mb-0">
+                @foreach (var ds in VisibleDatasets)
+                {
+                    <button class="tab-btn btn-sm @(profile.Dataset == ds ? "active" : "")" @onclick="() => SwitchDatasetAsync(ds)">
+                        @PivotCatalog.DatasetName(ds)
+                        @if (IsLocked(ds))
+                        {
+                            <span class="pro-stamp pro-stamp-sm" title="Źródło dostępne w planie FinTeczka Plus">PLUS</span>
+                        }
+                    </button>
+                }
+            </div>
+            <div class="pivot-options">
+                <label class="pivot-check"><input type="checkbox" checked="@profile.ShowRowTotals" @onchange="e => UpdateProfile(p => p with { ShowRowTotals = (bool)(e.Value ?? true) })" /> Sumy wierszy</label>
+                <label class="pivot-check"><input type="checkbox" checked="@profile.ShowColumnTotals" @onchange="e => UpdateProfile(p => p with { ShowColumnTotals = (bool)(e.Value ?? true) })" /> Sumy kolumn</label>
+                <label class="pivot-check"><input type="checkbox" checked="@profile.AllowDrillDown" @onchange="e => UpdateProfile(p => p with { AllowDrillDown = (bool)(e.Value ?? true) })" /> Rozwijanie</label>
+                <label class="pivot-limit" title="Na każdym poziomie zostają największe grupy według pierwszej miary (przy latach, kwartałach i miesiącach - najnowsze okresy), reszta idzie razem">
+                    <span class="muted small">Top wierszy:</span>
+                    <select class="pivot-select-xs" value="@(profile.MaxRowGroups?.ToString() ?? "")" @onchange="OnMaxRowGroupsChanged">
+                        <option value="">Wszystkie</option>
+                        <option value="10">Top 10</option>
+                        <option value="15">Top 15</option>
+                        <option value="25">Top 25</option>
+                    </select>
+                </label>
+                <label class="pivot-limit" title="Zostają największe kolumny według pierwszej miary (przy latach, kwartałach i miesiącach - najnowsze okresy), reszta idzie razem">
+                    <span class="muted small">Top kolumn:</span>
+                    <select class="pivot-select-xs" value="@(profile.MaxColumnGroups?.ToString() ?? "")" @onchange="OnMaxColumnGroupsChanged">
+                        <option value="">Wszystkie</option>
+                        <option value="6">Top 6</option>
+                        <option value="12">Top 12</option>
+                        <option value="20">Top 20</option>
+                    </select>
+                </label>
+            </div>
+        </div>
+
+        <div class="pivot-fields-bank">
+            <div class="pivot-bank-row">
+                <span class="pivot-bank-label">Wymiary</span>
+                <div class="pivot-chips">
+                    @foreach (var dim in PivotCatalog.Dimensions(profile.Dataset))
+                    {
+                        var inRows = profile.Rows.Contains(dim.Property);
+                        var inCols = profile.Columns.Contains(dim.Property);
+                        var inFilter = profile.Filters.ContainsKey(dim.Property);
+                        <span class="pivot-chip @(inRows || inCols ? "used" : "")" draggable="true"
+                              @ondragstart="() => StartDrag(dim.Property, isMeasure: false, sourceZone: null)">
+                            <span class="pivot-chip-name">@dim.Title</span>
+                            @if (!inRows) { <button type="button" class="pivot-mini" title="Dodaj do wierszy" @onclick="() => AddRow(dim.Property)">+W</button> }
+                            @if (!inCols) { <button type="button" class="pivot-mini" title="Dodaj do kolumn" @onclick="() => AddColumn(dim.Property)">+K</button> }
+                            @if (!inFilter) { <button type="button" class="pivot-mini" title="Dodaj filtr wstępny" @onclick="() => AddFilter(dim.Property)">+F</button> }
+                        </span>
+                    }
+                </div>
+            </div>
+            <div class="pivot-bank-row">
+                <span class="pivot-bank-label">Wartości</span>
+                <div class="pivot-chips">
+                    @foreach (var meas in PivotCatalog.Measures(profile.Dataset))
+                    {
+                        var used = profile.Measures.Any(m => m.Field == meas.Property);
+                        <span class="pivot-chip measure @(used ? "used" : "")" draggable="true"
+                              @ondragstart="() => StartDrag(meas.Property, isMeasure: true, sourceZone: null)">
+                            <span class="pivot-chip-name">@meas.Title</span>
+                            <button type="button" class="pivot-mini" title="Dodaj miarę" @onclick="() => AddMeasure(meas.Property)">+</button>
+                        </span>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="pivot-zones">
+            <div class="pivot-zone @(dragOverZone == "rows" ? "over" : "")"
+                 ondragover="event.preventDefault()" @ondragenter='() => dragOverZone = "rows"' @ondragleave='() => ClearDragOver("rows")' @ondrop='() => DropOnZone("rows")'>
+                <div class="pivot-zone-title">Wiersze <span class="muted">(@profile.Rows.Count)</span></div>
+                <div class="pivot-zone-items">
+                    @if (profile.Rows.Count == 0)
+                    {
+                        <span class="muted small">Przeciągnij wymiar tutaj albo kliknij +W</span>
+                    }
+                    @for (var i = 0; i < profile.Rows.Count; i++)
+                    {
+                        var idx = i;
+                        var prop = profile.Rows[idx];
+                        var title = PivotCatalog.FindField(profile.Dataset, prop)?.Title ?? prop;
+                        <span class="pivot-pill" draggable="true" @ondragstart='() => StartDrag(prop, isMeasure: false, sourceZone: "rows")'>
+                            <span>@title</span>
+                            @if (idx > 0) { <button type="button" class="pivot-mini" title="W lewo" @onclick="() => MoveItem(profile.Rows, idx, -1)">‹</button> }
+                            @if (idx < profile.Rows.Count - 1) { <button type="button" class="pivot-mini" title="W prawo" @onclick="() => MoveItem(profile.Rows, idx, 1)">›</button> }
+                            <button type="button" class="pivot-mini" title="Przenieś do kolumn" @onclick="() => MoveDimTo(prop, toColumns: true)">⇄</button>
+                            <button type="button" class="pivot-mini danger" title="Usuń" @onclick="() => RemoveRow(prop)">×</button>
+                        </span>
+                    }
+                </div>
+            </div>
+
+            <div class="pivot-zone @(dragOverZone == "cols" ? "over" : "")"
+                 ondragover="event.preventDefault()" @ondragenter='() => dragOverZone = "cols"' @ondragleave='() => ClearDragOver("cols")' @ondrop='() => DropOnZone("cols")'>
+                <div class="pivot-zone-title">Kolumny <span class="muted">(@profile.Columns.Count)</span></div>
+                <div class="pivot-zone-items">
+                    @if (profile.Columns.Count == 0)
+                    {
+                        <span class="muted small">Przeciągnij wymiar tutaj albo kliknij +K</span>
+                    }
+                    @for (var i = 0; i < profile.Columns.Count; i++)
+                    {
+                        var idx = i;
+                        var prop = profile.Columns[idx];
+                        var title = PivotCatalog.FindField(profile.Dataset, prop)?.Title ?? prop;
+                        <span class="pivot-pill" draggable="true" @ondragstart='() => StartDrag(prop, isMeasure: false, sourceZone: "cols")'>
+                            <span>@title</span>
+                            @if (idx > 0) { <button type="button" class="pivot-mini" title="W lewo" @onclick="() => MoveItem(profile.Columns, idx, -1)">‹</button> }
+                            @if (idx < profile.Columns.Count - 1) { <button type="button" class="pivot-mini" title="W prawo" @onclick="() => MoveItem(profile.Columns, idx, 1)">›</button> }
+                            <button type="button" class="pivot-mini" title="Przenieś do wierszy" @onclick="() => MoveDimTo(prop, toColumns: false)">⇄</button>
+                            <button type="button" class="pivot-mini danger" title="Usuń" @onclick="() => RemoveColumn(prop)">×</button>
+                        </span>
+                    }
+                </div>
+            </div>
+
+            <div class="pivot-zone @(dragOverZone == "measures" ? "over" : "")"
+                 ondragover="event.preventDefault()" @ondragenter='() => dragOverZone = "measures"' @ondragleave='() => ClearDragOver("measures")' @ondrop='() => DropOnZone("measures")'>
+                <div class="pivot-zone-title">Wartości <span class="muted">(@profile.Measures.Count)</span></div>
+                <div class="pivot-zone-items">
+                    @for (var i = 0; i < profile.Measures.Count; i++)
+                    {
+                        var idx = i;
+                        var spec = profile.Measures[idx];
+                        var def = PivotCatalog.FindField(profile.Dataset, spec.Field);
+                        <span class="pivot-pill measure" draggable="true" @ondragstart='() => StartDrag(spec.Field, isMeasure: true, sourceZone: "measures")'>
+                            <span>@(def?.Title ?? spec.Field)</span>
+                            @if (def?.IsWeightedRatio == true)
+                            {
+                                <span class="pivot-agg-tag" title="Wyliczane jako poprawny iloraz ważony z sum cząstkowych">waż.</span>
+                            }
+                            else
+                            {
+                                <select class="pivot-agg-select" aria-label="Funkcja agregacji" value="@spec.Aggregate"
+                                        @onchange="e => ChangeAggregate(idx, Enum.Parse<PivotAggregateKind>(e.Value?.ToString() ?? nameof(PivotAggregateKind.Sum)))">
+                                    @foreach (var agg in Aggregates)
+                                    {
+                                        <option value="@agg">@PivotCatalog.AggregateName(agg)</option>
+                                    }
+                                </select>
+                            }
+                            @if (idx > 0) { <button type="button" class="pivot-mini" title="W lewo" @onclick="() => MoveMeasure(idx, -1)">‹</button> }
+                            @if (idx < profile.Measures.Count - 1) { <button type="button" class="pivot-mini" title="W prawo" @onclick="() => MoveMeasure(idx, 1)">›</button> }
+                            @if (profile.Measures.Count > 1) { <button type="button" class="pivot-mini danger" title="Usuń" @onclick="() => RemoveMeasure(idx)">×</button> }
+                        </span>
+                    }
+                </div>
+            </div>
+
+            <div class="pivot-zone @(dragOverZone == "filters" ? "over" : "")"
+                 ondragover="event.preventDefault()" @ondragenter='() => dragOverZone = "filters"' @ondragleave='() => ClearDragOver("filters")' @ondrop='() => DropOnZone("filters")'>
+                <div class="pivot-zone-title">Filtry wstępne <span class="muted">(@profile.Filters.Count)</span></div>
+                <div class="pivot-zone-items">
+                    @if (profile.Filters.Count == 0)
+                    {
+                        <span class="muted small">Przeciągnij wymiar albo kliknij +F, aby zawęzić dane</span>
+                    }
+                    @foreach (var kv in profile.Filters.ToList())
+                    {
+                        var field = kv.Key;
+                        var title = PivotCatalog.FindField(profile.Dataset, field)?.Title ?? field;
+                        var selectedCount = kv.Value.Count;
+                        var totalCount = DistinctValues(field).Count;
+                        <span class="pivot-pill filter @(editingFilterField == field ? "active" : "")">
+                            <button type="button" class="pivot-filter-btn" @onclick="() => ToggleFilterEditor(field)">
+                                @title: <b>@(selectedCount == 0 || selectedCount == totalCount ? "wszystkie" : $"{selectedCount}/{totalCount}")</b>
+                            </button>
+                            <button type="button" class="pivot-mini danger" title="Usuń filtr" @onclick="() => RemoveFilter(field)">×</button>
+                        </span>
+                    }
+                </div>
+            </div>
+        </div>
+
+        @if (editingFilterField is { } filterField)
+        {
+            var allValues = DistinctValues(filterField);
+            var selected = profile.Filters.GetValueOrDefault(filterField) ?? [];
+            var fieldTitle = PivotCatalog.FindField(profile.Dataset, filterField)?.Title ?? filterField;
+            <div class="pivot-filter-panel">
+                <div class="pivot-filter-head">
+                    <b>Filtr: @fieldTitle</b>
+                    <div class="flex gap-1">
+                        <button type="button" class="btn btn-sm btn-ghost" @onclick="() => SetFilterValues(filterField, allValues.ToList())">Wszystkie</button>
+                        <button type="button" class="btn btn-sm btn-ghost" @onclick="() => SetFilterValues(filterField, [])">Wyczyść</button>
+                        <button type="button" class="btn btn-sm" @onclick="() => editingFilterField = null">Gotowe</button>
+                    </div>
+                </div>
+                <div class="pivot-filter-values">
+                    @foreach (var val in allValues)
+                    {
+                        var isChecked = selected.Contains(val);
+                        <label class="pivot-check">
+                            <input type="checkbox" checked="@isChecked" @onchange="e => ToggleFilterValue(filterField, val, (bool)(e.Value ?? false))" />
+                            <span>@val</span>
+                        </label>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@if (HasOrigMeasureWithMixedCurrencies)
+{
+    <div class="alert alert-info mb-2">
+        <Icon Name="info" Size="18" />
+        <span>Wybrane miary w walucie oryginalnej łączą tu różne waluty (np. PLN i USD) — dodaj wymiar <b>Waluta</b> do wierszy, kolumn albo filtru, żeby nie sumować różnych walut.</span>
+        <button type="button" class="btn btn-sm" @onclick="() => AddColumn(nameof(PivotRow.Currency))">Dodaj „Waluta” do kolumn</button>
+    </div>
+}
+
+@if (incompleteSales > 0 && profile.Dataset == PivotDataset.Realized)
+{
+    <div class="alert alert-info mb-2">
+        <Icon Name="info" Size="18" />
+        <span>@Fmt.Count(incompleteSales, "sprzedaż nie ma", "sprzedaże nie mają", "sprzedaży nie ma") pełnych danych (brak zakupu w historii albo kursu waluty) - widać przychód, ale wynik liczy się jako 0. W wymiarze <b>Wynik sprzedaży</b> to osobna grupa „@PivotCatalog.IncompleteLabel”.</span>
+    </div>
+}
+
+<div class="card flush">
+    <div class="card-header">
+        <div>
+            <h3><Icon Name="table" Size="18" /> @profile.Name</h3>
+            <div class="card-sub">@PivotCatalog.DatasetName(profile.Dataset) · @Fmt.Count(filteredRows.Count, "rekord", "rekordy", "rekordów")@(filteredRows.Count != allRows.Count ? $" (z {allRows.Count} przed filtrami)" : "")</div>
+        </div>
+        @if (profile.Rows.Count > 0 || profile.Columns.Count > 0)
+        {
+            <div class="flex gap-1">
+                @if (profile.AllowDrillDown && profile.Rows.Count > 1 && grid.Rows.Count > 0)
+                {
+                    <button class="btn btn-sm btn-ghost" @onclick="ExpandAll" title="Pokaż wszystkie poziomy wierszy">Rozwiń wszystko</button>
+                    <button class="btn btn-sm btn-ghost" @onclick="CollapseAll" disabled="@(!AnyExpanded)" title="Zostaw tylko pierwszy poziom wierszy">Zwiń</button>
+                }
+                <button class="btn btn-sm btn-ghost" @onclick="SwapAxes" title="Zamień wiersze z kolumnami">⇄ Zamień osie</button>
+                <button class="btn btn-sm btn-ghost" @onclick="ResetToDefault" title="Przywróć układ domyślny dla bieżącego źródła danych">Domyślny układ</button>
+            </div>
+        }
+    </div>
+
+    @if (IsLocked(profile.Dataset))
+    {
+        @if (PlusUi.ProGateComponent is { } proGate)
+        {
+            <div class="p-3">
+                <DynamicComponent Type="proGate" Parameters="@RealizedGateParameters" />
+            </div>
+        }
+    }
+    else if (loadingData)
+    {
+        <div class="page-loading"><div class="loader"></div></div>
+    }
+    else if (filteredRows.Count == 0)
+    {
+        <div class="p-3">
+            <EmptyState IconName="table" Title="Brak danych do wyświetlenia"
+                        Text="@(allRows.Count == 0 ? "Wybrane źródło danych jest puste." : "Żaden rekord nie spełnia wybranych filtrów wstępnych.")" />
+        </div>
+    }
+    else
+    {
+        <PivotTable Grid="@grid" Expanded="@expanded" CollapsedColumns="@collapsedColumns" AllowDrillDown="@profile.AllowDrillDown"
+                    OnToggle="ToggleRow" OnToggleColumn="ToggleColumn" OnSort="SortByMeasure" />
+    }
+</div>
+
+@code {
+    private static readonly PivotAggregateKind[] Aggregates = [PivotAggregateKind.Sum, PivotAggregateKind.Average, PivotAggregateKind.Count, PivotAggregateKind.Min, PivotAggregateKind.Max];
+
+    private List<PivotProfile> userProfiles = [];
+    private List<PivotProfile> VisibleUserProfiles =>
+        Licenses.IsPlusInstalled ? userProfiles : userProfiles.Where(p => p.Dataset != PivotDataset.Realized).ToList();
+    private PivotProfile profile = PivotCatalog.BuiltInProfiles[0].Duplicate();
+    private string activeProfileId = PivotCatalog.BuiltInProfiles[0].Id;
+
+    private IReadOnlyList<PivotRow> allRows = [];
+    private List<PivotRow> filteredRows = [];
+    private PivotGrid grid = PivotCatalog.BuildGrid(PivotCatalog.BuiltInProfiles[0], []);
+    private string? singleFilteredCurrency;
+    private bool loadingData = true;
+    private bool showDesigner = true;
+
+    // Rozwinięte wiersze nadrzędne (ścieżki) - zostają przy odświeżeniu danych i zmianie miar, znikają ze zmianą wymiarów wierszy
+    // i razem z wierszem, którego po przeliczeniu już nie ma (filtr, limit grup).
+    private readonly HashSet<string> expanded = new(StringComparer.Ordinal);
+    private string expandedShape = string.Empty;
+
+    // Grupy kolumn zwinięte do swojej sumy częściowej (ścieżki) - znikają ze zmianą wymiarów kolumn.
+    private readonly HashSet<string> collapsedColumns = new(StringComparer.Ordinal);
+    private string collapsedShape = string.Empty;
+
+    // Sprzedaże bez pełnych danych (koszt albo kurs nieznany) w wybranym źródle - do informacji nad tabelą.
+    private int incompleteSales;
+
+    // Rekordy źródeł wczytane na tej stronie: przełączanie profili między źródłami nie czyta ich od nowa, dopóki dane się nie zmieniły
+    // (znacznik z wersji danych - StampOf). Wartości wymiarów do filtrów liczone raz na wczytane rekordy.
+    private readonly Dictionary<PivotDataset, (string Stamp, IReadOnlyList<PivotRow> Rows)> datasetCache = [];
+    private readonly Dictionary<string, List<string>> distinctValues = new(StringComparer.Ordinal);
+    private int expensesVersion;
+
+    // Źródło sprzedaży jest w planie Plus (licencja właściciela portfela, jak w Podatkach) - bez niej zamiast tabeli jest karta z informacją.
+    private bool hasRealized = true;
+
+    private bool IsLocked(PivotDataset dataset) => dataset == PivotDataset.Realized && !hasRealized;
+
+    private string TemplateGroup(PivotDataset dataset) =>
+        $"Szablony: {PivotCatalog.DatasetName(dataset)}{(IsLocked(dataset) ? " - w planie Plus" : string.Empty)}";
+
+    private bool saveAsOpen;
+    private string saveAsName = string.Empty;
+    private string? editingFilterField;
+
+    // Stan przeciągania pól (drag & drop).
+    private string? dragField;
+    private bool dragIsMeasure;
+    private string? dragSourceZone;
+    private string? dragOverZone;
+
+    protected override void OnInitialized() => Events.ExpensesChanged += OnExpensesChanged;
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            Events.ExpensesChanged -= OnExpensesChanged;
+        }
+    }
+
+    // Wydatki nie mają wspólnego licznika wersji - zmianę (import wyciągu, kategoria) sygnalizuje zdarzenie właściciela.
+    private void OnExpensesChanged(Guid ownerId)
+    {
+        if (ownerId != Ctx.UserId)
+        {
+            return;
+        }
+
+        Interlocked.Increment(ref expensesVersion);
+        if (profile.Dataset == PivotDataset.Expenses)
+        {
+            _ = InvokeAsync(async () =>
+            {
+                await LoadSafeAsync();
+                StateHasChanged();
+            });
+        }
+    }
+
+    private static readonly Dictionary<string, object?> RealizedGateParameters = new()
+    {
+        ["Title"] = "Sprzedaże z wynikiem zrealizowanym",
+        ["Description"] = "Przekroje sprzedanych i wykupionych papierów - przychód, koszt i wynik według roku, konta, waloru albo okresu posiadania - są dostępne w planie FinTeczka Plus. Pozostałe źródła tabeli przestawnej działają bez klucza.",
+    };
+
+    private IEnumerable<PivotDataset> VisibleDatasets =>
+        Licenses.IsPlusInstalled ? PivotCatalog.Datasets : PivotCatalog.Datasets.Where(d => d != PivotDataset.Realized);
+
+    // Wołane także po odświeżeniu notowań i zmianie danych portfela - rekordy czyta się wtedy tylko, gdy zmienił się ich znacznik.
+    protected override async Task LoadAsync()
+    {
+        userProfiles = await PivotData.GetUserProfilesAsync(Ctx.UserId);
+        hasRealized = await Licenses.HasProAsync(Ctx.OwnerId, ProFeature.PivotRealized);
+        await LoadDatasetAsync();
+    }
+
+    // Znacznik pamięci rekordów. Pozycje zależą od notowań. Operacje, dywidendy i sprzedaże nie - ale niosą nazwę, sektor i kraj waloru,
+    // które zmieniają się bez zmiany danych portfela (uzupełnienie sektorów, poprawka waloru), stąd wersja danych walorów. Wydatki zgłaszają
+    // zmianę zdarzeniem; operacja wpisana ręcznie w innej karcie zdarzenia nie daje, więc rekordy odnawia też odświeżenie notowań.
+    private string StampOf(PivotDataset dataset) => dataset switch
+    {
+        PivotDataset.Holdings => $"{Ctx.OwnerId:N}:{Events.DataVersion}:{Events.MarketVersion}",
+        PivotDataset.Expenses => $"{Ctx.UserId:N}:{Volatile.Read(ref expensesVersion)}:{Events.MarketVersion}",
+        _ => $"{Ctx.OwnerId:N}:{Events.DataVersion}:{Events.CatalogVersion}",
+    };
+
+    private async Task LoadDatasetAsync()
+    {
+        var dataset = profile.Dataset;
+        if (IsLocked(dataset))
+        {
+            // Bez planu Plus serwis odmówiłby danych - strona o nie nie pyta i pokazuje kartę z informacją.
+            UseRows([]);
+            loadingData = false;
+            return;
+        }
+
+        var stamp = StampOf(dataset);
+        if (datasetCache.TryGetValue(dataset, out var hit) && hit.Stamp == stamp)
+        {
+            if (!ReferenceEquals(allRows, hit.Rows))
+            {
+                UseRows(hit.Rows);
+            }
+
+            loadingData = false;
+            return;
+        }
+
+        loadingData = true;
+        StateHasChanged();
+        try
+        {
+            var rows = await PivotData.GetRowsAsync(Ctx.UserId, Ctx.OwnerId, dataset);
+            datasetCache[dataset] = (stamp, rows);
+            if (profile.Dataset == dataset) // w trakcie czytania mógł zostać wybrany profil innego źródła
+            {
+                UseRows(rows);
+            }
+        }
+        finally
+        {
+            loadingData = false;
+        }
+    }
+
+    private void UseRows(IReadOnlyList<PivotRow> rows)
+    {
+        allRows = rows;
+        distinctValues.Clear();
+        incompleteSales = profile.Dataset == PivotDataset.Realized ? rows.Count(r => r.ResultSide == PivotCatalog.IncompleteLabel) : 0;
+        RecomputeFiltered();
+    }
+
+    private void RecomputeFiltered()
+    {
+        filteredRows = PivotCatalog.ApplyFilters(allRows, profile);
+        singleFilteredCurrency = PivotCatalog.SingleCurrency(filteredRows);
+        grid = PivotCatalog.BuildGrid(profile, filteredRows);
+        var shape = $"{profile.Dataset}|{string.Join(',', grid.Profile.Rows)}";
+        if (shape != expandedShape)
+        {
+            expandedShape = shape;
+            expanded.Clear();
+        }
+        else if (expanded.Count > 0)
+        {
+            // Wiersza, którego już nie ma (odfiltrowany albo poza limitem grup), nie liczy się jako rozwiniętego.
+            var parents = new HashSet<string>(StringComparer.Ordinal);
+            CollectParents(grid.Rows, parents);
+            expanded.IntersectWith(parents);
+        }
+
+        var columnShape = $"{profile.Dataset}|{string.Join(',', grid.Profile.Columns)}";
+        if (columnShape != collapsedShape)
+        {
+            collapsedShape = columnShape;
+            collapsedColumns.Clear();
+        }
+    }
+
+    private static void CollectParents(IReadOnlyList<PivotGridRow> rows, HashSet<string> paths)
+    {
+        foreach (var row in rows)
+        {
+            if (row.Children.Count > 0)
+            {
+                paths.Add(row.Path);
+                CollectParents(row.Children, paths);
+            }
+        }
+    }
+
+    private bool HasOrigMeasureWithMixedCurrencies =>
+        singleFilteredCurrency is null && filteredRows.Count > 0
+        && profile.Measures.Any(m => PivotCatalog.IsOriginalCurrencyField(m.Field) && m.Aggregate != PivotAggregateKind.Count)
+        && !profile.Rows.Contains(nameof(PivotRow.Currency))
+        && !profile.Columns.Contains(nameof(PivotRow.Currency));
+
+    private async Task SwitchDatasetAsync(PivotDataset dataset)
+    {
+        if (profile.Dataset == dataset)
+        {
+            return;
+        }
+
+        editingFilterField = null;
+        profile = PivotCatalog.DefaultFor(dataset);
+        activeProfileId = profile.Id;
+        await LoadDatasetAsync();
+    }
+
+    private async Task OnProfileSelectedAsync(ChangeEventArgs e)
+    {
+        var id = e.Value?.ToString();
+        if (string.IsNullOrWhiteSpace(id))
+        {
+            return;
+        }
+
+        var found = userProfiles.FirstOrDefault(p => p.Id == id)
+            ?? PivotCatalog.BuiltInProfiles.FirstOrDefault(p => p.Id == id);
+        if (found is null)
+        {
+            return;
+        }
+
+        var datasetChanged = found.Dataset != profile.Dataset;
+        editingFilterField = null;
+        profile = found.Duplicate();
+        activeProfileId = profile.Id;
+        if (datasetChanged)
+        {
+            await LoadDatasetAsync();
+        }
+        else
+        {
+            RecomputeFiltered();
+        }
+    }
+
+    private void UpdateProfile(Func<PivotProfile, PivotProfile> change)
+    {
+        profile = PivotCatalog.Sanitize(change(profile));
+        RecomputeFiltered();
+    }
+
+    private void AddRow(string prop) => UpdateProfile(p =>
+    {
+        var rows = p.Rows.ToList();
+        var cols = p.Columns.Where(c => c != prop).ToList();
+        if (!rows.Contains(prop)) rows.Add(prop);
+        return p with { Rows = rows, Columns = cols };
+    });
+
+    private void AddColumn(string prop) => UpdateProfile(p =>
+    {
+        var cols = p.Columns.ToList();
+        var rows = p.Rows.Where(r => r != prop).ToList();
+        if (!cols.Contains(prop)) cols.Add(prop);
+        return p with { Rows = rows, Columns = cols };
+    });
+
+    private void RemoveRow(string prop) => UpdateProfile(p => p with { Rows = p.Rows.Where(r => r != prop).ToList() });
+    private void RemoveColumn(string prop) => UpdateProfile(p => p with { Columns = p.Columns.Where(c => c != prop).ToList() });
+
+    private void MoveDimTo(string prop, bool toColumns)
+    {
+        if (toColumns) AddColumn(prop);
+        else AddRow(prop);
+    }
+
+    private void MoveItem(List<string> list, int index, int delta)
+    {
+        var next = index + delta;
+        if (next < 0 || next >= list.Count) return;
+        UpdateProfile(p =>
+        {
+            var copy = list == p.Rows ? p.Rows.ToList() : p.Columns.ToList();
+            (copy[index], copy[next]) = (copy[next], copy[index]);
+            return list == p.Rows ? p with { Rows = copy } : p with { Columns = copy };
+        });
+    }
+
+    private void AddMeasure(string prop) => UpdateProfile(p =>
+    {
+        var def = PivotCatalog.FindField(p.Dataset, prop);
+        var measures = p.Measures.ToList();
+        if (!measures.Any(m => m.Field == prop && m.Aggregate == (def?.DefaultAggregate ?? PivotAggregateKind.Sum)))
+        {
+            measures.Add(new(prop, def?.DefaultAggregate ?? PivotAggregateKind.Sum));
+        }
+
+        return p with { Measures = measures };
+    });
+
+    private void ChangeAggregate(int index, PivotAggregateKind kind) => UpdateProfile(p =>
+    {
+        if (index < 0 || index >= p.Measures.Count) return p;
+        var measures = p.Measures.ToList();
+        var before = measures[index];
+        measures[index] = before with { Aggregate = kind };
+        // Układ wierszy idzie za miarą, a nie za jej miejscem na liście - zmieniona miara zostaje miarą układu.
+        return p with { Measures = measures, SortBy = p.SortBy == before ? measures[index] : p.SortBy };
+    });
+
+    private void MoveMeasure(int index, int delta)
+    {
+        var next = index + delta;
+        if (next < 0 || next >= profile.Measures.Count) return;
+        UpdateProfile(p =>
+        {
+            var measures = p.Measures.ToList();
+            (measures[index], measures[next]) = (measures[next], measures[index]);
+            return p with { Measures = measures };
+        });
+    }
+
+    private void RemoveMeasure(int index) => UpdateProfile(p =>
+    {
+        if (p.Measures.Count <= 1) return p;
+        var measures = p.Measures.ToList();
+        measures.RemoveAt(index);
+        return p with { Measures = measures };
+    });
+
+    private void AddFilter(string prop)
+    {
+        var values = DistinctValues(prop).ToList();
+        UpdateProfile(p =>
+        {
+            var filters = p.Filters.ToDictionary(kv => kv.Key, kv => kv.Value.ToList(), StringComparer.Ordinal);
+            if (!filters.ContainsKey(prop)) filters[prop] = values;
+            return p with { Filters = filters };
+        });
+        editingFilterField = prop;
+    }
+
+    private void RemoveFilter(string prop)
+    {
+        if (editingFilterField == prop) editingFilterField = null;
+        UpdateProfile(p =>
+        {
+            var filters = p.Filters.ToDictionary(kv => kv.Key, kv => kv.Value.ToList(), StringComparer.Ordinal);
+            filters.Remove(prop);
+            return p with { Filters = filters };
+        });
+    }
+
+    private void ToggleFilterEditor(string prop) => editingFilterField = editingFilterField == prop ? null : prop;
+
+    private void SetFilterValues(string prop, List<string> values)
+    {
+        var filters = profile.Filters.ToDictionary(kv => kv.Key, kv => kv.Value.ToList(), StringComparer.Ordinal);
+        filters[prop] = values;
+        profile = profile with { Filters = filters };
+        RecomputeFiltered();
+    }
+
+    private void ToggleFilterValue(string prop, string val, bool isChecked)
+    {
+        var current = (profile.Filters.GetValueOrDefault(prop) ?? []).ToList();
+        if (isChecked)
+        {
+            if (!current.Contains(val)) current.Add(val);
+        }
+        else
+        {
+            current.Remove(val);
+        }
+
+        SetFilterValues(prop, current);
+    }
+
+    private List<string> DistinctValues(string prop)
+    {
+        if (!distinctValues.TryGetValue(prop, out var values))
+        {
+            var value = PivotCatalog.DimensionAccessor(prop);
+            distinctValues[prop] = values = allRows.Select(value).Distinct(StringComparer.CurrentCulture).OrderBy(v => v, StringComparer.CurrentCulture).ToList();
+        }
+
+        return values;
+    }
+
+    // --- Rozwijanie i układ wierszy ---
+
+    private void ToggleRow(string path)
+    {
+        if (!expanded.Remove(path))
+        {
+            expanded.Add(path);
+        }
+    }
+
+    private void ExpandAll()
+    {
+        void Add(IReadOnlyList<PivotGridRow> rows)
+        {
+            foreach (var row in rows.Where(r => r.Children.Count > 0))
+            {
+                expanded.Add(row.Path);
+                Add(row.Children);
+            }
+        }
+
+        Add(grid.Rows);
+    }
+
+    private void CollapseAll() => expanded.Clear();
+
+    // Rozwinięcie głębszego poziomu widać tylko pod rozwiniętym wierszem pierwszego poziomu.
+    private bool AnyExpanded => grid.Rows.Any(r => r.Children.Count > 0 && expanded.Contains(r.Path));
+
+    private void ToggleColumn(string path)
+    {
+        if (!collapsedColumns.Remove(path))
+        {
+            collapsedColumns.Add(path);
+        }
+    }
+
+    // Kolejne kliknięcia nagłówka miary: malejąco, rosnąco, z powrotem po nazwie. Profil pamięta miarę (pole i funkcję), nie jej miejsce
+    // na liście - przestawienie, dodanie albo usunięcie innej miary nie zmienia układu wierszy.
+    private void SortByMeasure(int measure) => UpdateProfile(p =>
+    {
+        if (measure < 0 || measure >= p.Measures.Count) return p;
+        var spec = p.Measures[measure];
+        return p.SortBy != spec ? p with { SortBy = spec, SortDescending = true }
+            : p.SortDescending ? p with { SortDescending = false }
+            : p with { SortBy = null, SortDescending = true };
+    });
+
+    private void SwapAxes() => UpdateProfile(p => p with { Rows = [.. p.Columns], Columns = [.. p.Rows] });
+
+    private void ResetToDefault()
+    {
+        editingFilterField = null;
+        profile = PivotCatalog.DefaultFor(profile.Dataset);
+        activeProfileId = profile.Id;
+        RecomputeFiltered();
+    }
+
+    private void OnMaxRowGroupsChanged(ChangeEventArgs e) =>
+        UpdateProfile(p => p with { MaxRowGroups = int.TryParse(e.Value?.ToString(), out var n) ? n : null });
+
+    private void OnMaxColumnGroupsChanged(ChangeEventArgs e) =>
+        UpdateProfile(p => p with { MaxColumnGroups = int.TryParse(e.Value?.ToString(), out var n) ? n : null });
+
+    // --- Drag & Drop ---
+
+    private void StartDrag(string field, bool isMeasure, string? sourceZone)
+    {
+        dragField = field;
+        dragIsMeasure = isMeasure;
+        dragSourceZone = sourceZone;
+    }
+
+    private void ClearDragOver(string zone)
+    {
+        if (dragOverZone == zone) dragOverZone = null;
+    }
+
+    private void DropOnZone(string zone)
+    {
+        dragOverZone = null;
+        if (dragField is null) return;
+        var field = dragField;
+        var isMeasure = dragIsMeasure;
+        dragField = null;
+        dragSourceZone = null;
+
+        switch (zone)
+        {
+            case "rows" when !isMeasure:
+                AddRow(field);
+                break;
+            case "cols" when !isMeasure:
+                AddColumn(field);
+                break;
+            case "filters" when !isMeasure:
+                AddFilter(field);
+                break;
+            case "measures" when isMeasure:
+                AddMeasure(field);
+                break;
+        }
+    }
+
+    // --- Zapis i usuwanie profili ---
+
+    private void OpenSaveAs()
+    {
+        saveAsName = profile.IsBuiltIn ? $"{profile.Name} (własny)" : profile.Name;
+        saveAsOpen = true;
+    }
+
+    private async Task OnSaveAsKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && !string.IsNullOrWhiteSpace(saveAsName))
+        {
+            await ConfirmSaveAsAsync();
+        }
+        else if (e.Key == "Escape")
+        {
+            saveAsOpen = false;
+        }
+    }
+
+    private async Task ConfirmSaveAsAsync()
+    {
+        var name = saveAsName.Trim();
+        if (string.IsNullOrWhiteSpace(name)) return;
+        var saved = profile.Duplicate(id: Guid.NewGuid().ToString("N")[..12], name: name, isBuiltIn: false);
+        userProfiles = await PivotData.SaveUserProfileAsync(Ctx.UserId, saved);
+        profile = saved;
+        activeProfileId = saved.Id;
+        saveAsOpen = false;
+        Toast.Success($"Zapisano profil „{saved.Name}”.");
+    }
+
+    private async Task SaveCurrentAsync()
+    {
+        if (profile.IsBuiltIn)
+        {
+            OpenSaveAs();
+            return;
+        }
+
+        userProfiles = await PivotData.SaveUserProfileAsync(Ctx.UserId, profile);
+        Toast.Success($"Zaktualizowano profil „{profile.Name}”.");
+    }
+
+    private async Task DeleteCurrentAsync()
+    {
+        if (profile.IsBuiltIn) return;
+        var deletedName = profile.Name;
+        userProfiles = await PivotData.DeleteUserProfileAsync(Ctx.UserId, profile.Id);
+        profile = PivotCatalog.DefaultFor(profile.Dataset);
+        activeProfileId = profile.Id;
+        RecomputeFiltered();
+        Toast.Info($"Usunięto profil „{deletedName}”.");
+    }
+
+    // --- Eksport Excela ---
+
+    // Arkusz składa serwis raportów po stronie serwera (endpoint /export/pivot/{bilet}) z bieżącego układu - także niezapisanego.
+    private Task ExportXlsxAsync() => RunAsync(async () =>
+    {
+        var ticket = ExportTickets.Register(Ctx.UserId, Ctx.OwnerId, profile);
+        await JS.InvokeVoidAsync("finteczka.navigate", $"export/pivot/{ticket}");
+    });
+}

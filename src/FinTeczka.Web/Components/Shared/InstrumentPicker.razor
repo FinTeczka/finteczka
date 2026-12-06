@@ -1,0 +1,220 @@
+@implements IDisposable
+@inject InstrumentService Instruments
+@inject UserContext Ctx
+@inject ToastService Toast
+
+<div class="ipicker @(Floating ? "floating" : "")">
+    @if (Label is not null)
+    {
+        <span class="field-label">@Label</span>
+    }
+    @if (selected is not null && !searching)
+    {
+        <div class="ipicker-selected">
+            <InstrumentLabel Instrument="selected" Link="false" />
+            <span class="spacer"></span>
+            <span class="muted small">@selected.Currency @(selected.LastPrice is { } p ? $"· {Fmt.Price(p)}" : "")</span>
+            @if (Enabled)
+            {
+                <button type="button" class="btn btn-sm btn-ghost" @onclick="StartSearch">Zmień</button>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="ipicker-input">
+            <Icon Name="search" Size="16" />
+            <input class="input" placeholder="@Placeholder" value="@query" @oninput="OnInput" @onkeydown="OnKeyDown" disabled="@(!Enabled)" autocomplete="off" />
+            @if (loading)
+            {
+                <span class="spin"><Icon Name="refresh" Size="15" /></span>
+            }
+            @if (selected is not null)
+            {
+                <button type="button" class="icon-btn" title="Anuluj" @onclick="() => searching = false"><Icon Name="x" Size="15" /></button>
+            }
+        </div>
+        @if (results.Count > 0)
+        {
+            <div class="ipicker-results">
+                @for (var i = 0; i < results.Count; i++)
+                {
+                    var r = results[i];
+                    var index = i;
+                    <button type="button" class="ipicker-item @(index == highlighted ? "active" : "")" @onclick="() => PickAsync(r)">
+                        <span class="picker-symbol">@r.Symbol</span>
+                        <span class="picker-name">@r.Name</span>
+                        @if (r.Id is null)
+                        {
+                            <span class="chip accent">dodaj · @(r.Exchange ?? r.QuoteSymbol)</span>
+                        }
+                        else if (r.Exchange is not null)
+                        {
+                            <span class="chip">@r.Exchange</span>
+                        }
+                    </button>
+                }
+            </div>
+        }
+        else if (query.Length >= 2 && !loading)
+        {
+            <div class="ipicker-empty muted small">Brak wyników dla „@query”.</div>
+        }
+    }
+</div>
+
+@code {
+    [Parameter] public Guid? Value { get; set; }
+    [Parameter] public EventCallback<Guid?> ValueChanged { get; set; }
+    [Parameter] public string Placeholder { get; set; } = "Wpisz symbol lub nazwę (np. PKN, Orlen, AAPL)";
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public bool Enabled { get; set; } = true;
+    [Parameter] public bool TradableOnly { get; set; } = true;
+    /// <summary>Lista wyników jako pływające menu (na stronie); w oknach dialogowych - w treści formularza.</summary>
+    [Parameter] public bool Floating { get; set; }
+
+    private Instrument? selected;
+    private bool searching;
+    private bool loading;
+    private string query = "";
+    private int highlighted = -1;
+    private List<Result> results = [];
+    private List<Instrument> catalog = [];
+    private CancellationTokenSource? cts;
+
+    private sealed record Result(string Symbol, string Name, string? Exchange, Guid? Id, string? QuoteSymbol);
+
+    protected override async Task OnInitializedAsync() =>
+        catalog = (await Instruments.GetVisibleAsync(Ctx.UserId)).Where(i => i.IsVisibleTo(Ctx.UserId) && (!TradableOnly || i.Type.IsTradable())).ToList();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Value is { } id)
+        {
+            if (selected?.Id != id)
+            {
+                selected = catalog.FirstOrDefault(i => i.Id == id) ?? await Instruments.GetForUserAsync(Ctx.UserId, id);
+            }
+        }
+        else
+        {
+            selected = null;
+        }
+    }
+
+    private void StartSearch()
+    {
+        searching = true;
+        query = "";
+        results = [];
+    }
+
+    private async Task OnInput(Microsoft.AspNetCore.Components.ChangeEventArgs e)
+    {
+        query = e.Value?.ToString() ?? "";
+        highlighted = -1;
+        cts?.Cancel();
+        cts = new CancellationTokenSource();
+        var token = cts.Token;
+        var text = query.Trim();
+
+        results = text.Length == 0 ? [] : catalog
+            .Where(i => i.Symbol.Contains(text, StringComparison.OrdinalIgnoreCase)
+                        || i.Name.Contains(text, StringComparison.OrdinalIgnoreCase)
+                        || (i.QuoteSymbol?.Contains(text, StringComparison.OrdinalIgnoreCase) ?? false)
+                        || (i.Isin?.Contains(text, StringComparison.OrdinalIgnoreCase) ?? false))
+            .OrderBy(i => i.Symbol.StartsWith(text, StringComparison.OrdinalIgnoreCase) ? 0 : 1).ThenBy(i => i.Symbol)
+            .Take(12)
+            .Select(i => new Result(i.Symbol, i.Name, i.Exchange, i.Id, i.QuoteSymbol))
+            .ToList();
+
+        if (text.Length < 2)
+        {
+            // Anulowane wyszukiwanie dłuższego tekstu nie zeruje wskaźnika (jego finally pomija anulowany token) - robi to przejmujące.
+            loading = false;
+            return;
+        }
+
+        try
+        {
+            loading = true;
+            await Task.Delay(350, token);
+            var online = await Instruments.SearchOnlineAsync(text, token);
+            if (token.IsCancellationRequested)
+            {
+                return;
+            }
+
+            results = results.Concat(online.Where(o => o.ExistingId is null)
+                    .Select(o => new Result(o.Symbol, o.Name, o.Exchange, null, o.QuoteSymbol)))
+                .Take(25).ToList();
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        finally
+        {
+            if (!token.IsCancellationRequested)
+            {
+                loading = false;
+            }
+        }
+    }
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        if (results.Count == 0)
+        {
+            return;
+        }
+
+        switch (e.Key)
+        {
+            case "ArrowDown":
+                highlighted = Math.Min(results.Count - 1, highlighted + 1);
+                break;
+            case "ArrowUp":
+                highlighted = Math.Max(0, highlighted - 1);
+                break;
+            case "Enter" when highlighted >= 0:
+                await PickAsync(results[highlighted]);
+                break;
+        }
+    }
+
+    private async Task PickAsync(Result r)
+    {
+        try
+        {
+            loading = true;
+            var instrument = r.Id is { } id
+                ? catalog.First(i => i.Id == id)
+                : await Instruments.GetOrCreateFromQuoteSymbolAsync(r.QuoteSymbol!);
+            if (r.Id is null)
+            {
+                catalog.Add(instrument);
+                Toast.Success($"Dodano {instrument.Symbol} do katalogu - notowania i logo pobierają się automatycznie.");
+            }
+
+            selected = instrument;
+            searching = false;
+            results = [];
+            query = "";
+            await ValueChanged.InvokeAsync(instrument.Id);
+        }
+        catch (DomainException ex)
+        {
+            Toast.Error(ex.Message);
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+
+    public void Dispose()
+    {
+        cts?.Cancel();
+        cts?.Dispose();
+    }
+}

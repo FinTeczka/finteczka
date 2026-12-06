@@ -1,0 +1,116 @@
+@page "/register"
+@attribute [AllowAnonymous]
+@attribute [ExcludeFromInteractiveRouting]
+@layout AuthLayout
+@using Microsoft.AspNetCore.Authentication
+@using System.ComponentModel.DataAnnotations
+@inject UserService Users
+@inject FinTeczka.Application.Security.UserKeyService Keys
+@inject NavigationManager Nav
+
+<PageTitle>Rejestracja · FinTeczka</PageTitle>
+
+<div class="auth-card">
+    @if (firstRun)
+    {
+        <h1>Witaj w FinTeczce</h1>
+        <p class="muted">Utwórz pierwsze konto - otrzyma ono uprawnienia administratora.</p>
+        <p class="muted small">Stawiasz aplikację od nowa po awarii? <a href="przywracanie">Przywróć dane z kopii zapasowej</a>.</p>
+    }
+    else
+    {
+        <h1>Załóż konto</h1>
+        <p class="muted">Twoje konta i dane są widoczne tylko dla Ciebie, dopóki ich nie udostępnisz.</p>
+    }
+
+    @if (!allowed)
+    {
+        <div class="alert alert-error">Rejestracja jest wyłączona. Poproś administratora o utworzenie konta.</div>
+        <p class="auth-switch"><a href="login">Wróć do logowania</a></p>
+    }
+    else
+    {
+        @if (!string.IsNullOrEmpty(error))
+        {
+            <div class="alert alert-error">@error</div>
+        }
+
+        <EditForm Model="Input" method="post" OnValidSubmit="RegisterAsync" FormName="register" class="auth-form">
+            <DataAnnotationsValidator />
+            <label>Login
+                <InputText @bind-Value="Input.UserName" class="input" autocomplete="username" autofocus />
+            </label>
+            <ValidationMessage For="() => Input.UserName" class="validation" />
+            <label>Imię i nazwisko (wyświetlane)
+                <InputText @bind-Value="Input.DisplayName" class="input" autocomplete="name" />
+            </label>
+            <label>E-mail (opcjonalnie)
+                <InputText @bind-Value="Input.Email" class="input" autocomplete="email" />
+            </label>
+            <label>Hasło (min. 8 znaków)
+                <InputText @bind-Value="Input.Password" type="password" class="input" autocomplete="new-password" />
+            </label>
+            <ValidationMessage For="() => Input.Password" class="validation" />
+            <label>Powtórz hasło
+                <InputText @bind-Value="Input.ConfirmPassword" type="password" class="input" autocomplete="new-password" />
+            </label>
+            <ValidationMessage For="() => Input.ConfirmPassword" class="validation" />
+            <button type="submit" class="btn btn-primary btn-block">Utwórz konto</button>
+        </EditForm>
+
+        @if (!noUsers)
+        {
+            <p class="auth-switch">Masz już konto? <a href="login">Zaloguj się</a></p>
+        }
+    }
+</div>
+
+@code {
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+    [SupplyParameterFromForm] private RegisterInput Input { get; set; } = default!;
+
+    private bool firstRun;
+    private bool noUsers;
+    private bool allowed;
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Input ??= new();
+        firstRun = await Users.NeedsAdminAsync(); // pierwsze konto (poza demo) zostaje administratorem
+        noUsers = await Users.IsFirstRunAsync();
+        allowed = await Users.CanRegisterAsync();
+    }
+
+    private async Task RegisterAsync()
+    {
+        try
+        {
+            var user = await Users.RegisterAsync(Input.UserName, Input.DisplayName, Input.Password, Input.Email);
+            var keys = await Keys.OpenAsync(user, Input.Password); // nowe konto od razu z szyfrowaniem danych i kodem odzyskiwania
+            await HttpContext.SignInAsync(AuthConstants.Scheme, AuthConstants.CreatePrincipal(user, keys), new AuthenticationProperties { IsPersistent = true });
+            Nav.NavigateTo(AuthConstants.AfterSignIn(keys, "/"), forceLoad: true);
+        }
+        catch (DomainException ex)
+        {
+            error = ex.Message;
+        }
+    }
+
+    private sealed class RegisterInput
+    {
+        [Required(ErrorMessage = "Podaj login.")]
+        public string UserName { get; set; } = string.Empty;
+
+        public string DisplayName { get; set; } = string.Empty;
+
+        public string? Email { get; set; }
+
+        [Required(ErrorMessage = "Podaj hasło.")]
+        [MinLength(8, ErrorMessage = "Hasło musi mieć co najmniej 8 znaków.")]
+        public string Password { get; set; } = string.Empty;
+
+        [Compare(nameof(Password), ErrorMessage = "Hasła nie są identyczne.")]
+        public string ConfirmPassword { get; set; } = string.Empty;
+    }
+}

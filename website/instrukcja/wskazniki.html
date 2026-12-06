@@ -1,0 +1,922 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wskaźniki: wyniki i ryzyko - Instrukcja FinTeczki</title>
+<meta name="description" content="Strona Wskaźniki w FinTeczce: stopy zwrotu (TWR, XIRR, CAGR), inflacja i podatek, obsunięcie, zmienność, Sharpe, porównanie z rynkiem i wkład pozycji.">
+<link rel="canonical" href="https://finteczka.pl/instrukcja/wskazniki.html">
+<link rel="license" href="./#prawa">
+<meta name="color-scheme" content="dark light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="icon" href="../img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/manual.css">
+<script src="../js/manual.js" defer></script>
+</head>
+<body data-chapter="wskazniki">
+<a class="skip" href="#tresc">Przejdź do treści</a>
+<header class="m-top">
+    <a class="m-brand" href="../" aria-label="FinTeczka - strona programu"><img src="../img/logo.svg" width="30" height="30" alt=""><span>Fin<b>Teczka</b></span></a>
+    <a class="m-title" href="./">Instrukcja</a>
+    <div class="m-tools"><a class="m-btn" href="../">Strona programu</a></div>
+</header>
+<div class="m-layout">
+<nav class="m-side" aria-label="Rozdziały"><a href="./">Początek</a><div class="g">Na start</div><a href="pierwsze-kroki.html">Pierwsze kroki</a><a href="bezpieczenstwo.html">Logowanie i ochrona danych</a><div class="g">Przegląd</div><a href="pulpit.html">Pulpit i kalendarz</a><a href="konta.html">Konta i instytucje</a><a href="majatek-i-cele.html">Majątek i cele</a><div class="g">Inwestycje</div><a href="portfel.html">Portfel i transakcje</a><a href="obligacje.html">Obligacje skarbowe</a><div class="g">Rynek</div><a href="rynek.html">Notowania i instrumenty</a><div class="g">Analiza</div><a href="wskazniki.html" aria-current="page">Wskaźniki: wyniki i ryzyko</a><a href="wskazniki-struktura.html">Wskaźniki: struktura i dochód</a><a href="podatki.html">Podatki i symulator podatkowy</a><div class="g">Dom i budżet</div><a href="wydatki.html">Wydatki</a><a href="nieruchomosci.html">Nieruchomości</a><a href="media.html">Media i fotowoltaika</a><div class="g">Dla bliskich</div><a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a><div class="g">Dane</div><a href="import.html">Import, eksport i raporty</a><a href="ustawienia.html">Ustawienia</a><a href="administracja.html">Instalacja i administracja</a><div class="g">Na koniec</div><a href="slownik.html">Słownik pojęć</a></nav>
+<main class="m-doc" id="tresc">
+    <p class="m-crumb">Instrukcja · Analiza</p>
+    <h1>Wskaźniki: wyniki i ryzyko</h1>
+    <p class="lead">Strona <span class="ui">Wskaźniki</span> odpowiada na trzy pytania: ile naprawdę zarobił Twój portfel, ile nerwów to kosztowało po drodze i czy te same pieniądze mogły pracować lepiej gdzie indziej. W tym rozdziale każdy kafelek, wykres, kolumna i przełącznik zakładek <span class="ui">Przegląd</span>, <span class="ui">Porównanie</span>, <span class="ui">Wkład pozycji</span> i <span class="ui">Ryzyko</span> jest wytłumaczony od zera - nie musisz znać się na finansach.</p>
+
+    <section id="o-stronie">
+        <h2>Co pokazuje ta strona</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Analiza → Wskaźniki</span></p>
+        <p>Na górze strony zobaczysz tytuł <span class="ui">Wskaźniki zysków i strat</span>, a obok niego dwa elementy sterujące: listę kont i przyciski okresu. Wszystko, co jest niżej, liczy się dla wybranych kont i wybranego okresu. Pod nagłówkiem jest pasek ośmiu zakładek - każda patrzy na ten sam portfel z innej strony.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Zakładka</th><th>Na jakie pytanie odpowiada</th><th>Gdzie jest opisana</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Przegląd</span></td><td>Ile zarobił portfel, ile z tego zjadła inflacja i podatek, jak głębokie były spadki.</td><td>ten rozdział</td></tr>
+                <tr><td><span class="ui">Porównanie</span></td><td>Co by było, gdyby te same wpłaty trafiały w tych samych dniach w coś innego.</td><td>ten rozdział</td></tr>
+                <tr><td><span class="ui">Wkład pozycji</span></td><td>Które papiery zarobiły, a które straciły - i ile.</td><td>ten rozdział</td></tr>
+                <tr><td><span class="ui">Ryzyko</span></td><td>Jak mocno portfel się wahał i czy zysk był wart tych wahań.</td><td>ten rozdział</td></tr>
+                <tr><td><span class="ui">Dochód pasywny</span>, <span class="ui">Struktura</span>, <span class="ui">Rebalansowanie</span>, <span class="ui">Zasada 3%</span></td><td>Z czego składa się portfel, ile sam wypłaca i jak wrócić do zaplanowanych proporcji.</td><td><a href="wskazniki-struktura.html">Wskaźniki: struktura i dochód</a></td></tr>
+            </tbody>
+        </table></div>
+        <figure><a href="../img/instrukcja/wskazniki.webp"><img src="../img/instrukcja/wskazniki.webp" width="1600" height="1000" loading="lazy" alt="Strona Wskaźniki, zakładka Przegląd: lista kont, przyciski okresu, dwa rzędy kafelków ze stopami zwrotu i ryzykiem"></a><figcaption>Zakładka „Przegląd” w okresie MAX (konto demonstracyjne).</figcaption></figure>
+        <p>Strona liczy wszystko sama z tego, co już jest w programie: z Twoich operacji (wpłaty, zakupy, sprzedaże, dywidendy) i z notowań. Niczego nie wpisujesz tu ręcznie. Po odświeżeniu notowań i po każdej zmianie w operacjach liczby przeliczają się same.</p>
+        <p>Gdy oglądasz portfel, który ktoś Ci udostępnił, strona pokazuje wskaźniki tamtego portfela - dla rachunków, do których masz dostęp (więcej w rozdziale <a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a>).</p>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Jeśli zamiast liczb widzisz kartę <span class="ui">Za mało danych</span> z tekstem „Wskaźniki pojawią się po zaksięgowaniu operacji z co najmniej dwóch dni”, program nie ma jeszcze czego porównywać. Stopa zwrotu to zmiana między dwoma dniami - potrzebne są więc co najmniej dwa dni historii w wybranych kontach i okresie. Dodaj albo zaimportuj operacje (rozdziały <a href="portfel.html">Portfel i transakcje</a> oraz <a href="import.html">Import, eksport i raporty</a>) albo wybierz dłuższy okres.</p></div>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Wskaźniki opisują przeszłość. Nie mówią, co będzie dalej, i nie są poradą, co kupić albo sprzedać. Kwoty podatku na tej stronie to szacunek pomocniczy - rozliczenie opisuje rozdział <a href="podatki.html">Podatki i symulator podatkowy</a>.</p></div>
+    </section>
+
+    <section id="podstawy">
+        <h2>Zanim zaczniesz: pięć prostych pojęć</h2>
+        <p>Całą stronę da się zrozumieć, znając pięć pojęć. Każde z nich wraca potem w kafelkach i na wykresach, dlatego warto przeczytać je raz, na spokojnie. Dwa słowa pomocnicze: <a class="term" href="slownik.html#portfel">portfel</a> to wszystko, co masz na rachunkach inwestycyjnych wpisanych do programu (papiery i pieniądze czekające na zakup), a <a class="term" href="slownik.html#walor">walor</a> to jeden rodzaj papieru, np. akcje jednej spółki albo jeden fundusz.</p>
+
+        <div class="ind" id="stopa-zwrotu">
+            <h3>Stopa zwrotu</h3>
+            <p class="plain"><b>Prostymi słowami:</b> o ile procent urosły (albo zmalały) pieniądze, które pracowały w portfelu.</p>
+            <p>Sam zysk w złotych niewiele mówi. 500&nbsp;zł zysku to świetny wynik, gdy pracowało 2&nbsp;000&nbsp;zł, i słaby, gdy pracowało 100&nbsp;000&nbsp;zł. <a class="term" href="slownik.html#stopa-zwrotu">Stopa zwrotu</a> przelicza zysk na procent włożonych pieniędzy. Dzięki temu można porównać ze sobą portfele różnej wielkości, różne lata i różne sposoby oszczędzania - tak jak porównuje się oprocentowanie lokat.</p>
+            <p class="read"><b>Jak czytać:</b> wartość dodatnia (ze znakiem plus, na zielono) to zysk, ujemna (na czerwono) to strata. +10% znaczy, że z każdych 100&nbsp;zł zrobiło się 110&nbsp;zł; -10% - że zostało 90&nbsp;zł.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Wkładasz 1&nbsp;000&nbsp;zł. Po roku portfel jest wart 1&nbsp;100&nbsp;zł. Zysk to 100&nbsp;zł, a stopa zwrotu: 100&nbsp;zł z 1&nbsp;000&nbsp;zł, czyli +10%.</p></div>
+            <details class="more"><summary>Dla dociekliwych: skąd program wie, ile portfel był wart danego dnia</summary>
+                <p>Program odtwarza wartość portfela w złotych dzień po dniu, od pierwszej operacji do dziś. Wartość dnia to pieniądze na rachunkach plus papiery wycenione po ostatnim znanym kursie z tego dnia albo wcześniejszym (dzisiaj - po bieżącym notowaniu). Papiery i pieniądze w obcej walucie są przeliczane na złote <a class="term" href="slownik.html#kurs-nbp">średnim kursem NBP</a> z tego dnia, a gdy tego dnia kursu nie było (weekend, święto) - ostatnim wcześniejszym. <a class="term" href="slownik.html#obligacje-skarbowe">Obligacje skarbowe</a> wycenia wbudowany kalkulator: każdy zakup osobno, razem z odsetkami narosłymi do danego dnia. Z tego dziennego ciągu wartości liczą się wszystkie stopy na stronie.</p>
+            </details>
+        </div>
+
+        <div class="ind" id="wplaty-i-wyplaty">
+            <h3>Wpłaty, wypłaty i wynik</h3>
+            <p class="plain"><b>Prostymi słowami:</b> wpłata to nie zysk. Portfel może urosnąć dlatego, że zarobił, albo dlatego, że doszły do niego nowe pieniądze - program oddziela jedno od drugiego.</p>
+            <p>Gdy przelewasz na rachunek 5&nbsp;000&nbsp;zł, wartość portfela rośnie o 5&nbsp;000&nbsp;zł, choć zysku nie ma żadnego. Dlatego program liczy <a class="term" href="slownik.html#wplaty-netto">wpłaty netto</a>: wszystkie wpłaty minus wszystkie wypłaty w okresie. Wynik (zysk albo strata) to zmiana wartości portfela pomniejszona o wpłaty netto. Dywidendy, odsetki, prowizje i podatki pobrane na rachunku nie są wpłatami ani wypłatami - to część wyniku.</p>
+            <p class="read"><b>Jak czytać:</b> wpłaty netto dodatnie - wpłat było więcej niż wypłat; ujemne - wypłat było więcej niż wpłat.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Na początku roku portfel jest wart 10&nbsp;000&nbsp;zł. W ciągu roku wpłacasz 5&nbsp;000&nbsp;zł i wypłacasz 1&nbsp;000&nbsp;zł, więc wpłaty netto to 4&nbsp;000&nbsp;zł. Na koniec roku portfel jest wart 15&nbsp;500&nbsp;zł. Urósł o 5&nbsp;500&nbsp;zł, ale 4&nbsp;000&nbsp;zł to Twoje dopłaty - zysk wynosi 1&nbsp;500&nbsp;zł.</p></div>
+            <details class="more"><summary>Dla dociekliwych: co program uznaje za wpłatę albo wypłatę</summary>
+                <ul>
+                    <li>Wpłatę pieniędzy na rachunek i wypłatę z niego.</li>
+                    <li>Papiery przyjęte na rachunek albo z niego wydane bez zapłaty (np. przeniesione od innego brokera) - po wartości rynkowej z dnia przeniesienia.</li>
+                    <li>Gdy na liście kont wybierzesz tylko część rachunków: przelew pieniędzy albo przeniesienie papierów między rachunkiem wybranym a niewybranym. Przelew między dwoma wybranymi rachunkami niczego nie zmienia.</li>
+                    <li>Obligacje oznaczone jako „poza portfelem” (np. kupione dla dzieci) nie liczą się do wskaźników: ich zakup jest traktowany jak wypłata pieniędzy z portfela, a wykup i odsetki - jak wpłata. Więcej w rozdziale <a href="obligacje.html">Obligacje skarbowe</a>.</li>
+                </ul>
+            </details>
+        </div>
+
+        <div class="ind" id="stopa-za-okres-i-roczna">
+            <h3>Stopa za cały okres i stopa roczna</h3>
+            <p class="plain"><b>Prostymi słowami:</b> +30% w trzy lata to coś innego niż +30% w rok. Stopa roczna mówi, ile wychodziło średnio na jeden rok.</p>
+            <p>Część liczb na stronie to stopa za cały wybrany okres (mówi się też: skumulowana), a część jest przeliczona „na rok”. Przy każdym kafelku w tym rozdziale piszemy, która to z nich. Stopa roczna uwzględnia procent składany: zysk z pierwszego roku w drugim roku też zarabia.</p>
+            <p class="read"><b>Jak czytać:</b> stopy roczne można porównywać z oprocentowaniem lokaty albo obligacji, bo tam też podaje się procent za rok. Stopy za cały okres porównuj tylko z innymi stopami za ten sam okres.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>1&nbsp;000&nbsp;zł rośnie o 10% w pierwszym roku (do 1&nbsp;100&nbsp;zł) i o 10% w drugim (do 1&nbsp;210&nbsp;zł). Stopa za cały okres to +21%, a stopa roczna to +10% - nie 10,5%, bo w drugim roku zarabiało już 1&nbsp;100&nbsp;zł.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak program przelicza stopę na rok</summary>
+                <p>Program sprawdza, jaki stały roczny procent, składany rok po roku, dałby taki sam wynik w tej samej liczbie dni (rok to 365 dni). Stopa roczna z <a href="#cagr">kafelka CAGR</a> pojawia się dopiero dla okresów co najmniej rocznych. <a href="#mwr">XIRR</a> jest zawsze podawany „na rok”, także dla krótszych okresów - wtedy bywa mylący, o czym piszemy przy tym kafelku.</p>
+            </details>
+        </div>
+
+        <div class="ind" id="nominalnie-i-realnie">
+            <h3>Nominalnie i realnie, czyli po inflacji</h3>
+            <p class="plain"><b>Prostymi słowami:</b> nominalnie - w złotówkach; realnie - w tym, co za te złotówki da się kupić.</p>
+            <p><a class="term" href="slownik.html#inflacja">Inflacja</a> to wzrost cen w sklepach i usługach. Jeśli portfel urósł o 10%, ale ceny wzrosły o 5%, to za swoje pieniądze kupisz tylko trochę mniej niż 5% więcej niż przedtem. Taka stopa „po odjęciu inflacji” nazywa się <a class="term" href="slownik.html#stopa-realna">stopą realną</a>. Zwykła stopa, w samych złotówkach, to stopa nominalna.</p>
+            <p class="read"><b>Jak czytać:</b> stopa realna dodatnia - siła nabywcza Twoich pieniędzy rośnie. Ujemna - mimo zysku w złotych możesz kupić mniej niż na początku.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>1&nbsp;000&nbsp;zł po roku to 1&nbsp;100&nbsp;zł (nominalnie +10%). Ceny wzrosły w tym czasie o 5%, więc to, co kosztowało 1&nbsp;000&nbsp;zł, kosztuje 1&nbsp;050&nbsp;zł. Realnie masz 1&nbsp;100 / 1&nbsp;050, czyli około +4,8%.</p></div>
+            <details class="more"><summary>Dla dociekliwych: skąd program bierze inflację</summary>
+                <p>Z comiesięcznych wskaźników cen towarów i usług (CPI) publikowanych przez GUS. Program skleja je w jeden „poziom cen” miesiąc po miesiącu; każdy dzień ma poziom cen swojego miesiąca. GUS ogłasza dane z opóźnieniem, więc dla ostatnich tygodni program przyjmuje ostatni znany poziom - do czasu nowego odczytu inflacja tych tygodni liczy się jak zero.</p>
+            </details>
+        </div>
+
+        <div class="ind" id="przed-i-po-podatku">
+            <h3>Przed podatkiem i po podatku</h3>
+            <p class="plain"><b>Prostymi słowami:</b> część zysku należy się urzędowi skarbowemu. „Po podatku” pokazuje, ile zostałoby naprawdę dla Ciebie.</p>
+            <p>Na zwykłym rachunku maklerskim od zysku płaci się 19% podatku - potocznie <a class="term" href="slownik.html#podatek-belki">podatek Belki</a>. Dopóki nie sprzedasz papierów, podatku nie ma, ale kiedyś trzeba będzie go zapłacić. Dlatego stopy „po podatku” program liczy tak, jakby na koniec okresu wszystko zostało sprzedane. Rachunki emerytalne mają inne zasady: z <a class="term" href="slownik.html#ike">IKE</a>, <a class="term" href="slownik.html#ppk">PPK</a> i <a class="term" href="slownik.html#ppe">PPE</a> wypłata na warunkach ustawy jest bez podatku, z <a class="term" href="slownik.html#ikze">IKZE</a> płaci się 10% od całej wypłaconej kwoty, a na <a class="term" href="slownik.html#oki">OKI</a> zyski nie podlegają PIT.</p>
+            <p class="read"><b>Jak czytać:</b> stopa po podatku jest zwykle niższa niż przed podatkiem. Jeśli obie są równe, w wybranych kontach są same rachunki bez podatku od zysków.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>1&nbsp;000&nbsp;zł po roku to 1&nbsp;100&nbsp;zł. Po sprzedaży wszystkiego podatek wyniósłby 19% od 100&nbsp;zł zysku, czyli 19&nbsp;zł. Zostaje 1&nbsp;081&nbsp;zł - stopa po podatku to +8,1% zamiast +10%.</p></div>
+            <details class="more"><summary>Dla dociekliwych: co dokładnie wchodzi do podatku</summary>
+                <p>Opisuje to kafelek <a href="#podatek-przy-sprzedazy">Podatek przy sprzedaży wszystkiego</a>. To zawsze szacunek pomocniczy, a nie rozliczenie - prawdziwy podatek liczy strona <span class="ui">Podatki</span> (rozdział <a href="podatki.html">Podatki i symulator podatkowy</a>).</p>
+            </details>
+        </div>
+    </section>
+
+    <section id="konta-i-okres">
+        <h2>Nagłówek strony: konta, okres i zakładki</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Analiza → Wskaźniki</span>, prawa strona nagłówka</p>
+        <p>Dwa elementy w nagłówku decydują o wszystkich liczbach na wszystkich zakładkach: lista kont i przyciski okresu. Zanim zaczniesz czytać kafelki, sprawdź, co jest tam wybrane - ta sama stopa zwrotu dla innego okresu albo innego rachunku będzie inną liczbą.</p>
+
+        <div class="ind" id="wybor-kont">
+            <h3>Lista kont („Wszystkie konta”)</h3>
+            <p class="plain"><b>Prostymi słowami:</b> wybierasz, których rachunków dotyczą wskaźniki - całego portfela czy tylko jego części.</p>
+            <p>To rozwijana lista Twoich <a class="term" href="slownik.html#rachunek-inwestycyjny">rachunków inwestycyjnych</a> (maklerskich, IKE, IKZE i pozostałych) z polami wyboru. Gdy nic nie jest zaznaczone, pole pokazuje napis <span class="ui">Wszystkie konta</span> i liczy się cały portfel. Możesz zaznaczyć jeden albo kilka rachunków; pozycja <span class="ui">Zaznacz wszystko</span> zaznacza wszystkie naraz. Strona przelicza się po zamknięciu listy.</p>
+            <p class="read"><b>Jak czytać:</b> napis <span class="ui">Wszystkie konta</span> - wskaźniki całego portfela. Nazwy rachunków albo liczba wybranych - wskaźniki tylko tych rachunków.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Masz rachunek zwykły i IKE. Zaznaczasz samo IKE - wszystkie kafelki, wykresy i tabele pokazują teraz wyłącznie IKE. Przelew 3&nbsp;000&nbsp;zł z rachunku zwykłego na IKE jest w tym widoku wpłatą 3&nbsp;000&nbsp;zł, chociaż w całym portfelu niczego nie zmienił.</p></div>
+            <details class="more"><summary>Dla dociekliwych: szczegóły wyboru kont</summary>
+                <p>Odznaczenie wszystkich pozycji znaczy to samo co zaznaczenie wszystkich - cały portfel. Na liście są tylko rachunki inwestycyjne; konta bankowe z <span class="ui">Wydatków</span> do wskaźników nie wchodzą. Papiery przeniesione na wybrany rachunek z innego Twojego rachunku zachowują datę i cenę pierwotnego zakupu (ważne dla szacunku podatku), a do wartości wybranego rachunku wchodzą w dniu przeniesienia, po kursie z tego dnia.</p>
+            </details>
+        </div>
+
+        <div class="ind" id="wybor-okresu">
+            <h3>Przyciski okresu: YTD, 1R, 3L, 5L, MAX</h3>
+            <p class="plain"><b>Prostymi słowami:</b> wybierasz, od kiedy liczyć. Koniec okresu to zawsze dzisiaj.</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Przycisk</th><th>Od kiedy liczy</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">YTD</span></td><td>Od 1 stycznia bieżącego roku. Skrót od angielskiego „year to date”, czyli „od początku roku do dziś”.</td></tr>
+                    <tr><td><span class="ui">1R</span></td><td>Od tego samego dnia rok temu (ostatnie 12 miesięcy).</td></tr>
+                    <tr><td><span class="ui">3L</span></td><td>Ostatnie 3 lata.</td></tr>
+                    <tr><td><span class="ui">5L</span></td><td>Ostatnie 5 lat.</td></tr>
+                    <tr><td><span class="ui">MAX</span></td><td>Od pierwszej operacji w wybranych kontach - cała historia.</td></tr>
+                </tbody>
+            </table></div>
+            <p>Przy pierwszym wejściu wybrany jest <span class="ui">MAX</span>. Program zapamiętuje ostatnio kliknięty okres i przy następnej wizycie otwiera stronę z nim (na koncie demonstracyjnym - tylko do końca wizyty).</p>
+            <p class="read"><b>Jak czytać:</b> krótki okres pokazuje, co działo się ostatnio; długi - jak portfel radzi sobie w dobrych i złych czasach razem. Żaden nie jest „prawdziwszy”. Jeśli portfel jest młodszy niż wybrany okres, liczy się od pierwszej operacji, więc np. <span class="ui">5L</span> i <span class="ui">MAX</span> pokażą to samo.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Portfel przez dwa lata rósł, a w ostatnim roku spadał. <span class="ui">MAX</span> pokaże zysk z trzech lat razem, <span class="ui">1R</span> - samą stratę z ostatnich 12 miesięcy. Obie liczby są poprawne, tylko odpowiadają na inne pytania.</p></div>
+            <details class="more"><summary>Dla dociekliwych: co dokładnie zmienia okres</summary>
+                <ul>
+                    <li>Gdy okres zaczyna się później niż historia portfela, punktem startu jest wartość portfela z końca dnia poprzedzającego okres. Papiery kupione wcześniej wchodzą do okresu po wycenie z tego dnia, a nie po cenie zakupu.</li>
+                    <li>Stopy, zysk, obsunięcie, zmienność i najlepszy dzień liczą się tylko z dni wybranego okresu.</li>
+                    <li>Stopa roczna z kafelka CAGR oraz wskaźniki Sharpe, Sortino i Calmar wymagają co najmniej roku - w krótszym okresie (zwykle <span class="ui">YTD</span>) pokazują kreskę „—”.</li>
+                    <li>Kolumna <span class="ui">Wkład</span> w zakładce <span class="ui">Wkład pozycji</span> jest widoczna tylko dla okresów do około roku (<span class="ui">YTD</span> i <span class="ui">1R</span>).</li>
+                    <li>Zmiana okresu albo kont przywraca wykresy do całego zakresu, jeśli były przybliżone.</li>
+                </ul>
+            </details>
+        </div>
+
+        <div class="ind" id="pasek-zakladek">
+            <h3>Pasek zakładek</h3>
+            <p class="plain"><b>Prostymi słowami:</b> osiem przycisków pod nagłówkiem, którymi przełączasz widok tej samej analizy.</p>
+            <p>Zakładki to: <span class="ui">Przegląd</span>, <span class="ui">Porównanie</span>, <span class="ui">Dochód pasywny</span>, <span class="ui">Wkład pozycji</span>, <span class="ui">Ryzyko</span>, <span class="ui">Struktura</span>, <span class="ui">Rebalansowanie</span> i <span class="ui">Zasada 3%</span>. Po wejściu na stronę otwarty jest <span class="ui">Przegląd</span>. Wybór kont i okresu obowiązuje we wszystkich zakładkach naraz - nie trzeba go powtarzać.</p>
+            <p class="read"><b>Jak czytać:</b> podświetlony przycisk to zakładka, którą właśnie oglądasz. Znak ładowania w miejscu treści znaczy, że program liczy; w zakładce <span class="ui">Porównanie</span> widać wtedy napis „Pobieranie historii ETF-ów i symulacja…”.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Wybierasz rachunek IKE i okres <span class="ui">3L</span>, czytasz <span class="ui">Przegląd</span>, a potem klikasz <span class="ui">Ryzyko</span> - zakładka od razu pokazuje ryzyko samego IKE z ostatnich trzech lat.</p></div>
+            <details class="more"><summary>Dla dociekliwych: kiedy zakładki się przeliczają</summary>
+                <p>Każda zakładka liczy swoje dane w chwili otwarcia i ponownie po zmianie kont, okresu, operacji albo po odświeżeniu notowań. Gdy wyliczenie się nie powiedzie, program pokazuje powiadomienie „Nie udało się policzyć analizy” z przyczyną, a strona działa dalej.</p>
+            </details>
+        </div>
+
+        <h3 id="jak-sprawdzic-jeden-rachunek">Jak sprawdzić wynik jednego rachunku za ostatni rok</h3>
+        <ol class="steps">
+            <li>Otwórz <span class="ui">Analiza → Wskaźniki</span>.</li>
+            <li>Rozwiń listę <span class="ui">Wszystkie konta</span> i zaznacz rachunek, który Cię interesuje.</li>
+            <li>Zamknij listę (kliknij obok niej) - strona przeliczy się dla tego rachunku.</li>
+            <li>Kliknij przycisk <span class="ui">1R</span>.</li>
+            <li>Odczytaj kafelki w zakładce <span class="ui">Przegląd</span>. Żeby wrócić do całego portfela, odznacz rachunek na liście.</li>
+        </ol>
+    </section>
+
+    <section id="stopy-zwrotu">
+        <h2>Przegląd: kafelki „Stopy zwrotu”</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Analiza → Wskaźniki</span>, zakładka <span class="ui">Przegląd</span>, pierwszy rząd kafelków pod nagłówkiem <span class="ui">Stopy zwrotu</span></p>
+        <p>Pierwszy rząd to cztery kafelki z czterema stopami zwrotu. Wyglądają podobnie, ale każda odpowiada na inne pytanie - dlatego potrafią pokazywać różne liczby dla tego samego portfela.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kafelek (od lewej)</th><th>Na jakie pytanie odpowiada</th><th>Za okres czy na rok</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Realny XIRR…</span> (wyróżniony kolorem)</td><td>O ile rocznie rosła siła nabywcza moich pieniędzy - po inflacji i podatku?</td><td>na rok; w okresie krótszym niż rok - za okres</td></tr>
+                <tr><td><span class="ui">MWR / XIRR (roczna)</span></td><td>Ile rocznie zarabiały moje wpłaty?</td><td>na rok; w okresie krótszym niż rok - za okres</td></tr>
+                <tr><td><span class="ui">Stopa zwrotu (TWR)</span></td><td>Jak radziły sobie same inwestycje, bez wpływu wpłat i wypłat?</td><td>za cały okres</td></tr>
+                <tr><td><span class="ui">Roczna stopa zwrotu (CAGR)</span></td><td>Ile to wychodzi średnio na rok?</td><td>na rok</td></tr>
+            </tbody>
+        </table></div>
+        <p>Najłatwiej zrozumieć je w innej kolejności niż na ekranie: najpierw TWR, potem XIRR, różnica między nimi, CAGR i na końcu realny XIRR, który korzysta ze wszystkiego naraz.</p>
+
+        <div class="ind" id="twr">
+            <h3>Stopa zwrotu (TWR)</h3>
+            <p class="plain"><b>Prostymi słowami:</b> jak radziły sobie Twoje inwestycje - niezależnie od tego, kiedy i ile było dopłat.</p>
+            <p><a class="term" href="slownik.html#twr">TWR</a> to skrót od angielskiego „time-weighted return”, czyli stopa zwrotu ważona czasem. Program liczy wynik każdego dnia osobno (o ile procent zmieniła się wartość tego, co było w portfelu), a potem składa te dzienne wyniki jeden za drugim. Wpłata albo wypłata nie jest wynikiem dnia - zmienia tylko kwotę, która pracuje dalej. Dzięki temu TWR ocenia same inwestycje, a nie szczęście do terminu wpłaty. Tak liczą wyniki fundusze i tak liczy się indeksy giełdowe, dlatego właśnie tę stopę porównuje się z rynkiem.</p>
+            <p>To stopa za cały wybrany okres, nie roczna. Pod liczbą widać daty początku i końca okresu oraz dopisek „bez wpływu wpłat i wypłat, do porównań z indeksami”.</p>
+            <p class="read"><b>Jak czytać:</b> +21% znaczy, że każda złotówka, która była w portfelu od początku okresu, urosła do 1,21&nbsp;zł. Wartość ujemna to strata. W długim okresie liczba naturalnie rośnie, dlatego różne okresy porównuj kafelkiem CAGR.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Masz 1&nbsp;000&nbsp;zł. Portfel rośnie o 10%, do 1&nbsp;100&nbsp;zł. Wpłacasz 1&nbsp;100&nbsp;zł - jest 2&nbsp;200&nbsp;zł. Potem portfel znów rośnie o 10%, do 2&nbsp;420&nbsp;zł. TWR to +21% (dwa razy po 10%, procent składany). Wartość portfela wzrosła z 1&nbsp;000 do 2&nbsp;420&nbsp;zł, ale większość tego wzrostu to Twoja wpłata, nie zarobek.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary>
+                <p>Dla każdego dnia program bierze wartość portfela na koniec dnia i dzieli ją przez wartość z końca dnia poprzedniego. Wpłatę z danego dnia dolicza do wartości „wczorajszej” (wpłata pracuje od początku dnia - importy często zapisują wpłatę i zakup z tą samą datą), a wypłatę dolicza z powrotem do wartości „dzisiejszej” (wypłacone pieniądze pracowały do końca dnia). Tak powstaje dzienna stopa. Dzienne stopy mnoży się po kolei: wzrost o 10% i potem o 10% to 1,10 × 1,10 = 1,21.</p>
+                <p>Wartość portfela jest liczona w złotych, więc w TWR siedzą też zmiany kursów walut, dywidendy, odsetki, prowizje i podatki pobrane na rachunku. To stopa nominalna i przed podatkiem od zysków jeszcze niezrealizowanych.</p>
+            </details>
+        </div>
+
+        <div class="ind" id="mwr">
+            <h3>MWR / XIRR (roczna)</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile procent rocznie zarabiały Twoje pieniądze - z uwzględnieniem terminów wpłat i wypłat.</p>
+            <p><a class="term" href="slownik.html#mwr">MWR</a> to „money-weighted return”, stopa zwrotu ważona pieniędzmi. XIRR to nazwa funkcji z arkuszy kalkulacyjnych, która liczy to samo - stąd dwie nazwy na jednym kafelku. Wyobraź sobie konto oszczędnościowe ze stałym oprocentowaniem. XIRR to takie oprocentowanie roczne, przy którym Twoje wpłaty i wypłaty - w tych samych dniach i kwotach - dałyby dokładnie dzisiejszą wartość portfela. Duże kwoty ważą tu więcej niż małe: jeśli portfel zarabiał, gdy było w nim mało pieniędzy, a tracił, gdy było ich dużo, XIRR wyjdzie niski.</p>
+            <p>Pod liczbą jest dopisek „nominalnie, przed podatkiem · uwzględnia momenty wpłat i wypłat”.</p>
+            <p class="read"><b>Jak czytać:</b> +8% znaczy, że Twoje pieniądze pracowały tak, jak na koncie oprocentowanym 8% w skali roku. Wartość ujemna - jakby konto co roku zabierało część pieniędzy. Tę liczbę można wprost porównać z oprocentowaniem lokaty. Kreska „—” znaczy, że stopy nie da się wyznaczyć.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Wpłacasz 1&nbsp;000&nbsp;zł na początku roku i kolejne 1&nbsp;000&nbsp;zł w połowie roku. Na koniec roku portfel jest wart 2&nbsp;150&nbsp;zł. Zysk 150&nbsp;zł z 2&nbsp;000&nbsp;zł wygląda na 7,5%, ale drugi tysiąc pracował tylko pół roku. XIRR to uwzględnia i pokazuje około +10% rocznie.</p></div>
+            <div class="box note"><p class="box-title">Warto wiedzieć</p><p>XIRR z definicji jest stopą „na rok”. Gdy wybrany okres jest krótszy niż rok, przeliczenie na rok zawyżałoby wynik (+5% z dwóch miesięcy wyszłoby jako około +34% „rocznie”), dlatego program pokazuje wtedy stopę <b>za sam okres</b>. Kafelek nazywa się wówczas <span class="ui">MWR / XIRR (za okres)</span> i ma dopisek „okres krótszy niż rok - bez przeliczania na rok”. Tak samo zachowują się: kafelek realnego XIRR (do nazwy dochodzi „- za okres”), kolumna XIRR w zakładce <span class="ui">Porównanie</span> (nagłówek <span class="ui">XIRR (za okres)</span>) i kafelek inflacji, który nazywa się wtedy <span class="ui">Inflacja (w okresie)</span>. Od roku wzwyż wszystkie te stopy są roczne.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary>
+                <p>Program układa listę kwot z datami: wartość portfela na początku okresu (jak wpłata), każdą wpłatę i wypłatę w okresie oraz wartość portfela na końcu (jak wypłata wszystkiego). Potem szuka takiej stopy rocznej, przy której wszystkie te kwoty, „cofnięte” w czasie do pierwszego dnia, dają razem zero (rok liczy się jako 365 dni). Szuka jej metodą kolejnych przybliżeń, tak jak funkcja XIRR w arkuszu. Kreska pojawia się, gdy brakuje kwot w obie strony (np. wartość końcowa jest zerowa) albo gdy takiej stopy nie da się znaleźć.</p>
+            </details>
+        </div>
+
+        <h3 id="twr-a-mwr">Po co dwie miary i dlaczego mogą się różnić</h3>
+        <p>TWR ocenia inwestycje. XIRR ocenia Twój wynik w złotówkach - razem ze szczęściem albo pechem w wyborze momentu wpłat. Jeśli w okresie nie było wpłat ani wypłat, obie miary mówią to samo (TWR po przeliczeniu na rok). Im większe i bardziej nierówne wpłaty, tym bardziej mogą się rozjechać.</p>
+        <div class="box example"><p class="box-title">Przykład: duża wpłata w złym momencie</p>
+            <p>Rok pierwszy: w portfelu pracuje 1&nbsp;000&nbsp;zł i rośnie o 25%, do 1&nbsp;250&nbsp;zł. Na początku drugiego roku wpłacasz 10&nbsp;000&nbsp;zł - w portfelu jest 11&nbsp;250&nbsp;zł. W drugim roku portfel spada o 20%, do 9&nbsp;000&nbsp;zł.</p>
+            <p><b>TWR: 0%.</b> Wzrost o 25% i spadek o 20% znoszą się (1,25 × 0,80 = 1,00). Same inwestycje wyszły na zero.</p>
+            <p><b>Zysk w złotych: -2&nbsp;000&nbsp;zł.</b> Wpłaty to razem 11&nbsp;000&nbsp;zł, a masz 9&nbsp;000&nbsp;zł. <b>XIRR: około -17% rocznie.</b></p>
+            <p>Obie liczby są prawdziwe. Inwestycje nie były złe, ale zysk przypadł na czas, gdy pracował 1&nbsp;000&nbsp;zł, a strata - gdy pracowało ponad 11&nbsp;000&nbsp;zł. Gdyby kolejność była odwrotna (duża wpłata tuż przed dobrym rokiem), XIRR byłby wyższy niż TWR.</p>
+        </div>
+        <figure><svg viewBox="0 0 720 262" role="img" aria-label="Dwa słupki: w roku pierwszym pracuje 1000 zł i zarabia 250 zł, w roku drugim pracuje 11250 zł i traci 2250 zł">
+            <line x1="60" y1="196" x2="660" y2="196" stroke="var(--line-2)" stroke-width="1.5"/>
+            <rect x="110" y="182" width="130" height="14" fill="var(--green)" fill-opacity="0.35" stroke="var(--green)" stroke-width="1.5"/>
+            <rect x="430" y="38" width="130" height="158" fill="var(--red)" fill-opacity="0.25" stroke="var(--red)" stroke-width="1.5"/>
+            <text x="175" y="168" text-anchor="middle" font-size="15" fill="currentColor">Rok 1: pracuje 1 000 zł</text>
+            <text x="175" y="218" text-anchor="middle" font-size="15" fill="currentColor">+25%, czyli +250 zł</text>
+            <text x="495" y="26" text-anchor="middle" font-size="15" fill="currentColor">Rok 2: pracuje 11 250 zł</text>
+            <text x="495" y="218" text-anchor="middle" font-size="15" fill="currentColor">-20%, czyli -2 250 zł</text>
+            <line x1="262" y1="120" x2="410" y2="120" stroke="var(--mut)" stroke-width="1.5"/>
+            <polygon points="410,114 422,120 410,126" fill="var(--mut)"/>
+            <text x="340" y="108" text-anchor="middle" font-size="14" fill="currentColor">wpłata 10 000 zł</text>
+            <text x="360" y="250" text-anchor="middle" font-size="15" fill="currentColor">TWR: 0% · wynik: -2 000 zł · XIRR: około -17% rocznie</text>
+        </svg><figcaption>Wysokość słupka to kwota, która pracowała w danym roku. TWR patrzy tylko na procenty (+25% i -20%), XIRR - także na to, ile pieniędzy było wtedy w portfelu.</figcaption></figure>
+        <div class="tbl"><table>
+            <thead><tr><th>Chcesz wiedzieć…</th><th>Patrz na</th></tr></thead>
+            <tbody>
+                <tr><td>czy dobrze dobierasz inwestycje i jak wypadasz na tle giełdy</td><td><span class="ui">Stopa zwrotu (TWR)</span> i <span class="ui">Roczna stopa zwrotu (CAGR)</span></td></tr>
+                <tr><td>ile naprawdę zarobiły Twoje pieniądze i czy lepiej niż na lokacie</td><td><span class="ui">MWR / XIRR (roczna)</span></td></tr>
+                <tr><td>czy po inflacji i podatku naprawdę jesteś „do przodu”</td><td><span class="ui">Realny XIRR…</span></td></tr>
+            </tbody>
+        </table></div>
+
+        <div class="ind" id="cagr">
+            <h3>Roczna stopa zwrotu (CAGR)</h3>
+            <p class="plain"><b>Prostymi słowami:</b> TWR przeliczony na jeden rok - średnie roczne tempo, w jakim rosły Twoje inwestycje.</p>
+            <p><a class="term" href="slownik.html#cagr">CAGR</a> to skrót od „compound annual growth rate”, po polsku: średnia roczna stopa wzrostu z procentem składanym. Odpowiada na pytanie: gdyby portfel rósł co roku o ten sam procent, to ile musiałoby to być, żeby dać TWR z całego okresu? Dzięki temu można porównać wynik z pięciu lat z wynikiem z dwóch lat. Pod liczbą jest dopisek „TWR w ujęciu rocznym”.</p>
+            <p class="read"><b>Jak czytać:</b> +7% znaczy, że inwestycje rosły średnio o 7% rocznie. To średnia - w poszczególnych latach mogło być +30% i -15% (pokazuje to wykres <a href="#stopy-roczne">Stopy roczne</a>). Dla okresu krótszego niż rok kafelek pokazuje kreskę „—” i dopisek „dostępna dla okresów ≥ 1 roku”.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>TWR +21% w dwa lata to CAGR +10% (bo 1,10 × 1,10 = 1,21). TWR +50% w pięć lat to CAGR około +8,4% rocznie.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary>
+                <p>Program bierze mnożnik z TWR (np. 1,21 dla +21%) i podnosi go do potęgi „365 podzielone przez liczbę dni okresu”, a potem odejmuje 1. Dla okresów krótszych niż 365 dni wynik celowo nie jest pokazywany: przedłużanie krótkiego wyniku na cały rok daje liczby oderwane od rzeczywistości (+5% w jednym miesiącu „wyszłoby” jako około +80% rocznie). Ta sama stopa roczna jest licznikiem wskaźników Sharpe, Sortino i Calmar.</p>
+            </details>
+        </div>
+
+        <div class="ind" id="realny-xirr">
+            <h3>Realny XIRR (wyróżniony kafelek)</h3>
+            <p class="plain"><b>Prostymi słowami:</b> o ile procent rocznie rosła siła nabywcza Twoich pieniędzy - po odjęciu inflacji i podatku, który trzeba by zapłacić.</p>
+            <p>Kafelek ma jeden z trzech tytułów, zależnie od tego, jakie rachunki są wybrane:</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Tytuł kafelka</th><th>Kiedy się pojawia</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Realny XIRR po podatku Belki</span></td><td>W wybranych kontach jest zwykły rachunek (opodatkowany), a nie ma IKZE.</td></tr>
+                    <tr><td><span class="ui">Realny XIRR po podatku</span></td><td>W wybranych kontach jest IKZE (samo albo obok zwykłego rachunku).</td></tr>
+                    <tr><td><span class="ui">Realny XIRR (po inflacji)</span></td><td>Są same rachunki bez podatku od zysków: IKE, PPK, PPE, OKI.</td></tr>
+                </tbody>
+            </table></div>
+            <p>To ten sam XIRR co na sąsiednim kafelku, ale policzony ostrożniej. Po pierwsze, każdą wpłatę i wypłatę program przelicza na dzisiejsze złote - czyli na to, ile byłaby warta przy dzisiejszych cenach. Po drugie, od wartości portfela odejmuje podatek należny przy sprzedaży dziś wszystkiego. Zostaje odpowiedź na pytanie: czy po tym wszystkim naprawdę mam więcej?</p>
+            <p>Pod liczbą są dla porównania dwie stopy pośrednie: „realnie przed podatkiem” (odjęta sama inflacja) i „nominalnie po podatku” (odjęty sam podatek). Przy IKZE dochodzi dopisek „IKZE z ryczałtem 10% przy wypłacie”, a gdy w <span class="ui">Ustawieniach</span> jest podana stawka PIT - także „i ulgą w PIT”. Gdy podatku nie ma, dopisek brzmi „po inflacji · rachunki IKE, PPK, PPE i OKI - bez podatku od zysków”. Po najechaniu kursorem na kafelek pojawia się podpowiedź z opisem wyliczenia.</p>
+            <p class="read"><b>Jak czytać:</b> wartość dodatnia - Twój majątek realnie rośnie. Około zera - tylko nadążasz za cenami. Ujemna - mimo zysku w złotych możesz kupić mniej niż przedtem. Przy wysokiej inflacji wynik ujemny bywa poprawny nawet dla obligacji indeksowanych inflacją, bo podatek płaci się od całego zysku w złotych - także od tej części, która tylko wyrównuje wzrost cen.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Wkładasz 1&nbsp;000&nbsp;zł, po roku masz 1&nbsp;100&nbsp;zł. Po sprzedaży i zapłaceniu 19&nbsp;zł podatku zostaje 1&nbsp;081&nbsp;zł. Ceny wzrosły o 5%, więc dawny 1&nbsp;000&nbsp;zł to dziś 1&nbsp;050&nbsp;zł. Realnie po podatku: 1&nbsp;081 / 1&nbsp;050, czyli około +3% zamiast +10%.</p><p>Przykład z podpowiedzi w programie: obligacja zarabia 8% przy inflacji 7%. Po podatku zostaje 6,48%, a realnie - około -0,5%.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary>
+                <ul>
+                    <li><b>Inflacja:</b> każda kwota (stan początkowy, wpłaty, wypłaty) jest mnożona przez stosunek poziomu cen z końca okresu do poziomu cen z dnia tej kwoty. Z tak przeliczonych kwot liczy się zwykły XIRR. Gdy dla którejś daty brakuje danych o cenach, stopy realne pokazują kreskę „—”.</li>
+                    <li><b>Podatek:</b> wartość portfela na początku i na końcu okresu jest pomniejszana o podatek, który byłby wtedy do zapłaty (opis przy kafelku <a href="#podatek-przy-sprzedazy">Podatek przy sprzedaży wszystkiego</a>). Podatek za wcześniejsze lata, którego termin zapłaty (30 kwietnia) wypadł w okresie, liczy się jak dodatkowa wpłata z Twojej kieszeni.</li>
+                    <li><b>Ulga IKZE:</b> jeśli w <span class="ui">Ustawienia → Konto i bezpieczeństwo → Profil</span> jest wybrana <span class="ui">Stawka PIT do ulgi IKZE</span>, program dolicza zwrot podatku za wpłaty na IKZE (wpłaty z roku, najwyżej do rocznego limitu, razy stawka) - jak pieniądze, które wracają do Ciebie 30 kwietnia następnego roku. Do tego dnia zwrot liczy się jako należność. Bez wybranej stawki ulga jest pomijana. Szczegóły w rozdziale <a href="ustawienia.html">Ustawienia</a>.</li>
+                    <li><b>OKI:</b> zyski na OKI nie podlegają PIT; od 2027 r. jest za to roczny podatek od wartości aktywów ponad zwolnienie. W tej stopie go nie ma - jego szacunek pokazuje <span class="ui">Podatki → OKI</span>.</li>
+                </ul>
+            </details>
+        </div>
+    </section>
+
+    <section id="wynik-i-ryzyko">
+        <h2>Przegląd: wynik, inflacja, podatek i ryzyko</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Analiza → Wskaźniki</span>, zakładka <span class="ui">Przegląd</span>, drugi rząd pod nagłówkiem <span class="ui">Wynik, inflacja, podatek i ryzyko</span></p>
+        <p>Drugi rząd to trzy kafelki - zysk w złotych, inflacja i podatek - oraz karta <span class="ui">Ryzyko</span> z pięcioma liczbami.</p>
+
+        <div class="ind" id="zysk-w-okresie">
+            <h3>Zysk w okresie</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile złotych portfel zarobił (albo stracił) w wybranym okresie - po odliczeniu Twoich wpłat i wypłat.</p>
+            <p>To jedyna liczba w tym rzędzie podana w złotych, a nie w procentach. Jest w niej wszystko, co zmieniło wartość portfela poza wpłatami i wypłatami: zmiany kursów papierów (także tych niesprzedanych), zmiany kursów walut, <a class="term" href="slownik.html#dywidenda">dywidendy</a>, odsetki, prowizje i podatki pobrane na rachunku. Pod kwotą jest dopisek „wpłaty netto” z sumą wpłat pomniejszoną o wypłaty w okresie.</p>
+            <p class="read"><b>Jak czytać:</b> kwota z plusem (zielona) to zysk, z minusem (czerwona) - strata. To wynik „na papierze”: zawiera też zyski z papierów jeszcze niesprzedanych i jest przed podatkiem od tych zysków.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Na początku okresu portfel był wart 10&nbsp;000&nbsp;zł, wpłaty netto wyniosły 4&nbsp;000&nbsp;zł, a na końcu portfel jest wart 15&nbsp;500&nbsp;zł. Zysk w okresie: 15&nbsp;500 - 10&nbsp;000 - 4&nbsp;000 = +1&nbsp;500&nbsp;zł.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary>
+                <p>Wartość portfela na końcu okresu minus wartość na początku minus wpłaty netto. Wartość początkowa to wycena z końca dnia poprzedzającego okres; przy okresie <span class="ui">MAX</span> jest to zero, bo przed pierwszą operacją portfela nie było. Co liczy się jako wpłata i wypłata, opisuje punkt <a href="#wplaty-i-wyplaty">Wpłaty, wypłaty i wynik</a>.</p>
+            </details>
+        </div>
+
+        <div class="ind" id="inflacja-srednio-rocznie">
+            <h3>Inflacja (średnio rocznie)</h3>
+            <p class="plain"><b>Prostymi słowami:</b> o ile procent rocznie rosły ceny w wybranym okresie. To poprzeczka, którą portfel musi przeskoczyć, żeby Twoje pieniądze nie traciły na wartości.</p>
+            <p>Gdy wybrany okres jest krótszy niż rok, kafelek nazywa się <span class="ui">Inflacja (w okresie)</span> i pokazuje wzrost cen w samym okresie, bez przeliczania na rok - tak jak wtedy kafelki XIRR. Pod liczbą jest wtedy dopisek „okres krótszy niż rok”.</p>
+            <p>Ten kafelek nie opisuje portfela, tylko tło, na którym trzeba go oceniać. Pod liczbą są dwa dopiski: „w okresie” - o ile ceny wzrosły łącznie przez cały okres - oraz „CPI GUS do” z miesiącem i rokiem. CPI to oficjalny wskaźnik cen towarów i usług podawany co miesiąc przez GUS; data mówi, do którego miesiąca program ma te dane. Gdy danych nie ma wcale, widać „brak danych CPI”.</p>
+            <p class="read"><b>Jak czytać:</b> porównaj tę liczbę z kafelkiem <span class="ui">MWR / XIRR (roczna)</span>. XIRR wyższy od inflacji - realnie zarabiasz. Niższy - mimo zysku w złotych Twoje pieniądze tracą siłę nabywczą.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Przez dwa lata ceny wzrosły łącznie o 21%. Kafelek pokaże inflację +10% średnio rocznie i dopisek „w okresie +21%”. Portfel z XIRR +8% w tym czasie zarabiał w złotych, ale realnie tracił.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary>
+                <p>Program dzieli poziom cen z końca okresu przez poziom cen z początku - to inflacja „w okresie”. Średnią roczną liczy tak jak CAGR: procentem składanym, z rokiem 365 dni. Średnia roczna jest pokazywana dla okresów co najmniej 28-dniowych, przy krótszych widać kreskę „—”. Po ostatnim odczycie GUS program przyjmuje ostatni znany poziom cen, więc najświeższe tygodnie mogą być jeszcze bez inflacji.</p>
+            </details>
+        </div>
+
+        <div class="ind" id="podatek-przy-sprzedazy">
+            <h3>Podatek (Belki) przy sprzedaży wszystkiego</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile podatku trzeba by oddać po sprzedaży dziś wszystkich papierów i wypłacie wszystkiego z IKZE.</p>
+            <p>Kafelek nazywa się <span class="ui">Podatek Belki przy sprzedaży wszystkiego</span>, a gdy wśród wybranych kont jest IKZE - <span class="ui">Podatek przy sprzedaży wszystkiego</span>. To nie jest kwota do zapłaty teraz. To „odroczony rachunek” wobec urzędu skarbowego, który rośnie razem z zyskami na papierach jeszcze niesprzedanych. Dzięki niemu widzisz, jaka część wartości portfela nie jest tak naprawdę Twoja. Gdy wybrane są same rachunki bez podatku od zysków, zamiast kwoty jest kreska „—” i dopisek „rachunki zwolnione z podatku”.</p>
+            <p>Pod kwotą program wypisuje szczegóły - tylko te, które Cię dotyczą:</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Dopisek</th><th>Co znaczy</th></tr></thead>
+                <tbody>
+                    <tr><td>„zapłacony w okresie …”</td><td>Podatek z rocznych rozliczeń (<a class="term" href="slownik.html#pit-38">PIT-38</a>, czyli zeznanie z zysków z papierów), którego termin zapłaty - 30 kwietnia - wypadł w wybranym okresie.</td></tr>
+                    <tr><td>„należny na początku okresu …”</td><td>Podatek, który „wisiał” nad portfelem już pierwszego dnia okresu (przy sprzedaży wszystkiego tego dnia).</td></tr>
+                    <tr><td>„w tym IKZE (10% przy wypłacie) …”</td><td>Część kwoty przypadająca na IKZE: 10% całej wartości tego rachunku.</td></tr>
+                    <tr><td>„ulga IKZE: zwrot w okresie …, do zwrotu …”</td><td>Zwrot podatku za wpłaty na IKZE: już otrzymany w okresie i jeszcze należny za wpłaty, których roczne rozliczenie dopiero będzie.</td></tr>
+                    <tr><td>„ulga IKZE pominięta - stawka PIT w Ustawieniach”</td><td>Masz IKZE, ale stawka PIT nie jest wybrana, więc program nie dolicza ulgi.</td></tr>
+                    <tr><td>„wpłaty na IKZE ponad roczny limit (…) bez ulgi - to zwykle przeniesienie IKZE”</td><td>W podanych latach wpłaty na IKZE przekroczyły limit, a nadwyżka nie daje ulgi. Zwykle to przeniesienie IKZE z innej instytucji zapisane jako wpłata.</td></tr>
+                </tbody>
+            </table></div>
+            <p class="read"><b>Jak czytać:</b> im większe zyski na niesprzedanych papierach, tym większa kwota. 0&nbsp;zł znaczy, że na zwykłych rachunkach nie ma łącznie zysku do opodatkowania. Tę kwotę program odejmuje od wartości portfela, licząc stopy „po podatku”.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>W tym roku sprzedaż papierów dała zysk 1&nbsp;000&nbsp;zł, a papiery, które nadal masz, są warte o 4&nbsp;000&nbsp;zł więcej, niż kosztowały. Podatek przy sprzedaży wszystkiego: 19% z 5&nbsp;000&nbsp;zł, czyli 950&nbsp;zł. Jeśli masz też IKZE warte 20&nbsp;000&nbsp;zł, dochodzi 10% tej wartości - 2&nbsp;000&nbsp;zł. Razem 2&nbsp;950&nbsp;zł.</p></div>
+            <details class="more"><summary>Dla dociekliwych: z czego składa się ta kwota</summary>
+                <ul>
+                    <li>Podatek za poprzedni rok, jeśli jego termin zapłaty (30 kwietnia, przesunięty z dnia wolnego na roboczy) jeszcze nie minął.</li>
+                    <li>19% od tegorocznego dochodu na zwykłych rachunkach: sprzedaże od początku roku plus zysk, jaki dałaby sprzedaż wszystkiego po dzisiejszej wycenie. Zyski i straty się znoszą, a od wyniku odliczane są straty z lat ubiegłych (wyliczone albo wpisane na stronie <span class="ui">Podatki</span>). Koszt zakupu liczy się jak w PIT-38: FIFO albo wskazana partia (np. zamykana pozycja w XTB). Podstawa i podatek są zaokrąglane do pełnych złotych.</li>
+                    <li>Dopłata do 19% od dywidend zagranicznych z bieżącego roku, po odliczeniu podatku pobranego za granicą.</li>
+                    <li>Kryptowaluty - liczone osobno, według własnych zasad.</li>
+                    <li>Obligacje skarbowe: 19% od odsetek pomniejszonych o opłatę za przedterminowy wykup, osobno dla każdego zakupu. Ten podatek pobiera się przy wykupie, więc nie łączy się ze stratami na akcjach.</li>
+                    <li>IKZE: 10% całej wartości rachunku (papiery i pieniądze), przy założeniu wypłaty na warunkach ustawy. Wcześniejszy zwrot z IKZE jest opodatkowany inaczej - tego program nie zakłada.</li>
+                </ul>
+                <p>IKE, PPK i PPE są pomijane (wypłata na warunkach ustawy jest bez podatku), OKI także. Kwota jest szacunkiem pomocniczym - zasady i zastrzeżenia opisuje rozdział <a href="podatki.html">Podatki i symulator podatkowy</a>.</p>
+            </details>
+        </div>
+
+        <h3 id="karta-ryzyko">Karta „Ryzyko”</h3>
+        <p>Czwarty element rzędu to karta z pięcioma wierszami. Ryzyko w tym znaczeniu to nie „szansa na katastrofę”, tylko to, jak głęboko portfel potrafi spaść i jak mocno się waha. Więcej miar ryzyka i wykres ich zmian w czasie są w zakładce <a href="#ryzyko"><span class="ui">Ryzyko</span></a>.</p>
+
+        <div class="ind" id="obsuniecie">
+            <h3>Obsunięcie (maksymalne obsunięcie)</h3>
+            <p class="plain"><b>Prostymi słowami:</b> największy spadek portfela od szczytu do dołka w wybranym okresie.</p>
+            <p><a class="term" href="slownik.html#obsuniecie">Obsunięcie</a> pokazuje najgorszy moment, jaki przeżył portfel: jak nisko zszedł od swojego najwyższego punktu, zanim zaczął odrabiać. Pod napisem są dwie daty ze strzałką: dzień szczytu → dzień dołka. To dobra miara „bólu” - mówi, ile trzeba było wytrzymać, żeby nie sprzedać w najgorszej chwili.</p>
+            <p class="read"><b>Jak czytać:</b> liczba jest zawsze ujemna albo równa zero. -20% znaczy, że w najgorszym momencie portfel był o jedną piątą niżej niż w swoim szczycie. Im bliżej zera, tym spokojniejsza była droga. Pamiętaj, że odrabianie jest trudniejsze niż spadek: po -20% trzeba +25%, żeby wrócić, a po -50% aż +100%.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Portfel urósł do 10&nbsp;000&nbsp;zł, potem spadł do 8&nbsp;000&nbsp;zł, a potem odbił do 9&nbsp;000&nbsp;zł. Maksymalne obsunięcie to -20% (z 10&nbsp;000 do 8&nbsp;000&nbsp;zł), choć dziś brakuje do szczytu już tylko 10%.</p></div>
+            <figure><svg viewBox="0 0 720 240" role="img" aria-label="Linia wartości portfela rośnie do szczytu 10000 zł, spada do dołka 8000 zł i częściowo odbija; strzałka od szczytu do dołka pokazuje obsunięcie -20%">
+                <line x1="50" y1="210" x2="680" y2="210" stroke="var(--line-2)" stroke-width="1.5"/>
+                <polyline points="60,175 150,145 240,95 300,60 360,95 430,150 470,170 540,135 610,112 670,98" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>
+                <line x1="300" y1="60" x2="486" y2="60" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="5 4"/>
+                <line x1="470" y1="64" x2="470" y2="158" stroke="var(--red)" stroke-width="2"/>
+                <polygon points="464,158 476,158 470,170" fill="var(--red)"/>
+                <circle cx="300" cy="60" r="4.5" fill="var(--accent)"/>
+                <circle cx="470" cy="170" r="4.5" fill="var(--red)"/>
+                <text x="300" y="42" text-anchor="middle" font-size="15" fill="currentColor">szczyt: 10 000 zł</text>
+                <text x="470" y="196" text-anchor="middle" font-size="15" fill="currentColor">dołek: 8 000 zł</text>
+                <text x="484" y="118" font-size="15" fill="currentColor">obsunięcie -20%</text>
+                <text x="680" y="230" text-anchor="end" font-size="14" fill="currentColor">czas →</text>
+            </svg><figcaption>Obsunięcie mierzy się od najwyższego punktu do najniższego punktu po nim - niezależnie od tego, co było wcześniej i później.</figcaption></figure>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary>
+                <p>Obsunięcie liczy się na skumulowanej stopie TWR, a nie na kwocie w złotych. Dzięki temu wpłata zrobiona w trakcie spadku nie „zasypuje” dołka, a wypłata go nie pogłębia. Program idzie dzień po dniu, pamięta najwyższy dotąd poziom i sprawdza, ile procent brakuje do niego danego dnia. Największy taki brak w okresie to maksymalne obsunięcie. Liczy się tylko wybrany okres - szczyt sprzed jego początku nie jest brany pod uwagę.</p>
+            </details>
+        </div>
+
+        <div class="ind" id="zmiennosc">
+            <h3>Zmienność roczna</h3>
+            <p class="plain"><b>Prostymi słowami:</b> jak mocno wartość portfela skacze z dnia na dzień - w przeliczeniu na rok.</p>
+            <p><a class="term" href="slownik.html#zmiennosc">Zmienność</a> nie mówi, czy portfel zarabia, tylko jak nierówna jest droga. Dwa portfele mogą skończyć rok z wynikiem +8%: jeden rosnąc równo jak lokata, drugi skacząc co tydzień o kilka procent w górę i w dół. Ten drugi ma wysoką zmienność i trudniej z nim spokojnie spać. To najczęściej używana miara ryzyka.</p>
+            <p class="read"><b>Jak czytać:</b> liczba jest zawsze dodatnia; im bliżej 0%, tym spokojniejszy portfel. Portfel z samych obligacji oszczędnościowych ma zmienność bliską zera, bo codziennie rośnie o podobną, małą kwotę. Portfel akcji ma zwykle kilkanaście procent albo więcej. Kreska „—” znaczy, że w okresie jest za mało dni, żeby zmienność policzyć.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Portfel, który w zwykły dzień zmienia się o około 1% (raz w górę, raz w dół), ma zmienność roczną około 16%.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary>
+                <p>Program bierze dzienne stopy (te same, z których składa się TWR), mierzy ich typowe odchylenie od średniej (odchylenie standardowe) i mnoży je przez pierwiastek z 252 - przyjętej liczby dni sesyjnych w roku. Liczą się dni robocze: zmiana z soboty i niedzieli (np. odsetki obligacji skarbowych, które narastają codziennie) jest doliczana do poniedziałku, a dni robocze bez żadnej zmiany wartości (święta) są pomijane. Potrzeba ponad 20 takich dni.</p>
+            </details>
+        </div>
+
+        <div class="ind" id="sharpe">
+            <h3>Sharpe</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ocena, czy ryzyko się opłaciło - ile zysku ponad „bezpieczny procent” przypadło na każdą jednostkę wahań.</p>
+            <p><a class="term" href="slownik.html#sharpe">Wskaźnik Sharpe'a</a> zestawia dwie rzeczy. Pierwsza to nadwyżka: roczna stopa portfela minus <a class="term" href="slownik.html#stopa-wolna-od-ryzyka">stopa wolna od ryzyka</a>, czyli procent, który można mieć bez ryzyka i bez wysiłku, np. na lokacie albo obligacjach skarbowych. Druga to zmienność. Jeśli portfel zarobił tyle co lokata albo mniej, to całe znoszenie wahań było na darmo - i wskaźnik to pokaże.</p>
+            <p class="read"><b>Jak czytać:</b> to liczba bez procentu. Przyjęło się, że powyżej 1 to dobry wynik. Między 0 a 1 - zysk ponad bezpieczny procent był, ale okupiony sporymi wahaniami. Poniżej zera - portfel zarobił mniej niż stopa wolna od ryzyka. Kreska „—” pojawia się dla okresów krótszych niż rok; po najechaniu kursorem na wiersz widać wtedy podpowiedź „Dostępny dla okresów ≥ 1 roku”.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Portfel rósł średnio o 11% rocznie przy zmienności 12%. Stopa wolna od ryzyka to 5%. Sharpe: (11 - 5) / 12 = 0,50.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program i skąd bierze stopę wolną od ryzyka</summary>
+                <p>Roczna stopa z kafelka CAGR minus stopa wolna od ryzyka, podzielone przez zmienność roczną. Stopa wolna od ryzyka jest jedna dla całej instalacji programu i wynosi 5%, dopóki administrator jej nie zmieni w <span class="ui">Ustawienia → Źródła danych</span>, karta <span class="ui">Dane rynkowe</span>, pole <span class="ui">Stopa wolna od ryzyka % (Sharpe)</span>. Wskaźnik liczy się tylko dla okresów co najmniej rocznych, bo opiera się na stopie rocznej.</p>
+            </details>
+        </div>
+
+        <div class="ind" id="najlepszy-i-najgorszy-dzien">
+            <h3>Najlepszy dzień i Najgorszy dzień</h3>
+            <p class="plain"><b>Prostymi słowami:</b> największy jednodniowy wzrost i największy jednodniowy spadek portfela w okresie - z datami.</p>
+            <p>Te dwa wiersze pokazują skalę: jak duży ruch portfel potrafi zrobić w ciągu jednego dnia. Pod każdym napisem jest data tego dnia.</p>
+            <p class="read"><b>Jak czytać:</b> <span class="ui">Najgorszy dzień</span> -4% znaczy, że jednego dnia portfel stracił 4&nbsp;zł z każdych 100&nbsp;zł. Jeśli któraś liczba jest podejrzanie duża, sprawdź tę datę - czasem stoi za nią błędny kurs jednego z walorów albo pomylona operacja.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Portfel jest wart 10&nbsp;000&nbsp;zł i ma najgorszy dzień -4%: tamtego dnia jego wartość spadła o około 400&nbsp;zł.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary>
+                <p>To największa i najmniejsza dzienna stopa spośród tych, z których składa się TWR. Wpłata albo wypłata z danego dnia nie jest więc wzrostem ani spadkiem. Błędny kurs waloru możesz poprawić przyciskiem <span class="ui">Kurs ręcznie</span> na stronie waloru (rozdział <a href="rynek.html">Notowania i instrumenty</a>).</p>
+            </details>
+        </div>
+    </section>
+
+    <section id="wykresy-przegladu">
+        <h2>Przegląd: wykresy i tabela stóp</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Analiza → Wskaźniki</span>, zakładka <span class="ui">Przegląd</span>, pod kafelkami</p>
+        <p>Pod kafelkami są cztery wykresy i jedna tabela. Kafelki podają wynik końcowy, a wykresy pokazują drogę do niego: kiedy portfel rósł, kiedy spadał i jak wyglądał na tle rynku oraz inflacji.</p>
+
+        <div class="ind" id="wykres-skumulowany">
+            <h3>Skumulowana stopa zwrotu vs indeksy</h3>
+            <p class="plain"><b>Prostymi słowami:</b> linia, która pokazuje, jak dzień po dniu narastał wynik Twoich inwestycji - na tle giełdy.</p>
+            <p>Gruba linia <span class="ui">Portfel (TWR)</span> zaczyna się od 0% w pierwszym dniu okresu. Każdy jej punkt to stopa TWR od początku okresu do tego dnia - ostatni punkt równa się kafelkowi <span class="ui">Stopa zwrotu (TWR)</span>. Cienkie, przerywane linie to punkty odniesienia. Taki punkt odniesienia nazywa się <a class="term" href="slownik.html#benchmark">benchmarkiem</a>, a tutaj są nimi <a class="term" href="slownik.html#indeks">indeksy</a> giełdowe, czyli „średnie” kursów wybranej grupy spółek, które pokazują, co robił cały rynek.</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Linia</th><th>Co to jest</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">WIG20</span></td><td>Indeks 20 największych spółek z warszawskiej giełdy.</td></tr>
+                    <tr><td><span class="ui">WIG</span></td><td>Szeroki indeks spółek z warszawskiej giełdy.</td></tr>
+                    <tr><td><span class="ui">WIG20TR ETF</span></td><td>Fundusz notowany na giełdzie (<a class="term" href="slownik.html#etf">ETF</a>), który naśladuje WIG20 z doliczonymi dywidendami. Służy jako punkt odniesienia dla rynku polskiego, bo jego notowania sięgają dalej wstecz niż historia indeksów GPW w programie.</td></tr>
+                    <tr><td><span class="ui">S&amp;P 500</span></td><td>Indeks 500 dużych spółek ze Stanów Zjednoczonych.</td></tr>
+                </tbody>
+            </table></div>
+            <p>Wykres nie ma legendy - każda linia kończy się kropką z nazwą i stopą zwrotu, np. „Portfel +18,0%”. Po najechaniu kursorem zobaczysz pionową linię i dymek z wartościami wszystkich linii z danego dnia. Wykres można przybliżać kółkiem myszy albo dwoma palcami (jak to działa, opisuje rozdział <a href="pierwsze-kroki.html">Pierwsze kroki</a>); podpisy na końcach linii pokazują wtedy stan na końcu widocznego fragmentu.</p>
+            <p class="read"><b>Jak czytać:</b> linia idzie w górę - zysk narasta; schodzi poniżej 0% - od początku okresu jest strata. Linia portfela nad linią indeksu znaczy, że w tym okresie Twoje inwestycje wypadły lepiej niż ten rynek.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Na końcach linii widzisz: „Portfel +18,0%”, „WIG20 +10,0%”, „S&amp;P 500 +25,0%”. W tym okresie Twoje inwestycje urosły bardziej niż 20 największych polskich spółek i mniej niż spółki amerykańskie liczone w dolarach.</p></div>
+            <div class="box warn"><p class="box-title">Uwaga</p><p>To porównanie jest poglądowe. Twój portfel jest liczony w złotych, z dywidendami i zmianami kursów walut. Indeksy - jak mówi dopisek „indeksy w walucie notowań, bez dywidend” - są liczone w swojej walucie (S&amp;P 500 w dolarach, bez zmian kursu dolara) i bez dywidend wypłacanych przez spółki. Uczciwsze zestawienie, w złotych i z tymi samymi wpłatami, daje zakładka <a href="#porownanie"><span class="ui">Porównanie</span></a>.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary>
+                <p>Dla każdego dnia program dzieli kurs indeksu przez jego kurs z początku okresu (gdy tego dnia nie było notowań - bierze ostatni wcześniejszy). Zestaw indeksów jest stały - nie wybiera się go. Linia indeksu pojawia się tylko wtedy, gdy program ma jego notowania od początku okresu; inaczej jest pomijana. Historię indeksów GPW program buduje sam z codziennych odczytów, dlatego dla dawnych okresów linii <span class="ui">WIG20</span> i <span class="ui">WIG</span> może nie być. Przy długich okresach wykres rysuje najwyżej 360 punktów każdej linii, zachowując szczyty i dołki; po przybliżeniu wracają wszystkie.</p>
+            </details>
+        </div>
+
+        <div class="ind" id="inflacja-a-stopa">
+            <h3>Inflacja a stopa zwrotu</h3>
+            <p class="plain"><b>Prostymi słowami:</b> okres po okresie - czy Twoje pieniądze wygrywały z inflacją, przed podatkiem i po nim.</p>
+            <p>Wykres zestawia trzy serie, opisane w legendzie nad nim:</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Seria</th><th>Co pokazuje</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Inflacja</span></td><td>O ile wzrosły ceny w danym okresie (dane GUS).</td></tr>
+                    <tr><td><span class="ui">XIRR</span></td><td>Ile zarobiły Twoje pieniądze w tym okresie - nominalnie, przed podatkiem.</td></tr>
+                    <tr><td><span class="ui">XIRR po podatku</span></td><td>To samo po odjęciu podatku, który byłby do zapłaty przy sprzedaży wszystkiego na koniec okresu.</td></tr>
+                </tbody>
+            </table></div>
+            <p>Stopy na tym wykresie są ważone pieniędzmi (jak XIRR), a nie czasem (jak TWR). Dlatego liczba za dany rok może być inna niż na wykresie <a href="#stopy-roczne">Stopy roczne</a> - tam jest TWR.</p>
+            <p class="read"><b>Jak czytać:</b> <span class="ui">XIRR po podatku</span> wyżej niż <span class="ui">Inflacja</span> - w tym okresie realnie jest zysk. Niżej - realnie strata, nawet jeśli w złotych był zysk. Różnica między <span class="ui">XIRR</span> a <span class="ui">XIRR po podatku</span> to koszt podatku.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Za pewien rok wykres pokazuje: inflacja 5%, XIRR 9%, XIRR po podatku 7,5%. Po podatku i po wzroście cen zostało Ci realnie około 2,4% (1,075 / 1,05).</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary>
+                <p>W widokach <span class="ui">Lata</span> i <span class="ui">Miesiące</span> stopa okresu to zysk z tego okresu podzielony przez pieniądze, które w nim pracowały: wartość z początku okresu plus wpłaty (minus wypłaty) liczone proporcjonalnie do czasu, jaki zostały w okresie. Wpłata z połowy roku liczy się więc w połowie. To działa jak XIRR, ale bez przeliczania na rok, dzięki czemu krótkie okresy nie dają skrajnych liczb. „Po podatku” znaczy: wartość na początku i na końcu każdego okresu pomniejszona o podatek, jaki byłby do zapłaty przy sprzedaży wszystkiego tego dnia na zwykłych rachunkach, i o 10% wartości IKZE; podatek roczny zapłacony w okresie liczy się jak dopłata z kieszeni, a zwrot z ulgi IKZE wraca 30 kwietnia następnego roku.</p>
+            </details>
+        </div>
+
+        <div class="ind" id="widoki-inflacji">
+            <h3>Przełącznik: Lata, Miesiące, Narastająco</h3>
+            <p class="plain"><b>Prostymi słowami:</b> wybierasz, czy porównanie z inflacją oglądać rok po roku, miesiąc po miesiącu, czy jako średnią od początku okresu.</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Przycisk</th><th>Co widać</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Lata</span></td><td>Słupki: każdy rok kalendarzowy osobno. Stopa z roku i inflacja od grudnia do grudnia. Pierwszy i bieżący rok to tylko część roku.</td></tr>
+                    <tr><td><span class="ui">Miesiące</span></td><td>Linie: każdy miesiąc osobno. Stopa z miesiąca (bez przeliczania na rok) i inflacja miesiąc do miesiąca.</td></tr>
+                    <tr><td><span class="ui">Narastająco</span></td><td>Linie: XIRR i średnia roczna inflacja liczone od początku okresu do końca każdego kolejnego miesiąca. Pierwszy punkt pojawia się po roku od początku okresu.</td></tr>
+                </tbody>
+            </table></div>
+            <p>Pod przyciskami jest zdanie objaśniające wybrany widok - zmienia się razem z nim. Gdy okres jest krótszy niż rok, widok <span class="ui">Narastająco</span> pokazuje kartę <span class="ui">Za krótki okres</span> z radą, żeby wybrać dłuższy okres; gdy danych nie ma wcale - „Brak danych do porównania”.</p>
+            <p class="read"><b>Jak czytać:</b> <span class="ui">Lata</span> - które lata były dobre, a które złe na tle inflacji. <span class="ui">Miesiące</span> - szczegóły; duże skoki z miesiąca na miesiąc są normalne. <span class="ui">Narastająco</span> - jak średni wynik uspokaja się z czasem; ostatnie punkty linii odpowiadają kafelkom <span class="ui">MWR / XIRR (roczna)</span> i <span class="ui">Inflacja (średnio rocznie)</span>. Jak podpowiada sam program: linia <span class="ui">XIRR po podatku</span> nad linią inflacji to realny zysk po podatku.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>W widoku <span class="ui">Lata</span> pewien rok ma inflację 15% i XIRR 3% - ten rok realnie był stratny. W widoku <span class="ui">Narastająco</span> linia XIRR po podatku kończy się jednak na 8%, a inflacja na 6% - licząc od początku, nadal jesteś realnie na plusie.</p></div>
+            <details class="more"><summary>Dla dociekliwych: czym różni się widok „Narastająco”</summary>
+                <p>W tym widoku każdy punkt to pełny XIRR (roczny) liczony od pierwszego dnia okresu do końca danego miesiąca, a inflacja to średnia roczna z tego samego czasu. Punkty zaczynają się po roku, bo roczna stopa z krótszego czasu byłaby myląca. Słupki widoku <span class="ui">Lata</span> mają kolory lekko przezroczyste, a miesiące i widok narastający są rysowane liniami - to tylko sposób rysowania, dane są liczone tak samo.</p>
+            </details>
+        </div>
+
+        <div class="ind" id="wykres-obsuniec">
+            <h3>Obsunięcie od szczytu</h3>
+            <p class="plain"><b>Prostymi słowami:</b> wykres „pod wodą” - dla każdego dnia pokazuje, ile procent brakowało portfelowi do jego dotychczasowego rekordu.</p>
+            <p>Gdy linia leży na 0%, portfel właśnie bije rekord. Czerwone pole poniżej zera to czas, kiedy portfel był niżej niż wcześniejszy szczyt. Im głębiej schodzi pole, tym większa była strata od szczytu; im jest szersze, tym dłużej trwało odrabianie. Najgłębszy punkt wykresu to liczba <span class="ui">Obsunięcie</span> z karty <span class="ui">Ryzyko</span>.</p>
+            <p class="read"><b>Jak czytać:</b> wartości są zawsze zerowe albo ujemne. Płytkie, wąskie „dołki” - portfel szybko się podnosi. Głęboki i szeroki - długi, bolesny okres. Jeśli wykres kończy się poniżej zera, portfel jest dziś poniżej swojego szczytu z wybranego okresu.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Pole schodzi do -20% w marcu i wraca do 0% dopiero w listopadzie. Spadek o jedną piątą portfel odrabiał osiem miesięcy.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary>
+                <p>Dla każdego dnia program porównuje skumulowaną stopę TWR z najwyższym poziomem osiągniętym wcześniej w wybranym okresie. Wpłaty i wypłaty nie zmieniają więc wykresu. Dymek po najechaniu pokazuje miesiąc i wartość. Wykres można przybliżać.</p>
+            </details>
+        </div>
+
+        <div class="ind" id="stopy-roczne">
+            <h3>Stopy roczne</h3>
+            <p class="plain"><b>Prostymi słowami:</b> jeden słupek na każdy rok kalendarzowy - ile procent zarobiły albo straciły inwestycje w tym roku.</p>
+            <p>Słupek zielony to rok z zyskiem, czerwony - ze stratą. Nad słupkami są wartości (gdy lat jest więcej niż dwanaście, liczby by na siebie nachodziły, więc zostają tylko w dymku po najechaniu). Dopisek przy tytule przypomina: „TWR w roku kalendarzowym (pierwszy i bieżący - część roku)”.</p>
+            <p class="read"><b>Jak czytać:</b> wysokość słupka to stopa TWR z danego roku. Pierwszy rok liczy się od początku okresu, a bieżący do dzisiaj - oba są niepełne, więc nie porównuj ich wprost z pełnymi latami.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Słupki: 2023: 20,0; 2024: -10,0; 2025: 10,0. Za trzy lata razem daje to TWR około +18,8% (1,20 × 0,90 × 1,10), a nie +20% - stopy z kolejnych lat się mnoży, a nie dodaje.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary>
+                <p>Program dzieli poziom skumulowanej stopy TWR z końca roku przez poziom z końca roku poprzedniego. Wykres pokazuje tylko lata z wybranego okresu - przy <span class="ui">1R</span> zobaczysz zwykle dwa niepełne słupki: końcówkę zeszłego roku i początek bieżącego.</p>
+            </details>
+        </div>
+
+        <div class="ind" id="stopy-miesieczne">
+            <h3>Stopy miesięczne (tabela)</h3>
+            <p class="plain"><b>Prostymi słowami:</b> tabela-kalendarz: wiersz to rok, kolumna to miesiąc, a w komórce jest stopa zwrotu z tego miesiąca.</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Rok</span> (pierwsza)</td><td>Rok kalendarzowy; najnowszy jest na górze.</td></tr>
+                    <tr><td><span class="ui">sty</span> … <span class="ui">gru</span></td><td>Stopa TWR z danego miesiąca, w procentach z jednym miejscem po przecinku (bez znaku %). Pusta komórka - miesiąc poza wybranym okresem.</td></tr>
+                    <tr><td><span class="ui">Rok</span> (ostatnia)</td><td>Stopa TWR z całego roku, pogrubiona - ta sama co na wykresie <span class="ui">Stopy roczne</span>.</td></tr>
+                </tbody>
+            </table></div>
+            <p>Komórki mają kolorowe tło: zielone dla zysku, czerwone dla straty. Im mocniejszy kolor, tym większa liczba. Dopisek przy tytule mówi, co to za stopa: „TWR: zmiana wartości portfela w PLN z dnia na dzień, bez wpływu wpłat i wypłat - nominalnie, przed podatkiem”.</p>
+            <p class="read"><b>Jak czytać:</b> szukaj plam koloru. Wiersz pełen czerwieni to zły rok, pojedyncza mocno czerwona komórka to jeden gwałtowny miesiąc. Najlepszy i najgorszy miesiąc albo rok znajdziesz właśnie tu - po najmocniejszym kolorze. Osobnych kafelków dla nich nie ma (karta <span class="ui">Ryzyko</span> pokazuje najlepszy i najgorszy dzień).</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>W wierszu 2025, w kolumnie <span class="ui">mar</span>, stoi -3,2 na czerwonym tle: w marcu 2025&nbsp;r. inwestycje straciły 3,2%. W ostatniej kolumnie tego wiersza stoi 8,0 - cały rok skończył się wynikiem +8%.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary>
+                <p>Stopa miesiąca to poziom skumulowanej stopy TWR z końca miesiąca podzielony przez poziom z końca miesiąca poprzedniego. Stopy miesięcy nie sumują się wprost do stopy roku, bo składają się procentem składanym. Kolor osiąga pełną moc przy 8% dla miesiąca i przy 30% dla roku (w górę albo w dół) - większe wartości wyglądają już tak samo.</p>
+            </details>
+        </div>
+    </section>
+
+    <section id="porownanie">
+        <h2>Zakładka „Porównanie”</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Analiza → Wskaźniki</span>, zakładka <span class="ui">Porównanie</span></p>
+        <p>Wykres stopy skumulowanej porównuje same procenty. Ta zakładka robi coś bliższego życiu: bierze Twoje prawdziwe wpłaty i wypłaty i sprawdza, ile byłoby dziś, gdyby te same kwoty w tych samych dniach szły w coś innego. W czasie liczenia widać napis „Pobieranie historii ETF-ów i symulacja…”, bo program może potrzebować notowań funduszy, których nie masz w portfelu. Gdy operacji jest za mało, pojawia się karta <span class="ui">Za mało danych</span>.</p>
+        <figure><a href="../img/instrukcja/wskazniki-porownanie.webp"><img src="../img/instrukcja/wskazniki-porownanie.webp" width="1600" height="1000" loading="lazy" alt="Zakładka Porównanie: tabela wariantów z różnicą wobec portfela i wykres wartości w czasie"></a><figcaption>Zakładka „Porównanie”.</figcaption></figure>
+
+        <div class="ind" id="te-same-wplaty">
+            <h3>Karta „Twój portfel a te same wpłaty w alternatywach”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> tabela „co by było, gdyby” - Twoje pieniądze, Twoje daty, ale inny sposób ich ulokowania.</p>
+            <p>Pierwszy wiersz to <span class="ui">Twój portfel</span>, kolejne to warianty (alternatywy). Dopisek przy tytule streszcza zasady: „te same kwoty w tych samych dniach · ETF-y akumulują dywidendy · przed podatkiem”. Ponieważ w każdym wierszu pracują dokładnie te same wpłaty, różnice między wierszami wynikają tylko z tego, w co pieniądze były włożone.</p>
+            <p class="read"><b>Jak czytać:</b> porównuj wiersze między sobą. Wariant z większą kwotą na końcu poradziłby sobie z Twoimi wpłatami lepiej, z mniejszą - gorzej.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Wpłaty: 1&nbsp;000&nbsp;zł 1 marca i 1&nbsp;000&nbsp;zł 1 września. W wariancie z funduszem program „kupuje” 1 marca jednostki tego funduszu za 1&nbsp;000&nbsp;zł po kursie z tego dnia, 1 września - za kolejne 1&nbsp;000&nbsp;zł, a na końcu sprawdza, ile te jednostki są warte dzisiaj.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak działa symulacja</summary>
+                <p>Wartość portfela z początku okresu i każda późniejsza wpłata „kupują” jednostki wariantu po jego cenie z danego dnia, przeliczonej na złote kursem NBP z tego dnia. Każda wypłata „sprzedaje” jednostki. Gdy danego dnia nie ma notowania, liczy się ostatnia znana cena. Wynik to liczba jednostek razy ostatnia cena. W wariantach nie ma prowizji ani podatków. Twój portfel jest liczony według prawdziwej wartości - po prowizjach i podatkach już pobranych na rachunku, ale przed podatkiem od zysków jeszcze niezrealizowanych.</p>
+            </details>
+        </div>
+
+        <div class="ind" id="warianty">
+            <h3>Wiersze tabeli: warianty</h3>
+            <p class="plain"><b>Prostymi słowami:</b> każdy wiersz to inny pomysł na te same pieniądze - od „cały świat w jednym funduszu” po „żeby tylko nie stracić na inflacji”.</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Wariant</th><th>Co to jest</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Twój portfel</span></td><td>Rzeczywistość: prawdziwa wartość portfela na końcu okresu i Twój XIRR (ten sam co na kafelku w <span class="ui">Przeglądzie</span>).</td></tr>
+                    <tr><td><span class="ui">S&amp;P 500 (iShares, akumulujący)</span></td><td>Fundusz ETF naśladujący indeks 500 dużych spółek z USA. „Akumulujący” znaczy, że dywidend nie wypłaca, tylko dolicza je do wartości funduszu.</td></tr>
+                    <tr><td><span class="ui">MSCI World (iShares, akumulujący)</span></td><td>Fundusz ETF naśladujący indeks spółek z rynków rozwiniętych całego świata, także akumulujący.</td></tr>
+                    <tr><td><span class="ui">WIG20TR (Beta ETF)</span></td><td>Fundusz ETF naśladujący WIG20 z doliczonymi dywidendami - punkt odniesienia dla polskiej giełdy.</td></tr>
+                    <tr><td><span class="ui">Obligacje indeksowane inflacją (CPI + 1,25%, wzorcowe)</span></td><td>Uproszczony model obligacji oszczędnościowych: każda wpłata rośnie tak jak ceny według GUS i dodatkowo o 1,25% rocznie.</td></tr>
+                    <tr><td><span class="ui">Inflacja (sama siła nabywcza wpłat)</span></td><td>Nic nie zarabia - pokazuje tylko, ile trzeba by mieć dziś, żeby Twoje wpłaty były warte tyle samo co w dniu wpłaty.</td></tr>
+                </tbody>
+            </table></div>
+            <p class="read"><b>Jak czytać:</b> portfel lepszy od wariantu <span class="ui">Inflacja</span> - Twoje pieniądze realnie zyskały (przed podatkiem). Lepszy od wariantów z funduszami - Twój portfel wypadł lepiej niż szeroki rynek. Gorszy - prostsze rozwiązanie dałoby w tym okresie więcej.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Twój portfel: 52&nbsp;000&nbsp;zł. Wariant <span class="ui">Inflacja</span>: 45&nbsp;000&nbsp;zł. Wariant z funduszem na cały świat: 55&nbsp;000&nbsp;zł. Realnie jest zysk, ale w tym okresie jeden szeroki fundusz dałby o 3&nbsp;000&nbsp;zł więcej.</p></div>
+            <div class="box warn"><p class="box-title">Uwaga</p><p>Warianty to punkty odniesienia, a nie podpowiedź, co kupić. Pokazują przeszłość jednego, konkretnego okresu - w innym okresie kolejność może być odwrotna. Zestaw wariantów jest stały.</p></div>
+            <details class="more"><summary>Dla dociekliwych: skąd dane wariantów i co znaczy „wzorcowe”</summary>
+                <p>Fundusze z tabeli program sam dodaje do katalogu instrumentów i pobiera ich historię notowań, gdy jej potrzebuje. Ich ceny są przeliczane na złote kursem NBP z dnia, o czym przypomina zdanie pod tabelą: „Wartości w PLN po kursie NBP z dnia”.</p>
+                <p>Obligacje „wzorcowe” to model, nie prawdziwa seria. Jak wyjaśnia tekst pod tabelą: każda wpłata rośnie jak ceny GUS od dnia wpłaty i o 1,25% rocznie - bez opóźnienia wskaźnika cen o dwa miesiące, bez stałej stopy pierwszego roku i bez opłat. Prawdziwe obligacje EDO, ROD czy COI kupione przed wzrostem inflacji zostają za takim wzorcem w tyle, a kupione przy spadającej inflacji - wyprzedzają go; ROD i ROS mają też wyższą marżę. Oba wiersze z inflacją pojawiają się tylko wtedy, gdy program ma dane GUS od początku okresu.</p>
+            </details>
+        </div>
+
+        <div class="ind" id="kol-wartosc-na-koniec">
+            <h3>Kolumna „Wartość na koniec”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile złotych byłoby dziś w danym wariancie.</p>
+            <p>W wierszu <span class="ui">Twój portfel</span> to prawdziwa wartość portfela z końca okresu. W pozostałych wierszach - wynik symulacji. Wszystkie kwoty są w złotych.</p>
+            <p class="read"><b>Jak czytać:</b> większa kwota to lepszy wynik dla tych samych wpłat. Kreska „—” znaczy, że wariantu nie dało się policzyć (powód jest w ostatniej kolumnie).</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Twój portfel 52&nbsp;000&nbsp;zł, wariant 55&nbsp;000&nbsp;zł: te same wpłaty włożone w ten wariant byłyby dziś warte o 3&nbsp;000&nbsp;zł więcej.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary><p>Liczba jednostek wariantu „posiadanych” na końcu symulacji razy jego ostatnia cena w złotych.</p></details>
+        </div>
+
+        <div class="ind" id="kol-xirr-wariantu">
+            <h3>Kolumna „XIRR”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile procent rocznie zarabiałyby Twoje pieniądze w danym wariancie.</p>
+            <p>To ta sama miara co na kafelku <a href="#mwr"><span class="ui">MWR / XIRR (roczna)</span></a>. Ponieważ w każdym wierszu wpłaty i wypłaty są identyczne, te stopy można porównywać wprost - bez obaw, że różnicę robi termin wpłat.</p>
+            <p class="read"><b>Jak czytać:</b> wyższy procent to lepszy wariant. Wartości dodatnie są zielone, ujemne czerwone. XIRR wariantu <span class="ui">Inflacja</span> to po prostu tempo wzrostu cen, na jakie trafiły Twoje wpłaty.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Twój portfel +7,5%, wariant <span class="ui">Inflacja</span> +5,0%: Twoje pieniądze rosły realnie o około 2,4% rocznie (przed podatkiem).</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary><p>XIRR z tych samych wpłat i wypłat co w portfelu, tylko z wartością końcową wariantu zamiast wartości portfela. Jest podawany w skali roku, a przy okresie krótszym niż rok - za sam okres, jak na kafelku; nagłówek kolumny zmienia się wtedy na <span class="ui">XIRR (za okres)</span>.</p></details>
+        </div>
+
+        <div class="ind" id="kol-roznica-wobec-portfela">
+            <h3>Kolumna „Różnica wobec portfela”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> o ile złotych Twój portfel jest lepszy (plus) albo gorszy (minus) od danego wariantu.</p>
+            <p>To wartość Twojego portfela minus wartość wariantu. W wierszu <span class="ui">Twój portfel</span> jest kreska, bo nie ma czego porównywać. Pod tabelą program przypomina zasadę: różnica dodatnia (zielona) znaczy, że portfel zarobił więcej niż wariant.</p>
+            <p class="read"><b>Jak czytać:</b> +3&nbsp;000&nbsp;zł na zielono - Twój portfel wygrał z wariantem o 3&nbsp;000&nbsp;zł. -3&nbsp;000&nbsp;zł na czerwono - wariant dałby o 3&nbsp;000&nbsp;zł więcej.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Portfel 52&nbsp;000&nbsp;zł, wariant 45&nbsp;000&nbsp;zł: w kolumnie stoi +7&nbsp;000&nbsp;zł.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary><p>Proste odejmowanie dwóch kwot z kolumny <span class="ui">Wartość na koniec</span>; znak jest ustawiony tak, żeby plus zawsze znaczył „na korzyść Twojego portfela”.</p></details>
+        </div>
+
+        <div class="ind" id="kol-uwagi-wariantu">
+            <h3>Ostatnia kolumna: uwagi</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ostrzeżenie, że wynik wariantu jest przybliżony albo że nie dało się go policzyć.</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Uwaga</th><th>Co znaczy</th></tr></thead>
+                <tbody>
+                    <tr><td>„notowania od … - wcześniejsze wpłaty po pierwszej cenie”</td><td>Notowania wariantu zaczynają się trochę później niż Twój okres. Wcześniejsze wpłaty policzono po pierwszej dostępnej cenie - wynik jest przybliżony.</td></tr>
+                    <tr><td>„wypłaty przekroczyły wartość - porównanie przybliżone”</td><td>W symulacji wypłaty były większe, niż wariant był wtedy wart. Nadwyżkę pominięto.</td></tr>
+                    <tr><td>„notowania od … - wybierz krótszy okres”</td><td>Wariant nie ma notowań dla początku okresu. Wiersz jest wyszarzony i bez liczb; po wybraniu krótszego okresu się policzy.</td></tr>
+                    <tr><td>„brak notowań”</td><td>Program nie ma notowań tego wariantu (np. nie udało się ich pobrać).</td></tr>
+                </tbody>
+            </table></div>
+            <p class="read"><b>Jak czytać:</b> pusta komórka - porównanie jest pełne. Każda uwaga znaczy, że liczby w tym wierszu trzeba traktować ostrożniej.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Twój portfel zaczyna się w 2012&nbsp;r., a notowania jednego z funduszy w programie - w 2015&nbsp;r. Przy okresie <span class="ui">MAX</span> ten wiersz jest wyszarzony z uwagą o krótszym okresie; przy <span class="ui">5L</span> liczy się normalnie.</p></div>
+            <details class="more"><summary>Dla dociekliwych: gdzie są granice</summary><p>Jeśli notowania wariantu zaczynają się do 120 dni po początku okresu, program liczy wcześniejsze wpłaty po pierwszej cenie i dodaje uwagę. Przy większym opóźnieniu wariantu nie liczy wcale.</p></details>
+        </div>
+
+        <div class="ind" id="wartosc-w-czasie">
+            <h3>Wykres „Wartość w czasie”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> jak z miesiąca na miesiąc rosłaby kwota w Twoim portfelu i w każdym z wariantów.</p>
+            <p>Dopisek „koniec każdego miesiąca” mówi, że każda linia ma jeden punkt na miesiąc. Gruba linia to <span class="ui">Twój portfel</span>. Przerywana, szara linia <span class="ui">Wpłacone netto</span> pokazuje, ile pieniędzy było włożone do danego dnia (stan z początku okresu plus wpłaty minus wypłaty) - bez żadnego zysku. Pozostałe linie to warianty, które udało się policzyć. Nazwy są w legendzie nad wykresem; dymek po najechaniu pokazuje kwoty wszystkich linii z danego miesiąca. Wykres można przybliżać.</p>
+            <p class="read"><b>Jak czytać:</b> <span class="ui">Twój portfel</span> nad linią <span class="ui">Wpłacone netto</span> - jesteś na plusie, a odstęp między liniami to zysk w złotych. Pod nią - na minusie. <span class="ui">Twój portfel</span> nad linią wariantu - w tym momencie Twój portfel wypadał lepiej niż ten wariant.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>W grudniu linia <span class="ui">Wpłacone netto</span> jest na 40&nbsp;000&nbsp;zł, a <span class="ui">Twój portfel</span> na 52&nbsp;000&nbsp;zł: do tego dnia zysk to 12&nbsp;000&nbsp;zł.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary><p>Punkty to wartości z ostatniego dnia każdego miesiąca oraz z ostatniego dnia okresu. Kwoty na wykresie są zaokrąglone do pełnych złotych. Wariantów bez wyniku (wyszarzonych w tabeli) na wykresie nie ma.</p></details>
+        </div>
+    </section>
+
+    <section id="wklad-pozycji">
+        <h2>Zakładka „Wkład pozycji”</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Analiza → Wskaźniki</span>, zakładka <span class="ui">Wkład pozycji</span></p>
+        <p><span class="ui">Przegląd</span> mówi, ile zarobił cały portfel. Ta zakładka rozkłada ten wynik na części: który walor ile dołożył, a który zabrał. Taki rozkład nazywa się <a class="term" href="slownik.html#wklad-pozycji">wkładem pozycji</a> w wynik (pozycja to po prostu to, ile danego waloru masz). Jeśli w wybranym okresie w portfelu nie było żadnych papierów, zobaczysz kartę <span class="ui">Brak walorów w okresie</span>.</p>
+        <div class="box warn"><p class="box-title">Najważniejsza zasada tej zakładki</p><p>Wynik waloru liczy się od jego wyceny na początku wybranego okresu, a nie od ceny zakupu. Przykład: akcję kupioną trzy lata temu za 100&nbsp;zł rok temu wyceniano na 200&nbsp;zł, a dziś na 180&nbsp;zł. W okresie <span class="ui">MAX</span> jej zysk to +80&nbsp;zł. W okresie <span class="ui">1R</span> - strata 20&nbsp;zł, bo przez ostatni rok staniała. Program przypomina o tym nad tabelą i dodaje: „Zysk od zakupu pokazuje okres MAX”.</p></div>
+        <figure><a href="../img/instrukcja/wskazniki-wklad.webp"><img src="../img/instrukcja/wskazniki-wklad.webp" width="1600" height="1000" loading="lazy" alt="Zakładka Wkład pozycji: kafelki, wykres słupkowy walorów, które zarobiły najwięcej i najmniej"></a><figcaption>Zakładka „Wkład pozycji”.</figcaption></figure>
+
+        <div class="ind" id="zysk-portfela-w-okresie">
+            <h3>Kafelek „Zysk portfela w okresie”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> łączny zysk całego portfela w złotych - suma, którą tabela niżej rozkłada na walory.</p>
+            <p>To ta sama kwota co <a href="#zysk-w-okresie"><span class="ui">Zysk w okresie</span></a> w <span class="ui">Przeglądzie</span>. Pod nią jest „kapitał ważony czasem”: ile pieniędzy średnio pracowało w portfelu przez cały okres. Ta kwota służy do przeliczania zysków walorów na punkty procentowe.</p>
+            <p class="read"><b>Jak czytać:</b> kwota z plusem - portfel zarobił, z minusem - stracił. Kapitał ważony czasem zwykle jest mniejszy niż dzisiejsza wartość portfela, jeśli w trakcie okresu były dopłaty.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Przez cały rok pracowało 10&nbsp;000&nbsp;zł, a w połowie roku doszła dopłata 12&nbsp;000&nbsp;zł. Dopłata pracowała pół roku, więc liczy się w połowie: kapitał ważony czasem to 10&nbsp;000 + 6&nbsp;000 = 16&nbsp;000&nbsp;zł.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary><p>Wartość portfela z początku okresu plus każda wpłata (minus wypłata) pomnożona przez tę część okresu, która została od jej dnia do końca.</p></details>
+        </div>
+
+        <div class="ind" id="najwiekszy-wklad">
+            <h3>Kafelek „Największy wkład”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> walor, który w wybranym okresie zarobił dla Ciebie najwięcej złotych.</p>
+            <p>Na kafelku jest symbol waloru - kliknięcie otwiera jego stronę. Pod spodem jest zysk w złotych i jego waga: w okresach <span class="ui">YTD</span> i <span class="ui">1R</span> jako wkład w punktach procentowych (np. „+1,00 pp”), a w dłuższych jako udział w zysku portfela (np. „25,0% zysku”).</p>
+            <p class="read"><b>Jak czytać:</b> to „lokomotywa” portfela w tym okresie. Duży udział jednego waloru znaczy, że wynik portfela mocno od niego zależał.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>„Spółka A · +2&nbsp;400,00&nbsp;zł · 40,0% zysku”: z każdych 100&nbsp;zł zysku portfela 40&nbsp;zł dała Spółka A.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary><p>To pierwszy wiersz tabeli <span class="ui">Wynik walorów</span> ułożonej od największego zysku. Liczy się kwota w złotych, a nie procentowy wzrost kursu - mała pozycja z dużym wzrostem może przegrać z dużą pozycją z małym wzrostem.</p></details>
+        </div>
+
+        <div class="ind" id="najslabszy-wynik">
+            <h3>Kafelek „Najsłabszy wynik”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> walor, który w okresie zarobił najmniej - zwykle ten z największą stratą.</p>
+            <p>Układ jest taki sam jak na kafelku obok: symbol z linkiem, kwota i waga. Kwota jest czerwona przy stracie i zielona przy zysku.</p>
+            <p class="read"><b>Jak czytać:</b> czerwona kwota - ten walor najmocniej ciągnął portfel w dół. Zielona - nawet najsłabszy walor zarobił, czyli w okresie nic nie przyniosło straty.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>„Spółka C · -900,00&nbsp;zł · -0,60 pp”: bez tej pozycji stopa zwrotu portfela byłaby o 0,6 punktu procentowego wyższa.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary><p>To ostatni wiersz tabeli ułożonej od największego zysku. Gdy w okresie był tylko jeden walor, oba kafelki pokazują ten sam.</p></details>
+        </div>
+
+        <div class="ind" id="kurs-walut-lacznie">
+            <h3>Kafelek „Kurs walut łącznie”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile złotych z wyniku Twoich papierów wzięło się wyłącznie ze zmian kursów walut.</p>
+            <p>Papier kupiony za dolary albo euro zmienia wartość w złotych także wtedy, gdy jego kurs na giełdzie stoi w miejscu - bo zmienia się <a class="term" href="slownik.html#kurs-walutowy">kurs waluty</a>. Kafelek sumuje ten efekt po wszystkich walorach zagranicznych, o czym mówi dopisek „wpływ zmian kursów na walory zagraniczne”.</p>
+            <p class="read"><b>Jak czytać:</b> plus - obce waluty podrożały wobec złotego i dołożyły do wyniku. Minus - złoty się umocnił i zabrał część zysku z zagranicznych papierów. Zero - masz same papiery w złotych.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>-1&nbsp;200&nbsp;zł: gdyby kursy walut przez cały okres stały w miejscu, zysk portfela byłby o 1&nbsp;200&nbsp;zł wyższy.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary><p>To suma kolumny <span class="ui">Kurs walut</span> z tabeli. Nie ma w niej zmian kursu walut na samej gotówce trzymanej w obcej walucie - te są w wierszu <span class="ui">Gotówka, odsetki i opłaty</span> pod tabelą.</p></details>
+        </div>
+
+        <div class="ind" id="kontrybutorzy-i-hamulcowi">
+            <h3>Wykres „Najwięksi kontrybutorzy i hamulcowi”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ranking na słupkach - kto ciągnął portfel w górę (kontrybutorzy), a kto w dół (hamulcowi).</p>
+            <p>Każdy poziomy słupek to jeden walor. Długość słupka to zysk albo strata w złotych (dopisek „zysk w okresie (PLN)”), kolor zielony oznacza zysk, czerwony stratę. Najlepszy walor jest na górze. Wykres mieści najwyżej dziesięć najlepszych i pięć najsłabszych walorów; dymek po najechaniu podaje dokładną kwotę.</p>
+            <p class="read"><b>Jak czytać:</b> jeden bardzo długi słupek na tle krótkich - wynik zależał głównie od jednej pozycji. Słupki podobnej długości - wynik jest rozłożony na wiele walorów.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Na górze zielony słupek Spółki A do +2&nbsp;400&nbsp;zł, na dole czerwony słupek Spółki C do -900&nbsp;zł: w tym okresie A była największym kontrybutorem, a C największym hamulcowym.</p></div>
+            <details class="more"><summary>Dla dociekliwych: czego na wykresie nie ma</summary><p>Walory ze środka stawki (gdy jest ich więcej niż piętnaście) są tylko w tabeli. Wykres nie pokazuje też wiersza <span class="ui">Gotówka, odsetki i opłaty</span>.</p></details>
+        </div>
+
+        <h3 id="wynik-walorow">Tabela „Wynik walorów”</h3>
+        <p>Tabela ma jeden wiersz na każdy walor posiadany albo kupowany i sprzedawany w wybranym okresie. Dopisek przy tytule podaje wzór: „zysk = wartość końcowa - początkowa - zakupy netto + dywidendy - podatki · przeniesienia papierów po wartości z dnia”. Tabelę można sortować i filtrować, a zbędne kolumny ukryć - tak jak każdą tabelę w programie (rozdział <a href="pierwsze-kroki.html">Pierwsze kroki</a>).</p>
+        <div class="box example"><p class="box-title">Przykład, do którego wracają opisy kolumn</p><p>Masz 10 akcji Spółki B notowanej w dolarach. Na początku okresu akcja kosztuje 100 dolarów, a dolar 4,00&nbsp;zł - pozycja jest warta 4&nbsp;000&nbsp;zł. W okresie niczego nie dokupujesz. Dostajesz dywidendę 100&nbsp;zł, z której pobrano 15&nbsp;zł podatku. Na końcu okresu akcja kosztuje 110 dolarów, a dolar 3,80&nbsp;zł - pozycja jest warta 4&nbsp;180&nbsp;zł. Cały portfel zarobił w tym czasie 1&nbsp;060&nbsp;zł przy kapitale ważonym czasem 26&nbsp;500&nbsp;zł.</p></div>
+
+        <div class="ind" id="kol-walor">
+            <h3>Kolumna „Walor”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> symbol papieru, którego dotyczy wiersz.</p>
+            <p>Symbol jest linkiem do strony waloru. Znaczek „sprzedany” obok symbolu oznacza, że na końcu okresu nie masz już tego waloru - jego wynik z okresu nadal się liczy.</p>
+            <p class="read"><b>Jak czytać:</b> wiersz bez znaczka - walor nadal jest w portfelu. Ze znaczkiem - pozycja została w okresie zamknięta.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>„Spółka D sprzedany” z zyskiem +300&nbsp;zł: została sprzedana w trakcie okresu, a od początku okresu do sprzedaży zarobiła 300&nbsp;zł.</p></div>
+            <details class="more"><summary>Dla dociekliwych: które walory trafiają do tabeli</summary><p>Wszystkie, które miały wartość na początku albo na końcu okresu, albo jakąkolwiek operację w okresie (kupno, sprzedaż, dywidendę, podatek).</p></details>
+        </div>
+
+        <div class="ind" id="kol-zysk">
+            <h3>Kolumna „Zysk”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile złotych ten walor zarobił albo stracił w okresie - ze wszystkim: kursem, walutą, dywidendami i podatkami.</p>
+            <p>To najważniejsza kolumna; według niej tabela jest ułożona od najlepszego waloru. Kolejne kolumny (<span class="ui">Cena</span>, <span class="ui">Kurs walut</span>, <span class="ui">Dywidendy i odsetki</span>, <span class="ui">Podatki</span>) rozkładają tę kwotę na cztery części.</p>
+            <p class="read"><b>Jak czytać:</b> zielona kwota z plusem - walor dołożył do wyniku; czerwona z minusem - zabrał.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Spółka B: 4&nbsp;180 (koniec) - 4&nbsp;000 (początek) - 0 (zakupy netto) + 100 (dywidenda) - 15 (podatek) = +265&nbsp;zł.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary><p>Wartość na koniec minus wartość na początku minus zakupy netto, plus dywidendy i odsetki, minus podatek od nich. Podatek pobrany przy sprzedaży albo wykupie siedzi już w kwocie otrzymanej ze sprzedaży, więc nie jest odejmowany drugi raz. Jeśli przy walorze zaksięgowano wynik z instrumentów pochodnych, też wchodzi do zysku i do kolumny <span class="ui">Cena</span>.</p></details>
+        </div>
+
+        <div class="ind" id="kol-udzial-w-zysku">
+            <h3>Kolumna „Udział w zysku”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> jaką część zysku całego portfela dał ten walor.</p>
+            <p>To zysk waloru podzielony przez zysk portfela. Dzięki temu widać, od czego naprawdę zależał wynik.</p>
+            <p class="read"><b>Jak czytać:</b> 25% - co czwarta złotówka zysku portfela pochodzi z tego waloru. Wartość ujemna - walor przyniósł stratę. Udziały mogą przekraczać 100%, gdy inne walory traciły.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Spółka B zarobiła 265&nbsp;zł z 1&nbsp;060&nbsp;zł zysku portfela: udział 25,0%.</p></div>
+            <details class="more"><summary>Dla dociekliwych: co, gdy portfel ma stratę</summary><p>Program dzieli przez wielkość wyniku portfela bez znaku. Przy stracie portfela walor ze stratą ma więc udział ujemny, a walor z zyskiem - dodatni. Gdy wynik portfela jest dokładnie zerowy, w kolumnie jest kreska.</p></details>
+        </div>
+
+        <div class="ind" id="kol-wklad">
+            <h3>Kolumna „Wkład” (tylko okresy YTD i 1R)</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile punktów procentowych stopy zwrotu portfela dołożył ten walor.</p>
+            <p><a class="term" href="slownik.html#punkt-procentowy">Punkt procentowy</a> (skrót „pp”) to różnica między dwoma procentami. Jeśli portfel zarobił 4%, a bez danego waloru zarobiłby 3%, to walor dołożył 1 punkt procentowy. Kolumna jest widoczna tylko dla okresów do około roku - wtedy dopisek przy tytule tabeli kończy się słowami „wkład w punktach procentowych stopy portfela”. W dłuższych okresach zostaje sam udział w zysku.</p>
+            <p class="read"><b>Jak czytać:</b> „+1,00 pp” - walor podniósł stopę portfela o jeden punkt. „-0,60 pp” - obniżył ją o 0,6 punktu. Wkłady wszystkich walorów i wiersza spod tabeli dają razem stopę zwrotu portfela.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Spółka B: 265&nbsp;zł zysku przy 26&nbsp;500&nbsp;zł kapitału ważonego czasem to +1,00 pp. Cały portfel: 1&nbsp;060 / 26&nbsp;500 = 4%, z czego jeden punkt dała Spółka B.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary><p>Zysk waloru podzielony przez kapitał ważony czasem z pierwszego kafelka. Suma wkładów daje stopę portfela ważoną pieniędzmi, która może się nieco różnić od TWR z <span class="ui">Przeglądu</span>, jeśli w okresie były duże wpłaty albo wypłaty.</p></details>
+        </div>
+
+        <div class="ind" id="kol-cena">
+            <h3>Kolumna „Cena”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile złotych dała sama zmiana kursu papieru - bez wpływu waluty, dywidend i podatków.</p>
+            <p>To odpowiedź na pytanie „czy sam papier podrożał”. Dla waloru w złotych jest to po prostu zmiana jego wartości po uwzględnieniu zakupów i sprzedaży.</p>
+            <p class="read"><b>Jak czytać:</b> plus - kurs papieru wzrósł, minus - spadł. Jeśli <span class="ui">Cena</span> jest na plusie, a <span class="ui">Zysk</span> na minusie, wynik zepsuła waluta albo podatek.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Spółka B: akcja zdrożała ze 100 do 110 dolarów, czyli pozycja zyskała 100 dolarów. Po kursie z końca okresu (3,80&nbsp;zł) to +380&nbsp;zł.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary><p>Zmiana wartości pozycji w walucie waloru, po odjęciu zakupów netto, przeliczona na złote kursem z końca okresu. Kwota jest przed podatkiem pobranym przy sprzedaży albo wykupie - ten podatek trafia do kolumny <span class="ui">Podatki</span>.</p></details>
+        </div>
+
+        <div class="ind" id="kol-kurs-walut">
+            <h3>Kolumna „Kurs walut”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile złotych dodała albo zabrała zmiana kursu waluty, w której notowany jest papier.</p>
+            <p>Dla walorów w złotych komórka jest pusta. Dla zagranicznych pokazuje, o ile zmieniła się wartość pozycji tylko dlatego, że dolar, euro albo inna waluta zdrożały lub staniały wobec złotego.</p>
+            <p class="read"><b>Jak czytać:</b> plus - waluta papieru podrożała (pomogła). Minus - staniała (zaszkodziła).</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Spółka B: pozycja warta 1&nbsp;000 dolarów, dolar staniał z 4,00 do 3,80&nbsp;zł. Efekt: 1&nbsp;000 × (-0,20&nbsp;zł) = -200&nbsp;zł.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary><p>To reszta: zysk waloru minus cena, minus dywidendy i odsetki, minus podatki. Odpowiada to zmianie kursu waluty zastosowanej do wartości z początku okresu i do każdego zakupu od jego dnia. Kursy walut to średnie kursy NBP.</p></details>
+        </div>
+
+        <div class="ind" id="kol-dywidendy-i-odsetki">
+            <h3>Kolumna „Dywidendy i odsetki”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> pieniądze, które walor wypłacił Ci w okresie - przed podatkiem.</p>
+            <p>Dywidenda to część zysku spółki wypłacana właścicielom akcji, a odsetki to wypłaty z obligacji. Kolumna pokazuje je w kwocie brutto, czyli przed podatkiem (sam podatek jest w kolumnie obok). Pusta komórka znaczy, że walor niczego nie wypłacił.</p>
+            <p class="read"><b>Jak czytać:</b> im większa kwota, tym większa część wyniku przyszła „gotówką”, a nie ze wzrostu kursu.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Spółka B: 100&nbsp;zł - tyle wyniosła dywidenda przed podatkiem.</p></div>
+            <details class="more"><summary>Dla dociekliwych: co jeszcze tu trafia</summary><p>Także pieniądze wypłacone zamiast akcji (np. za ułamek akcji albo przy wydzieleniu spółki rozliczonym gotówką). Kwoty w obcej walucie są przeliczane kursem z dnia wypłaty, po odjęciu opłat potrąconych przy wypłacie.</p></details>
+        </div>
+
+        <div class="ind" id="kol-podatki">
+            <h3>Kolumna „Podatki”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> podatek pobrany w operacjach tego waloru - kwota, która nigdy do Ciebie nie trafiła.</p>
+            <p>Są tu trzy rodzaje podatku: pobrany „u źródła” od dywidend i odsetek (zanim pieniądze doszły na rachunek), pobrany przy sprzedaży albo wykupie oraz podatek zaksięgowany jako osobna operacja. Zwrot podatku ma znak plus. Twojego rocznego rozliczenia PIT-38 tu nie ma - ono nie jest operacją na rachunku.</p>
+            <p class="read"><b>Jak czytać:</b> kwoty są ujemne, bo zmniejszają wynik. Duża ujemna kwota przy obligacjach skarbowych w okresie wykupu jest normalna - patrz przykład.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Spółka B: -15&nbsp;zł podatku od dywidendy. Obligacje skarbowe trzymane sześć lat: w ostatnim okresie przybyło im 200&nbsp;zł odsetek, ale przy wykupie pobrano 1&nbsp;140&nbsp;zł podatku od wszystkich 6&nbsp;000&nbsp;zł odsetek z sześciu lat. W tabeli: <span class="ui">Cena</span> +200&nbsp;zł, <span class="ui">Podatki</span> -1&nbsp;140&nbsp;zł, <span class="ui">Zysk</span> -940&nbsp;zł.</p></div>
+            <details class="more"><summary>Dla dociekliwych: dlaczego podatek od obligacji ma osobną kolumnę</summary><p>Wycena obligacji skarbowych w programie jest przed podatkiem, a podatek od odsetek z całego czasu oszczędzania pobiera się jednorazowo przy wykupie. Cały obciąża więc okres, w którym był wykup, choć odsetki narastały latami. Osobna kolumna pozwala zobaczyć, że to podatek, a nie spadek wartości - jak pisze program nad tabelą, <span class="ui">Cena</span> pokazuje wynik przed tym podatkiem.</p></details>
+        </div>
+
+        <div class="ind" id="kol-wartosc-na-poczatku">
+            <h3>Kolumna „Wartość na początku”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile ten walor był wart w Twoim portfelu pierwszego dnia okresu.</p>
+            <p>To punkt startu, od którego liczy się wynik waloru. Jest to wycena rynkowa z początku okresu, a nie kwota kiedyś zapłacona.</p>
+            <p class="read"><b>Jak czytać:</b> 0&nbsp;zł - na początku okresu tego waloru nie było w portfelu (zakup był później). W okresie <span class="ui">MAX</span> wszędzie jest 0&nbsp;zł, bo liczy się od pierwszej operacji.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Spółka B: 10 akcji × 100 dolarów × 4,00&nbsp;zł = 4&nbsp;000&nbsp;zł.</p></div>
+            <details class="more"><summary>Dla dociekliwych: z jakiego dnia jest wycena</summary><p>Z końca dnia poprzedzającego okres - datę podaje zdanie nad tabelą („Zysk liczy się od wyceny z …”). Obligacje skarbowe są wyceniane z odsetkami narosłymi do tego dnia.</p></details>
+        </div>
+
+        <div class="ind" id="kol-zakupy-netto">
+            <h3>Kolumna „Zakupy netto”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile pieniędzy doszło do tego waloru w okresie: zakupy minus sprzedaże.</p>
+            <p>Bez tej kolumny dokupienie akcji wyglądałoby jak zysk (wartość pozycji rośnie), a sprzedaż jak strata. Program odejmuje więc zakupy netto, żeby został sam wynik.</p>
+            <p class="read"><b>Jak czytać:</b> plus - w okresie zakupów było więcej niż sprzedaży. Minus - więcej było sprzedaży (pieniądze wróciły na rachunek). Zero - pozycja się nie zmieniała.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Zakup akcji za 3&nbsp;000&nbsp;zł i sprzedaż części za 1&nbsp;000&nbsp;zł: zakupy netto to +2&nbsp;000&nbsp;zł. Spółka B z przykładu ma 0&nbsp;zł.</p></div>
+            <details class="more"><summary>Dla dociekliwych: co wchodzi do zakupów netto</summary><p>Zakupy razem z prowizją i sprzedaże po odjęciu prowizji i pobranego podatku. Papiery przeniesione z rachunku albo na rachunek spoza wybranych kont liczą się po wartości rynkowej z dnia przeniesienia. Przy zamianie akcji albo wydzieleniu spółki wartość przechodzi ze starego waloru na nowy po wartości rynkowej nowych akcji z dnia operacji, żeby jeden nie pokazał sztucznej straty, a drugi sztucznego zysku.</p></details>
+        </div>
+
+        <div class="ind" id="kol-wartosc-na-koniec-waloru">
+            <h3>Kolumna „Wartość na koniec”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile ten walor jest wart w Twoim portfelu ostatniego dnia okresu, czyli dziś.</p>
+            <p>To aktualna wycena pozycji w złotych - liczba sztuk razy kurs, a dla papierów zagranicznych jeszcze razy kurs waluty.</p>
+            <p class="read"><b>Jak czytać:</b> 0&nbsp;zł - waloru już nie masz (wiersz ma znaczek „sprzedany”).</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Spółka B: 10 akcji × 110 dolarów × 3,80&nbsp;zł = 4&nbsp;180&nbsp;zł.</p></div>
+            <details class="more"><summary>Dla dociekliwych: skąd kurs</summary><p>Z bieżącego notowania; gdy program go nie ma - z ostatniego znanego kursu, a gdy walor nie ma żadnych notowań - z ceny zakupu.</p></details>
+        </div>
+
+        <div class="ind" id="gotowka-odsetki-i-oplaty">
+            <h3>Wiersz pod tabelą: „Gotówka, odsetki i opłaty”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> wszystko, czego nie da się przypisać do żadnego waloru.</p>
+            <p>Pod tabelą jest jedno zdanie z zyskiem, udziałem w zysku i (w krótkich okresach) wkładem tej zbiorczej pozycji. Mieszczą się w niej odsetki od pieniędzy leżących na rachunku, opłaty za rachunek i zmiany kursu walut na gotówce trzymanej w obcej walucie.</p>
+            <p class="read"><b>Jak czytać:</b> kwota bliska zera jest typowa. Wyraźny minus to zwykle opłaty albo osłabienie waluty, w której trzymasz gotówkę; wyraźny plus - odsetki albo umocnienie tej waluty.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Walory zarobiły razem 1&nbsp;100&nbsp;zł, a zysk portfela to 1&nbsp;060&nbsp;zł. Wiersz pokaże -40&nbsp;zł - tyle zabrały np. opłaty za prowadzenie rachunku.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary><p>To różnica: zysk całego portfela minus suma zysków wszystkich walorów z tabeli. Dzięki temu wierszowi tabela zawsze sumuje się do kafelka <span class="ui">Zysk portfela w okresie</span>.</p></details>
+        </div>
+    </section>
+
+    <section id="ryzyko">
+        <h2>Zakładka „Ryzyko”</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Analiza → Wskaźniki</span>, zakładka <span class="ui">Ryzyko</span></p>
+        <p>Karta <span class="ui">Ryzyko</span> w <span class="ui">Przeglądzie</span> podaje kilka liczb dla całego okresu. Ta zakładka dodaje dwie kolejne miary i - co ważniejsze - pokazuje na wykresie, jak wynik i wahania portfela zmieniały się w czasie. Na górze są cztery kafelki.</p>
+        <figure><a href="../img/instrukcja/wskazniki-ryzyko.webp"><img src="../img/instrukcja/wskazniki-ryzyko.webp" width="1600" height="1000" loading="lazy" alt="Zakładka Ryzyko: cztery kafelki i wykres stopy oraz zmienności z ostatnich 12 miesięcy"></a><figcaption>Zakładka „Ryzyko”.</figcaption></figure>
+
+        <div class="ind" id="zmiennosc-roczna-kafelek">
+            <h3>Kafelek „Zmienność (roczna)”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> jak mocno portfel waha się z dnia na dzień - ta sama liczba co <span class="ui">Zmienność roczna</span> w <span class="ui">Przeglądzie</span>.</p>
+            <p>Pełny opis jest wyżej, w punkcie <a href="#zmiennosc">Zmienność roczna</a>. Dopisek pod liczbą - „odchylenie dziennych stóp × √252” - to skrócony przepis na jej wyliczenie.</p>
+            <p class="read"><b>Jak czytać:</b> im bliżej 0%, tym spokojniejszy portfel; kreska „—” to za mało dni w okresie.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Zmienność 16% odpowiada portfelowi, który w zwykły dzień zmienia się o około 1%.</p></div>
+            <details class="more"><summary>Dla dociekliwych: co znaczy dopisek</summary><p>„Odchylenie dziennych stóp” to typowa odległość dziennego wyniku od średniej, a „× √252” to przeliczenie z jednego dnia na rok (252 dni sesyjne).</p></details>
+        </div>
+
+        <div class="ind" id="sortino">
+            <h3>Kafelek „Wskaźnik Sortino”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> to samo pytanie co przy Sharpie - czy ryzyko się opłaciło - ale za ryzyko uznaje się tylko spadki.</p>
+            <p>Zwykła zmienność traktuje skok w górę i skok w dół jednakowo, choć wzrosty nikomu nie przeszkadzają. <a class="term" href="slownik.html#sortino">Wskaźnik Sortino</a> patrzy tylko na dni ze stratą. Dopisek pod liczbą: „zysk ponad stopę wolną od ryzyka na jednostkę spadków”, a po nim dla porównania wartość wskaźnika Sharpe'a i przypomnienie „(okres ≥ 1 roku)”.</p>
+            <p class="read"><b>Jak czytać:</b> im wyższa liczba, tym lepiej. Sortino wyraźnie wyższy niż Sharpe znaczy, że wahania portfela to głównie skoki w górę. Wartość ujemna - portfel zarobił mniej niż stopa wolna od ryzyka. Kreska „—” - okres krótszy niż rok.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Portfel rósł średnio o 11% rocznie, stopa wolna od ryzyka to 5%, a „zmienność samych spadków” wyszła 8%. Sortino: (11 - 5) / 8 = 0,75.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary><p>Licznik jest ten sam co w Sharpie: roczna stopa (CAGR) minus stopa wolna od ryzyka. W mianowniku zamiast zmienności jest miara samych spadków: program bierze dzienne stopy, dni z zyskiem liczy jako zero, mierzy typową wielkość strat i przelicza ją na rok tak jak zmienność.</p></details>
+        </div>
+
+        <div class="ind" id="calmar">
+            <h3>Kafelek „Wskaźnik Calmar”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile rocznego zysku przypada na każdy procent najgłębszego spadku.</p>
+            <p><a class="term" href="slownik.html#calmar">Wskaźnik Calmar</a> zestawia nagrodę (średni roczny zysk) z najgorszym przeżyciem (maksymalnym obsunięciem). Dopisek pod liczbą mówi to wprost: „roczna stopa / największe obsunięcie (okres ≥ 1 roku)”.</p>
+            <p class="read"><b>Jak czytać:</b> 1 - roczny zysk jest równy najgłębszemu spadkowi. Powyżej 1 - zysk był większy niż najgorszy spadek. Poniżej 1 - spadek był głębszy niż to, co portfel zarabia przez rok. Wartość ujemna - roczna stopa jest ujemna. Kreska „—” - okres krótszy niż rok albo w okresie nie było żadnego spadku.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Portfel rósł średnio o 10% rocznie, a jego najgłębszy spadek to -20%. Calmar: 10 / 20 = 0,50 - na odrobienie najgorszego spadku trzeba by dwóch przeciętnych lat.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary><p>Roczna stopa z kafelka CAGR podzielona przez maksymalne obsunięcie wzięte bez znaku minus.</p></details>
+        </div>
+
+        <div class="ind" id="maksymalne-obsuniecie-kafelek">
+            <h3>Kafelek „Maksymalne obsunięcie”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> największy spadek od szczytu do dołka - ta sama liczba co <span class="ui">Obsunięcie</span> w <span class="ui">Przeglądzie</span>.</p>
+            <p>Pod liczbą są daty szczytu i dołka połączone strzałką. Pełny opis i rysunek są w punkcie <a href="#obsuniecie">Obsunięcie (maksymalne obsunięcie)</a>.</p>
+            <p class="read"><b>Jak czytać:</b> liczba ujemna, zawsze czerwona; im bliżej zera, tym lepiej.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>„-20,00%” i daty „12.02.2025 → 04.04.2025”: od szczytu z 12 lutego do dołka z 4 kwietnia portfel stracił jedną piątą.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary><p>Tak samo jak w <span class="ui">Przeglądzie</span>: na skumulowanej stopie TWR, w granicach wybranego okresu.</p></details>
+        </div>
+
+        <div class="ind" id="ruchome-okno">
+            <h3>Wykres „Stopa i zmienność z ostatnich 12 miesięcy”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> film zamiast zdjęcia - dla każdego tygodnia wykres pokazuje wynik i wahania z dwunastu miesięcy, które właśnie się wtedy kończyły.</p>
+            <p>Dopisek „ruchome okno, punkt co tydzień” znaczy, że okno dwunastu miesięcy przesuwa się po kalendarzu tydzień po tygodniu. Wykres ma dwie serie i dwie osie:</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Seria</th><th>Co pokazuje</th><th>Oś</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Stopa 12 mies.</span> (pole)</td><td>Stopa TWR z dwunastu miesięcy kończących się danego dnia.</td><td>lewa, „stopa 12 mies.”</td></tr>
+                    <tr><td><span class="ui">Zmienność 12 mies.</span> (czerwona linia)</td><td>Roczna zmienność policzona z tych samych dwunastu miesięcy.</td><td>prawa, „zmienność” (od zera)</td></tr>
+                </tbody>
+            </table></div>
+            <p>Legenda jest nad wykresem, a dymek po najechaniu pokazuje obie wartości z danego dnia. Wykres można przybliżać. Gdy portfel ma mniej niż rok historii, zamiast wykresu jest karta <span class="ui">Za krótka historia</span> z tekstem „Ruchome okno 12 miesięcy wymaga co najmniej roku historii portfela”.</p>
+            <p class="read"><b>Jak czytać:</b> pole nad zerem - ostatnie dwanaście miesięcy przed tym dniem były na plusie; pod zerem - na minusie. Czerwona linia w górę - portfel zaczął mocniej się wahać. Nad wykresem program podpowiada: wysoka zmienność przy niskiej stopie to okres ryzykowny bez nagrody, a spadek zmienności to spokojniejszy portfel.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Punkt z 30 czerwca pokazuje stopę +12% i zmienność 9%: od lipca poprzedniego roku do końca czerwca inwestycje zarobiły 12% przy spokojnych wahaniach. Punkt z 30 września pokazuje +2% i 18% - wynik prawie zniknął, a wahania się podwoiły.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary><p>Każdy punkt to stopa TWR z 365 dni kończących się danego dnia oraz zmienność dziennych stóp z tego samego okna (liczona tak jak zmienność całego okresu). Punkty wypadają w piątki i w ostatnim dniu okresu. Okno sięga wstecz poza wybrany okres: przy <span class="ui">1R</span> wykres ma punkty z całego ostatniego roku, bo każdy z nich korzysta z historii sprzed roku. Pierwszy punkt może się pojawić dopiero po roku od pierwszej operacji w wybranych kontach.</p></details>
+        </div>
+    </section>
+
+    <section id="dane-i-ograniczenia">
+        <h2>Z czego program to liczy i gdzie są granice</h2>
+        <p>Wskaźniki są tak dobre jak dane, z których powstają. Ta sekcja zbiera w jednym miejscu, skąd program bierze liczby i w jakich sytuacjach trzeba je czytać ostrożniej.</p>
+
+        <h3 id="skad-dane">Skąd pochodzą dane</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Co</th><th>Skąd</th></tr></thead>
+            <tbody>
+                <tr><td>Operacje (wpłaty, zakupy, sprzedaże, dywidendy, podatki)</td><td>Z operacji wpisanych albo zaimportowanych - rozdziały <a href="portfel.html">Portfel i transakcje</a> oraz <a href="import.html">Import, eksport i raporty</a>.</td></tr>
+                <tr><td>Kursy papierów</td><td>Z <a class="term" href="slownik.html#notowania">notowań</a> pobieranych przez program oraz z kursów wpisanych ręcznie przyciskiem <span class="ui">Kurs ręcznie</span> na stronie waloru (rozdział <a href="rynek.html">Notowania i instrumenty</a>).</td></tr>
+                <tr><td>Kursy walut</td><td>Średnie kursy NBP.</td></tr>
+                <tr><td>Wartość obligacji skarbowych</td><td>Z wbudowanego kalkulatora, z odsetkami narosłymi do danego dnia (rozdział <a href="obligacje.html">Obligacje skarbowe</a>).</td></tr>
+                <tr><td>Inflacja</td><td>Comiesięczne wskaźniki cen GUS.</td></tr>
+                <tr><td>Stopa wolna od ryzyka</td><td>Jedna dla całej instalacji; ustawia ją administrator (domyślnie 5%).</td></tr>
+                <tr><td>Stawka PIT do ulgi IKZE</td><td>Twoje ustawienie w <span class="ui">Ustawienia → Konto i bezpieczeństwo</span>, karta <span class="ui">Profil</span>.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="ograniczenia">Ograniczenia i pułapki</h3>
+        <ul>
+            <li><b>Braki notowań.</b> Gdy walor nie ma kursu z danego dnia, program bierze ostatni wcześniejszy. Gdy nie ma żadnych notowań - cenę z Twojej ostatniej transakcji kupna albo sprzedaży tego waloru. Taki walor „stoi w miejscu” między transakcjami, co zaniża zmienność i obsunięcie, a w dniu pojawienia się nowego kursu daje sztuczny skok.</li>
+            <li><b>Krótka historia.</b> Stopa roczna (CAGR), Sharpe, Sortino i Calmar wymagają co najmniej roku. Zmienność - ponad 20 dni sesyjnych. Wykres z zakładki <span class="ui">Ryzyko</span> i widok <span class="ui">Narastająco</span> - co najmniej roku historii. Wcześniej zobaczysz kreski albo karty z wyjaśnieniem.</li>
+            <li><b>XIRR w okresie krótszym niż rok jest stopą za okres.</b> Program nie przelicza go wtedy na rok, bo wynik byłby sztucznie zawyżony. Liczby z krótkiego i z długiego okresu nie są więc wprost porównywalne.</li>
+            <li><b>Indeksy to tylko tło.</b> Na wykresie stopy skumulowanej są liczone w swojej walucie i bez dywidend, a ich zestaw jest stały. Linii indeksu może nie być, gdy program nie ma jego notowań od początku okresu.</li>
+            <li><b>Inflacja przychodzi z opóźnieniem.</b> Dla dni po ostatnim odczycie GUS program przyjmuje ostatni znany poziom cen. Kafelek <span class="ui">Inflacja (średnio rocznie)</span> podaje, do którego miesiąca ma dane.</li>
+            <li><b>Podatek to szacunek „gdyby sprzedać wszystko”.</b> Stopy po podatku nie uwzględniają podatku od wartości aktywów na OKI i zakładają wypłatę z IKE, IKZE, PPK i PPE na warunkach ustawy. Nie zastępują rozliczenia ze strony <span class="ui">Podatki</span>.</li>
+            <li><b>Wybór części kont zmienia znaczenie przelewów.</b> Przelew albo przeniesienie papierów między rachunkiem wybranym a niewybranym liczy się wtedy jak wpłata albo wypłata.</li>
+            <li><b>Obligacje „poza portfelem”</b> (np. kupione dla dzieci) nie wchodzą do żadnego wskaźnika.</li>
+            <li><b>Wszystko jest w złotych.</b> Papiery zagraniczne są przeliczane kursem NBP z danego dnia, więc w każdej stopie zwrotu siedzi też zmiana kursu waluty. Ile jej było, pokazuje zakładka <span class="ui">Wkład pozycji</span>.</li>
+            <li><b>Wyniki dotyczą przeszłości.</b> Dobry wskaźnik z minionych lat niczego nie gwarantuje na przyszłość.</li>
+        </ul>
+
+        <h3 id="przyblizanie-wykresow">Które wykresy da się przybliżać</h3>
+        <p>Wykresy z osią czasu można przybliżać jak mapę: <span class="ui">Skumulowana stopa zwrotu vs indeksy</span> i <span class="ui">Obsunięcie od szczytu</span> w <span class="ui">Przeglądzie</span>, <span class="ui">Wartość w czasie</span> w <span class="ui">Porównaniu</span> oraz <span class="ui">Stopa i zmienność z ostatnich 12 miesięcy</span> w <span class="ui">Ryzyku</span>.</p>
+        <ol class="steps">
+            <li>Kliknij wykres albo zatrzymaj nad nim kursor na chwilę - do tego momentu kółko myszy przewija stronę.</li>
+            <li>Kręć kółkiem myszy, żeby przybliżyć albo oddalić fragment pod kursorem. Na telefonie rozsuń albo zsuń dwa palce.</li>
+            <li>Przeciągnij wykres w lewo albo w prawo, żeby przesunąć się w czasie.</li>
+            <li>Kliknij dwukrotnie, żeby wrócić do całego okresu.</li>
+        </ol>
+        <p>Przybliżenie zostaje po odświeżeniu notowań, a znika po zmianie okresu albo kont. Wykresów słupkowych (<span class="ui">Inflacja a stopa zwrotu</span>, <span class="ui">Stopy roczne</span>, <span class="ui">Najwięksi kontrybutorzy i hamulcowi</span>) przybliżać się nie da. Więcej o wykresach i tabelach w całym programie jest w rozdziale <a href="pierwsze-kroki.html">Pierwsze kroki</a>.</p>
+    </section>
+
+    <section id="pytania">
+        <h2>Najczęstsze pytania</h2>
+        <h3 id="dlaczego-twr-i-xirr-sie-roznia">Dlaczego TWR i XIRR pokazują inne liczby?</h3>
+        <p>Z dwóch powodów. Po pierwsze, kafelek <span class="ui">Stopa zwrotu (TWR)</span> podaje stopę za cały okres, a <span class="ui">MWR / XIRR (roczna)</span> - na rok; z XIRR porównuj raczej <span class="ui">Roczną stopę zwrotu (CAGR)</span>. Po drugie, TWR pomija wpływ terminów wpłat, a XIRR go uwzględnia. Jeśli większe pieniądze trafiły do portfela przed spadkiem, XIRR będzie niższy; jeśli przed wzrostem - wyższy. Przykład z liczbami jest w punkcie <a href="#twr-a-mwr">Po co dwie miary i dlaczego mogą się różnić</a>.</p>
+
+        <h3 id="skad-kreska">Dlaczego zamiast liczby widzę kreskę „—”?</h3>
+        <p>Kreska znaczy, że danej liczby nie da się uczciwie policzyć z tego, co jest w wybranym okresie i kontach. Najczęstsze przyczyny:</p>
+        <ul>
+            <li>okres krótszy niż rok - <span class="ui">Roczna stopa zwrotu (CAGR)</span>, <span class="ui">Sharpe</span>, <span class="ui">Wskaźnik Sortino</span>, <span class="ui">Wskaźnik Calmar</span>;</li>
+            <li>za mało dni z notowaniami - <span class="ui">Zmienność roczna</span>;</li>
+            <li>brak danych GUS o cenach dla dat z okresu - stopy realne i <span class="ui">Inflacja (średnio rocznie)</span>;</li>
+            <li>same rachunki bez podatku od zysków - <span class="ui">Podatek przy sprzedaży wszystkiego</span>;</li>
+            <li>wariant bez notowań dla całego okresu - wiersz w zakładce <span class="ui">Porównanie</span>.</li>
+        </ul>
+        <p>Zwykle pomaga wybranie dłuższego okresu (np. <span class="ui">MAX</span>).</p>
+
+        <h3 id="czy-wplata-zawyza-stope">Po wpłacie pieniędzy wartość portfela skoczyła. Czy to zawyża stopę zwrotu?</h3>
+        <p>Nie. <span class="ui">Zysk w okresie</span> odejmuje wpłaty netto, TWR liczy wynik każdego dnia bez wpłaty z tego dnia, a XIRR traktuje wpłatę jak pieniądze, które od tego dnia mają zarabiać. Wpłata zmienia wartość portfela, ale sama nie jest zyskiem w żadnym ze wskaźników.</p>
+
+        <h3 id="zysk-od-zakupu-a-strata-w-okresie">Dlaczego walor sprzedany z zyskiem ma we „Wkładzie pozycji” stratę?</h3>
+        <p>Bo zakładka liczy wynik od wyceny z początku wybranego okresu, a nie od ceny zakupu. Jeśli walor na początku okresu był droższy niż w dniu sprzedaży, to w tym okresie stracił - choć licząc od zakupu, zarobił. Zysk od zakupu zobaczysz po wybraniu okresu <span class="ui">MAX</span>.</p>
+
+        <h3 id="ujemny-realny-xirr">Dlaczego realny XIRR jest ujemny, skoro portfel zarobił?</h3>
+        <p>Bo zysk w złotych został zjedzony przez wzrost cen i podatek. Realny XIRR odejmuje inflację (te same złotówki kupują mniej) i podatek, który trzeba by zapłacić przy sprzedaży. Podatek liczy się od całego zysku w złotych, także od tej części, która tylko wyrównuje inflację - dlatego przy wysokiej inflacji nawet solidny zysk nominalny może dać realnie wynik poniżej zera. Dwie stopy pośrednie pod liczbą („realnie przed podatkiem” i „nominalnie po podatku”) pokazują, ile zabrała inflacja, a ile podatek.</p>
+
+        <h3 id="brak-linii-indeksu">Dlaczego na wykresie stopy skumulowanej nie ma linii WIG20 albo WIG?</h3>
+        <p>Linia indeksu pojawia się tylko wtedy, gdy program ma jego notowania od początku wybranego okresu. Historię indeksów warszawskiej giełdy program buduje sam z codziennych odczytów, więc dla dawnych okresów może jej nie mieć. Wybierz krótszy okres albo porównuj z linią <span class="ui">WIG20TR ETF</span>, która służy za punkt odniesienia dla polskiego rynku.</p>
+
+        <h3 id="zmiana-stopy-wolnej-i-indeksow">Czy mogę zmienić stopę wolną od ryzyka, indeksy albo warianty porównania?</h3>
+        <p>Stopę wolną od ryzyka zmienia administrator: <span class="ui">Ustawienia → Źródła danych</span>, karta <span class="ui">Dane rynkowe</span>, pole <span class="ui">Stopa wolna od ryzyka % (Sharpe)</span>. Obowiązuje wszystkich użytkowników instalacji i wpływa na wskaźniki Sharpe i Sortino. Zestaw indeksów na wykresie i wariantów w zakładce <span class="ui">Porównanie</span> jest stały - nie da się go zmienić.</p>
+
+        <h3 id="liczby-sie-zmieniaja">Nic się nie zmieniło w operacjach, a liczby są inne niż wczoraj. Dlaczego?</h3>
+        <p>Koniec okresu to zawsze dzisiaj, więc każdy nowy dzień, nowe notowanie i nowy kurs waluty zmieniają wynik; przyciski <span class="ui">1R</span>, <span class="ui">3L</span> i <span class="ui">5L</span> przesuwają też z dnia na dzień początek okresu. Stopy realne mogą się dodatkowo zmienić po ogłoszeniu przez GUS nowych danych o cenach, bo do tego czasu program przyjmował ostatni znany poziom. To normalne zachowanie, a nie błąd.</p>
+    </section>
+</main>
+<aside class="m-toc" aria-label="Na tej stronie"></aside>
+</div>
+<footer class="m-foot">
+    <p>FinTeczka nie jest doradztwem inwestycyjnym ani podatkowym - wyliczenia są pomocnicze, a za decyzje i treść zeznań odpowiada użytkownik.</p>
+    <p>Instrukcja, jej rysunki i zrzuty ekranu są chronione prawem autorskim. Wolno je czytać i podawać do nich odnośniki; kopiowanie i publikowanie w innym miejscu wymaga zgody - <a href="./#prawa">zasady korzystania</a>.</p>
+    <p>Ta strona nie używa ciasteczek, statystyk ani zewnętrznych skryptów. © 2026 FinTeczka</p>
+</footer>
+</body>
+</html>

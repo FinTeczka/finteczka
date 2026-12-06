@@ -1,0 +1,385 @@
+@inject EulerpoolInsightsService Insights
+@inject UserContext Ctx
+@inject ToastService Toast
+
+@if (enabled || data is not null)
+{
+    <div class="card mt-2">
+        <div class="card-header">
+            <div>
+                <h3><Icon Name="activity" Size="18" /> Jakość, fundamenty i rynek (Eulerpool) <HelpTip Href="rynek.html#fundamenty-spolki" Text="Jakość biznesu AAQS, rating, Fair Value, 10 lat finansów, zaskoczenia EPS, rekomendacje, insiderzy i akcjonariat" /></h3>
+                <div class="card-sub">
+                    AAQS, rating, Fair Value, finanse 10 lat, zaskoczenia EPS, rekomendacje, insiderzy i akcjonariat
+                    @if (data is not null)
+                    {
+                        <span> · stan z @Fmt.DateTimeShort(data.FetchedAtUtc.ToLocalTime())</span>
+                    }
+                </div>
+            </div>
+            <button class="btn btn-sm" disabled="@loading" @onclick="() => LoadAsync(force: true)"
+                    title="Pobierz świeże dane spółki z Eulerpool (pamiętane przez 7 dni)">
+                <Icon Name="refresh" Size="15" /> @(loading ? "Pobieram…" : data is null ? "Pobierz dane" : "Odśwież")
+            </button>
+        </div>
+
+        @if (loading && data is null)
+        {
+            <div class="page-loading"><div class="loader"></div></div>
+        }
+        else if (data is null)
+        {
+            <p class="muted small">
+                @if (string.IsNullOrWhiteSpace(Instrument.Isin))
+                {
+                    <span>Dopisz kod ISIN waloru (Edytuj instrument), żeby pobrać fundamenty i wskaźniki jakości z Eulerpool.</span>
+                }
+                else
+                {
+                    <span>Kliknij „Pobierz dane”, aby pobrać AAQS, Fair Value, sprawozdania 10 lat, zaskoczenia EPS, rekomendacje i transakcje insiderów (pamiętane 7 dni i dołączane do Asystenta AI).</span>
+                }
+            </p>
+        }
+        else
+        {
+            <div class="tabs-bar mt-1">
+                <button class="tab-btn btn-sm @(tab == "quality" ? "active" : "")" @onclick='() => tab = "quality"'>Jakość i wycena</button>
+                @if (data.Annuals.Count > 0)
+                {
+                    <button class="tab-btn btn-sm @(tab == "financials" ? "active" : "")" @onclick='() => tab = "financials"'>Finanse (@data.Annuals.Count lat)</button>
+                }
+                @if (data.Surprises.Count > 0)
+                {
+                    <button class="tab-btn btn-sm @(tab == "surprises" ? "active" : "")" @onclick='() => tab = "surprises"'>Zaskoczenia EPS (@data.Surprises.Count)</button>
+                }
+                @if (data.AnalystGrades.Count > 0)
+                {
+                    <button class="tab-btn btn-sm @(tab == "grades" ? "active" : "")" @onclick='() => tab = "grades"'>Rekomendacje (@data.AnalystGrades.Count)</button>
+                }
+                @if (data.InsiderTrades.Count > 0)
+                {
+                    <button class="tab-btn btn-sm @(tab == "insiders" ? "active" : "")" @onclick='() => tab = "insiders"'>Insiderzy (@data.InsiderTrades.Count)</button>
+                }
+                @if (data.BeneficialOwners.Count > 0)
+                {
+                    <button class="tab-btn btn-sm @(tab == "owners" ? "active" : "")" @onclick='() => tab = "owners"'>Akcjonariat (@data.BeneficialOwners.Count)</button>
+                }
+            </div>
+
+            @if (tab == "quality")
+            {
+                <div class="grid grid-4 mt-1">
+                    <KpiCard Label="Jakość AAQS" Value="@(AaqsScore is { } sc ? $"{sc} / 10" : "—")"
+                             ValueClass="@(AaqsScore >= 8 ? "pos" : AaqsScore <= 4 ? "neg" : "")" IconName="star"
+                             HelpHref="rynek.html#jakosc-aaqs"
+                             HelpText="AlleAktien Quality Score (0–10): wzrost przychodów i EBIT, ciągłość zysków, niskie zadłużenie, ROE i ROCE">
+                        <span class="muted">@(AaqsScore >= 8 ? "Wysoka jakość biznesu" : AaqsScore >= 5 ? "Średnia jakość" : AaqsScore is not null ? "Niska stabilność" : "Brak wyniku AAQS")</span>
+                    </KpiCard>
+                    <KpiCard Label="Rating fundamentalny" Value="@(data.Rating?.Grade ?? "—")" IconName="shield"
+                             HelpHref="rynek.html#rating-fundamentalny"
+                             HelpText="Syntetyczna ocena spółki (od A+ do F) z podocenami 1–5 dla P/E, P/B, długu, ROA, ROE i DCF">
+                        <span class="muted">@(data.Rating is { } r ? $"P/E {r.PeScore}/5 · ROE {r.RoeScore}/5 · DCF {r.DcfScore}/5" : "Brak oceny")</span>
+                    </KpiCard>
+                    <KpiCard Label="Fair Value (dochód)" Value="@FormatPrice(data.Overview?.FairValueIncome)" IconName="target"
+                             HelpHref="rynek.html#fair-value"
+                             HelpText="Szacowana wartość godziwa akcji wg mnożnika dochodowego i porównanie z bieżącym kursem">
+                        @if (Upside(data.Overview?.FairValueIncome) is { } upInc)
+                        {
+                            <DeltaChip Value="upInc" Text="@($"{Fmt.Pct(upInc)} vs kurs")" />
+                        }
+                        else if (data.Overview?.FairValueRevenue is { } fvr)
+                        {
+                            <span class="muted">przychodowe: @FormatPrice(fvr)</span>
+                        }
+                    </KpiCard>
+                    <KpiCard Label="Wskaźniki P/E · P/S" Value="@($"{FormatDec(data.Overview?.Pe)} · {FormatDec(data.Overview?.Ps)}")" IconName="coins"
+                             HelpHref="rynek.html#wskazniki-wyceny"
+                             HelpText="Cena do zysku (P/E), cena do przychodów (P/S), stopa dywidendy oraz zakres kursu z 52 tygodni">
+                        <span class="muted">
+                            @if (data.Overview?.DividendYieldPercent is { } dy) { <span>dywidenda @Fmt.Num(dy, 2)%</span> }
+                            @if (data.Overview?.Week52Low is { } lo && data.Overview?.Week52High is { } hi) { <span> · 52T: @Fmt.Price(lo)–@Fmt.Price(hi)</span> }
+                        </span>
+                    </KpiCard>
+                </div>
+
+                <div class="grid grid-2 mt-2">
+                    @if (data.Aaqs is { } aaqs)
+                    {
+                        <div>
+                            <h4 class="muted small mb-1">Kryteria jakości AAQS</h4>
+                            <table class="simple">
+                                <tbody>
+                                    <tr><td>Wzrost przychodów (10 lat / 3 lata)</td><td class="num">@FormatPct(aaqs.RevenueGrowth10Y) / @FormatPct(aaqs.RevenueGrowth3Y)</td></tr>
+                                    <tr><td>Wzrost EBIT (10 lat / 3 lata)</td><td class="num">@FormatPct(aaqs.EbitGrowth10Y) / @FormatPct(aaqs.EbitGrowth3Y)</td></tr>
+                                    <tr><td>Ciągłość zysków (10 lat)</td><td class="num">@(aaqs.ProfitContinuity10Y is { } pc ? $"{pc} / 10 lat" : "—")</td></tr>
+                                    <tr><td>Maks. spadek EBIT (10 lat)</td><td class="num">@FormatPct(aaqs.EbitMaxDrawdown10Y)</td></tr>
+                                    <tr><td>Dług netto / EBIT</td><td class="num">@FormatDec(aaqs.NetDebtToEbit)</td></tr>
+                                    <tr><td>ROE / ROCE</td><td class="num">@FormatPct(aaqs.ReturnOnEquity) / @FormatPct(aaqs.Roce)</td></tr>
+                                    <tr><td>Oczekiwana stopa zwrotu</td><td class="num">@FormatPct(aaqs.ExpectedReturn)</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    <div>
+                        <h4 class="muted small mb-1">Wskaźniki TTM i wycena</h4>
+                        <table class="simple">
+                            <tbody>
+                                @if (data.Overview?.FairValueRevenue is { } fvr2)
+                                {
+                                    <tr>
+                                        <td>Fair Value (przychodowe)</td>
+                                        <td class="num"><b>@FormatPrice(fvr2)</b> @if (Upside(fvr2) is { } upRev) { <span class="small @Fmt.Sign(upRev)">(@Fmt.Pct(upRev))</span> }</td>
+                                    </tr>
+                                }
+                                @if (data.Overview?.MarketCap is { } mcap)
+                                {
+                                    <tr><td>Kapitalizacja</td><td class="num">@FormatBig(mcap, data.Overview.Currency)</td></tr>
+                                }
+                                @if (data.Ratios is { } rt)
+                                {
+                                    <tr><td>Marża EBIT / EBITDA (TTM)</td><td class="num">@FormatPct(rt.EbitMargin) / @FormatPct(rt.EbitdaMargin)</td></tr>
+                                    <tr><td>Marża brutto / netto (TTM)</td><td class="num">@FormatPct(rt.GrossMargin) / @FormatPct(rt.NetMargin)</td></tr>
+                                    <tr><td>Płynność bieżąca / szybka</td><td class="num">@FormatDec(rt.CurrentRatio) / @FormatDec(rt.QuickRatio)</td></tr>
+                                    <tr><td>Gotówka / FCF na akcję</td><td class="num">@FormatDec(rt.CashPerShare) / @FormatDec(rt.FreeCashFlowPerShare)</td></tr>
+                                }
+                                @if (data.Rating is { } rat)
+                                {
+                                    <tr><td>Podoceny (1–5): P/B · Dług · ROA</td><td class="num">@rat.PbScore · @rat.DebtToEquityScore · @rat.RoaScore</td></tr>
+                                }
+                                @if (data.Overview?.Employees is { } emp)
+                                {
+                                    <tr><td>Zatrudnienie · IPO</td><td class="num">@emp.ToString("N0", Fmt.Pl) · @Fmt.Date(data.Overview.IpoDate)</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+            else if (tab == "financials")
+            {
+                var chartRows = data.Annuals.Select(a => new FinChartPoint(
+                    a.Year.ToString(CultureInfo.InvariantCulture),
+                    (double)(a.Revenue ?? 0m),
+                    (double)(a.Ebit ?? 0m),
+                    (double)(a.NetIncome ?? 0m),
+                    (double)(a.FreeCashFlow ?? 0m))).ToList();
+                <div class="mt-1">
+                    <RadzenChart Style="height:280px">
+                        <RadzenLegend Position="LegendPosition.Top" />
+                        <RadzenCategoryAxis />
+                        <RadzenValueAxis><RadzenGridLines Visible="true" /></RadzenValueAxis>
+                        <RadzenColumnSeries Data="@chartRows" CategoryProperty="Year" ValueProperty="Revenue" Title="Przychody" Fill="@Ctx.Colors.At(0)" />
+                        <RadzenColumnSeries Data="@chartRows" CategoryProperty="Year" ValueProperty="Ebit" Title="EBIT" Fill="@Ctx.Colors.At(1)" />
+                        <RadzenColumnSeries Data="@chartRows" CategoryProperty="Year" ValueProperty="NetIncome" Title="Zysk netto" Fill="@Ctx.Colors.Pos" />
+                        <RadzenColumnSeries Data="@chartRows" CategoryProperty="Year" ValueProperty="Fcf" Title="FCF" Fill="@Ctx.Colors.At(3)" />
+                    </RadzenChart>
+                </div>
+                <div class="table-wrap mt-2">
+                    <table class="simple">
+                        <thead>
+                            <tr>
+                                <th>Rok</th><th class="num">Przychody</th><th class="num">EBIT</th><th class="num">Zysk netto</th>
+                                <th class="num">EPS</th><th class="num">FCF</th><th class="num">Gotówka</th><th class="num">Kapitał własny</th><th class="num">Dług</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var a in data.Annuals.OrderByDescending(x => x.Year))
+                            {
+                                <tr>
+                                    <td><b>@a.Year</b> <span class="muted small">@Fmt.Date(a.Period)</span></td>
+                                    <td class="num">@FormatNum(a.Revenue)</td>
+                                    <td class="num">@FormatNum(a.Ebit)</td>
+                                    <td class="num @(a.NetIncome is < 0 ? "neg" : "")">@FormatNum(a.NetIncome)</td>
+                                    <td class="num">@FormatDec(a.DilutedEps)</td>
+                                    <td class="num @(a.FreeCashFlow is < 0 ? "neg" : a.FreeCashFlow is > 0 ? "pos" : "")">@FormatNum(a.FreeCashFlow)</td>
+                                    <td class="num">@FormatNum(a.Cash)</td>
+                                    <td class="num">@FormatNum(a.Equity)</td>
+                                    <td class="num">@FormatNum(a.TotalDebt)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <p class="muted small mt-1">Kwoty sprawozdań w jednostkach raportowania spółki (zazwyczaj mln @(data.Overview?.Currency ?? Instrument.Currency)); EPS na jedną akcję.</p>
+            }
+            else if (tab == "surprises")
+            {
+                <div class="table-wrap mt-1">
+                    <table class="simple">
+                        <thead>
+                            <tr><th>Data</th><th>Kwartał</th><th class="num">Prognoza EPS</th><th class="num">Wynik EPS</th><th class="num">Różnica</th><th class="num">Zaskoczenie</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var s in data.Surprises)
+                            {
+                                <tr>
+                                    <td>@Fmt.Date(s.Date)</td>
+                                    <td>@(s.Year is not null && s.Quarter is not null ? $"Q{s.Quarter} {s.Year}" : "—")</td>
+                                    <td class="num">@FormatDec(s.EpsEstimate)</td>
+                                    <td class="num"><b>@FormatDec(s.EpsActual)</b></td>
+                                    <td class="num @(s.EpsDifference is { } d ? Fmt.Sign(d) : "")">@(s.EpsDifference is { } d2 ? (d2 > 0 ? "+" : "") + Fmt.Num(d2, 2) : "—")</td>
+                                    <td class="num @(s.SurprisePercent is { } sp ? Fmt.Sign(sp) : "")"><b>@Fmt.Pct(s.SurprisePercent)</b></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else if (tab == "grades")
+            {
+                <div class="table-wrap mt-1">
+                    <table class="simple">
+                        <thead>
+                            <tr><th>Data</th><th>Instytucja</th><th>Ruch</th><th>Poprzednia</th><th>Nowa ocena</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var g in data.AnalystGrades)
+                            {
+                                var act = TranslateAction(g.Action);
+                                <tr>
+                                    <td>@Fmt.Date(g.Date)</td>
+                                    <td><b>@g.Company</b></td>
+                                    <td><span class="chip chip-xs @act.Css">@act.Label</span></td>
+                                    <td class="muted">@(g.PreviousGrade ?? "—")</td>
+                                    <td><b>@(g.NewGrade ?? "—")</b></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else if (tab == "insiders")
+            {
+                var visibleTrades = marketInsidersOnly ? data.InsiderTrades.Where(t => t.Price > 0m).ToList() : data.InsiderTrades.ToList();
+                <div class="flex gap-1 mt-1 mb-1">
+                    <label class="pivot-check"><input type="checkbox" @bind="marketInsidersOnly" /> Tylko transakcje rynkowe (cena &gt; 0)</label>
+                    <span class="muted small">(@visibleTrades.Count z @data.InsiderTrades.Count)</span>
+                </div>
+                <div class="table-wrap">
+                    <table class="simple">
+                        <thead>
+                            <tr><th>Data</th><th>Osoba</th><th class="num">Akcje</th><th class="num">Cena</th><th class="num">Wartość</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var t in visibleTrades)
+                            {
+                                <tr>
+                                    <td>@Fmt.Date(t.Date)</td>
+                                    <td>@t.Name</td>
+                                    <td class="num @(t.Shares > 0 ? "pos" : t.Shares < 0 ? "neg" : "")">@(t.Shares > 0 ? "+" : "")@Fmt.Qty(t.Shares)</td>
+                                    <td class="num">@(t.Price > 0 ? Fmt.Price(t.Price) : "—")</td>
+                                    <td class="num">@(t.Volume != 0 ? Fmt.Money(t.Volume, data.Overview?.Currency ?? Instrument.Currency, 0) : "—")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else if (tab == "owners")
+            {
+                <div class="table-wrap mt-1">
+                    <table class="simple">
+                        <thead>
+                            <tr><th>Akcjonariusz</th><th>Rodzaj</th><th class="num">Udział</th><th class="num">Akcje</th><th>Zgłoszenie</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var o in data.BeneficialOwners)
+                            {
+                                <tr>
+                                    <td>
+                                        @if (o.Url is not null)
+                                        {
+                                            <a href="@o.Url" target="_blank" rel="noopener"><b>@o.ReportingPerson</b></a>
+                                        }
+                                        else
+                                        {
+                                            <b>@o.ReportingPerson</b>
+                                        }
+                                    </td>
+                                    <td class="muted">@(o.PersonType ?? "—")</td>
+                                    <td class="num"><b>@(o.PercentOfClass is { } p ? $"{Fmt.Num(p, 2)}%" : "—")</b></td>
+                                    <td class="num muted">@(o.SharesOwned ?? "—")</td>
+                                    <td>@Fmt.Date(o.FilingDate)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public Instrument Instrument { get; set; } = default!;
+
+    private bool enabled;
+    private bool loading;
+    private CompanyInsights? data;
+    private string tab = "quality";
+    private bool marketInsidersOnly = true;
+
+    private int? AaqsScore => data?.Aaqs?.Score ?? data?.Overview?.AaqsScore;
+
+    private sealed record FinChartPoint(string Year, double Revenue, double Ebit, double NetIncome, double Fcf);
+
+    protected override async Task OnInitializedAsync()
+    {
+        enabled = await Insights.IsEnabledAsync();
+        data = await Insights.GetCachedCompanyAsync(Instrument);
+        // Brak danych to także świeży pusty wpis (spółka nieznana źródłu) - serwis pyta wtedy źródło dopiero po terminie.
+        if (enabled && Instrument.Isin is { Length: 12 } && Insights.IsStale(data))
+        {
+            await LoadAsync(force: false);
+        }
+    }
+
+    private async Task LoadAsync(bool force)
+    {
+        if (loading) return;
+        loading = true;
+        StateHasChanged();
+        try
+        {
+            data = await Insights.GetCompanyAsync(Instrument, force);
+            // Komunikat tylko po ręcznym odświeżeniu - przy samym otwarciu strony waloru brak danych pokazuje karta.
+            if (data is null && force)
+            {
+                Toast.Info("Eulerpool nie zwrócił danych fundamentalnych dla tego waloru.");
+            }
+        }
+        catch (Exception ex) when (ex is ApiQuotaExhaustedException or ApiKeyRejectedException or DomainException)
+        {
+            Toast.Error(ex.Message);
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+
+    private decimal? Upside(decimal? target) =>
+        target is > 0 && Instrument.LastPrice is > 0 and var price
+            ? Math.Round((target.Value - price) / price * 100m, 2)
+            : null;
+
+    private string FormatPrice(decimal? v) => v is { } d ? $"{Fmt.Price(d)} {data?.Overview?.Currency ?? Instrument.Currency}" : "—";
+    private static string FormatDec(decimal? v) => v is { } d ? Fmt.Num(d, 2) : "—";
+    private static string FormatPct(decimal? v) => v is { } d ? $"{Fmt.Num(d, 1)}%" : "—";
+    private static string FormatNum(decimal? v) => v is { } d ? Fmt.Num(d, 0) : "—";
+
+    /// <summary>Kapitalizacja z Eulerpool jest w milionach waluty spółki (np. 141 634,9 to 141,6 mld).</summary>
+    private static string FormatBig(decimal millions, string? currency)
+    {
+        var cur = string.IsNullOrWhiteSpace(currency) ? "" : " " + currency;
+        return millions >= 1_000m ? $"{Fmt.Num(millions / 1_000m, 1)} mld{cur}" : $"{Fmt.Num(millions, 0)} mln{cur}";
+    }
+
+    private static (string Label, string Css) TranslateAction(string? action) => action?.Trim().ToLowerInvariant() switch
+    {
+        "up" or "upgrade" => ("Podniesienie", "pos"),
+        "down" or "downgrade" => ("Obniżenie", "neg"),
+        "init" or "initiated" => ("Inicjacja", ""),
+        "reit" or "reiterate" or "maintain" => ("Podtrzymanie", ""),
+        var other => (string.IsNullOrWhiteSpace(other) ? "—" : other, ""),
+    };
+}

@@ -1,0 +1,697 @@
+@inject AccessService Access
+@inject TransactionService Transactions
+@inject InstrumentService Instruments
+@inject ToastService Toast
+@inject UserContext Ctx
+@inject IAppClock Clock
+
+<AppDialog @bind-Visible="visible" Width="720px" IsModal="true" ShowCloseIcon="true" AllowDragging="false" ZIndex="1200">
+    <Header>@(editingId is null ? "Nowa operacja" : "Edycja operacji")</Header>
+    <Content>
+        @if (accounts.Count == 0)
+        {
+            <EmptyState IconName="wallet" Title="Najpierw dodaj konto" Text="Operacje księgujemy na rachunkach konta maklerskiego lub bankowego.">
+                <a class="btn btn-primary" href="accounts">Przejdź do kont</a>
+            </EmptyState>
+        }
+        else
+        {
+            <div class="type-picker">
+                @foreach (var t in TypeOptions)
+                {
+                    <button type="button" class="type-option @(model.Type == t.Type ? "active" : "")" @onclick="() => SetTypeAsync(t.Type)">
+                        <Icon Name="@t.Icon" />@t.Label
+                    </button>
+                }
+            </div>
+
+            @if (lotNotice is not null)
+            {
+                <div class="alert alert-info"><Icon Name="info" Size="18" /><span>@lotNotice</span></div>
+            }
+            @if (error is not null)
+            {
+                <div class="alert alert-error"><Icon Name="alert" Size="18" /><span>@error</span></div>
+            }
+
+            <div class="form-grid">
+                <div class="field">
+                    <SelectField TValue="Guid" TItem="BrokerAccount" DataSource="@accounts" Value="@model.BrokerAccountId" ValueChanged="OnAccountChanged"
+                                 Label="Konto" Text="Name" ValueField="Id" />
+                </div>
+                <div class="field">
+                    <DateField TValue="DateTime" @bind-Value="model.Date" @bind-Value:after="LoadSaleLotsAsync" Format="dd.MM.yyyy HH:mm" Label="Data operacji"
+ ShowTime="true" />
+                </div>
+
+                @if (UsesSecurities)
+                {
+                    <div class="field">
+                        <SelectField TValue="Guid?" TItem="SecuritiesAccount" DataSource="@(Account?.SecuritiesAccounts ?? [])" @bind-Value="model.SecuritiesAccountId"
+                                     @bind-Value:after="ResetSaleLotAsync" Label="@(model.Type == TransactionType.SecurityTransfer ? "Z rachunku papierów" : "Rachunek papierów")" Text="Name" ValueField="Id" />
+                    </div>
+                }
+
+                @if (UsesCash)
+                {
+                    <div class="field">
+                        <SelectField TValue="Guid?" TItem="CashAccount" DataSource="@(Account?.CashAccounts.Where(c => !c.IsArchived) ?? [])" Value="@model.CashAccountId"
+                                     ValueChanged="OnCashChanged" Label="@(IsTransfer ? "Z rachunku" : "Rachunek pieniężny")" Text="Name" ValueField="Id" />
+                    </div>
+                }
+
+                @if (UsesInstrument)
+                {
+                    <div class="field full">
+                        <InstrumentPicker @key="pickerKey" Value="@model.InstrumentId" ValueChanged="OnInstrumentChanged"
+                                          Label="@(model.Type == TransactionType.Interest ? "Instrument (opcjonalnie, np. obligacja)" : model.Type.IsDerivativeResult() ? "Instrument (opcjonalnie)" : "Instrument")" />
+                    </div>
+                }
+
+                @switch (model.Type)
+                {
+                    case TransactionType.Buy or TransactionType.Sell or TransactionType.Redemption:
+                        <div class="field">
+                            <NumberField TValue="decimal" @bind-Value="model.Quantity" Decimals="8" Format="#,0.########" Min="0" ShowSpinButton="false"
+                                         Label="@(Option is { } contract ? $"Ilość akcji (kontrakty × {Fmt.Qty(contract.Multiplier)})" : "Ilość")" />
+                        </div>
+                        <div class="field">
+                            <NumberField TValue="decimal" @bind-Value="model.Price" Decimals="6" Format="#,0.00####" Min="0" ShowSpinButton="false"
+                                         Label="@(Option is null ? $"Cena ({InstrumentCurrency})" : $"Premia za akcję ({InstrumentCurrency})")" />
+                        </div>
+                        @if (Option is { } option && model.Type is TransactionType.Buy or TransactionType.Sell)
+                        {
+                            <div class="field">
+                                <SelectField TValue="PositionEffect" TItem="EffectOption" DataSource="@Effects" @bind-Value="model.PositionEffect" PopupHeight="280px"
+                                             Label="Pozycja w opcji" Text="Label" ValueField="Value" />
+                            </div>
+                            <div class="field full hint">@OptionHint(option)</div>
+                        }
+                        @if (NeedsFx)
+                        {
+                            <div class="field">
+                                <NumberField TValue="decimal?" @bind-Value="model.FxRate" Decimals="6" Format="#,0.0000##" Min="0" ShowSpinButton="false"
+                                             Label="@($"Kurs {InstrumentCurrency}→{CashCurrency} (puste = NBP)")" />
+                            </div>
+                        }
+                        <div class="field">
+                            <NumberField TValue="decimal" @bind-Value="model.Fee" Decimals="2" Format="#,0.00" Min="0" ShowSpinButton="false"
+                                         Label="@($"Prowizja ({CashCurrency})")" />
+                        </div>
+                        <div class="field">
+                            <NumberField TValue="decimal" @bind-Value="model.Tax" Decimals="2" Format="#,0.00" Min="0" ShowSpinButton="false"
+                                         Label="@($"Podatek / opłaty ({CashCurrency})")" />
+                        </div>
+                        @* Wybór partii przy kilku partiach na rachunku (albo zapisanym wskazaniu) - przy jednej wynik jest ten sam. *@
+                        @if (model.Type == TransactionType.Sell && (saleLots.Count > 1 || model.LotKey is not null))
+                        {
+                            <div class="field full">
+                                <SelectField TValue="string" TItem="LotOption" DataSource="@lotOptions" @bind-Value="LotChoice" PopupHeight="320px"
+                                             Label="Sprzedawana partia" Text="Label" ValueField="Key" />
+                                <div class="hint @(LotProblem ? "warn-text" : "")">@LotHint</div>
+                            </div>
+                        }
+                        break;
+                    case TransactionType.Dividend or TransactionType.Interest:
+                        <div class="field">
+                            <NumberField TValue="decimal?" @bind-Value="model.GrossAmount" Decimals="2" Format="#,0.00" Min="0" ShowSpinButton="false"
+                                         Label="@($"Kwota brutto ({CashCurrency})")" />
+                        </div>
+                        <div class="field">
+                            <NumberField TValue="decimal" @bind-Value="model.Tax" Decimals="2" Format="#,0.00" Min="0" ShowSpinButton="false"
+                                         Label="@($"Podatek pobrany u źródła ({CashCurrency})")" />
+                        </div>
+                        <div class="field">
+                            <NumberField TValue="decimal" @bind-Value="model.Fee" Decimals="2" Format="#,0.00" Min="0" ShowSpinButton="false"
+                                         Label="Opłata" />
+                        </div>
+                        break;
+                    case TransactionType.CashInLieu:
+                        <div class="field">
+                            <NumberField TValue="decimal?" @bind-Value="model.GrossAmount" Decimals="2" Format="#,0.00" Min="0" ShowSpinButton="false"
+                                         Label="@($"Kwota wypłaty ({CashCurrency})")" />
+                        </div>
+                        <div class="field">
+                            <NumberField TValue="decimal" @bind-Value="model.Fee" Decimals="2" Format="#,0.00" Min="0" ShowSpinButton="false"
+                                         Label="@($"Koszt potrącony z wypłaty ({CashCurrency})")" />
+                        </div>
+                        <div class="field">
+                            <NumberField TValue="decimal?" @bind-Value="CostSharePercent" Decimals="4" Format="0.####" Min="0" Max="100" ShowSpinButton="false"
+                                         Label="Koszt wypłaty: część kosztu nabycia akcji (%)" />
+                        </div>
+                        <div class="field">
+                            <NumberField TValue="decimal?" @bind-Value="RemainingCostPercent" Decimals="4" Format="0.####" Min="0" Max="100" ShowSpinButton="false"
+                                         Enabled="@(model.CostShare is not null)"
+                                         Label="Koszt pozostałych akcji (% dotychczasowego)" />
+                        </div>
+                        <div class="field full">
+                            <div class="hint">Gotówka wypłacona zamiast akcji: akcje spółki wydzielonej rozliczone pieniędzmi (np. XTB przy wydzieleniu Solventum z 3M)
+                                albo ułamek akcji. W PIT-38 to przychód ze zbycia papierów (część C, jak w PIT-8C od brokera), a nie dywidenda. Wskaż spółkę,
+                                z której akcji wynika wypłata. Bez podanej części kosztu cała wypłata jest dochodem, a koszt nabycia zostaje przy akcjach.
+                                Z nią wypłata przejmuje tę część kosztu posiadanych akcji spółki@(model.LotKey is null ? "" : " (partii, której dotyczy)"), a ich koszt
+                                maleje - o tyle samo, o ile nie podasz innego kosztu pozostałych akcji (broker bywa, że koryguje cenę nabycia własnym współczynnikiem).</div>
+                        </div>
+                        break;
+                    case TransactionType.Deposit or TransactionType.Withdrawal or TransactionType.Fee or TransactionType.Tax or TransactionType.TaxRefund or TransactionType.FeeRefund
+                        or TransactionType.DerivativeGain or TransactionType.DerivativeLoss:
+                        <div class="field">
+                            <NumberField TValue="decimal?" @bind-Value="model.GrossAmount" Decimals="2" Format="#,0.00" Min="0" ShowSpinButton="false"
+                                         Label="@(model.Type.IsDerivativeResult() ? $"Wynik zamknięcia pozycji ({CashCurrency})" : $"Kwota ({CashCurrency})")" />
+                        </div>
+                        @if (model.Type is TransactionType.Deposit or TransactionType.Withdrawal)
+                        {
+                            <div class="field">
+                                <NumberField TValue="decimal" @bind-Value="model.Fee" Decimals="2" Format="#,0.00" Min="0" ShowSpinButton="false"
+                                             Label="Opłata za przelew" />
+                            </div>
+                        }
+                        else if (model.Type.IsDerivativeResult())
+                        {
+                            <div class="field">
+                                <NumberField TValue="decimal" @bind-Value="model.Fee" Decimals="2" Format="#,0.00" Min="0" ShowSpinButton="false"
+                                             Label="@($"Swap, prowizja - koszty pozycji ({CashCurrency})")" />
+                            </div>
+                        }
+                        break;
+                    case TransactionType.CashTransfer or TransactionType.CurrencyExchange:
+                        <div class="field">
+                            <SelectField TValue="Guid?" TItem="CashOption" DataSource="@CounterCashOptions" Value="@model.CounterCashAccountId" ValueChanged="OnCounterCashChanged"
+                                         Label="Na rachunek" Text="Label" ValueField="Id" />
+                        </div>
+                        <div class="field">
+                            <NumberField TValue="decimal?" @bind-Value="model.GrossAmount" Decimals="2" Format="#,0.00" Min="0" ShowSpinButton="false"
+                                         Label="@($"Kwota wysłana ({CashCurrency})")" />
+                        </div>
+                        @if (CounterCurrency is not null && CounterCurrency != CashCurrency)
+                        {
+                            <div class="field">
+                                <NumberField TValue="decimal?" @bind-Value="model.CounterAmount" Decimals="2" Format="#,0.00" Min="0" ShowSpinButton="false"
+                                             Label="@($"Kwota otrzymana ({CounterCurrency}) - puste = kurs NBP")" />
+                            </div>
+                        }
+                        <div class="field">
+                            <NumberField TValue="decimal" @bind-Value="model.Fee" Decimals="2" Format="#,0.00" Min="0" ShowSpinButton="false"
+                                         Label="Opłata / spread" />
+                        </div>
+                        break;
+                    case TransactionType.SecurityTransfer:
+                        <div class="field">
+                            <SelectField TValue="Guid?" TItem="CashOption" DataSource="@CounterSecuritiesOptions" @bind-Value="model.CounterSecuritiesAccountId"
+                                         Label="Na rachunek papierów" Text="Label" ValueField="Id" />
+                        </div>
+                        <div class="field">
+                            <NumberField TValue="decimal" @bind-Value="model.Quantity" Decimals="8" Format="#,0.########" Min="0" ShowSpinButton="false"
+                                         Label="Ilość" />
+                        </div>
+                        break;
+                    case TransactionType.DeliveryIn or TransactionType.DeliveryOut:
+                        <div class="field">
+                            <NumberField TValue="decimal" @bind-Value="model.Quantity" Decimals="8" Format="#,0.########" Min="0" ShowSpinButton="false"
+                                         Label="Ilość" />
+                        </div>
+                        <div class="field">
+                            <NumberField TValue="decimal" @bind-Value="model.Price" Decimals="6" Format="#,0.00####" Min="0" ShowSpinButton="false"
+                                         Label="@(model.Type == TransactionType.DeliveryIn ? $"Koszt nabycia za szt. ({InstrumentCurrency})" : $"Wartość za szt. ({InstrumentCurrency})")"
+ />
+                        </div>
+                        @if (model.Type == TransactionType.DeliveryIn)
+                        {
+                            <div class="field">
+                                <NumberField TValue="decimal" @bind-Value="model.Fee" Decimals="2" Format="#,0.00" Min="0" ShowSpinButton="false"
+                                             Label="Prowizja przy nabyciu" />
+                            </div>
+                            <div class="field full hint muted small">Data operacji = data pierwotnego nabycia (ważne dla FIFO i podatku).</div>
+                        }
+                        break;
+                    case TransactionType.Split:
+                        <div class="field">
+                            <NumberField TValue="decimal?" @bind-Value="model.SplitRatio" Decimals="6" Format="#,0.######" Min="0" ShowSpinButton="false"
+                                         Label="Współczynnik (nowa liczba / stara)" />
+                        </div>
+                        <div class="field hint muted small">Split 10:1 → 10, scalenie 1:5 → 0,2. Koszt nabycia pozostaje bez zmian.</div>
+                        break;
+                    case TransactionType.Conversion:
+                        <div class="field full">
+                            <InstrumentPicker Value="@model.RelatedInstrumentId" ValueChanged="v => model.RelatedInstrumentId = v" Label="Spółka przejmowana (stare akcje)" />
+                        </div>
+                        <div class="field">
+                            <NumberField TValue="decimal?" @bind-Value="model.SplitRatio" Decimals="6" Format="#,0.######" Min="0" ShowSpinButton="false"
+                                         Label="Nowe akcje za jedną starą (np. 1,075)" />
+                        </div>
+                        <div class="field">
+                            <NumberField TValue="decimal" @bind-Value="model.Quantity" Decimals="6" Format="#,0.######" Min="0" ShowSpinButton="false"
+                                         Label="Liczba otrzymanych akcji" />
+                        </div>
+                        <div class="field hint muted small">Połączenie spółek: wszystkie akcje spółki przejmowanej na rachunku zamieniają się na akcje
+                            wybranej wyżej spółki (pole „Instrument”) - koszt i daty nabycia bez zmian. Lotos → Orlen i PGNiG → Orlen dodają się same.</div>
+                        break;
+                    case TransactionType.SpinOff:
+                        <div class="field">
+                            <NumberField TValue="decimal" @bind-Value="model.Quantity" Decimals="6" Format="#,0.######" Min="0" ShowSpinButton="false"
+                                         Label="Liczba nowych akcji" />
+                        </div>
+                        <div class="field">
+                            <NumberField TValue="decimal?" @bind-Value="model.GrossAmount" Decimals="2" Format="#,0.00" Min="0" ShowSpinButton="false"
+                                         Label="@($"Koszt przeniesiony ze spółki macierzystej ({InstrumentCurrency})")" />
+                        </div>
+                        <div class="field">
+                            <NumberField TValue="decimal" @bind-Value="model.Price" Decimals="6" Format="#,0.######" Min="0" ShowSpinButton="false"
+                                         Label="@($"albo koszt nowej akcji z pierwszej partii ({InstrumentCurrency})")" />
+                        </div>
+                        <div class="field hint muted small">Wydzielenie z importu: spółka macierzysta i proporcja akcji z raportu. Część kosztu każdej partii
+                            spółki macierzystej przechodzi na nowe akcje (z datą nabycia partii). 0 - cały koszt zostaje w spółce macierzystej.</div>
+                        break;
+                }
+
+                <div class="field full">
+                    <TextField @bind-Value="model.Note" Label="Notatka (opcjonalnie)" FloatAuto="true" />
+                </div>
+            </div>
+
+            @if (Preview is { } preview)
+            {
+                <div class="summary-box mt-2">
+                    <div class="stat-line"><span>Wartość</span><span>@Fmt.Money(preview.Gross, CashCurrency)</span></div>
+                    <div class="stat-line"><span>@(preview.Inflow ? "Wpływ na rachunek" : "Obciążenie rachunku")</span>
+                        <span class="@(preview.Inflow ? "pos" : "neg")">@Fmt.Money(preview.Total, CashCurrency)</span></div>
+                </div>
+            }
+        }
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => visible = false">Anuluj</button>
+        @if (accounts.Count > 0)
+        {
+            <button class="btn btn-primary" disabled="@saving" @onclick="SaveAsync">
+                @if (saving) { <span class="spin"><Icon Name="refresh" Size="16" /></span> }
+                Zapisz
+            </button>
+        }
+    </FooterTemplate>
+</AppDialog>
+
+@code {
+    [Parameter] public EventCallback OnSaved { get; set; }
+
+    private bool visible;
+    private bool saving;
+    private string? error;
+    private string? lotNotice;
+    private Guid? editingId;
+    private DateTime? editedDate;
+    private int pickerKey;
+    private TransactionInput model = new();
+    private List<BrokerAccount> accounts = [];
+    private Instrument? instrument;
+    /// <summary>Partie waloru na rachunku papierów tuż przed sprzedażą (FIFO - pierwsza najstarsza).</summary>
+    private IReadOnlyList<SaleLot> saleLots = [];
+    private List<LotOption> lotOptions = [];
+
+    private sealed record TypeOption(TransactionType Type, string Label, string Icon);
+    private sealed record CashOption(Guid Id, string Label, string Currency);
+    private sealed record PreviewData(decimal Gross, decimal Total, bool Inflow);
+    private sealed record LotOption(string Key, string Label);
+
+    /// <summary>Wartość listy partii dla sprzedaży bez wskazania - Syncfusion nie wybierze pozycji z pustą wartością.</summary>
+    private const string FifoChoice = "fifo";
+
+    private static readonly TypeOption[] TypeOptions =
+    [
+        new(TransactionType.Buy, "Kupno", "trending-up"),
+        new(TransactionType.Sell, "Sprzedaż", "trending-down"),
+        new(TransactionType.Deposit, "Wpłata", "download"),
+        new(TransactionType.Withdrawal, "Wypłata", "upload"),
+        new(TransactionType.Dividend, "Dywidenda", "coins"),
+        new(TransactionType.Interest, "Odsetki", "percent"),
+        new(TransactionType.CashTransfer, "Przelew / wymiana", "exchange"),
+        new(TransactionType.Fee, "Opłata", "receipt"),
+        new(TransactionType.Tax, "Podatek", "landmark"),
+        new(TransactionType.TaxRefund, "Zwrot podatku", "check"),
+        new(TransactionType.DeliveryIn, "Przyjęcie papierów", "plus"),
+        new(TransactionType.DeliveryOut, "Wydanie papierów", "x"),
+        new(TransactionType.SecurityTransfer, "Przeniesienie papierów", "arrow-right"),
+        new(TransactionType.Split, "Split", "sparkles"),
+        new(TransactionType.Conversion, "Zamiana akcji", "exchange"),
+        new(TransactionType.CashInLieu, "Wypłata za akcje", "coins"),
+        new(TransactionType.DerivativeGain, "Zysk CFD", "trending-up"),
+        new(TransactionType.DerivativeLoss, "Strata CFD", "trending-down"),
+    ];
+
+    /// <summary>Część kosztu nabycia przypisana wypłacie za akcje - w formularzu w procentach, w operacji jako ułamek.</summary>
+    private decimal? CostSharePercent
+    {
+        get => model.CostShare * 100m;
+        set => (model.CostShare, model.SplitRatio) = (value / 100m, value is null ? null : model.SplitRatio);
+    }
+
+    /// <summary>Koszt pozostałych akcji po wypłacie jako procent dotychczasowego; puste - pomniejszony o część przypisaną wypłacie.</summary>
+    private decimal? RemainingCostPercent
+    {
+        get => model.SplitRatio * 100m;
+        set => model.SplitRatio = value / 100m;
+    }
+
+    private BrokerAccount? Account => accounts.FirstOrDefault(a => a.Id == model.BrokerAccountId);
+    private bool IsTransfer => model.Type is TransactionType.CashTransfer or TransactionType.CurrencyExchange;
+    private bool UsesSecurities => model.Type.RequiresSecuritiesAccount();
+    private bool UsesCash => model.Type.RequiresCashAccount();
+    private bool UsesInstrument => model.Type.RequiresInstrument() || model.Type == TransactionType.Interest || model.Type.IsDerivativeResult();
+    private string CashCurrency => Account?.CashAccounts.FirstOrDefault(c => c.Id == model.CashAccountId)?.Currency ?? Account?.BaseCurrency ?? "PLN";
+    private string InstrumentCurrency => instrument?.Currency ?? CashCurrency;
+    private bool NeedsFx => instrument is not null && instrument.Currency != CashCurrency;
+    /// <summary>Kwota brutto liczona z ilości, ceny i kursu - formularz nie ma dla niej pola.</summary>
+    private bool GrossFromQuantity => model.Type is TransactionType.Buy or TransactionType.Sell or TransactionType.Redemption or TransactionType.DeliveryIn;
+    private string RatePair => $"{InstrumentCurrency}/{CashCurrency}";
+
+    private IEnumerable<CashOption> AllCash => accounts.SelectMany(a => a.CashAccounts.Where(c => !c.IsArchived).Select(c => new CashOption(c.Id, $"{a.Name} / {c.Name}", c.Currency)));
+    private IEnumerable<CashOption> CounterCashOptions => AllCash.Where(c => c.Id != model.CashAccountId);
+    private string? CounterCurrency => AllCash.FirstOrDefault(c => c.Id == model.CounterCashAccountId)?.Currency;
+    private IEnumerable<CashOption> CounterSecuritiesOptions => accounts.SelectMany(a => a.SecuritiesAccounts.Select(s => new CashOption(s.Id, $"{a.Name} / {s.Name}", "")))
+        .Where(s => s.Id != model.SecuritiesAccountId);
+
+    private PreviewData? Preview
+    {
+        get
+        {
+            switch (model.Type)
+            {
+                case TransactionType.Buy or TransactionType.Sell when model.Quantity > 0 && model.Price > 0:
+                    var fx = NeedsFx ? model.FxRate ?? 0 : 1;
+                    if (fx <= 0)
+                    {
+                        return null;
+                    }
+
+                    var gross = Math.Round(model.Quantity * model.Price * fx, 2);
+                    return model.Type == TransactionType.Buy
+                        ? new PreviewData(gross, gross + model.Fee + model.Tax, false)
+                        : new PreviewData(gross, gross - model.Fee - model.Tax, true);
+                case TransactionType.Dividend or TransactionType.Interest or TransactionType.CashInLieu when model.GrossAmount > 0:
+                    return new PreviewData(model.GrossAmount!.Value, model.GrossAmount.Value - model.Tax - model.Fee, true);
+                default:
+                    return null;
+            }
+        }
+    }
+
+    /// <param name="lot">Sprzedaż tej partii (Portfel): jej rachunek papierów, liczba sztuk i wskazanie partii.</param>
+    public async Task OpenNewAsync(TransactionType type = TransactionType.Buy, Guid? brokerAccountId = null, Guid? instrumentId = null,
+        FinTeczka.Domain.Portfolio.Lot? lot = null)
+    {
+        await LoadAccountsAsync();
+        editingId = null;
+        editedDate = null;
+        error = null;
+        lotNotice = null;
+        // Partia krótka (wystawiona opcja) ma ujemną liczbę: jej zamknięcie to odkup - kupno tej samej liczby, bez wskazywania partii.
+        var covering = lot is { IsShort: true };
+        model = new TransactionInput
+        {
+            Type = covering ? TransactionType.Buy : type, Date = Clock.LocalNow, InstrumentId = instrumentId, SecuritiesAccountId = lot?.SecuritiesAccountId,
+            Quantity = Math.Abs(lot?.Quantity ?? 0),
+            LotKey = lot is null || covering ? null : FinTeczka.Domain.Portfolio.LotKeys.Of(lot),
+        };
+        // Instrument przed rachunkiem - rachunek pieniężny dobierany jest po jego walucie (nie po instrumencie z poprzedniego otwarcia).
+        await LoadInstrumentAsync();
+        // Opcja podana z góry (karta waloru, Portfel): domyślna pozycja jak po wyborze waloru w oknie - otwarcie; sprzedaż albo odkup
+        // wskazanej partii to zamknięcie pozycji.
+        model.PositionEffect = Option is null ? PositionEffect.None : lot is null ? PositionEffect.Open : PositionEffect.Close;
+        var account = accounts.FirstOrDefault(a => a.Id == brokerAccountId) ?? accounts.FirstOrDefault();
+        if (account is not null)
+        {
+            ApplyAccount(account);
+        }
+
+        if (model.Price == 0 && instrument?.LastPrice is { } price && model.Type is TransactionType.Buy or TransactionType.Sell)
+        {
+            model.Price = price;
+        }
+
+        await LoadSaleLotsAsync();
+        pickerKey++;
+        visible = true;
+        StateHasChanged();
+    }
+
+    /// <param name="lotAccountId">Konto partii, z której otwarto edycję (Portfel) - gdy zakup jest na innym, okno to mówi.</param>
+    /// <param name="lotInstrumentId">Walor partii - gdy zakup dotyczy innego (zamiana akcji przy połączeniu spółek), okno to mówi.</param>
+    public async Task OpenEditAsync(Guid transactionId, Guid? lotAccountId = null, Guid? lotInstrumentId = null)
+    {
+        await LoadAccountsAsync();
+        var tx = await Transactions.GetByIdAsync(Ctx.UserId, transactionId);
+        if (tx is null)
+        {
+            Toast.Error("Operacja nie istnieje.");
+            return;
+        }
+
+        editingId = tx.Id;
+        editedDate = tx.Date;
+        error = null;
+        lotNotice = null;
+        if (lotAccountId is { } lotAccount && lotAccount != tx.BrokerAccountId)
+        {
+            // Przeniesienie papierów zachowuje zakup na koncie źródłowym (koszt i data nabycia idą za partią).
+            lotNotice = $"Ta partia trafiła na konto „{accounts.FirstOrDefault(a => a.Id == lotAccount)?.Name ?? "?"}” przeniesieniem - edytujesz jej zakup "
+                        + $"na koncie „{accounts.FirstOrDefault(a => a.Id == tx.BrokerAccountId)?.Name ?? "?"}”. Zmiana ilości, ceny lub daty zmieni koszt partii na obu kontach.";
+        }
+        else if (lotInstrumentId is { } lotInstrument && tx.InstrumentId is { } txInstrument && lotInstrument != txInstrument)
+        {
+            lotNotice = "Ta partia powstała z zamiany akcji (połączenie spółek) - edytujesz zakup akcji spółki przejmowanej, od którego liczy się koszt partii.";
+        }
+
+        model = TransactionInput.From(tx);
+        if (model.Type == TransactionType.CurrencyExchange)
+        {
+            model.Type = TransactionType.CashTransfer;
+        }
+
+        await LoadInstrumentAsync();
+        await LoadSaleLotsAsync();
+        pickerKey++;
+        visible = true;
+        StateHasChanged();
+    }
+
+    private async Task LoadAccountsAsync() =>
+        accounts = (await Access.GetOwnAccountsAsync(Ctx.UserId)).Where(a => !a.IsArchived).OrderBy(a => a.SortOrder).ToList();
+
+    private async Task SetTypeAsync(TransactionType type)
+    {
+        var pair = RatePair;
+        var hadRate = GrossFromQuantity;
+        model.Type = type;
+        error = null;
+        if (Account is { } account)
+        {
+            ApplyAccount(account, keepCash: true);
+        }
+
+        // „1” operacji gotówkowej (np. edytowanej wpłaty) to nie kurs waluty instrumentu.
+        ForgetRateIf(!hadRate || RatePair != pair);
+        await LoadSaleLotsAsync();
+    }
+
+    /// <summary>Kurs dotyczy pary walut - po zmianie instrumentu lub rachunku stary kurs (także niewidoczny) traci sens, puste = NBP.</summary>
+    private void ForgetRateIf(bool stale)
+    {
+        if (stale)
+        {
+            model.FxRate = null;
+        }
+    }
+
+    private void ApplyAccount(BrokerAccount account, bool keepCash = false)
+    {
+        model.BrokerAccountId = account.Id;
+        var sec = account.SecuritiesAccounts.FirstOrDefault();
+        model.SecuritiesAccountId = account.SecuritiesAccounts.Any(s => s.Id == model.SecuritiesAccountId) ? model.SecuritiesAccountId : sec?.Id;
+        if (!keepCash || account.CashAccounts.All(c => c.Id != model.CashAccountId))
+        {
+            model.CashAccountId = (instrument is not null ? account.CashAccounts.FirstOrDefault(c => c.Currency == instrument.Currency && !c.IsArchived) : null)?.Id
+                                  ?? sec?.DefaultCashAccountId ?? account.CashAccounts.FirstOrDefault(c => !c.IsArchived)?.Id ?? account.CashAccounts.FirstOrDefault()?.Id;
+        }
+    }
+
+    private async Task OnAccountChanged(Guid id)
+    {
+        if (accounts.FirstOrDefault(a => a.Id == id) is { } account)
+        {
+            var pair = RatePair;
+            ApplyAccount(account);
+            ForgetRateIf(RatePair != pair);
+            await ResetSaleLotAsync();
+        }
+    }
+
+    private void OnCashChanged(Guid? id)
+    {
+        var pair = RatePair;
+        model.CashAccountId = id;
+        ForgetRateIf(RatePair != pair);
+    }
+
+    private void OnCounterCashChanged(Guid? id)
+    {
+        model.CounterCashAccountId = id;
+        model.CounterAmount = null;
+    }
+
+    private async Task OnInstrumentChanged(Guid? id)
+    {
+        var pair = RatePair;
+        model.InstrumentId = id;
+        await LoadInstrumentAsync();
+        if (editingId is null)
+        {
+            // Nowa operacja na opcji - domyślnie otwarcie pozycji; inne walory bez oznaczenia.
+            model.PositionEffect = Option is not null ? PositionEffect.Open : PositionEffect.None;
+        }
+
+        if (instrument is not null && Account is { } account && editingId is null)
+        {
+            var match = account.CashAccounts.FirstOrDefault(c => c.Currency == instrument.Currency && !c.IsArchived);
+            if (match is not null)
+            {
+                model.CashAccountId = match.Id;
+            }
+
+            if (model.Price == 0 && instrument.LastPrice is { } p && model.Type is TransactionType.Buy or TransactionType.Sell)
+            {
+                model.Price = p;
+            }
+        }
+
+        ForgetRateIf(RatePair != pair);
+        await ResetSaleLotAsync();
+    }
+
+    private async Task LoadInstrumentAsync() =>
+        instrument = model.InstrumentId is { } id ? await Instruments.GetForUserAsync(Ctx.OwnerId, id) : null;
+
+    /// <summary>Warunki opcji, gdy operacja dotyczy opcji - pola w akcjach i wybór otwarcia albo zamknięcia pozycji.</summary>
+    private OptionContract? Option => instrument?.Option;
+
+    public sealed record EffectOption(PositionEffect Value, string Label);
+
+    private static readonly List<EffectOption> Effects =
+    [
+        new(PositionEffect.Open, "Otwarcie (kupno albo wystawienie)"),
+        new(PositionEffect.Close, "Zamknięcie (sprzedaż albo odkup)"),
+        new(PositionEffect.Expiry, "Wygaśnięcie (cena 0)"),
+        new(PositionEffect.Exercise, "Wykonanie"),
+        new(PositionEffect.Assignment, "Przydzielenie"),
+        new(PositionEffect.None, "Bez oznaczenia"),
+    ];
+
+    private string OptionHint(OptionContract option)
+    {
+        var contracts = option.Multiplier > 0 ? model.Quantity / option.Multiplier : 0;
+        var side = model.Type == TransactionType.Sell
+            ? "Sprzedaż opcji, której nie masz, to jej wystawienie: dostajesz premię, a pozycja jest zobowiązaniem do zamknięcia."
+            : "Kupno najpierw zamyka wystawioną opcję (odkup), a nadwyżka otwiera pozycję kupioną.";
+        return $"{Fmt.Qty(contracts)} kontr. × {Fmt.Qty(option.Multiplier)} akcji; cena to premia za jedną akcję. {side} Wygaśnięcie, wykonanie i przydzielenie " +
+               "zapisz jako zamknięcie po cenie 0 - akcje kupione albo sprzedane po cenie wykonania to osobna operacja.";
+    }
+
+    /// <summary>Wskazana partia dotyczy rachunku papierów i waloru - po ich zmianie sprzedaż wraca do najstarszej (FIFO).</summary>
+    private async Task ResetSaleLotAsync()
+    {
+        model.LotKey = null;
+        await LoadSaleLotsAsync();
+    }
+
+    /// <summary>Partie do wskazania przy sprzedaży - na dzień operacji; zmiana daty zostawia wybór (partii może wtedy nie być na rachunku).</summary>
+    private async Task LoadSaleLotsAsync()
+    {
+        saleLots = [];
+        if (model.Type == TransactionType.Sell && model.SecuritiesAccountId is { } securities && model.InstrumentId is { } instrumentId)
+        {
+            try
+            {
+                saleLots = await Transactions.GetSaleLotsAsync(Ctx.UserId, model.BrokerAccountId, securities, instrumentId, model.Date, editingId);
+            }
+            catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+            {
+                // Bez listy partii sprzedaż zapisze się od najstarszej (FIFO) - jak dotąd.
+            }
+        }
+
+        lotOptions = [new(FifoChoice, "Najstarsza partia (FIFO)"), .. saleLots.Select(l => new LotOption(l.Key, LotLabel(l)))];
+        if (model.LotKey is { } key && saleLots.All(l => l.Key != key))
+        {
+            lotOptions.Add(new(key, $"{FinTeczka.Domain.Portfolio.LotKeys.BrokerName(key) ?? "Wskazana partia"} - brak na rachunku w dniu sprzedaży"));
+        }
+    }
+
+    private static string LotLabel(SaleLot lot) =>
+        $"{Fmt.Date(lot.OpenDate)} · {Fmt.Qty(lot.Quantity)} szt. po {Fmt.Price(lot.UnitPrice)} {lot.PriceCurrency}{(lot.BrokerName is { } broker ? $" · {broker}" : "")}";
+
+    private string LotChoice
+    {
+        get => model.LotKey ?? FifoChoice;
+        set => model.LotKey = string.IsNullOrEmpty(value) || value == FifoChoice ? null : value;
+    }
+
+    private SaleLot? ChosenLot => saleLots.FirstOrDefault(l => l.Key == model.LotKey);
+
+    /// <summary>Wskazanej partii brak na dzień sprzedaży albo ma mniej sztuk - zapis się nie uda.</summary>
+    private bool LotProblem => model.LotKey is not null && (ChosenLot is not { } lot || lot.Quantity < model.Quantity);
+
+    private string LotHint => model.LotKey is null
+        ? "Wskaż partię, jeśli broker sprzedał właśnie ją (np. wybrana pozycja w XTB) - bez wskazania koszt liczy się od najstarszej (FIFO)."
+        : ChosenLot is not { } lot
+            ? "Tej partii nie ma na rachunku w dniu sprzedaży - wybierz inną albo najstarszą (FIFO)."
+            : lot.Quantity < model.Quantity
+                ? $"Partia ma {Fmt.Qty(lot.Quantity)} szt. - zmniejsz ilość (resztę zapisz osobną sprzedażą) albo wybierz najstarszą partię (FIFO)."
+                : lot.Key == saleLots[0].Key
+                    ? "To najstarsza partia - koszt taki sam jak bez wskazania (FIFO)."
+                    : "Koszt nabycia z tej partii zamiast najstarszej - w rozliczeniu PIT-38 sprzedaż dostanie znacznik „wskazana”.";
+
+    private async Task SaveAsync()
+    {
+        if (saving)
+        {
+            return; // podwójne kliknięcie - zapis już trwa
+        }
+
+        saving = true;
+        error = null;
+        try
+        {
+            // Ukryte pola nie mogą przejść z innego rodzaju operacji (np. kwota wpłaty po przełączeniu na kupno) ani z innego dnia:
+            // nowa operacja liczy kwotę z ilości, ceny i kursu, a kurs Przyjęcia papierów (bez pola) bierze z NBP na swój dzień.
+            // Zapisaną kwotę przy edycji porównuje z operacją TransactionService.
+            ForgetRateIf(!NeedsFx || model.Type == TransactionType.DeliveryIn && model.Date.Date != editedDate?.Date);
+
+            if (editingId is null && GrossFromQuantity)
+            {
+                model.GrossAmount = null;
+            }
+
+            var result = editingId is { } id
+                ? await Transactions.UpdateAsync(Ctx.UserId, id, model)
+                : await Transactions.CreateAsync(Ctx.UserId, model);
+            visible = false;
+            Toast.Success($"Zapisano operację: {result.Value.Type.DisplayName()}.");
+            foreach (var w in result.Warnings)
+            {
+                Toast.Warning(w);
+            }
+
+            await OnSaved.InvokeAsync();
+        }
+        catch (DomainException ex)
+        {
+            error = ex.Message;
+        }
+        catch (AccessDeniedException ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+}

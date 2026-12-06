@@ -1,0 +1,47 @@
+@typeparam TItem where TItem : class
+@implements IDisposable
+
+@* Pasek działań na zaznaczonych wierszach tabeli (GridSelection + SelectColumn): pojawia się po zaznaczeniu pierwszego wiersza, przypięty
+   na dole okna - widać go także wtedy, gdy zaznaczone wiersze są daleko od początku długiej tabeli. Przyciski działań podaje strona;
+   pasek odświeża się sam po zmianie zaznaczenia (razem z przyciskami strony - np. „Wróć do portfela” tylko przy zaznaczonych spoza niego). *@
+@if (Selection.Count > 0)
+{
+    <div class="selection-bar" role="toolbar" aria-label="Działania na zaznaczonych wierszach">
+        <span class="selection-count">Zaznaczono: <b>@Fmt.Count(Selection.Count, One, Few, Many)</b></span>
+        @ChildContent
+        <button type="button" class="btn btn-sm" title="Odznacz wszystkie" @onclick="Selection.Clear"><Icon Name="x" Size="14" /> Odznacz</button>
+    </div>
+}
+
+@code {
+    private GridSelection<TItem>? subscribed;
+
+    [Parameter, EditorRequired] public GridSelection<TItem> Selection { get; set; } = default!;
+    /// <summary>Nazwa wiersza w liczniku: 1 partia, 2 partie, 5 partii.</summary>
+    [Parameter] public string One { get; set; } = "wiersz";
+    [Parameter] public string Few { get; set; } = "wiersze";
+    [Parameter] public string Many { get; set; } = "wierszy";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (!ReferenceEquals(subscribed, Selection))
+        {
+            Unsubscribe();
+            subscribed = Selection;
+            subscribed.Changed += OnSelectionChanged;
+        }
+    }
+
+    private void OnSelectionChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private void Unsubscribe()
+    {
+        if (subscribed is not null)
+        {
+            subscribed.Changed -= OnSelectionChanged;
+        }
+    }
+
+    public void Dispose() => Unsubscribe();
+}

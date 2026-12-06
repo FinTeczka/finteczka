@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulpit i kalendarz - Instrukcja FinTeczki</title>
+<meta name="description" content="Kafelki Pulpitu i ich znaczenie, dostosowanie układu, wykres wartości portfela oraz Kalendarz terminów z całego programu.">
+<link rel="canonical" href="https://finteczka.pl/instrukcja/pulpit.html">
+<link rel="license" href="./#prawa">
+<meta name="color-scheme" content="dark light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="icon" href="../img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/manual.css">
+<script src="../js/manual.js" defer></script>
+</head>
+<body data-chapter="pulpit">
+<a class="skip" href="#tresc">Przejdź do treści</a>
+<header class="m-top">
+    <a class="m-brand" href="../" aria-label="FinTeczka - strona programu"><img src="../img/logo.svg" width="30" height="30" alt=""><span>Fin<b>Teczka</b></span></a>
+    <a class="m-title" href="./">Instrukcja</a>
+    <div class="m-tools"><a class="m-btn" href="../">Strona programu</a></div>
+</header>
+<div class="m-layout">
+<nav class="m-side" aria-label="Rozdziały"><a href="./">Początek</a><div class="g">Na start</div><a href="pierwsze-kroki.html">Pierwsze kroki</a><a href="bezpieczenstwo.html">Logowanie i ochrona danych</a><div class="g">Przegląd</div><a href="pulpit.html" aria-current="page">Pulpit i kalendarz</a><a href="konta.html">Konta i instytucje</a><a href="majatek-i-cele.html">Majątek i cele</a><div class="g">Inwestycje</div><a href="portfel.html">Portfel i transakcje</a><a href="obligacje.html">Obligacje skarbowe</a><div class="g">Rynek</div><a href="rynek.html">Notowania i instrumenty</a><div class="g">Analiza</div><a href="wskazniki.html">Wskaźniki: wyniki i ryzyko</a><a href="wskazniki-struktura.html">Wskaźniki: struktura i dochód</a><a href="podatki.html">Podatki i symulator podatkowy</a><div class="g">Dom i budżet</div><a href="wydatki.html">Wydatki</a><a href="nieruchomosci.html">Nieruchomości</a><a href="media.html">Media i fotowoltaika</a><div class="g">Dla bliskich</div><a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a><div class="g">Dane</div><a href="import.html">Import, eksport i raporty</a><a href="ustawienia.html">Ustawienia</a><a href="administracja.html">Instalacja i administracja</a><div class="g">Na koniec</div><a href="slownik.html">Słownik pojęć</a></nav>
+<main class="m-doc" id="tresc">
+    <p class="m-crumb">Instrukcja · Przegląd</p>
+    <h1>Pulpit i kalendarz</h1>
+    <p class="lead">Pulpit to pierwsza strona po zalogowaniu: kilka liczb i wykresów, które mówią, ile jest wart Twój portfel, ile wynosi Twój zysk i co się w nim dziś dzieje. Kalendarz zbiera w jednym miejscu terminy z całego programu - od dywidend i obligacji po raty kredytu i przeglądy w domu. Ten rozdział opisuje każdy kafelek Pulpitu, sposób układania go po swojemu i każdy rodzaj terminu w Kalendarzu.</p>
+
+    <section id="pulpit">
+        <h2>Pulpit w skrócie</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Pulpit</span> - pierwsza strona po zalogowaniu</p>
+        <p>Pulpit składa się z <b>kafelków</b> - prostokątów, z których każdy pokazuje jedną rzecz. Są dwa rodzaje kafelków:</p>
+        <ul>
+            <li><b>liczby</b> - jedna duża kwota z krótkim dopiskiem pod spodem (np. wartość portfela albo podatek za bieżący rok),</li>
+            <li><b>wykresy i listy</b> - większe karty: wykres wartości portfela, koło alokacji, lista największych pozycji, ostatnie operacje i podobne.</li>
+        </ul>
+        <p>W programie jest 17 kafelków do wyboru: 8 z liczbami i 9 z wykresami albo listami. Na początku widzisz 11 z nich w układzie domyślnym. Resztę możesz dodać, a te, które Cię nie interesują, zdjąć - opisuje to sekcja <a href="#uklad">Układ Pulpitu i jego dostosowanie</a>.</p>
+        <p>Wszystkie kwoty na Pulpicie są w złotych. To, co masz w obcej walucie (np. akcje kupione za dolary), program przelicza na złote po bieżącym <a class="term" href="slownik.html#kurs-walutowy">kursie waluty</a>.</p>
+        <figure><a href="../img/instrukcja/pulpit.webp"><img src="../img/instrukcja/pulpit.webp" width="1600" height="1000" loading="lazy" alt="Pulpit w układzie domyślnym: cztery kafelki z liczbami, wykres wartości portfela, alokacja i listy"></a><figcaption>Pulpit w układzie domyślnym (konto demonstracyjne).</figcaption></figure>
+
+        <h3 id="naglowek-pulpitu">Nagłówek strony i przyciski</h3>
+        <p>Na górze Pulpit wita Cię po imieniu - rano słowami „Dzień dobry”, po południu „Witaj”, a od godziny 18 „Dobry wieczór”. Pod powitaniem jest dzisiejsza data. Gdy oglądasz portfel, który ktoś Ci udostępnił, zamiast daty zobaczysz napis „Portfel:” z imieniem właściciela.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Przycisk</th><th>Co robi</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Dostosuj</span></td><td>Włącza układanie Pulpitu: wybór kafelków, ich kolejność i rozmiar. Przycisk pojawia się, gdy masz już co najmniej jeden rachunek.</td></tr>
+                <tr><td><span class="ui">Nowe konto</span></td><td>Otwiera okno <span class="ui">Nowy rachunek inwestycyjny</span>. Rachunki opisuje rozdział <a href="konta.html">Konta i instytucje</a>.</td></tr>
+                <tr><td><span class="ui">Dodaj operację</span></td><td>Otwiera okno <span class="ui">Nowa operacja</span> - kupno, sprzedaż, wpłata, dywidenda i inne. Operacje opisuje rozdział <a href="portfel.html">Portfel i transakcje</a>.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Przycisków <span class="ui">Nowe konto</span> i <span class="ui">Dodaj operację</span> nie ma, gdy oglądasz cudzy portfel. Na <a class="term" href="slownik.html#konto-demonstracyjne">koncie demonstracyjnym</a> są widoczne, ale wyłączone - to konto niczego nie zapisuje.</p>
+
+        <h3 id="pusty-pulpit">Pulpit przed dodaniem pierwszego rachunku</h3>
+        <p>Dopóki nie masz żadnego rachunku, zamiast kafelków zobaczysz kartę <span class="ui">Zacznij od dodania konta</span> z trzema przyciskami: <span class="ui">Dodaj konto</span>, <span class="ui">Importuj dane</span> (przejście do strony <a href="import.html">Import</a>) i <span class="ui">Obligacje skarbowe</span> (przejście do strony <a href="obligacje.html">Obligacje skarbowe</a>). Kafelki pojawią się po dodaniu rachunku.</p>
+
+        <h3 id="odswiezanie-pulpitu">Kiedy liczby się zmieniają</h3>
+        <p>Pulpit przelicza się sam: po każdej dodanej albo poprawionej operacji i po każdym odświeżeniu <a class="term" href="slownik.html#notowania">notowań</a>, czyli bieżących cen z giełdy. Nie musisz niczego klikać. Najpierw pojawiają się kafelki z liczbami i listy, a chwilę później - wykres wartości, podatek i wydarzenia, bo ich wyliczenie trwa dłużej. Kafelki podatku i majątku netto pokazują do tego czasu wielokropek „…”.</p>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Zielony kolor kwoty i strzałka w górę oznaczają zysk albo wzrost, czerwony kolor i strzałka w dół - stratę albo spadek. Kwota bez zmiany jest szara. Ta sama zasada obowiązuje na wszystkich kafelkach.</p></div>
+    </section>
+
+    <section id="kafelki-liczby">
+        <h2>Kafelki z liczbami</h2>
+        <p>Każdy z tych kafelków odpowiada na jedno pytanie. Poniżej wszystkie osiem - w kolejności, w jakiej program podaje je przy dodawaniu. Pierwsze cztery są w układzie domyślnym, pozostałe cztery dodajesz przyciskiem <span class="ui">Dostosuj</span>.</p>
+        <p>Kilka słów, które wracają w każdym opisie:</p>
+        <ul>
+            <li><a class="term" href="slownik.html#portfel">Portfel</a> - wszystko, co masz na rachunkach inwestycyjnych wpisanych do programu: papiery wartościowe i pieniądze, które na tych rachunkach leżą.</li>
+            <li><a class="term" href="slownik.html#walor">Walor</a> - jedna rzecz, którą można kupić na giełdzie albo w banku: akcje konkretnej spółki, konkretny fundusz, konkretna seria obligacji.</li>
+            <li><a class="term" href="slownik.html#pozycja">Pozycja</a> - to, ile danego waloru masz (np. 10 akcji Spółki A).</li>
+            <li><a class="term" href="slownik.html#kurs">Kurs</a> - cena jednej sztuki waloru w danej chwili.</li>
+        </ul>
+
+        <div class="ind" id="wartosc-portfela">
+            <h3>Wartość portfela</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile pieniędzy dałaby sprzedaż wszystkiego w tej chwili po bieżących cenach, razem z pieniędzmi leżącymi na rachunkach.</p>
+            <p>To największy, granatowy kafelek. Duża kwota to suma dwóch rzeczy: bieżącej <a class="term" href="slownik.html#wycena">wyceny</a> wszystkich Twoich pozycji (liczba sztuk razy ostatni kurs) i <a class="term" href="slownik.html#gotowka">gotówki</a>, czyli pieniędzy, które leżą na rachunkach inwestycyjnych i nie są w nic zainwestowane. W tle kafelka biegnie cienka linia - to kształt wartości portfela z ostatnich 90 dni. Pokazuje kierunek (rośnie, spada, stoi), a nie konkretne kwoty.</p>
+            <p>Pod kwotą są dwa dopiski:</p>
+            <ul>
+                <li><b>Zmiana „dziś”</b> - plakietka z kwotą i procentem oraz słowo <span class="ui">dziś</span>. Mówi, o ile zmieniła się wartość Twoich pozycji od wczorajszego <a class="term" href="slownik.html#kurs-zamkniecia">kursu zamknięcia</a>, czyli od ostatniej ceny z poprzedniego dnia handlu. Zielona plakietka ze strzałką w górę - dziś jesteś na plusie, czerwona ze strzałką w dół - na minusie.</li>
+                <li><b>„poza sesją (USA)”</b> - pojawia się tylko czasem. Giełdy w USA handlują także przed otwarciem i po zamknięciu zwykłej <a class="term" href="slownik.html#sesja">sesji</a>, czyli zwykłych godzin handlu. Gdy program ma dla Twoich amerykańskich akcji taką świeżą cenę spoza sesji, pokazuje, o ile zmieniłaby się wartość portfela po tych cenach, a po strzałce „→” - ile portfel byłby wtedy wart. To tylko informacja: duża kwota na kafelku zawsze liczy się z cen zwykłej sesji.</li>
+            </ul>
+            <p class="read"><b>Jak czytać:</b> „+500,00 zł · +0,50% dziś” znaczy, że od wczoraj Twoje pozycje zyskały 500 zł, czyli pół procenta. Dopisek „poza sesją (USA): +200,00 zł → 100&nbsp;700,00 zł” znaczy, że po cenach spoza sesji portfel byłby wart o 200 zł więcej, czyli 100&nbsp;700 zł.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Masz 10 akcji Spółki A po 100 zł za sztukę (razem 1&nbsp;000 zł), obligacje warte 2&nbsp;000 zł i 500 zł niezainwestowanych pieniędzy na rachunku. Kafelek pokaże 3&nbsp;500 zł. Jeśli wczoraj akcje Spółki A kosztowały 98 zł, a dziś 100 zł, zmiana „dziś” z tych akcji to +20 zł.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary>
+                <p>Wartość każdej pozycji to liczba sztuk razy ostatni znany kurs, przeliczona na złote po bieżącym kursie waluty. Obligacje skarbowe nie mają kursu giełdowego - ich wartość program wylicza sam dla każdego zakupu osobno (nominał plus odsetki narosłe do dziś). Gdy walor nie ma jeszcze żadnego notowania, program bierze cenę z ostatniego zakupu.</p>
+                <p>Zmiana „dziś” to dla każdej pozycji liczba sztuk razy różnica między ostatnim kursem a kursem zamknięcia z poprzedniego dnia; dla obligacji skarbowych - różnica między wyceną dzisiejszą a wczorajszą. Procent liczy się względem wartości portfela sprzed tej zmiany. Oba kursy przelicza się tym samym, bieżącym kursem waluty, więc sama zmiana kursu waluty z dnia na dzień nie wchodzi do liczby „dziś”. Gotówka też do niej nie wchodzi.</p>
+                <p>Do wartości portfela nie liczą się partie oznaczone jako „poza portfelem” (np. obligacje kupione dla dziecka) - opisuje je rozdział <a href="obligacje.html">Obligacje skarbowe</a>.</p>
+                <p>Dopisek „poza sesją (USA)” pojawia się, gdy przynajmniej jeden walor ma cenę spoza sesji nowszą niż ostatnia cena z sesji zwykłej. W czasie zwykłej sesji takich cen nie ma, więc dopisek znika.</p>
+            </details>
+        </div>
+
+        <div class="ind" id="zysk-calkowity">
+            <h3>Zysk całkowity</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile masz więcej (albo mniej), niż wynoszą Twoje własne wpłaty.</p>
+            <p>Program porównuje dwie kwoty: dzisiejszą wartość portfela i Twoje <a class="term" href="slownik.html#wplaty-netto">wpłaty netto</a>. Wpłaty netto to suma wszystkich Twoich wpłat na rachunki minus suma wszystkich wypłat z nich. Różnica to <a class="term" href="slownik.html#zysk-calkowity">zysk całkowity</a>. Mieści się w nim wszystko naraz: wzrost cen, otrzymane <a class="term" href="slownik.html#dywidenda">dywidendy</a> i <a class="term" href="slownik.html#odsetki">odsetki</a>, a po stronie minusów - <a class="term" href="slownik.html#prowizja">prowizje</a> i podatki pobrane z rachunku. Pod kwotą widzisz dopisek <span class="ui">wpłaty netto</span> z kwotą, do której zysk jest liczony.</p>
+            <p class="read"><b>Jak czytać:</b> kwota zielona z plusem - portfel jest wart więcej, niż wynoszą Twoje wpłaty netto. Kwota czerwona z minusem - mniej.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Na rachunek trafiła wpłata 10&nbsp;000 zł, a potem była z niego wypłata 2&nbsp;000 zł. Wpłaty netto to 8&nbsp;000 zł. Portfel jest dziś wart 9&nbsp;500 zł, więc zysk całkowity wynosi +1&nbsp;500 zł.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary>
+                <p>Wpłaty i wypłaty w obcej walucie przelicza się na złote po kursie z dnia operacji. Przelewy między Twoimi własnymi rachunkami nie są ani wpłatą, ani wypłatą - pieniądze zostają w portfelu. Papiery przyjęte na rachunek z zewnątrz liczą się jak wpłata (w kwocie kosztu ich nabycia), a papiery wydane z rachunku - jak wypłata.</p>
+                <p>Zysk całkowity nie uwzględnia czasu: 1&nbsp;500 zł zarobione w rok i w dziesięć lat wygląda tu tak samo. Stopy zwrotu, które biorą pod uwagę czas i daty wpłat, są na stronie <span class="ui">Wskaźniki</span> - opisuje je rozdział <a href="wskazniki.html">Wskaźniki: wyniki i ryzyko</a>.</p>
+            </details>
+        </div>
+
+        <div class="ind" id="niezrealizowany-zysk">
+            <h3>Niezrealizowany zysk</h3>
+            <p class="plain"><b>Prostymi słowami:</b> zysk „na papierze” - na tym, co wciąż masz w portfelu, jeszcze przed sprzedażą.</p>
+            <p><a class="term" href="slownik.html#zysk-niezrealizowany">Zysk niezrealizowany</a> to różnica między dzisiejszą wartością Twoich pozycji a tym, ile kosztował ich zakup (<a class="term" href="slownik.html#koszt-nabycia">koszt nabycia</a>, razem z prowizją). Dopóki nie sprzedasz, ta kwota zmienia się razem z kursami - może urosnąć, zmaleć albo zamienić się w stratę. Plakietka pod kwotą podaje to samo w procentach kosztu.</p>
+            <p>Drugi dopisek, <span class="ui">zrealizowany w …</span> z bieżącym rokiem, to <a class="term" href="slownik.html#zysk-zrealizowany">zysk zrealizowany</a>: wynik ze sprzedaży zrobionych od 1 stycznia. Ten zysk jest już „zamknięty” - nie zmieni się, cokolwiek stanie się z kursami.</p>
+            <p class="read"><b>Jak czytać:</b> „+2&nbsp;000,00 zł” i plakietka „+20,00%” znaczą, że Twoje pozycje są dziś warte o 2&nbsp;000 zł, czyli o jedną piątą więcej, niż kosztował ich zakup. Gdy koszt nabycia wynosi zero, zamiast procentu jest kreska „—”.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Masz 10 akcji Spółki A kupionych po 100 zł (koszt 1&nbsp;000 zł). Dziś kosztują 120 zł, więc są warte 1&nbsp;200 zł. Niezrealizowany zysk to +200 zł, czyli +20%. Jeśli sprzedasz 5 z nich, 100 zł zysku stanie się zyskiem zrealizowanym, a na papierze zostanie +100 zł.</p></div>
+            <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Zysk zrealizowany na tym kafelku służy do oglądania wyniku i obejmuje wszystkie rachunki, także IKE i IKZE. Nie jest to kwota do zeznania podatkowego - podatek liczy się według innych kursów walut i tylko z rachunków opodatkowanych. Te wyliczenia są na stronie <span class="ui">Podatki</span>.</p></div>
+        </div>
+
+        <div class="ind" id="podatek-biezacy-rok">
+            <h3>Podatek do zapłaty za bieżący rok</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile podatku od inwestycji masz na dziś do zapłacenia za ten rok - i ile byłoby go po sprzedaży wszystkiego dzisiaj.</p>
+            <p>Kafelek nazywa się <span class="ui">Podatek do zapłaty za …</span> z numerem bieżącego roku (w oknie układania Pulpitu: <span class="ui">Podatek za bieżący rok</span>). W Polsce od zysków z inwestycji płaci się 19% podatku, potocznie nazywanego <a class="term" href="slownik.html#podatek-belki">podatkiem Belki</a>. Rozlicza się go raz w roku w zeznaniu <a class="term" href="slownik.html#pit-38">PIT-38</a>. Program liczy ten podatek na bieżąco - tak, jakby rok skończył się dzisiaj.</p>
+            <ul>
+                <li><b>Duża kwota</b> to podatek od tego, co już się wydarzyło od 1 stycznia: od sprzedaży z zyskiem, od dywidend i odsetek, od których trzeba dopłacić podatek w zeznaniu, i od sprzedanych <a class="term" href="slownik.html#kryptowaluta">kryptowalut</a>.</li>
+                <li><b>Dopisek „gdyby sprzedać wszystko dziś”</b> to szacunek: ile wyniósłby podatek po sprzedaży dzisiaj wszystkich pozycji z rachunków opodatkowanych po bieżących cenach. Dochodzi wtedy podatek od zysków, które na razie są tylko na papierze.</li>
+            </ul>
+            <p>Kliknięcie kafelka otwiera stronę <span class="ui">Podatki</span> ze szczegółami. Zasady wyliczeń opisuje rozdział <a href="podatki.html">Podatki i symulator podatkowy</a>.</p>
+            <p class="read"><b>Jak czytać:</b> „380,00 zł” i dopisek „gdyby sprzedać wszystko dziś: 1&nbsp;140,00 zł” znaczą: z dotychczasowych sprzedaży wychodzi 380 zł podatku; po sprzedaży dzisiaj także reszty podatek urósłby do 1&nbsp;140 zł. Jeśli druga kwota jest mniejsza od pierwszej, to zwykle znaczy, że masz na papierze straty, które po sprzedaży obniżyłyby podatek.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>W tym roku masz za sobą sprzedaż akcji z zyskiem 2&nbsp;000 zł. Podatek to 19% z 2&nbsp;000 zł, czyli 380 zł - tę kwotę pokazuje kafelek. Na pozostałych pozycjach masz 4&nbsp;000 zł zysku na papierze. Po sprzedaży wszystkiego dziś zysk roku wyniósłby 6&nbsp;000 zł, a podatek 1&nbsp;140 zł.</p></div>
+            <div class="box warn"><p class="box-title">Uwaga</p><p>To wyliczenie pomocnicze, a nie zeznanie podatkowe. Kwota zmienia się z każdą operacją i z każdym ruchem kursów. Rachunki IKE, IKZE i inne nieopodatkowane na bieżąco nie są w niej liczone.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary>
+                <p>Duża kwota to suma trzech części zeznania liczonych do dzisiejszego dnia: podatku od zysków ze sprzedaży papierów, podatku do dopłaty od dywidend i odsetek (zagranicznych - po odliczeniu podatku pobranego za granicą, oraz krajowych, od których nikt nie pobrał podatku) i podatku od kryptowalut. Koszt sprzedanych papierów ustala się metodą <a class="term" href="slownik.html#fifo">FIFO</a> albo ze <a class="term" href="slownik.html#wskazana-partia">wskazanej partii</a> (np. zamykana pozycja w XTB). Jeśli w programie są wpisane <a class="term" href="slownik.html#strata-podatkowa">straty z lat ubiegłych</a>, program odejmuje je w dozwolonej wysokości.</p>
+                <p>Szacunek „gdyby sprzedać wszystko dziś” dolicza do dochodu roku zysk albo stratę na papierze ze wszystkich pozycji na rachunkach opodatkowanych, odejmuje dostępne straty z lat ubiegłych i liczy 19%. Osobno dodaje podatek od kryptowalut po ich dzisiejszej wartości oraz podatek od odsetek obligacji skarbowych, pobierany przy ich wykupie (bez obligacji oznaczonych jako „poza portfelem”). Pozycja w walucie, dla której brakuje bieżącego kursu, jest w szacunku pomijana.</p>
+                <p>Gdy podatku nie da się policzyć (np. przez błąd w danych), kafelek pokazuje „…” bez dopisku.</p>
+            </details>
+        </div>
+
+        <div class="ind" id="gotowka-na-rachunkach">
+            <h3>Gotówka na rachunkach</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile niezainwestowanych pieniędzy leży na Twoich rachunkach inwestycyjnych.</p>
+            <p>Kafelek sumuje salda pieniężne wszystkich rachunków inwestycyjnych - w złotych i w walutach obcych, przeliczonych na złote po bieżącym kursie. Dopisek podaje dwie rzeczy: jaki procent całego portfela stanowi gotówka i w ilu walutach ją trzymasz (np. „5,0% portfela · walut: 2”).</p>
+            <p class="read"><b>Jak czytać:</b> „5&nbsp;000,00 zł” i „5,0% portfela” znaczą, że jedna dwudziesta Twojego portfela to pieniądze czekające na zainwestowanie albo wypłatę.</p>
+            <div class="box note"><p class="box-title">Warto wiedzieć</p><p>To nie są pieniądze z kont bankowych. Konta bankowe, lokaty i reszta majątku liczą się w kafelku <span class="ui">Majątek netto</span> i na stronie <span class="ui">Majątek</span>.</p></div>
+        </div>
+
+        <div class="ind" id="dywidendy-i-odsetki">
+            <h3>Dywidendy i odsetki</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile pieniędzy „samo przyszło” w tym roku - bez sprzedawania czegokolwiek.</p>
+            <p>Kafelek ma w nazwie bieżący rok. <a class="term" href="slownik.html#dywidenda">Dywidenda</a> to część zysku spółki wypłacana tym, którzy mają jej akcje. <a class="term" href="slownik.html#odsetki">Odsetki</a> to zapłata za pożyczone pieniądze - np. od obligacji albo od gotówki na rachunku. Duża kwota to suma obu od 1 stycznia, a dopisek rozbija ją na <span class="ui">dywidendy</span> i <span class="ui">odsetki</span>. Kwoty są <b>netto</b>, czyli po odjęciu podatku pobranego przy wypłacie - tyle naprawdę wpłynęło na rachunek.</p>
+            <p class="read"><b>Jak czytać:</b> „1&nbsp;200,00 zł” z dopiskiem „dywidendy 900,00 zł · odsetki 300,00 zł” znaczy, że od początku roku na Twoje rachunki wpłynęło na rękę 900 zł dywidend i 300 zł odsetek.</p>
+            <p>Więcej o regularnych wpływach z portfela - w rozdziale <a href="wskazniki-struktura.html">Wskaźniki: struktura i dochód</a>.</p>
+        </div>
+
+        <div class="ind" id="kafelek-obligacje">
+            <h3>Obligacje skarbowe</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ile są dziś warte Twoje oszczędnościowe obligacje skarbowe i ile odsetek już na nich narosło.</p>
+            <p><a class="term" href="slownik.html#obligacje-skarbowe">Obligacje skarbowe</a> to pożyczka udzielona państwu: kupujesz obligację za 100 zł, a państwo oddaje Ci te pieniądze z odsetkami. Duża kwota na kafelku to dzisiejsza wartość wszystkich Twoich obligacji skarbowych, czyli wpłacone pieniądze plus odsetki narosłe do dziś. Plakietka pod spodem pokazuje same <span class="ui">narosłe odsetki</span> (różnicę między wartością a kosztem zakupu), a obok jest liczba posiadanych serii (<span class="ui">serii:</span>). <a class="term" href="slownik.html#seria-obligacji">Seria</a> to obligacje jednego rodzaju sprzedawane w tym samym miesiącu, np. wszystkie obligacje czteroletnie z marca.</p>
+            <p>Kliknięcie kafelka otwiera stronę <span class="ui">Obligacje skarbowe</span>. Wszystko o obligacjach - w rozdziale <a href="obligacje.html">Obligacje skarbowe</a>.</p>
+            <p class="read"><b>Jak czytać:</b> „10&nbsp;600,00 zł”, plakietka „+600,00 zł” i „serii: 2” znaczą: masz obligacje z dwóch serii, kupione łącznie za 10&nbsp;000 zł, na których narosło dotąd 600 zł odsetek.</p>
+        </div>
+
+        <div class="ind" id="kafelek-majatek-netto">
+            <h3>Majątek netto</h3>
+            <p class="plain"><b>Prostymi słowami:</b> wszystko, co masz, minus Twoje długi.</p>
+            <p><a class="term" href="slownik.html#majatek-netto">Majątek netto</a> wykracza poza sam portfel inwestycyjny. Program dodaje do siebie Twoje <a class="term" href="slownik.html#aktywa">aktywa</a> - inwestycje, pieniądze na kontach bankowych i wartość nieruchomości - i odejmuje <a class="term" href="slownik.html#zobowiazania">zobowiązania</a>, czyli kapitał kredytów pozostały do spłaty. Dopisek podaje obie strony rachunku: <span class="ui">aktywa</span> i <span class="ui">kredyty</span>, w pełnych złotych.</p>
+            <p>Kliknięcie kafelka otwiera stronę <span class="ui">Majątek</span>. Skąd biorą się poszczególne składniki, opisuje rozdział <a href="majatek-i-cele.html">Majątek i cele</a>.</p>
+            <p class="read"><b>Jak czytać:</b> „450&nbsp;000,00 zł” z dopiskiem „aktywa 700&nbsp;000 zł · kredyty 250&nbsp;000 zł” znaczy: masz majątek wart 700&nbsp;000 zł i 250&nbsp;000 zł kredytu do spłaty, więc „na czysto” zostaje 450&nbsp;000 zł.</p>
+            <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Majątek jest prywatny. Ten kafelek widzi tylko właściciel - osoba, której udostępniasz portfel, nie zobaczy go na Pulpicie ani na liście kafelków do dodania. Kafelka nie ma w układzie domyślnym; dodajesz go przyciskiem <span class="ui">Dostosuj</span>.</p></div>
+        </div>
+    </section>
+
+    <section id="wykres-wartosci">
+        <h2>Wykres wartości portfela</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Pulpit</span>, karta <span class="ui">Wartość portfela</span> (na liście kafelków: <span class="ui">Wartość portfela w czasie</span>)</p>
+        <p>Kafelki z liczbami mówią, jak jest dziś. Wykres pokazuje drogę: jak wartość portfela zmieniała się dzień po dniu i ile z tej zmiany to Twoje wpłaty, a ile prawdziwy zarobek. Na każdy dzień program wycenia portfel po kursach z tamtego dnia.</p>
+        <figure class="narrow"><a href="../img/instrukcja/pulpit-wartosc.webp"><img src="../img/instrukcja/pulpit-wartosc.webp" width="1176" height="736" loading="lazy" alt="Karta „Wartość portfela” w widoku „Wartość” i okresie 1R: duża liczba zmiany, pod nią wpłaty netto, wynik i szczyt, na wykresie przerywana linia wpłat netto i podpis ostatniego punktu"></a><figcaption>Karta „Wartość portfela” na Pulpicie (konto demonstracyjne).</figcaption></figure>
+
+        <h3 id="wykres-widoki">Dwa widoki: „Wartość” i „Wynik”</h3>
+        <p>W prawym górnym rogu karty są dwa przełączniki. Pierwszy wybiera, co rysuje wykres:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Widok</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Wartość</span></td><td>Dwie linie. Wypełnione pole to wartość portfela na koniec każdego dnia. Szara przerywana linia „schodkami” to <a class="term" href="slownik.html#wplaty-netto">wpłaty netto</a> - suma dotychczasowych wpłat minus suma wypłat. Schodek w górę to wpłata, schodek w dół to wypłata.</td></tr>
+                <tr><td><span class="ui">Wynik</span></td><td>Jedna linia: wartość portfela minus wpłaty netto, czyli narastający zysk albo strata. Wpłaty i wypłaty nie robią na niej skoków - widać sam zarobek. Linia jest zielona, gdy na końcu okresu jesteś na plusie, i czerwona, gdy na minusie.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Dlaczego dwa widoki? W widoku <span class="ui">Wartość</span> duża wpłata wygląda jak skok w górę, choć to żaden zarobek - po prostu w portfelu przybyło Twoich pieniędzy. Linia wpłat netto pozwala to odróżnić: dopóki pole wartości jest nad nią, portfel jest wart więcej, niż wynoszą Twoje wpłaty. Widok <span class="ui">Wynik</span> pokazuje od razu samą tę różnicę.</p>
+        <figure><svg viewBox="0 0 720 260" role="img" aria-label="Schemat wykresu wartości portfela: linia wartości, przerywana linia wpłat netto, kropka szczytu, kropka ostatniej wartości z kwotą i odstęp oznaczony jako wynik">
+            <line x1="40" y1="220" x2="690" y2="220" stroke="var(--line-2)" stroke-width="1"/>
+            <path d="M40 170 L120 160 L200 130 L280 110 L340 70 L400 95 L470 120 L540 100 L600 85" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+            <path d="M40 190 H200 V172 H400 V150 H600" fill="none" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="5 5"/>
+            <circle cx="340" cy="70" r="5" fill="var(--mut)"/>
+            <text x="340" y="52" text-anchor="middle" font-size="14" fill="currentColor">szczyt</text>
+            <circle cx="600" cy="85" r="5.5" fill="var(--accent)"/>
+            <text x="592" y="66" text-anchor="end" font-size="14" fill="currentColor">62 000 zł</text>
+            <line x1="630" y1="85" x2="630" y2="150" stroke="var(--green)" stroke-width="2"/>
+            <line x1="622" y1="85" x2="638" y2="85" stroke="var(--green)" stroke-width="2"/>
+            <line x1="622" y1="150" x2="638" y2="150" stroke="var(--green)" stroke-width="2"/>
+            <text x="646" y="123" font-size="14" fill="currentColor">wynik</text>
+            <text x="60" y="148" font-size="14" fill="currentColor">wartość</text>
+            <text x="60" y="210" font-size="14" fill="currentColor">wpłaty netto</text>
+        </svg><figcaption>Widok „Wartość” w uproszczeniu. Odstęp między linią wartości a przerywaną linią wpłat netto to wynik - tę różnicę rysuje widok „Wynik”.</figcaption></figure>
+
+        <h3 id="wykres-okresy">Okresy</h3>
+        <p>Drugi przełącznik wybiera, jak daleko wstecz sięga wykres. Po otwarciu Pulpitu wybrany jest <span class="ui">1R</span>.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Przycisk</th><th>Okres</th><th>Podpis przy dużej liczbie</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">1M</span></td><td>ostatni miesiąc</td><td>„w miesiąc”</td></tr>
+                <tr><td><span class="ui">3M</span></td><td>ostatnie trzy miesiące</td><td>„w 3 miesiące”</td></tr>
+                <tr><td><span class="ui">YTD</span></td><td>od 1 stycznia bieżącego roku (skrót z angielskiego „year to date”, czyli „od początku roku do dziś”)</td><td>„od początku roku”</td></tr>
+                <tr><td><span class="ui">1R</span></td><td>ostatni rok</td><td>„w rok”</td></tr>
+                <tr><td><span class="ui">3L</span></td><td>ostatnie trzy lata</td><td>„w 3 lata”</td></tr>
+                <tr><td><span class="ui">MAX</span></td><td>cała historia, od pierwszej operacji</td><td>„od początku”</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="wykres-liczby">Liczby nad wykresem</h3>
+        <p>Nad wykresem jest duża liczba i rząd mniejszych. Wszystkie dotyczą okresu wybranego przyciskiem.</p>
+        <div class="ind" id="zmiana-wartosci">
+            <h3>Duża liczba: „zmiana wartości” albo „wynik”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> w widoku „Wartość” - o ile portfel jest dziś wart więcej albo mniej niż na początku okresu; w widoku „Wynik” - ile z tego to prawdziwy zarobek.</p>
+            <p>Wartość portfela może rosnąć z dwóch powodów: bo doszły nowe wpłaty albo bo to, co masz, zdrożało (lub wypłaciło dywidendy i odsetki). Program rozdziela te dwie rzeczy:</p>
+            <p><b>zmiana wartości = wpłaty netto + wynik</b></p>
+            <ul>
+                <li><span class="ui">zmiana wartości</span> - wartość na końcu okresu minus wartość na jego początku; to duża liczba w widoku <span class="ui">Wartość</span>,</li>
+                <li><span class="ui">wpłaty netto</span> - wpłaty minus wypłaty zrobione w tym okresie,</li>
+                <li><span class="ui">wynik</span> - to, co zostaje po odjęciu wpłat netto od zmiany wartości; w widoku <span class="ui">Wynik</span> to on jest dużą liczbą.</li>
+            </ul>
+            <p class="read"><b>Jak czytać:</b> liczba zielona z plusem - wzrost albo zysk w okresie, czerwona z minusem - spadek albo strata. Duża zmiana wartości przy małym wyniku znaczy, że portfel urósł głównie dzięki Twoim wpłatom.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Rok temu portfel był wart 50&nbsp;000 zł, dziś 62&nbsp;000 zł. Zmiana wartości w rok to +12&nbsp;000 zł. W tym czasie wpłaty wyniosły 10&nbsp;000 zł, a wypłaty 2&nbsp;000 zł, więc wpłaty netto to +8&nbsp;000 zł. Wynik to 12&nbsp;000 zł minus 8&nbsp;000 zł, czyli +4&nbsp;000 zł. Tyle portfel zarobił sam.</p></div>
+        </div>
+        <p>Mniejsze liczby obok:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Napis</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">wartość</span> (z kolorową kreską)</td><td>Objaśnienie koloru pola na wykresie w widoku <span class="ui">Wartość</span>.</td></tr>
+                <tr><td><span class="ui">wpłaty netto</span> (z przerywaną kreską)</td><td>Objaśnienie przerywanej linii i kwota wpłat netto w wybranym okresie.</td></tr>
+                <tr><td><span class="ui">wynik</span></td><td>Wynik w wybranym okresie (w widoku <span class="ui">Wartość</span>; w widoku <span class="ui">Wynik</span> ta sama kwota jest dużą liczbą).</td></tr>
+                <tr><td><span class="ui">wartość minus wpłaty netto</span></td><td>Objaśnienie linii w widoku <span class="ui">Wynik</span>.</td></tr>
+                <tr><td><span class="ui">szczyt</span></td><td>Najwyższa wartość portfela w okresie i dzień, w którym padła. W widoku <span class="ui">Wynik</span> - najwyższy wynik i jego dzień.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="wykres-oznaczenia">Oznaczenia na wykresie</h3>
+        <ul>
+            <li><b>Ostatni punkt</b> - kropka na końcu linii z delikatnie pulsującą poświatą i podpisem w ramce. W widoku <span class="ui">Wartość</span> podpis to dzisiejsza wartość portfela. W widoku <span class="ui">Wynik</span> - dzisiejszy wynik liczony od początku historii, ze znakiem plus albo minus.</li>
+            <li><b>Szczyt</b> - szara kropka z podpisem „szczyt” w najwyższym punkcie okresu. Gdy szczyt wypada tuż przy końcu okresu, kropki nie ma (jej podpis zasłaniałby podpis ostatniego punktu) - szczyt zostaje wtedy tylko w liczbach nad wykresem.</li>
+            <li><b>Linia przerywana</b> - wpłaty netto (tylko widok <span class="ui">Wartość</span>).</li>
+            <li><b>Poziome linie przerywane w tle</b> - siatka pomagająca odczytać kwoty z osi po lewej.</li>
+        </ul>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>W widoku <span class="ui">Wynik</span> podpis ostatniego punktu i duża liczba nad wykresem to dwie różne kwoty. Podpis punktu mówi, ile portfel zarobił od samego początku. Duża liczba - ile zarobił w wybranym okresie. Dopiero przy okresie <span class="ui">MAX</span> obie kwoty są praktycznie takie same.</p></div>
+        <p>Oś kwot w widoku <span class="ui">Wartość</span> nie zaczyna się od zera, tylko obejmuje kwoty z wybranego okresu z niewielkim zapasem. Dzięki temu zmiany widać wyraźnie, ale wysokość pola nie oddaje proporcji - pole dwa razy wyższe nie znaczy dwa razy większego portfela. Kwoty odczytuj z osi. W widoku <span class="ui">Wynik</span> oś zawsze obejmuje zero, więc od razu widać, kiedy portfel był na plusie, a kiedy na minusie.</p>
+
+        <h3 id="wykres-dymek">Dymek i przybliżanie</h3>
+        <p>Najedź kursorem na wykres. Pojawi się pionowa linia i dymek z kwotami z wybranego dnia: <span class="ui">Wartość</span> i <span class="ui">Wpłaty netto</span> albo - w drugim widoku - <span class="ui">Wynik</span>.</p>
+        <p>Wykres można przybliżać:</p>
+        <ol class="steps">
+            <li>Kliknij wykres albo przytrzymaj nad nim kursor przez chwilę. Dopóki tego nie zrobisz, kółko myszy przewija stronę jak zwykle, a na wykresie pojawia się podpowiedź „Kliknij wykres albo zatrzymaj na nim kursor, żeby przybliżać kółkiem”.</li>
+            <li>Obróć kółko myszy - wykres przybliża się albo oddala wokół miejsca, w którym stoi kursor. Na telefonie rozsuń albo zsuń dwa palce.</li>
+            <li>Przeciągnij wykres w lewo albo w prawo, żeby przesunąć się w czasie.</li>
+            <li>Kliknij dwa razy, żeby wrócić do całego okresu. To samo robi zmiana okresu albo widoku.</li>
+        </ol>
+        <p>Przybliżenie zmienia tylko to, co widać na wykresie. Liczby nad wykresem nadal dotyczą okresu wybranego przyciskiem. Wspólne zasady działania wykresów w programie opisuje rozdział <a href="pierwsze-kroki.html">Pierwsze kroki</a>.</p>
+
+        <h3 id="wykres-brak-danych">Gdy wykresu nie ma</h3>
+        <p>Napis <span class="ui">Za mało danych</span> znaczy, że program ma wartość portfela z mniej niż dwóch dni. Wykres pojawi się, gdy będą zaksięgowane operacje z co najmniej dwóch dni.</p>
+        <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary>
+            <p>Program ma dla każdego dnia wartość portfela na koniec dnia i sumę wpłat oraz wypłat z tego dnia. Linia wpłat netto to te dzienne kwoty dodawane po kolei od pierwszego dnia historii - dlatego na początku wybranego okresu nie startuje od zera, tylko od sumy wszystkich wcześniejszych wpłat netto.</p>
+            <p>Zmiana wartości to wartość z ostatniego dnia okresu minus wartość z pierwszego dnia okresu. Wpłaty netto okresu to przyrost linii wpłat między tymi dwoma dniami. Wynik to różnica jednego i drugiego.</p>
+            <p>Szczyt i pozostałe liczby program bierze z każdego dnia okresu. Sam rysunek przy długich okresach ma mniej punktów (najwyżej kilkaset), ale z zachowaniem szczytów i dołków; po przybliżeniu wracają wszystkie dni z widocznego zakresu.</p>
+            <p>Kropka „szczyt” znika, gdy od szczytu do końca okresu jest krócej niż około jednej ósmej długości okresu.</p>
+        </details>
+    </section>
+
+    <section id="kafelki-listy">
+        <h2>Pozostałe wykresy i listy</h2>
+        <p>Oprócz wykresu wartości w grupie „wykresy i listy” jest osiem kart. Pierwsze sześć jest w układzie domyślnym, dwie ostatnie (<span class="ui">Mapa pozycji</span> i <span class="ui">Dziś w portfelu</span>) dodajesz przyciskiem <span class="ui">Dostosuj</span>. Prawie każda karta ma w rogu odnośnik ze strzałką „→”, który prowadzi do strony z pełnymi danymi.</p>
+
+        <div class="ind" id="alokacja">
+            <h3>Alokacja</h3>
+            <p class="plain"><b>Prostymi słowami:</b> z czego składa się Twój portfel - jak tort pokrojony na kawałki.</p>
+            <p><a class="term" href="slownik.html#alokacja">Alokacja</a> to podział pieniędzy między różne rodzaje inwestycji. Karta pokazuje go jako koło z sumą w środku (<span class="ui">razem</span>) i listą obok. Każdy wiersz listy to jeden kawałek: kolorowa kropka, nazwa, udział w procentach, kwota w złotych i cienki pasek tej samej długości co udział. Po najechaniu na kawałek koła zobaczysz jego nazwę i kwotę.</p>
+            <p>Lista rozwijana w rogu karty wybiera, według czego kroić:</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Wybór</th><th>Jak dzieli portfel</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Klasy aktywów</span></td><td>Według rodzaju waloru: np. „Akcje”, „ETF”, „Obligacje”, „Obligacje skarbowe”, „Fundusz”, „Kryptowaluta” - oraz osobny kawałek „Gotówka”. <a class="term" href="slownik.html#klasa-aktywow">Klasa aktywów</a> to po prostu grupa podobnych inwestycji. To widok domyślny.</td></tr>
+                    <tr><td><span class="ui">Waluty</span></td><td>Według waluty, w której walor jest notowany, razem z gotówką w tej walucie. Akcje kupione na giełdzie w USA trafią do „USD”, polskie - do „PLN”.</td></tr>
+                    <tr><td><span class="ui">Konta</span></td><td>Według rachunków inwestycyjnych - ile jest warty każdy z nich (papiery razem z gotówką).</td></tr>
+                    <tr><td><span class="ui">Instrumenty</span></td><td>Dziesięć największych pozycji, a reszta razem jako „Pozostałe”. Symbol waloru jest odnośnikiem do jego strony.</td></tr>
+                </tbody>
+            </table></div>
+            <p class="read"><b>Jak czytać:</b> „Akcje 60,0%” znaczy, że sześć z każdych dziesięciu złotych portfela jest w akcjach. Jeden bardzo duży kawałek oznacza, że wynik portfela zależy głównie od niego.</p>
+            <div class="box note"><p class="box-title">Warto wiedzieć</p><p>W widoku <span class="ui">Instrumenty</span> nie ma gotówki. Procenty są jednak liczone od całego portfela razem z gotówką, więc mogą nie sumować się do 100%, a kwota <span class="ui">razem</span> w środku koła to wtedy wartość samych papierów. Dokładniejsze podziały - na kraje, sektory i z rozłożeniem funduszy na składniki - są na stronie <span class="ui">Wskaźniki</span> (rozdział <a href="wskazniki-struktura.html">Wskaźniki: struktura i dochód</a>).</p></div>
+            <p>Gdy portfel jest pusty, karta pokazuje napis <span class="ui">Brak aktywów</span>.</p>
+        </div>
+
+        <div class="ind" id="najwieksze-pozycje">
+            <h3>Największe pozycje</h3>
+            <p class="plain"><b>Prostymi słowami:</b> sześć rzeczy, w których masz najwięcej pieniędzy.</p>
+            <p>Lista sześciu pozycji o największej wartości. Ten sam walor trzymany na kilku rachunkach liczy się jako jedna pozycja. W każdym wierszu:</p>
+            <ul>
+                <li>logo i <a class="term" href="slownik.html#symbol">symbol</a> waloru (krótki kod, pod którym walor jest notowany) - kliknięcie otwiera stronę waloru,</li>
+                <li>pod symbolem liczba sztuk i udział pozycji w całym portfelu, np. „10 szt. · 12,5%”,</li>
+                <li>po prawej wartość pozycji w złotych, a pod nią zysk albo strata na papierze w procentach - zielony albo czerwony.</li>
+            </ul>
+            <p>Odnośnik <span class="ui">Cały portfel →</span> prowadzi do strony <span class="ui">Portfel</span> (rozdział <a href="portfel.html">Portfel i transakcje</a>). Bez żadnej pozycji karta pokazuje napis <span class="ui">Brak pozycji</span>.</p>
+        </div>
+
+        <div class="ind" id="rynki">
+            <h3>Rynki</h3>
+            <p class="plain"><b>Prostymi słowami:</b> rzut oka na kursy z Twojej własnej listy walorów do śledzenia.</p>
+            <p>Karta pokazuje siedem pierwszych walorów z Twojej <a class="term" href="slownik.html#lista-obserwowanych">listy obserwowanych</a> - listy walorów, których kursy chcesz mieć pod ręką, także takich, których nie posiadasz (np. <a class="term" href="slownik.html#indeks">indeksy</a>, czyli wskaźniki całej giełdy). W wierszu jest symbol i nazwa, a po prawej ostatni kurs i jego zmiana od poprzedniego zamknięcia w procentach. Kliknięcie wiersza otwiera stronę waloru.</p>
+            <p>Walory dodajesz do obserwowanych i usuwasz z nich na stronach <span class="ui">Notowania</span> i <span class="ui">Instrumenty</span> oraz na stronie waloru - opisuje to rozdział <a href="rynek.html">Notowania i instrumenty</a>. Odnośnik <span class="ui">Notowania →</span> prowadzi do pełnej tablicy kursów.</p>
+            <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Kurs jest podany w walucie, w której walor jest notowany, bez przeliczania na złote. Lista obserwowanych jest Twoja własna - także wtedy, gdy oglądasz cudzy portfel, w tej karcie widzisz swoje walory.</p></div>
+        </div>
+
+        <div class="ind" id="rachunki-inwestycyjne">
+            <h3>Rachunki inwestycyjne</h3>
+            <p class="plain"><b>Prostymi słowami:</b> lista Twoich rachunków i tego, ile na każdym jest.</p>
+            <p><a class="term" href="slownik.html#rachunek-inwestycyjny">Rachunek inwestycyjny</a> to miejsce, w którym trzymasz papiery i pieniądze na inwestycje: rachunek maklerski, IKE, IKZE, rejestr obligacji albo konto na giełdzie kryptowalut. Karta wymienia wszystkie rachunki poza przeniesionymi do archiwum. W wierszu jest ikona brokera, nazwa rachunku, pogrubiona łączna wartość (papiery i gotówka, w złotych) oraz dopisek <span class="ui">gotówka</span> z samą gotówką. Po najechaniu na wiersz zobaczysz nazwę instytucji i rodzaj rachunku.</p>
+            <p>Kliknięcie wiersza otwiera stronę tego rachunku, a odnośnik <span class="ui">Wszystkie →</span> - stronę <span class="ui">Konta i instytucje</span> (rozdział <a href="konta.html">Konta i instytucje</a>).</p>
+        </div>
+
+        <div class="ind" id="ostatnie-operacje">
+            <h3>Ostatnie operacje</h3>
+            <p class="plain"><b>Prostymi słowami:</b> siedem ostatnich zapisów w historii portfela.</p>
+            <p>Każdy wiersz to jedna operacja: ikona rodzaju, nazwa rodzaju (np. „Kupno”, „Sprzedaż”, „Wpłata”, „Dywidenda”) i symbol waloru, jeśli operacja go dotyczy. Pod spodem data i nazwa rachunku. Po prawej kwota, o którą operacja zmieniła stan gotówki, w walucie operacji: zielona z plusem, gdy pieniądze przyszły (wpłata, sprzedaż, dywidenda), czerwona z minusem, gdy wyszły (kupno, wypłata, opłata). Operacja, która nie rusza gotówki, pokazuje zamiast kwoty liczbę sztuk.</p>
+            <p>Odnośnik <span class="ui">Historia →</span> prowadzi do strony <span class="ui">Transakcje</span> z pełną listą. Bez operacji karta pokazuje napis <span class="ui">Brak operacji</span>.</p>
+        </div>
+
+        <div class="ind" id="przychody-i-wydarzenia">
+            <h3>Przychody i wydarzenia</h3>
+            <p class="plain"><b>Prostymi słowami:</b> co portfel przyniósł w tym roku i co ważnego czeka Cię w najbliższym czasie.</p>
+            <p>Górna część karty to cztery liczby:</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Wiersz</th><th>Co pokazuje</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Dywidendy netto</span> (z rokiem)</td><td>Dywidendy otrzymane od 1 stycznia, po odjęciu podatku pobranego przy wypłacie.</td></tr>
+                    <tr><td><span class="ui">Odsetki netto</span> (z rokiem)</td><td>Odsetki otrzymane od 1 stycznia, także po podatku.</td></tr>
+                    <tr><td><span class="ui">Zysk zrealizowany</span> (z rokiem)</td><td>Wynik ze sprzedaży zrobionych od 1 stycznia - ta sama kwota co w dopisku kafelka <span class="ui">Niezrealizowany zysk</span>.</td></tr>
+                    <tr><td><span class="ui">Opłaty łącznie</span></td><td>Suma prowizji i opłat z całej historii portfela (nie tylko z tego roku), w złotych. Zwroty opłat ją pomniejszają.</td></tr>
+                </tbody>
+            </table></div>
+            <p>Pod kreską jest lista najbliższych wydarzeń, od najwcześniejszego, z datą po prawej. Mieści najwyżej osiem pozycji. Mogą się na niej pojawić:</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Wydarzenie</th><th>Co znaczy</th></tr></thead>
+                <tbody>
+                    <tr><td>„nowy okres” ze stopą procentową</td><td>Dzień, w którym Twoja obligacja skarbowa zaczyna kolejny <a class="term" href="slownik.html#okres-odsetkowy">okres odsetkowy</a> (zwykle kolejny rok), i oprocentowanie, które będzie w nim obowiązywać. Pojawia się, gdy to oprocentowanie jest już znane.</td></tr>
+                    <tr><td>„wykup” z liczbą sztuk</td><td><a class="term" href="slownik.html#wykup">Wykup</a>, czyli dzień, w którym państwo oddaje pieniądze z obligacji. Pokazywany, gdy wypada w ciągu najbliższego roku.</td></tr>
+                    <tr><td>„wyniki”</td><td>Dzień, w którym spółka ogłasza <a class="term" href="slownik.html#wyniki-spolki">wyniki</a>, czyli raport o tym, ile zarobiła. Dopisek „(termin szacowany)” znaczy, że spółka nie potwierdziła jeszcze daty. Bywa też „prognoza zysku na akcję” - ile zysku na jedną akcję spodziewają się analitycy.</td></tr>
+                    <tr><td>„pierwszy dzień bez prawa do dywidendy”</td><td><a class="term" href="slownik.html#dzien-bez-prawa-do-dywidendy">Dzień bez dywidendy</a>: kto kupi akcje tego dnia albo później, najbliższej dywidendy już nie dostanie. Żeby ją dostać, trzeba mieć akcje przed tym dniem.</td></tr>
+                    <tr><td>„wypłata dywidendy”</td><td>Dzień, w którym dywidenda trafia na rachunki.</td></tr>
+                    <tr><td>„Termin PIT-38 za …”</td><td>Ostatni dzień na złożenie zeznania PIT-38 i zapłatę podatku: 30 kwietnia, a gdy wypada w sobotę albo dzień wolny - najbliższy dzień roboczy. Do tego dnia lista pokazuje termin za poprzedni rok, potem - za bieżący.</td></tr>
+                </tbody>
+            </table></div>
+            <p>Wyniki i dywidendy dotyczą walorów, które masz w portfelu albo na liście obserwowanych, i obejmują najbliższe 30 dni. Przy dywidendach z posiadanych akcji w nawiasie jest przybliżona kwota, np. „(ok. 120 zł)” - liczba Twoich akcji razy ostatnia znana dywidenda na akcję, <b>brutto</b>, czyli przed podatkiem. Przed wydarzeniem waloru stoi jego symbol; kliknięcie go otwiera stronę waloru.</p>
+            <p>Odnośnik <span class="ui">Kalendarz →</span> prowadzi do <a href="#kalendarz">Kalendarza terminów</a>, w którym jest pełna lista.</p>
+            <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Ta lista to skrót: pokazuje najwyżej osiem najbliższych pozycji. Powtórzenia - ten sam opis tego samego waloru w tym samym dniu, np. dwie partie jednej serii obligacji - są na niej raz. Gdy potrzebujesz kompletu, otwórz Kalendarz.</p></div>
+            <details class="more"><summary>Dla dociekliwych: skąd są te dane</summary>
+                <p>Terminy wyników i dywidend pochodzą z kalendarzy spółek pobieranych ze źródła notowań (Yahoo Finance). Program odświeża je raz dziennie dla walorów posiadanych i obserwowanych oraz przy otwarciu strony waloru. To dane z zewnątrz: bywają niepełne, a terminy mogą się zmienić. Gdy źródło chwilowo nie odpowiada, reszta Pulpitu działa normalnie, a na liście zostają obligacje i termin PIT-38.</p>
+                <p>Terminy obligacji program wylicza sam z dat zakupu i zasad danego rodzaju obligacji.</p>
+            </details>
+        </div>
+
+        <div class="ind" id="mapa-pozycji">
+            <h3>Mapa pozycji</h3>
+            <p class="plain"><b>Prostymi słowami:</b> cały portfel na jednym obrazku - im większy prostokąt, tym więcej pieniędzy w pozycji; kolor mówi, czy zarabia, czy traci.</p>
+            <p>Każda pozycja to jeden prostokąt. Jego <b>powierzchnia</b> odpowiada wartości pozycji, a <b>kolor</b> - wynikowi: odcienie zieleni to zysk, odcienie czerwieni to strata, kolor neutralny to prawie brak zmiany. Im mocniejszy odcień, tym większy zysk albo strata. Na prostokącie jest symbol, procent i wartość w złotych; na małych prostokątach napisy znikają, gdy się nie mieszczą.</p>
+            <p>Przełącznik w rogu karty wybiera, co oznacza kolor:</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Przycisk</th><th>Kolor pokazuje</th><th>Progi odcieni</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Wynik</span></td><td>zysk albo stratę na papierze od zakupu, w procentach kosztu</td><td>2%, 10%, 25% i 50% w każdą stronę</td></tr>
+                    <tr><td><span class="ui">Dziś</span></td><td>zmianę wartości od poprzedniego zamknięcia</td><td>0,25%, 1%, 2% i 4% w każdą stronę</td></tr>
+                </tbody>
+            </table></div>
+            <p>Pod mapą jest skala kolorów z tymi progami, np. „≤ -10%”, „±2%”, „≥ +10%”. Po najechaniu na prostokąt pojawia się dymek z nazwą waloru, wartością i udziałem, wynikiem od zakupu i zmianą dzisiejszą. Kliknięcie otwiera stronę waloru.</p>
+            <p>Ten sam walor z kilku rachunków to jeden prostokąt. Najmniejsze pozycje - poniżej 0,4% wartości albo spoza 36 największych - są zebrane w jednym prostokącie <span class="ui">Pozostałe</span> z liczbą pozycji w nawiasie; jego dymek wymienia ich symbole. Na telefonie mapa ma układ wyższy niż szerszy.</p>        </div>
+
+        <div class="ind" id="dzis-w-portfelu">
+            <h3>Dziś w portfelu</h3>
+            <p class="plain"><b>Prostymi słowami:</b> które pozycje ruszyły się dziś najmocniej - w górę albo w dół.</p>
+            <p>Karta z podtytułem <span class="ui">największe zmiany dnia</span> pokazuje do sześciu pozycji z największą procentową zmianą od poprzedniego zamknięcia, bez względu na kierunek. W wierszu jest logo i symbol waloru, pod nim wartość pozycji, a po prawej zmiana w złotych i w procentach - zielona albo czerwona.</p>
+            <p class="read"><b>Jak czytać:</b> „-150,00 zł” i „-3,00%” przy pozycji wartej 4&nbsp;850 zł znaczą, że od wczoraj straciła ona 150 zł, czyli 3%.</p>
+            <p>Na liście są tylko pozycje, które mają notowanie i których wartość się zmieniła. Gdy takich nie ma, karta pokazuje napis <span class="ui">Brak notowań z dziś</span>.</p>
+        </div>
+    </section>
+
+    <section id="ostrzezenia">
+        <h2>Przypomnienia i uwagi na Pulpicie</h2>
+        <p>Poza kafelkami Pulpit ma dwa paski z komunikatami. Pojawiają się tylko wtedy, gdy jest o czym powiedzieć, i nie da się ich przestawić ani zdjąć w trybie <span class="ui">Dostosuj</span>.</p>
+
+        <h3 id="terminy-nieruchomosci">Nieruchomości - terminy wymagające uwagi</h3>
+        <p>Pasek nad kafelkami. Przypomina o sprawach związanych z Twoimi nieruchomościami, które są już po terminie albo wypadają w ciągu najbliższych 30 dni:</p>
+        <ul>
+            <li>przegląd (np. kominiarski albo gazowy) - „Przegląd:” z nazwą,</li>
+            <li>ubezpieczenie - „Koniec ubezpieczenia”, „Brak ważnego ubezpieczenia” (polisa się skończyła i nie ma następnej) albo „Początek ubezpieczenia” (jest tylko polisa, która dopiero zacznie obowiązywać),</li>
+            <li>wpłata <a class="term" href="slownik.html#ryczalt-od-najmu">ryczałtu od najmu</a>, czyli podatku od przychodu z wynajmu - „Ryczałt od najmu za …” z okresem i kwotą. To przypomnienie działa, gdy w Nieruchomościach masz włączone wyliczanie ryczałtu i przypomnienia o nim.</li>
+        </ul>
+        <p>W wierszu jest nazwa nieruchomości (odnośnik do jej strony), opis sprawy i plakietka z terminem: czerwona „po terminie od …” albo bursztynowa „do … (za … dni)” lub „dziś”. Najpierw idą sprawy po terminie, potem najbliższe. Pasek jest czerwony, gdy choć jedna sprawa jest po terminie, w przeciwnym razie bursztynowy. Mieści pięć wierszy - gdy spraw jest więcej, pod listą jest odnośnik „i jeszcze … w Nieruchomościach”.</p>
+        <p>Nieruchomości są prywatne, więc pasek widzi tylko właściciel. Przeglądy, polisy i najem opisuje rozdział <a href="nieruchomosci.html">Nieruchomości</a>.</p>
+
+        <h3 id="uwagi-do-danych">Uwagi do danych</h3>
+        <p>Bursztynowy pasek pod kafelkami. Program wypisuje w nim to, co przy wyliczaniu portfela się nie zgadzało albo czego zabrakło - najwyżej sześć uwag naraz. Każda uwaga znaczy, że któraś liczba na Pulpicie może być niepełna. Najczęstsze:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Uwaga</th><th>Co znaczy i co zrobić</th></tr></thead>
+            <tbody>
+                <tr><td>„Brak kursu …/PLN - wartości w tej walucie pominięte w sumach.”</td><td>Program nie ma bieżącego kursu tej waluty, więc pozycji i gotówki w niej nie doliczył do sum. Zwykle mija po następnym pobraniu kursów.</td></tr>
+                <tr><td>„…: brak parametrów serii - obligacje wycenione po cenie zakupu.”</td><td>Program nie zna oprocentowania tej serii obligacji skarbowych, więc nie dolicza odsetek. Skąd biorą się parametry serii i kto je uzupełnia, opisuje rozdział <a href="obligacje.html">Obligacje skarbowe</a>.</td></tr>
+                <tr><td>„…: zbycie … szt. bez odpowiadającego nabycia w historii - koszt nieustalony.”</td><td>W historii jest sprzedaż papierów, których zakupu program nie zna. Zwykle brakuje starszych operacji - trzeba je dopisać albo zaimportować.</td></tr>
+                <tr><td>„…: przeniesienie … szt. przekracza stan rachunku źródłowego.”</td><td>Przenosisz między rachunkami więcej sztuk, niż na rachunku było. Sprawdź operacje tego waloru.</td></tr>
+                <tr><td>Uwagi o „wskazanej partii”</td><td>Sprzedaż miała być rozliczona z konkretnego zakupu, ale tego zakupu nie ma albo jest w nim za mało sztuk - program rozliczył resztę od najstarszego zakupu.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Operacje poprawia się na stronie <span class="ui">Transakcje</span> - rozdział <a href="portfel.html">Portfel i transakcje</a>.</p>
+    </section>
+
+    <section id="uklad">
+        <h2>Układ Pulpitu i jego dostosowanie</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Pulpit</span>, przycisk <span class="ui">Dostosuj</span> w nagłówku strony</p>
+        <p>Pulpit układasz po swojemu: wybierasz, które kafelki chcesz widzieć, w jakiej kolejności i jak duże. Układ jest zapisany przy Twoim koncie, więc zobaczysz go po każdym zalogowaniu, na każdym urządzeniu.</p>
+
+        <h3 id="wiersze-i-rozmiary">Wiersze i rozmiary kafelków</h3>
+        <p>Kafelki układają się w wiersze po kolei, od lewej do prawej. Każdy ma jeden z czterech rozmiarów: <span class="ui">mały</span>, <span class="ui">średni</span>, <span class="ui">duży</span> albo <span class="ui">cały wiersz</span>. Rozmiar to szerokość - każdy następny jest około 1,6 raza szerszy od poprzedniego. W jednym wierszu mieszczą się:</p>
+        <ul>
+            <li>jeden kafelek „cały wiersz”,</li>
+            <li>duży ze średnim - dzielą wiersz mniej więcej 62% do 38%,</li>
+            <li>dwa średnie z małym - około 38%, 38% i 24%,</li>
+            <li>cztery małe - po równo.</li>
+        </ul>
+        <figure><svg viewBox="0 0 720 222" role="img" aria-label="Trzy przykładowe wiersze Pulpitu: cztery małe kafelki, duży ze średnim oraz dwa średnie z małym">
+            <g fill="none" stroke="var(--mut)" stroke-width="1.5">
+                <rect x="10" y="10" width="169" height="46" rx="4"/><rect x="187" y="10" width="169" height="46" rx="4"/><rect x="364" y="10" width="169" height="46" rx="4"/><rect x="541" y="10" width="169" height="46" rx="4"/>
+                <rect x="10" y="72" width="428" height="64" rx="4" stroke="var(--accent)"/><rect x="446" y="72" width="264" height="64" rx="4"/>
+                <rect x="10" y="152" width="261" height="60" rx="4"/><rect x="279" y="152" width="261" height="60" rx="4"/><rect x="548" y="152" width="162" height="60" rx="4"/>
+            </g>
+            <g font-size="14" fill="currentColor" text-anchor="middle">
+                <text x="94" y="38">mały</text><text x="271" y="38">mały</text><text x="448" y="38">mały</text><text x="625" y="38">mały</text>
+                <text x="224" y="109">duży</text><text x="578" y="109">średni</text>
+                <text x="140" y="187">średni</text><text x="409" y="187">średni</text><text x="629" y="187">mały</text>
+            </g>
+        </svg><figcaption>Trzy z czterech wierszy układu domyślnego: liczby, wykres wartości (duży) z alokacją (średni) i trzy listy.</figcaption></figure>
+        <p>Gdy następny kafelek już się w wierszu nie mieści, zaczyna nowy wiersz. Wiersz zawsze wypełnia całą szerokość - kafelki dzielą ją w proporcji swoich rozmiarów. Dlatego np. sam kafelek „duży” w wierszu rozciągnie się na całą szerokość, a duży z małym podzielą wiersz mniej więcej 72% do 28%. Jest jeden wyjątek: jeden albo dwa kafelki z liczbami w osobnym wierszu zostają w swojej szerokości, a reszta wiersza jest pusta - liczba rozciągnięta na cały ekran wyglądałaby dziwnie.</p>
+        <p>Wysokość wiersza program dobiera sam, z szerokości najszerszego kafelka w wierszu. Wiersz z samymi liczbami jest niższy niż wiersz z wykresem albo listą.</p>
+        <p>Nie każdy kafelek może mieć każdy rozmiar:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kafelki</th><th>Dostępne rozmiary</th><th>Rozmiar po dodaniu</th></tr></thead>
+            <tbody>
+                <tr><td>Wszystkie kafelki z liczbami</td><td>mały, średni</td><td>mały</td></tr>
+                <tr><td><span class="ui">Wartość portfela w czasie</span>, <span class="ui">Ostatnie operacje</span>, <span class="ui">Mapa pozycji</span></td><td>średni, duży, cały wiersz</td><td>duży</td></tr>
+                <tr><td><span class="ui">Alokacja</span>, <span class="ui">Przychody i wydarzenia</span></td><td>średni, duży, cały wiersz</td><td>średni</td></tr>
+                <tr><td><span class="ui">Największe pozycje</span>, <span class="ui">Rynki</span>, <span class="ui">Dziś w portfelu</span></td><td>mały, średni, duży</td><td>średni</td></tr>
+                <tr><td><span class="ui">Rachunki inwestycyjne</span></td><td>mały, średni, duży</td><td>mały</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="uklad-domyslny">Układ domyślny</h3>
+        <p>Dopóki niczego nie zmienisz, Pulpit ma cztery wiersze:</p>
+        <ol>
+            <li>cztery liczby: <span class="ui">Wartość portfela</span>, <span class="ui">Zysk całkowity</span>, <span class="ui">Niezrealizowany zysk</span>, <span class="ui">Podatek za bieżący rok</span>,</li>
+            <li><span class="ui">Wartość portfela w czasie</span> (duży) i <span class="ui">Alokacja</span> (średni),</li>
+            <li><span class="ui">Największe pozycje</span> (średni), <span class="ui">Rynki</span> (średni) i <span class="ui">Rachunki inwestycyjne</span> (mały),</li>
+            <li><span class="ui">Ostatnie operacje</span> (duży) i <span class="ui">Przychody i wydarzenia</span> (średni).</li>
+        </ol>
+        <p>Poza układem domyślnym czeka sześć kafelków: <span class="ui">Gotówka na rachunkach</span>, <span class="ui">Dywidendy i odsetki</span>, <span class="ui">Obligacje skarbowe</span>, <span class="ui">Majątek netto</span>, <span class="ui">Mapa pozycji</span> i <span class="ui">Dziś w portfelu</span>.</p>
+
+        <h3 id="dostosuj">Tryb „Dostosuj” krok po kroku</h3>
+        <ol class="steps">
+            <li>Kliknij <span class="ui">Dostosuj</span>. Kafelki przygasną i przestaną reagować na kliknięcia, a nad każdym pojawi się pasek z jego nazwą i przyciskami. Nad Pulpitem pojawi się karta <span class="ui">Układanie Pulpitu</span>.</li>
+            <li><b>Dodaj kafelek:</b> w karcie <span class="ui">Układanie Pulpitu</span> są przyciski kafelków, których jeszcze nie masz, w grupach <span class="ui">Liczby</span> oraz <span class="ui">Wykresy i listy</span>. Kliknij wybrany - kafelek trafi na koniec Pulpitu w swoim zwykłym rozmiarze. Gdy masz już wszystkie, zobaczysz napis „Wszystkie kafelki są już na Pulpicie.”</li>
+            <li><b>Zdejmij kafelek:</b> kliknij krzyżyk (<span class="ui">Zdejmij z Pulpitu</span>) na jego pasku. Kafelek wróci na listę do dodania - niczego nie tracisz, dane zostają w programie.</li>
+            <li><b>Zmień rozmiar:</b> minus (<span class="ui">Mniejszy</span>) i plus (<span class="ui">Większy</span>) na pasku kafelka. Między nimi widać nazwę obecnego rozmiaru. Przycisk jest nieaktywny, gdy kafelek nie może być już mniejszy albo większy.</li>
+            <li><b>Przesuń kafelek:</b> złap go myszą i przeciągnij nad inny kafelek - zajmie jego miejsce, a pozostałe przesuną się o jedno. Nowy układ widać od razu, jeszcze przed upuszczeniem. Zamiast przeciągać możesz użyć strzałek <span class="ui">Wcześniej</span> i <span class="ui">Później</span> na pasku: zamieniają kafelek miejscami z sąsiadem. Strzałki przydają się na telefonie i przy obsłudze z klawiatury.</li>
+            <li><b>Zapisz:</b> kliknij <span class="ui">Gotowe</span>. Program potwierdzi komunikatem „Układ Pulpitu zapisany.” Przycisk <span class="ui">Anuluj</span> porzuca wszystkie zmiany z tego układania.</li>
+        </ol>
+        <figure><a href="../img/instrukcja/pulpit-dostosuj.webp"><img src="../img/instrukcja/pulpit-dostosuj.webp" width="1600" height="1000" loading="lazy" alt="Pulpit w trybie „Dostosuj”: karta „Układanie Pulpitu” z kafelkami do dodania, a nad każdym kafelkiem pasek ze strzałkami, minusem, nazwą rozmiaru, plusem i krzyżykiem"></a><figcaption>Tryb „Dostosuj”: pasek nad kafelkiem służy do przesuwania, zmiany rozmiaru i usuwania.</figcaption></figure>
+        <p><b>Powrót do układu domyślnego:</b> w trybie <span class="ui">Dostosuj</span> kliknij <span class="ui">Domyślny układ</span>, a potem <span class="ui">Gotowe</span>. Samo kliknięcie <span class="ui">Domyślny układ</span> tylko ustawia kafelki - dopóki nie zapiszesz, możesz się jeszcze wycofać przyciskiem <span class="ui">Anuluj</span>.</p>
+        <div class="box tip"><p class="box-title">Wskazówka</p><p>Zmiany widać od razu, w trakcie układania, ale na prawdziwych danych - możesz więc spokojnie próbować różnych rozmiarów i dopiero na końcu zdecydować, czy kliknąć <span class="ui">Gotowe</span>, czy <span class="ui">Anuluj</span>.</p></div>
+        <p>Można zdjąć wszystkie kafelki. Pulpit pokaże wtedy kartę <span class="ui">Pulpit jest pusty</span> z podpowiedzią, żeby kliknąć <span class="ui">Dostosuj</span> i dodać kafelki.</p>
+
+        <h3 id="uklad-telefon">Węższy ekran i telefon</h3>
+        <p>Układ ustawiasz raz, a program dopasowuje go do szerokości ekranu. Na węższym ekranie liczby stają po dwie w wierszu, a z trzech list obok siebie dwie zostają w wierszu i trzecia przechodzi pod nie na całą szerokość. Na telefonie wszystkie kafelki stoją jeden pod drugim, w kolejności z Twojego układu - dlatego to, co najważniejsze, warto mieć na początku.</p>
+
+        <h3 id="uklad-demo">Konto demonstracyjne i udostępniony portfel</h3>
+        <p>Na <a class="term" href="slownik.html#konto-demonstracyjne">koncie demonstracyjnym</a> układanie działa, ale niczego się nie zapisuje. Po kliknięciu <span class="ui">Gotowe</span> zobaczysz komunikat „Układ Pulpitu zostanie do odświeżenia strony (konto demonstracyjne niczego nie zapisuje).” - po odświeżeniu strony wraca układ domyślny.</p>
+        <p>Układ należy do Ciebie, a nie do portfela. Gdy oglądasz portfel, który ktoś Ci udostępnił, widzisz go w swoim układzie - i to, co wtedy ułożysz, zmieni także Twój własny Pulpit. Kafelka <span class="ui">Majątek netto</span> przy cudzym portfelu nie ma: nie widać go na Pulpicie ani wśród kafelków do dodania.</p>
+        <details class="more"><summary>Dla dociekliwych: szczegóły układu</summary>
+            <p>Szerokości kafelków to kolejne potęgi tak zwanej złotej liczby (około 1,618): mały 1, średni 1,618, duży 2,618, cały wiersz 4,236. Wiersz mieści kafelki o łącznej szerokości do 4,236 - stąd „duży ze średnim” (2,618 + 1,618) i „dwa średnie z małym” (1,618 + 1,618 + 1) wypełniają go dokładnie. Wysokość wiersza to szerokość najszerszego kafelka podzielona przez tę samą liczbę, z górną granicą, żeby kafelek na bardzo szerokim ekranie nie był zbyt wysoki.</p>
+            <p>Każdy kafelek może być na Pulpicie tylko raz. Jeśli zapiszesz układ dokładnie taki jak domyślny, program zapamięta to jako „brak własnego układu” - gdy kolejna wersja programu zmieni układ domyślny, zobaczysz go bez żadnych działań. Własny, zapisany układ zostaje bez zmian.</p>
+            <p>Majątek netto program wylicza tylko wtedy, gdy jego kafelek jest na Pulpicie - Pulpit bez niego otwiera się więc nieco szybciej.</p>
+        </details>
+    </section>
+
+    <section id="kalendarz">
+        <h2>Kalendarz terminów</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Kalendarz</span> albo odnośnik <span class="ui">Kalendarz →</span> w karcie <span class="ui">Przychody i wydarzenia</span> na Pulpicie</p>
+        <p>Kalendarz zbiera daty z całego programu: kiedy spółka wypłaci dywidendę, kiedy obligacja zmieni oprocentowanie, do kiedy trzeba złożyć PIT-38, kiedy przypada rata kredytu, kończy się lokata albo polisa mieszkania. Niczego tu nie wpisujesz - wszystkie terminy program wylicza sam z danych, które już masz w innych częściach programu. Jeśli jakiegoś terminu brakuje, to znaczy, że brakuje danych, z których miałby powstać (np. daty końca lokaty).</p>
+        <figure><a href="../img/instrukcja/kalendarz.webp"><img src="../img/instrukcja/kalendarz.webp" width="1600" height="1000" loading="lazy" alt="Strona Kalendarz w widoku miesiąca: przyciski filtra grup i terminy w kolorach grup, wśród nich szare stałe obciążenia"></a><figcaption>Kalendarz terminów (konto demonstracyjne).</figcaption></figure>
+
+        <h3 id="kalendarz-widoki">Dwa widoki: „Miesiąc” i „Najbliższe 90 dni”</h3>
+        <p>Przełącznik w nagłówku strony wybiera widok:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Widok</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Miesiąc</span></td><td>Kartkę z kalendarza: siatkę dni jednego miesiąca z terminami w kratkach. Można przechodzić do innych miesięcy - także wstecz.</td></tr>
+                <tr><td><span class="ui">Najbliższe 90 dni</span></td><td>Listę terminów od dziś do dnia za 90 dni, pogrupowaną według dni, od najbliższego.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Przy każdym otwarciu strony program sam wybiera widok na start. Liczy terminy w bieżącym miesiącu kalendarzowym: gdy jest ich <b>mniej niż sześć</b>, otwiera listę <span class="ui">Najbliższe 90 dni</span> (siatka miesiąca byłaby prawie pusta), a gdy jest ich sześć albo więcej - widok <span class="ui">Miesiąc</span>. Potem decyduje już Twój wybór przełącznikiem.</p>
+
+        <h3 id="kalendarz-filtr">Filtr rodzajów i kolory</h3>
+        <p>Pod nagłówkiem jest rząd przycisków - po jednym na każdą grupę terminów. Kliknięcie przycisku ukrywa albo przywraca terminy tej grupy w obu widokach. Pełna kropka na przycisku znaczy, że grupa jest pokazywana, pusty okrąg - że jest ukryta. Po otwarciu strony włączone są wszystkie grupy; wybór nie jest zapamiętywany między wizytami.</p>
+        <p>Każda grupa ma swój kolor. Tym kolorem jest oznaczony przycisk filtra, kropka przy terminie na liście i pasek terminu w widoku miesiąca.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Grupa</th><th>Kolor</th><th>Jakie terminy zawiera</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Spółki</span></td><td>niebieski</td><td>wyniki spółek, dni bez dywidendy, wypłaty dywidend</td></tr>
+                <tr><td><span class="ui">Obligacje</span></td><td>zielony</td><td>odsetki, nowe okresy odsetkowe i wykup obligacji skarbowych</td></tr>
+                <tr><td><span class="ui">Podatki</span></td><td>czerwony</td><td>termin PIT-38, ostatni dzień wpłat na IKE i IKZE w rocznym limicie</td></tr>
+                <tr><td><span class="ui">Nieruchomości</span></td><td>czerwony</td><td>przeglądy, ubezpieczenia, wpłaty ryczałtu od najmu</td></tr>
+                <tr><td><span class="ui">Kredyty</span></td><td>fioletowy</td><td>raty kredytów</td></tr>
+                <tr><td><span class="ui">Lokaty</span></td><td>turkusowy</td><td>końce lokat</td></tr>
+                <tr><td><span class="ui">Cele</span></td><td>różowy</td><td>terminy celów finansowych</td></tr>
+                <tr><td><span class="ui">Pojazdy</span></td><td>bursztynowy</td><td>koniec ubezpieczenia i badanie techniczne pojazdów z Majątku</td></tr>
+                <tr><td><span class="ui">Stałe obciążenia</span></td><td>szary</td><td>przewidywane dni obciążeń z listy stałych obciążeń w Wydatkach: subskrypcje, abonamenty, rachunki</td></tr>
+                <tr><td><span class="ui">Opcje</span></td><td>pomarańczowy</td><td>terminy posiadanych opcji - tytuł „Termin opcji:” z symbolem, dopisek z liczbą kontraktów i stroną (kupiona albo wystawiona); szczegóły w rozdziale <a href="portfel.html#opcje">Portfel i transakcje</a></td></tr>
+            </tbody>
+        </table></div>
+        <p>Dokładne odcienie zależą od motywu (jasnego albo ciemnego). Grupy <span class="ui">Podatki</span> i <span class="ui">Nieruchomości</span> mają ten sam odcień czerwieni - odróżnisz je po treści terminu albo wyłączając jedną z nich w filtrze.</p>
+
+        <h3 id="kalendarz-lista">Widok „Najbliższe 90 dni”</h3>
+        <p>Terminy są zebrane pod nagłówkami dni, np. „Wtorek, 24 listopada 2026”. Dzisiejszy dzień ma nagłówek zaczynający się od „Dziś”, jutrzejszy - od „Jutro”. W wierszu terminu, od lewej:</p>
+        <ul>
+            <li>kropka w kolorze grupy,</li>
+            <li>tytuł terminu - odnośnik do strony, na której są jego szczegóły (strona waloru, obligacji, podatków, nieruchomości, majątku, kont albo celów),</li>
+            <li>szarym drukiem dopisek, jeśli termin go ma: np. „5 szt.”, „rata 12 z 360”, „termin szacowany”, nazwa konta albo słowo „obserwowany”,</li>
+            <li>po prawej kwota, jeśli jest znana - w walucie terminu.</li>
+        </ul>
+        <p>Terminy walorów, które tylko obserwujesz (nie masz ich w portfelu), mają dopisek „obserwowany” i są lekko przygaszone. Gdy w najbliższych 90 dniach nic się nie dzieje (albo wszystkie grupy są ukryte filtrem), zobaczysz napis <span class="ui">Brak terminów w najbliższych 90 dniach</span>.</p>
+
+        <h3 id="kalendarz-miesiac">Widok „Miesiąc”</h3>
+        <p>Dzisiejszy dzień jest wyróżniony kolorem tła i paskiem u góry kratki. Każdy termin to wąski pasek w kolorze grupy z początkiem tytułu. Najedź na pasek, żeby zobaczyć pełny tytuł z dopiskiem i kwotą; kliknij go, żeby przejść do strony terminu. W jednej kratce mieszczą się cztery terminy - gdy jest ich więcej, pod nimi jest napis „+ … więcej” z liczbą pozostałych.</p>
+        <p>Nad siatką jest nazwa miesiąca i przyciski do jego zmiany: <span class="ui">Wstecz</span> (poprzedni miesiąc), <span class="ui">Dalej</span> (następny) i <span class="ui">Dzisiaj</span> (powrót do bieżącego miesiąca). Przy każdej zmianie miesiąca program wylicza terminy na nowo dla widocznych dni.</p>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Cofając się do dawnych miesięcy, zobaczysz terminy, które wynikają z Twoich danych: rocznice obligacji, raty, terminy podatkowe. Nie zobaczysz tam wyników ani dywidend spółek - źródło podaje je tylko naprzód, więc w Kalendarzu są zawsze od dziś. Dywidendy już otrzymane są w historii operacji.</p></div>
+        <p>Pod kalendarzem, w obu widokach, jest krótkie przypomnienie najważniejszych zasad: skąd są wyniki i dywidendy, że kwota dywidendy to brutto dla posiadanych akcji, że odsetki obligacji mają kwotę dopiero po wypłacie i kiedy w kalendarzu jest ryczałt od najmu.</p>
+    </section>
+
+    <section id="rodzaje-terminow">
+        <h2>Rodzaje terminów w Kalendarzu</h2>
+        <p>Poniżej każdy rodzaj terminu: jak wygląda jego tytuł, skąd się bierze i dokąd prowadzi kliknięcie. W ciągu jednego dnia terminy są ułożone w tej samej kolejności co tutaj.</p>
+
+        <div class="ind" id="terminy-spolki">
+            <h3>Spółki: wyniki i dywidendy</h3>
+            <p class="plain"><b>Prostymi słowami:</b> kiedy spółki, których akcje masz albo obserwujesz, ogłoszą, ile zarobiły, i kiedy wypłacą dywidendę.</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Tytuł terminu</th><th>Co znaczy</th></tr></thead>
+                <tbody>
+                    <tr><td>„Wyniki:” z symbolem</td><td>Dzień ogłoszenia <a class="term" href="slownik.html#wyniki-spolki">wyników</a> spółki. Dopisek „termin szacowany” znaczy, że data nie jest jeszcze potwierdzona i może się przesunąć.</td></tr>
+                    <tr><td>„Dzień bez dywidendy:” z symbolem</td><td><a class="term" href="slownik.html#dzien-bez-prawa-do-dywidendy">Pierwszy dzień notowań bez prawa do dywidendy</a>. Akcje kupione tego dnia albo później nie dają już prawa do najbliższej wypłaty.</td></tr>
+                    <tr><td>„Wypłata dywidendy:” z symbolem</td><td>Dzień, w którym <a class="term" href="slownik.html#dywidenda">dywidenda</a> ma trafić na rachunki.</td></tr>
+                </tbody>
+            </table></div>
+            <p>Kliknięcie otwiera stronę waloru. W kalendarzu są walory z portfela oraz z Twojej listy obserwowanych. Terminy sięgają najwyżej 400 dni naprzód.</p>
+            <p class="read"><b>Jak czytać kwotę:</b> przy dniach dywidendy posiadanych akcji po prawej jest kwota w złotych. To przybliżenie: liczba Twoich akcji razy ostatnia znana dywidenda na jedną akcję, przeliczona na złote, <b>brutto</b> - przed podatkiem. Prawdziwa wypłata może być inna, bo spółka może zmienić dywidendę, a od wypłaty zostanie pobrany podatek. Przy walorach obserwowanych kwoty nie ma.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Masz 40 akcji Spółki A. Ostatnio wypłaciła ona 3 zł dywidendy na akcję. Przy terminie wypłaty dywidendy tej spółki zobaczysz kwotę 120,00 zł.</p></div>
+            <p>Dane pochodzą z kalendarzy spółek pobieranych ze źródła notowań i są odświeżane raz dziennie. Więcej o wynikach i dywidendach pojedynczej spółki - w rozdziale <a href="rynek.html">Notowania i instrumenty</a>.</p>
+        </div>
+
+        <div class="ind" id="terminy-obligacje">
+            <h3>Obligacje: odsetki, nowy okres, wykup</h3>
+            <p class="plain"><b>Prostymi słowami:</b> ważne dni w życiu Twoich obligacji skarbowych - wypłata odsetek, zmiana oprocentowania i zwrot pieniędzy.</p>
+            <p>Życie obligacji dzieli się na <a class="term" href="slownik.html#okres-odsetkowy">okresy odsetkowe</a> - odcinki (zwykle roczne, w niektórych obligacjach miesięczne), za które naliczane są odsetki. Okresy liczą się od dnia zakupu, więc te terminy wypadają w „rocznice” (albo „miesięcznice”) Twojego zakupu.</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Tytuł terminu</th><th>Których obligacji dotyczy</th><th>Co znaczy</th></tr></thead>
+                <tbody>
+                    <tr><td>„Odsetki:” z symbolem serii</td><td>Obligacje, które wypłacają odsetki na bieżąco: COI (co rok), ROR i DOR (co miesiąc)</td><td>Koniec okresu odsetkowego - dzień wypłaty odsetek na konto. Kwota pojawia się przy terminach, za które odsetki zostały już wypłacone; przy przyszłych jej nie ma, bo nie jest jeszcze znana.</td></tr>
+                    <tr><td>„Nowy okres odsetkowy:” z symbolem serii</td><td>Obligacje, które dopisują odsetki do kapitału, a ich oprocentowanie zależy od inflacji: EDO, ROS, ROD</td><td>Rocznica zakupu: narosłe odsetki są dopisywane do kapitału (<a class="term" href="slownik.html#kapitalizacja-odsetek">kapitalizacja</a>) i zaczyna obowiązywać nowe oprocentowanie na kolejny rok. Nic nie jest wypłacane.</td></tr>
+                    <tr><td>„Wykup:” z symbolem serii</td><td>Wszystkie</td><td><a class="term" href="slownik.html#wykup">Wykup</a> - koniec obligacji, dzień zwrotu pieniędzy z odsetkami.</td></tr>
+                </tbody>
+            </table></div>
+            <p>Dopisek to liczba sztuk, np. „50 szt.”. Zakupy tej samej serii z tym samym terminem są pokazane razem, z łączną liczbą sztuk. Kliknięcie otwiera stronę <span class="ui">Obligacje skarbowe</span>.</p>
+            <p>Obligacje o stałym oprocentowaniu z odsetkami wypłacanymi na końcu (TOS, OTS) mają w kalendarzu tylko wykup - po drodze nic się w nich nie zmienia. Rodzaje obligacji opisuje rozdział <a href="obligacje.html">Obligacje skarbowe</a>.</p>
+            <details class="more"><summary>Dla dociekliwych: szczegóły</summary>
+                <p>Ostatni okres odsetkowy kończy się w dniu wykupu, więc tego dnia jest tylko termin „Wykup” - bez osobnego terminu odsetek.</p>
+                <p>W kalendarzu są też obligacje oznaczone jako „poza portfelem” (np. kupione dla dziecka). Nie ma za to obligacji z serii, dla której program nie zna parametrów - nie potrafi ich wycenić, więc pomija też ich terminy.</p>
+                <p>Terminy obligacji wynikają tylko z dat zakupu, dlatego w widoku miesiąca widać je także w przeszłości.</p>
+            </details>
+        </div>
+
+        <div class="ind" id="terminy-podatki">
+            <h3>Podatki: PIT-38 i koniec roku dla IKE i IKZE</h3>
+            <p class="plain"><b>Prostymi słowami:</b> dwa terminy, których nie warto przegapić - rozliczenie roczne i ostatni dzień na wpłaty na konta emerytalne w danym roku.</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Tytuł terminu</th><th>Kiedy</th><th>Co znaczy</th></tr></thead>
+                <tbody>
+                    <tr><td>„PIT-38 za … - termin złożenia i zapłaty”</td><td>30 kwietnia następnego roku; gdy to sobota albo dzień ustawowo wolny - najbliższy dzień roboczy</td><td>Ostatni dzień na złożenie zeznania <a class="term" href="slownik.html#pit-38">PIT-38</a> i zapłatę podatku od inwestycji za dany rok. Kliknięcie otwiera stronę <span class="ui">Podatki</span>.</td></tr>
+                    <tr><td>„Ostatni dzień wpłat w limicie za …:” z nazwami rodzajów rachunków</td><td>31 grudnia</td><td>Na <a class="term" href="slownik.html#ike">IKE</a> i <a class="term" href="slownik.html#ikze">IKZE</a> - konta do oszczędzania na emeryturę z ulgami podatkowymi - wolno w każdym roku wpłacić tylko określoną kwotę (roczny limit). 31 grudnia to ostatni dzień, w którym wpłata liczy się do limitu danego roku. Kliknięcie otwiera stronę <span class="ui">Konta i instytucje</span>.</td></tr>
+                </tbody>
+            </table></div>
+            <p>Termin PIT-38 jest w kalendarzu zawsze. Termin wpłat pojawia się tylko wtedy, gdy masz rachunek rodzaju IKE albo IKZE, i wymienia te rodzaje, które masz (np. „IKE, IKZE” albo samo „IKZE”).</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>30 kwietnia 2028 r. to niedziela, a 1 maja jest świętem. Termin PIT-38 za 2027 r. program pokaże więc 2 maja 2028 r.</p></div>
+            <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Rachunek <a class="term" href="slownik.html#oki">OKI</a> (osobiste konto inwestycyjne) nie ma w Kalendarzu terminu końca roku - nie ma rocznego limitu wpłat, więc 31 grudnia niczego tam nie zamyka. Kalendarz pokazuje same daty; wysokość limitów i wykorzystanie wpłat opisują rozdziały <a href="konta.html">Konta i instytucje</a> oraz <a href="podatki.html">Podatki i symulator podatkowy</a>.</p></div>
+        </div>
+
+        <div class="ind" id="terminy-nieruchomosci-w-kalendarzu">
+            <h3>Nieruchomości: przeglądy, ubezpieczenia, ryczałt</h3>
+            <p class="plain"><b>Prostymi słowami:</b> kiedy trzeba zrobić przegląd w domu, kiedy kończy się polisa i kiedy zapłacić podatek od wynajmu.</p>
+            <p>Tytuł terminu zaczyna się od nazwy nieruchomości, po dwukropku jest sprawa:</p>
+            <ul>
+                <li>„Przegląd:” z nazwą - dzień następnego przeglądu, wpisany przy ostatnim przeglądzie tego rodzaju,</li>
+                <li>„Koniec ubezpieczenia” - ostatni dzień ochrony; gdy jedna polisa zaczyna się zaraz po drugiej, liczy się koniec ostatniej z nich,</li>
+                <li>„Brak ważnego ubezpieczenia” - dzień, od którego nieruchomość nie ma ochrony, bo polisa się skończyła, a następnej nie ma,</li>
+                <li>„Początek ubezpieczenia” - gdy wpisana jest tylko polisa, która dopiero zacznie obowiązywać,</li>
+                <li>„Ryczałt od najmu za …” z okresem i kwotą - termin wpłaty <a class="term" href="slownik.html#ryczalt-od-najmu">ryczałtu od najmu</a>. Pojawia się, gdy w Nieruchomościach masz włączone samoczynne wyliczanie ryczałtu i przypomnienia, a okres nie jest oznaczony jako zapłacony.</li>
+            </ul>
+            <p>Kliknięcie otwiera stronę nieruchomości. W odróżnieniu od paska na Pulpicie, który pokazuje tylko sprawy pilne (po terminie albo do 30 dni naprzód), Kalendarz pokazuje także terminy odległe. Szczegóły - w rozdziale <a href="nieruchomosci.html">Nieruchomości</a>.</p>
+        </div>
+
+        <div class="ind" id="terminy-pojazdy">
+            <h3>Pojazdy: ubezpieczenie i badanie techniczne</h3>
+            <p class="plain"><b>Prostymi słowami:</b> do kiedy samochód jest ubezpieczony i kiedy trzeba z nim jechać na badanie techniczne.</p>
+            <p>Terminy powstają z pojazdów wpisanych jako ruchomości na stronie <span class="ui">Majątek</span>: „Koniec ubezpieczenia:” z nazwą pojazdu i dopiskiem z nazwą ubezpieczyciela oraz „Badanie techniczne:” z nazwą pojazdu i numerem rejestracyjnym w dopisku. W kalendarzu są tylko terminy wpisane w oknie ruchomości (pola <span class="ui">Ubezpieczenie do</span> i <span class="ui">Badanie techniczne do</span>). Kliknięcie otwiera sekcję <span class="ui">Ruchomości</span> strony <span class="ui">Majątek</span> - rozdział <a href="majatek-i-cele.html#ruchomosci">Majątek i cele</a>.</p>
+        </div>
+
+        <div class="ind" id="terminy-kredyty">
+            <h3>Kredyty: raty</h3>
+            <p class="plain"><b>Prostymi słowami:</b> dni, w których przypada rata każdego z Twoich kredytów.</p>
+            <p><a class="term" href="slownik.html#rata">Rata</a> to comiesięczna spłata części <a class="term" href="slownik.html#kredyt">kredytu</a>. Termin ma tytuł „Rata:” z nazwą kredytu, dopisek z numerem raty (np. „rata 12 z 360”) i kwotę raty po prawej. Daty i kwoty pochodzą z harmonogramu, który program wylicza z danych kredytu wpisanych na stronie <span class="ui">Majątek</span> - tam też prowadzi kliknięcie. Kredyty opisuje rozdział <a href="majatek-i-cele.html">Majątek i cele</a>.</p>
+            <div class="box note"><p class="box-title">Warto wiedzieć</p><p>To harmonogram wyliczony przez program, a nie pobrany z banku. Kwota raty w banku może się różnić, np. po zmianie oprocentowania - obowiązuje harmonogram z banku.</p></div>
+        </div>
+
+        <div class="ind" id="terminy-lokaty">
+            <h3>Lokaty: koniec lokaty</h3>
+            <p class="plain"><b>Prostymi słowami:</b> dzień, w którym bank oddaje pieniądze z lokaty.</p>
+            <p><a class="term" href="slownik.html#lokata">Lokata</a> to pieniądze oddane bankowi na ustalony czas w zamian za odsetki. Termin ma tytuł „Koniec lokaty:” z nazwą lokaty, dopisek z nazwą konta bankowego, pod którym lokata jest wpisana, i kwotę lokaty (wpłacony kapitał, w walucie konta). W kalendarzu są tylko lokaty z wpisaną datą końca. Kliknięcie otwiera stronę <span class="ui">Konta i instytucje</span>; lokaty opisuje rozdział <a href="konta.html">Konta i instytucje</a>.</p>
+        </div>
+
+        <div class="ind" id="terminy-stale-obciazenia">
+            <h3>Stałe obciążenia: przewidywane dni płatności</h3>
+            <p class="plain"><b>Prostymi słowami:</b> dni, w których z konta zejdzie abonament, subskrypcja albo rachunek.</p>
+            <p>Terminy powstają z listy w zakładce <span class="ui">Stałe obciążenia</span> strony <span class="ui">Wydatki</span>. Tytułem jest nazwa pozycji, dopisek podaje rytm, słowa „termin przewidywany” i nazwę konta, a po prawej jest kwota ostatniego obciążenia. Program nie zna prawdziwego terminu z umowy: bierze dzień ostatniego obciążenia i przesuwa go o rytm (co miesiąc, co kwartał, co rok…), a przy pozycji wpisanej ręcznie liczy od podanego dnia. W kalendarzu są tylko pozycje aktywne. Kliknięcie otwiera zakładkę <span class="ui">Stałe obciążenia</span> - rozdział <a href="wydatki.html#stale-obciazenia">Wydatki</a>.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Abonament za 50&nbsp;zł schodzi z konta co miesiąc, ostatnio 5 października. W kalendarzu zobaczysz go 5 listopada, 5 grudnia i w kolejnych miesiącach - aż do końca oglądanego zakresu.</p></div>
+            <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Dopóki nie prowadzisz własnej listy w Wydatkach, kalendarz pokazuje obciążenia, które program sam znajduje w operacjach kont. Prawdziwe obciążenie może przyjść dzień albo dwa później niż przewidywane, np. po weekendzie.</p></div>
+        </div>
+
+        <div class="ind" id="terminy-cele">
+            <h3>Cele: termin celu</h3>
+            <p class="plain"><b>Prostymi słowami:</b> data, do której chcesz uzbierać pieniądze na wyznaczony cel.</p>
+            <p>Termin ma tytuł „Termin celu:” z nazwą celu. W kalendarzu są tylko cele z wpisanym terminem. Kliknięcie otwiera stronę <span class="ui">Cele</span>, na której widać, ile już masz i czy zdążysz - rozdział <a href="majatek-i-cele.html">Majątek i cele</a>.</p>
+        </div>
+    </section>
+
+    <section id="cudzy-portfel">
+        <h2>Pulpit i Kalendarz przy udostępnionym portfelu</h2>
+        <p>Portfel można <a class="term" href="slownik.html#udostepnianie">udostępnić</a> innemu użytkownikowi programu - np. małżonkowi. Taka osoba ogląda portfel, ale niczego w nim nie zmienia. Program rozróżnia wtedy <a class="term" href="slownik.html#wlasciciel-i-widz">właściciela i widza</a>. Jak udostępnić portfel i jak przełączyć się na cudzy, opisuje rozdział <a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a>. Tutaj - co widz zobaczy na Pulpicie i w Kalendarzu.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Miejsce</th><th>Co widzi widz</th><th>Czego nie widzi</th></tr></thead>
+            <tbody>
+                <tr><td>Nagłówek Pulpitu</td><td>Napis „Portfel:” z imieniem właściciela; przycisk <span class="ui">Dostosuj</span></td><td>Przycisków <span class="ui">Nowe konto</span> i <span class="ui">Dodaj operację</span></td></tr>
+                <tr><td>Kafelki Pulpitu</td><td>Wszystkie kafelki portfela z danymi właściciela, we własnym układzie widza. Karta <span class="ui">Rynki</span> pokazuje listę obserwowanych widza.</td><td>Kafelka <span class="ui">Majątek netto</span></td></tr>
+                <tr><td>Paski Pulpitu</td><td><span class="ui">Uwagi do danych</span></td><td>Paska z terminami nieruchomości</td></tr>
+                <tr><td>Kalendarz</td><td>Grupy <span class="ui">Spółki</span>, <span class="ui">Obligacje</span>, <span class="ui">Podatki</span> i <span class="ui">Opcje</span> - dla walorów, obligacji, opcji i rachunków właściciela (oraz walorów obserwowanych przez widza)</td><td>Grup <span class="ui">Nieruchomości</span>, <span class="ui">Kredyty</span>, <span class="ui">Lokaty</span>, <span class="ui">Cele</span>, <span class="ui">Pojazdy</span>, <span class="ui">Stałe obciążenia</span> - nie ma ich nawet w filtrze</td></tr>
+            </tbody>
+        </table></div>
+        <p>Nad Kalendarzem widz ma pasek z informacją: „Udostępniony portfel: terminy walorów, obligacji i podatków właściciela. Nieruchomości, pojazdy, kredyty, lokaty i cele są prywatne.” Wydatki, nieruchomości, majątek i cele zawsze widzi tylko właściciel.</p>
+    </section>
+
+    <section id="pytania">
+        <h2>Najczęstsze pytania</h2>
+
+        <h3 id="pytanie-wartosc-inna-niz-u-brokera">Dlaczego „Wartość portfela” jest inna niż kwota w serwisie brokera?</h3>
+        <p>Zwykle chodzi o grosze albo o moment wyceny. Program liczy wartość z ostatniego kursu, jaki pobrał ze źródła notowań, i przelicza waluty obce na złote po bieżącym kursie - broker może używać innego kursu waluty i ceny z innej chwili. Obligacje skarbowe program wycenia według własnego wyliczenia (nominał plus narosłe odsetki). Większa różnica zwykle ma przyczynę w danych: sprawdź pasek <a href="#uwagi-do-danych">Uwagi do danych</a> pod kafelkami - brak kursu waluty albo brakujące operacje od razu tam widać. Do wartości nie liczą się też partie oznaczone jako „poza portfelem”.</p>
+
+        <h3 id="pytanie-zysk-calkowity-a-niezrealizowany">Czym różni się „Zysk całkowity” od „Niezrealizowanego zysku”?</h3>
+        <p><span class="ui">Niezrealizowany zysk</span> dotyczy tylko tego, co jest w portfelu teraz: dzisiejsza wartość pozycji minus ich koszt zakupu. <span class="ui">Zysk całkowity</span> obejmuje całą historię: dzisiejsza wartość portfela minus wpłaty netto. Mieszczą się w nim więc także zyski i straty z dawnych sprzedaży, dywidendy, odsetki, prowizje i pobrane podatki. Przykład: po sprzedaży akcji z zyskiem 1&nbsp;000 zł i pozostawieniu pieniędzy na rachunku zysk niezrealizowany tej pozycji znika, a zysk całkowity dalej zawiera ten 1&nbsp;000 zł.</p>
+
+        <h3 id="pytanie-podatek-a-pit">Czy kwotę z kafelka podatku wpisuje się do PIT-38?</h3>
+        <p>Nie wprost. Kafelek pokazuje wyliczenie pomocnicze „na dziś” za trwający rok - zmienia się z każdą operacją. Zeznanie składa się po zakończeniu roku, a pełne wyliczenie z rozbiciem na części i z uwagami jest na stronie <span class="ui">Podatki</span>. Dopisek „gdyby sprzedać wszystko dziś” to tylko symulacja: pokazuje, ile podatku „siedzi” w zyskach na papierze. Za treść zeznania odpowiada zawsze osoba, która je składa.</p>
+
+        <h3 id="pytanie-poza-sesja">Dlaczego raz widzę dopisek „poza sesją (USA)”, a raz nie?</h3>
+        <p>Dopisek pojawia się tylko wtedy, gdy co najmniej jedna pozycja ma cenę z handlu przed otwarciem albo po zamknięciu giełdy w USA i ta cena jest nowsza niż ostatnia cena ze zwykłej sesji. W czasie zwykłej sesji i przy portfelu bez walorów z takim notowaniem dopisku nie ma. Wartość portfela zawsze liczy się z cen zwykłej sesji.</p>
+
+        <h3 id="pytanie-wplata-a-wykres">Po wpłacie wykres wartości skoczył w górę - czy to zysk?</h3>
+        <p>Nie. Wpłata podnosi wartość portfela, ale nie jest zarobkiem. W widoku <span class="ui">Wartość</span> razem z polem wartości podnosi się o tę samą kwotę przerywana linia wpłat netto, a liczba <span class="ui">wynik</span> nad wykresem się nie zmienia. Żeby zobaczyć sam zarobek bez skoków od wpłat i wypłat, przełącz wykres na widok <span class="ui">Wynik</span>.</p>
+
+        <h3 id="pytanie-przywrocenie-kafelka">Kafelek zniknął z Pulpitu - jak go przywrócić?</h3>
+        <p>Kliknij <span class="ui">Dostosuj</span>. Kafelki, których nie ma na Pulpicie, są w karcie <span class="ui">Układanie Pulpitu</span> - kliknij właściwy, ustaw go strzałkami albo przeciągnij i zapisz przyciskiem <span class="ui">Gotowe</span>. Żeby wrócić do układu, z którym program przychodzi, kliknij <span class="ui">Domyślny układ</span>, a potem <span class="ui">Gotowe</span>. Kafelek <span class="ui">Majątek netto</span> jest niedostępny tylko podczas oglądania cudzego portfela.</p>
+
+        <h3 id="pytanie-widok-kalendarza">Dlaczego Kalendarz otwiera się raz listą, a raz kartką miesiąca?</h3>
+        <p>Program wybiera widok przy każdym otwarciu strony. Gdy w bieżącym miesiącu jest mniej niż sześć terminów, pokazuje listę <span class="ui">Najbliższe 90 dni</span>, bo siatka miesiąca byłaby prawie pusta. Przy sześciu i więcej terminach otwiera widok <span class="ui">Miesiąc</span>. Widok zawsze można zmienić przełącznikiem w nagłówku.</p>
+
+        <h3 id="pytanie-brak-terminu">Dlaczego w Kalendarzu nie ma terminu, który powinien tam być?</h3>
+        <p>Sprawdź po kolei:</p>
+        <ul>
+            <li>czy grupa terminu nie jest wyłączona w filtrze (pusty okrąg na przycisku),</li>
+            <li><b>dywidenda albo wyniki</b> - walor musi być w portfelu albo na liście obserwowanych, a termin musi być w kalendarzu spółki ze źródła notowań; terminy spółek są tylko od dziś naprzód,</li>
+            <li><b>obligacje</b> - seria musi mieć znane parametry (inaczej na Pulpicie jest uwaga o wycenie po cenie zakupu),</li>
+            <li><b>lokata</b> - musi mieć wpisaną datę końca, <b>cel</b> - wpisany termin,</li>
+            <li><b>ryczałt od najmu</b> - w Nieruchomościach muszą być włączone wyliczanie ryczałtu i przypomnienia, a okres nie może być oznaczony jako zapłacony,</li>
+            <li><b>koniec roku dla IKE i IKZE</b> - potrzebny jest rachunek tego rodzaju,</li>
+            <li>przy cudzym portfelu nieruchomości, kredyty, lokaty i cele właściciela są niewidoczne.</li>
+        </ul>
+    </section>
+
+</main>
+<aside class="m-toc" aria-label="Na tej stronie"></aside>
+</div>
+<footer class="m-foot">
+    <p>FinTeczka nie jest doradztwem inwestycyjnym ani podatkowym - wyliczenia są pomocnicze, a za decyzje i treść zeznań odpowiada użytkownik.</p>
+    <p>Instrukcja, jej rysunki i zrzuty ekranu są chronione prawem autorskim. Wolno je czytać i podawać do nich odnośniki; kopiowanie i publikowanie w innym miejscu wymaga zgody - <a href="./#prawa">zasady korzystania</a>.</p>
+    <p>Ta strona nie używa ciasteczek, statystyk ani zewnętrznych skryptów. © 2026 FinTeczka</p>
+</footer>
+</body>
+</html>

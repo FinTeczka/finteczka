@@ -1,0 +1,1038 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logowanie i ochrona danych - Instrukcja FinTeczki</title>
+<meta name="description" content="Zakładanie konta, logowanie, hasło, szyfrowanie danych, kod odzyskiwania, logowanie dwuskładnikowe i klucze dostępu (passkeys) w FinTeczce.">
+<link rel="canonical" href="https://finteczka.pl/instrukcja/bezpieczenstwo.html">
+<link rel="license" href="./#prawa">
+<meta name="color-scheme" content="dark light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="icon" href="../img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/manual.css">
+<script src="../js/manual.js" defer></script>
+</head>
+<body data-chapter="bezpieczenstwo">
+<a class="skip" href="#tresc">Przejdź do treści</a>
+<header class="m-top">
+    <a class="m-brand" href="../" aria-label="FinTeczka - strona programu"><img src="../img/logo.svg" width="30" height="30" alt=""><span>Fin<b>Teczka</b></span></a>
+    <a class="m-title" href="./">Instrukcja</a>
+    <div class="m-tools"><a class="m-btn" href="../">Strona programu</a></div>
+</header>
+<div class="m-layout">
+<nav class="m-side" aria-label="Rozdziały"><a href="./">Początek</a><div class="g">Na start</div><a href="pierwsze-kroki.html">Pierwsze kroki</a><a href="bezpieczenstwo.html" aria-current="page">Logowanie i ochrona danych</a><div class="g">Przegląd</div><a href="pulpit.html">Pulpit i kalendarz</a><a href="konta.html">Konta i instytucje</a><a href="majatek-i-cele.html">Majątek i cele</a><div class="g">Inwestycje</div><a href="portfel.html">Portfel i transakcje</a><a href="obligacje.html">Obligacje skarbowe</a><div class="g">Rynek</div><a href="rynek.html">Notowania i instrumenty</a><div class="g">Analiza</div><a href="wskazniki.html">Wskaźniki: wyniki i ryzyko</a><a href="wskazniki-struktura.html">Wskaźniki: struktura i dochód</a><a href="podatki.html">Podatki i symulator podatkowy</a><div class="g">Dom i budżet</div><a href="wydatki.html">Wydatki</a><a href="nieruchomosci.html">Nieruchomości</a><a href="media.html">Media i fotowoltaika</a><div class="g">Dla bliskich</div><a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a><div class="g">Dane</div><a href="import.html">Import, eksport i raporty</a><a href="ustawienia.html">Ustawienia</a><a href="administracja.html">Instalacja i administracja</a><div class="g">Na koniec</div><a href="slownik.html">Słownik pojęć</a></nav>
+<main class="m-doc" id="tresc">
+    <p class="m-crumb">Instrukcja · Na start</p>
+    <h1>Logowanie i ochrona danych</h1>
+    <p class="lead">W FinTeczce trzymasz rzeczy, których nie pokazuje się obcym: stan kont, operacje, numery rachunków, wskazówki dla bliskich.
+        Ten rozdział tłumaczy, jak założyć konto i się zalogować, jak program szyfruje Twoje dane Twoim hasłem, do czego służy kod odzyskiwania
+        oraz jak dołożyć drugie zabezpieczenie logowania: kod z telefonu albo klucz dostępu (passkey).</p>
+
+    <div class="box note"><p class="box-title">Najkrócej</p>
+        <p>Twoje dane otwiera <b>Twoje hasło</b>. Gdy je stracisz, zostaje <b>kod odzyskiwania</b> - 32 znaki, które program pokazuje raz, przy
+            pierwszym logowaniu. Bez hasła i bez kodu zaszyfrowanych danych nie odczyta nikt, także administrator. Dlatego: mocne hasło, kod
+            odzyskiwania schowany poza programem i - jeśli chcesz spać spokojniej - logowanie dwuskładnikowe.</p></div>
+
+    <section id="konto">
+        <h2>Zakładanie konta</h2>
+        <p class="path"><b>Gdzie</b> strona logowania, odnośnik <span class="ui">Zarejestruj się</span></p>
+        <p>Z FinTeczki może korzystać kilka osób naraz, na przykład domownicy. Każda ma własne konto z loginem i hasłem, a to, co na nim zapisze,
+            widzi tylko ona - dopóki sama czegoś nie udostępni. Strona rejestracji mówi to wprost: <span class="ui">Twoje konta i dane są widoczne
+            tylko dla Ciebie, dopóki ich nie udostępnisz.</span></p>
+
+        <h3 id="pierwsze-konto">Pierwsze konto zostaje administratorem</h3>
+        <p>Zaraz po instalacji w programie nie ma jeszcze nikogo. Zamiast strony logowania zobaczysz wtedy stronę <span class="ui">Witaj
+            w FinTeczce</span> z informacją: <span class="ui">Utwórz pierwsze konto - otrzyma ono uprawnienia administratora.</span></p>
+        <p><a class="term" href="slownik.html#administrator">Administrator</a> to osoba, która opiekuje się całą instalacją programu: ustawia
+            źródła notowań i pocztę, zakłada i blokuje konta innych osób, robi kopie zapasowe. Poza tym jest zwykłym użytkownikiem - ma własny
+            portfel i własne dane. Co ważne: administrator <b>nie widzi</b> zaszyfrowanych danych pozostałych osób (więcej w części
+            <a href="#co-widzi-administrator">Co widzi administrator</a>).</p>
+        <p>Na tej samej stronie jest odnośnik <span class="ui">Przywróć dane z kopii zapasowej</span> - dla osoby, która stawia program od nowa
+            po awarii i ma plik kopii. Opisuje to część <a href="#przywracanie">Przywracanie kopii w pustej instalacji</a>.</p>
+        <details class="more"><summary>Dla dociekliwych: kiedy dokładnie konto zostaje administratorem</summary>
+            <p>Uprawnienia administratora dostaje konto zakładane w chwili, gdy w programie nie ma żadnego czynnego administratora. Konto
+                demonstracyjne się do tego nie liczy - nigdy nie jest administratorem. W takiej sytuacji rejestracja działa nawet wtedy, gdy
+                została wcześniej wyłączona. Kolejnym osobom uprawnienia administratora może nadać już tylko administrator
+                (<a href="ustawienia.html">Ustawienia</a>).</p></details>
+
+        <h3 id="rejestracja">Kolejne konta</h3>
+        <p>Następne osoby dostają konto na jeden z dwóch sposobów:</p>
+        <ul>
+            <li><b>Zakładają je same.</b> Na stronie logowania klikają <span class="ui">Zarejestruj się</span> (pod napisem <span class="ui">Nie masz
+                konta?</span>) i wypełniają formularz <span class="ui">Załóż konto</span>. Ta droga działa, dopóki administrator nie wyłączy
+                rejestracji.</li>
+            <li><b>Konto zakłada administrator</b> - w <span class="ui">Ustawieniach</span>, zakładka <span class="ui">Użytkownicy i kopia</span>,
+                przycisk <span class="ui">Nowy użytkownik</span>. Podaje login, nazwę i <span class="ui">Hasło startowe</span>, które przekazuje
+                nowej osobie. Działa to także przy wyłączonej rejestracji.</li>
+        </ul>
+        <p>Gdy rejestracja jest wyłączona, odnośnik <span class="ui">Zarejestruj się</span> znika ze strony logowania, a strona rejestracji pokazuje
+            komunikat <span class="ui">Rejestracja jest wyłączona. Poproś administratora o utworzenie konta.</span> Rejestrację włącza i wyłącza
+            administrator polem <span class="ui">Rejestracja nowych użytkowników</span> (<span class="ui">Ustawienia</span>, zakładka
+            <span class="ui">Użytkownicy i kopia</span>, karta <span class="ui">Użytkownicy</span>); po instalacji jest włączona. Szczegóły pracy
+            administratora opisują rozdziały <a href="ustawienia.html">Ustawienia</a> i <a href="administracja.html">Instalacja i administracja</a>.</p>
+
+        <h3 id="formularz-rejestracji">Formularz rejestracji</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Login</span></td><td>Nazwa, którą podajesz przy logowaniu. Od 3 do 64 znaków: litery, cyfry oraz kropka,
+                    podkreślenie, myślnik i znak @ (loginem może więc być adres e-mail). Wielkość liter nie ma znaczenia - „Anna” i „anna” to ten
+                    sam login. W <span class="ui">Ustawieniach</span> nie ma pola do zmiany loginu, więc wybierz taki, który Ci zostanie.</td></tr>
+                <tr><td><span class="ui">Imię i nazwisko (wyświetlane)</span></td><td>Nazwa, którą program pokazuje na dole menu oraz w wiadomościach
+                    do Twoich bliskich i do osób, którym coś udostępnisz. Najwyżej 80 znaków, bez adresów stron internetowych. Puste pole oznacza,
+                    że nazwą będzie login. Zmienisz ją później w <span class="ui">Ustawieniach</span> (karta <span class="ui">Profil</span>, pole
+                    <span class="ui">Wyświetlana nazwa</span>).</td></tr>
+                <tr><td><span class="ui">E-mail (opcjonalnie)</span></td><td>Adres, na który program może wysyłać Ci powiadomienia (o ile
+                    administrator ustawił pocztę). Możesz go pominąć i dopisać później w <span class="ui">Ustawieniach</span>.</td></tr>
+                <tr><td><span class="ui">Hasło (min. 8 znaków)</span></td><td>Twoje hasło. Jedyny wymóg programu to długość: co najmniej 8 znaków.
+                    Program nie narzuca cyfr ani znaków specjalnych - o tym, jak dobrać dobre hasło, przeczytasz w części
+                    <a href="#dobre-nawyki">Dobre nawyki</a>.</td></tr>
+                <tr><td><span class="ui">Powtórz hasło</span></td><td>To samo hasło jeszcze raz - ochrona przed literówką.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Formularz zatwierdza przycisk <span class="ui">Utwórz konto</span>. Program od razu Cię loguje i pokazuje stronę z
+            <a href="#kod-odzyskiwania">kodem odzyskiwania</a> - nie zamykaj jej, zanim go nie zapiszesz.</p>
+        <p>Komunikaty, które możesz zobaczyć przy rejestracji:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Komunikat</th><th>Co znaczy</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Użytkownik o tej nazwie już istnieje.</span></td><td>Ten login jest zajęty - wybierz inny.</td></tr>
+                <tr><td><span class="ui">Login musi mieć 3-64 znaki: litery, cyfry oraz . _ - @</span></td><td>Login jest za krótki, za długi albo
+                    zawiera niedozwolony znak, np. spację.</td></tr>
+                <tr><td><span class="ui">Hasło musi mieć co najmniej 8 znaków.</span></td><td>Hasło jest za krótkie.</td></tr>
+                <tr><td><span class="ui">Hasła nie są identyczne.</span></td><td>Wpisy w polach <span class="ui">Hasło</span> i <span class="ui">Powtórz
+                    hasło</span> różnią się od siebie.</td></tr>
+                <tr><td><span class="ui">Nazwa nie może zawierać adresu strony - trafia do wiadomości do bliskich.</span></td><td>W nazwie
+                    wyświetlanej jest coś, co wygląda jak adres internetowy. Wpisz samo imię i nazwisko albo pseudonim.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="box tip"><p class="box-title">Wskazówka</p>
+            <p>Jeśli konto założył Ci administrator, zna on hasło startowe. Po pierwszym logowaniu zmień je na własne
+                (<a href="#zmiana-hasla">Zmiana hasła</a>) - od tej chwili Twoje dane otwiera hasło, które znasz tylko Ty. Przy pierwszym
+                logowaniu na takie konto program również pokaże kod odzyskiwania.</p></div>
+    </section>
+
+    <section id="logowanie">
+        <h2>Logowanie i wylogowanie</h2>
+        <p class="path"><b>Gdzie</b> strona logowania (otwiera się sama przed zalogowaniem)</p>
+        <figure><a href="../img/instrukcja/logowanie.webp"><img src="../img/instrukcja/logowanie.webp" width="1600" height="1000" loading="lazy" alt="Strona logowania: formularz „Zaloguj się” z polem „Zapamiętaj mnie”, przyciskiem „Zaloguj się passkeyem” i podpowiedzią konta demonstracyjnego"></a><figcaption>Strona logowania - tutaj z podpowiedzią konta demonstracyjnego.</figcaption></figure>
+        <p>Strona <span class="ui">Zaloguj się</span> ma dwa pola i jedno pole wyboru:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Element</th><th>Do czego służy</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Login</span></td><td>Login podany przy rejestracji. Wielkość liter nie ma znaczenia.</td></tr>
+                <tr><td><span class="ui">Hasło</span></td><td>Twoje hasło. Tu wielkość liter <b>ma</b> znaczenie.</td></tr>
+                <tr><td><span class="ui">Zapamiętaj mnie</span></td><td>Zaznaczone (tak jest na początku): przeglądarka pamięta logowanie przez
+                    14&nbsp;dni. Odznaczone: logowanie trwa do zamknięcia przeglądarki. Więcej niżej.</td></tr>
+                <tr><td><span class="ui">Zaloguj</span></td><td>Przycisk logowania.</td></tr>
+                <tr><td><span class="ui">Zaloguj się passkeyem</span></td><td>Logowanie bez hasła kluczem dostępu - opisane w części
+                    <a href="#passkeys">Klucze dostępu (passkeys)</a>. Przycisk widać tylko w przeglądarce, która obsługuje klucze dostępu, i tylko
+                    gdy program działa pod bezpiecznym adresem (https).</td></tr>
+                <tr><td><span class="ui">Zarejestruj się</span></td><td>Przejście do zakładania konta - widoczne, gdy rejestracja jest włączona.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Jeśli login albo hasło się nie zgadza, zobaczysz komunikat <span class="ui">Nieprawidłowy login lub hasło.</span> Program celowo nie
+            mówi, co dokładnie było nie tak - ten sam komunikat pojawia się przy złym loginie, złym haśle, koncie zablokowanym przez
+            administratora i w czasie <a href="#blokada">chwilowej blokady</a>. Dzięki temu obca osoba nie dowie się nawet, czy taki login istnieje.</p>
+        <p>Jeżeli masz włączone <a href="#dwuskladnikowe">logowanie dwuskładnikowe</a>, po haśle program poprosi jeszcze o kod albo klucz dostępu.
+            Jeżeli logujesz się pierwszy raz, po zalogowaniu zobaczysz stronę z <a href="#kod-odzyskiwania">kodem odzyskiwania</a>.</p>
+
+        <h3 id="zapamietaj-mnie">Jak długo trwa logowanie i co robi „Zapamiętaj mnie”</h3>
+        <p>Po zalogowaniu przeglądarka dostaje od programu „przepustkę” - mały zapis, dzięki któremu nie musisz podawać hasła przy każdym
+            kliknięciu. Okres, w którym przepustka działa, nazywa się <a class="term" href="slownik.html#sesja-logowania">sesją logowania</a>.</p>
+        <ul>
+            <li><b><span class="ui">Zapamiętaj mnie</span> zaznaczone</b> - przepustka jest ważna 14&nbsp;dni i przedłuża się, gdy korzystasz
+                z programu. Kto zagląda do FinTeczki choć raz na dwa tygodnie, na tym urządzeniu nie musi logować się ponownie - także po
+                zamknięciu przeglądarki i po ponownym uruchomieniu serwera z programem.</li>
+            <li><b><span class="ui">Zapamiętaj mnie</span> odznaczone</b> - przepustka znika, gdy zamkniesz przeglądarkę. Tak loguj się na
+                cudzym albo wspólnym komputerze.</li>
+        </ul>
+        <p>Konto założone przez formularz rejestracji jest od razu zalogowane z zapamiętaniem. Logowanie kluczem dostępu korzysta z tego samego
+            pola <span class="ui">Zapamiętaj mnie</span> co logowanie hasłem.</p>
+        <p>Są też sytuacje, w których program sam kończy logowanie - na wszystkich Twoich urządzeniach naraz:</p>
+        <ul>
+            <li>po zmianie hasła albo otwarciu danych kodem odzyskiwania (to też zmienia hasło);</li>
+            <li>gdy administrator ustawił Ci nowe hasło, zablokował konto albo zmienił Twoje uprawnienia (nadał lub odebrał rolę administratora).</li>
+        </ul>
+        <p>Otwarte okno programu zauważa to samo w ciągu paru minut i wraca do strony logowania.</p>
+        <details class="more"><summary>Dla dociekliwych: logowanie a klucze do danych</summary>
+            <p>Razem z przepustką program pamięta, jak otworzyć Twoje zaszyfrowane dane. Otwarte klucze trzyma w pamięci serwera tylko wtedy,
+                gdy są potrzebne: dopóki masz otwarte okno programu, a po jego zamknięciu jeszcze przez 30&nbsp;minut. Potem klucze znikają
+                z pamięci i wracają dopiero przy Twoim kolejnym wejściu - z przepustki w przeglądarce. Sama baza danych bez przepustki
+                niczego nie otworzy, a sama przepustka bez bazy - też nie. Wylogowanie zamyka klucze od razu.</p></details>
+
+        <h3 id="blokada">Blokada po błędnych hasłach</h3>
+        <p class="plain"><b>Prostymi słowami:</b> kto pomyli hasło 5 razy z rzędu, musi chwilę odczekać - i każda kolejna pomyłka wydłuża czekanie.</p>
+        <p>To zabezpieczenie przed zgadywaniem hasła. Po piątym błędnym haśle z rzędu konto jest zablokowane na minutę. W tym czasie nie zadziała
+            żadne hasło - także poprawne. Każde następne błędne hasło wydłuża blokadę dwukrotnie: 2, 4, 8, 16 minut, najwyżej do 30&nbsp;minut.
+            Poprawne logowanie zeruje licznik. Licznik zeruje się też sam, gdy przez godzinę nie było żadnej błędnej próby.</p>
+        <div class="box example"><p class="box-title">Przykład</p>
+            <p>Wracasz z urlopu i nie pamiętasz, która wersja hasła jest aktualna. Pięć nietrafionych prób - minuta przerwy. Szósta nietrafiona -
+                dwie minuty. Zamiast zgadywać dalej, lepiej sięgnąć do menedżera haseł albo poprosić administratora o nowe hasło.</p></div>
+        <p>Ważne szczegóły:</p>
+        <ul>
+            <li>Na stronie logowania w czasie blokady widzisz zwykły komunikat <span class="ui">Nieprawidłowy login lub hasło.</span> - program
+                nie zdradza, że konto jest chwilowo zablokowane.</li>
+            <li>Do tej samej blokady liczą się błędne hasła wpisywane w <span class="ui">Ustawieniach</span>, gdy program prosi o potwierdzenie
+                hasłem (np. przy włączaniu kodu z aplikacji). Tam komunikat jest dokładniejszy: <span class="ui">Za dużo błędnych haseł - spróbuj
+                ponownie za … min. Do tego czasu hasło nie zadziała też przy logowaniu.</span></li>
+            <li>Błędne <b>kody</b> drugiego składnika mają osobny licznik o tych samych zasadach - opisuje go część
+                <a href="#logowanie-z-kodem">Logowanie z kodem</a>.</li>
+        </ul>
+
+        <h3 id="wylogowanie">Wylogowanie</h3>
+        <p>Kliknij ikonę <span class="ui">Wyloguj</span> po prawej stronie górnego paska. Program zamyka wtedy klucze do Twoich danych i wraca
+            do strony logowania. Wylogowanie dotyczy tej przeglądarki - logowania na innych urządzeniach trwają dalej.</p>
+        <p>Jeśli korzystasz z czerwonej teczki, tuż przed wylogowaniem program odświeża jeszcze dokument przygotowany dla Twoich bliskich,
+            żeby zawierał ostatnie zmiany (po co to jest - w części <a href="#w-tle">Co program robi bez Ciebie</a>).</p>
+        <div class="box tip"><p class="box-title">Wskazówka</p>
+            <p>Na własnym, zabezpieczonym urządzeniu nie musisz się wylogowywać po każdej wizycie. Wyloguj się zawsze na cudzym komputerze
+                i wtedy, gdy oddajesz komuś swój sprzęt.</p></div>
+    </section>
+
+    <section id="zmiana-hasla">
+        <h2>Zmiana hasła</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dane → Ustawienia</span>, zakładka <span class="ui">Konto i bezpieczeństwo</span>, karta <span class="ui">Zmiana hasła</span></p>
+        <p>Hasło zmieniasz samodzielnie, w dowolnej chwili - pod warunkiem, że znasz obecne.</p>
+        <ol class="steps">
+            <li>Otwórz <span class="ui">Ustawienia</span> i znajdź kartę <span class="ui">Zmiana hasła</span>.</li>
+            <li>W polu <span class="ui">Aktualne hasło</span> wpisz hasło, którym się logujesz.</li>
+            <li>W polach <span class="ui">Nowe hasło (min. 8 znaków)</span> i <span class="ui">Powtórz nowe hasło</span> wpisz nowe hasło.</li>
+            <li>Kliknij <span class="ui">Zmień hasło</span>. Program przeniesie Cię na stronę logowania z informacją <span class="ui">Hasło zmienione -
+                zaloguj się nowym hasłem.</span></li>
+        </ol>
+        <p>Co się wtedy dzieje, a co zostaje po staremu:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Co</th><th>Po zmianie hasła</th></tr></thead>
+            <tbody>
+                <tr><td>Logowania na innych urządzeniach</td><td>Wszystkie się kończą - na każdym urządzeniu trzeba zalogować się nowym hasłem.</td></tr>
+                <tr><td>Twoje dane</td><td>Bez zmian. Karta mówi: <span class="ui">Twoje dane zostają zaszyfrowane - zmienia się tylko hasło, które
+                    je otwiera.</span> Zmiana trwa chwilę, niezależnie od ilości danych.</td></tr>
+                <tr><td>Kod odzyskiwania</td><td>Zostaje ten sam i nadal działa.</td></tr>
+                <tr><td>Kod z aplikacji i kody zapasowe</td><td>Bez zmian.</td></tr>
+                <tr><td>Klucze dostępu (passkeys)</td><td>Zostają jako drugi składnik logowania, ale przestają otwierać dane i logować bez hasła.
+                    Włączysz to ponownie przyciskiem <span class="ui">Otwieraj nim dane</span> (część <a href="#passkeys">Klucze dostępu</a>).
+                    Jeśli Cię to dotyczy, karta i strona logowania o tym przypominają.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Możliwe komunikaty:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Komunikat</th><th>Co znaczy</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Aktualne hasło jest nieprawidłowe.</span></td><td>Pomyłka w obecnym haśle. Takie pomyłki liczą się do
+                    <a href="#blokada">blokady</a> wspólnej z logowaniem.</td></tr>
+                <tr><td><span class="ui">Hasła nie są identyczne.</span></td><td>Nowe hasło i jego powtórzenie się różnią.</td></tr>
+                <tr><td><span class="ui">Hasło musi mieć co najmniej 8 znaków.</span></td><td>Nowe hasło jest za krótkie.</td></tr>
+                <tr><td><span class="ui">Najpierw otwórz swoje dane kodem odzyskiwania - potem zmienisz hasło.</span></td><td>Twoje hasło ustawił
+                    administrator i dane są jeszcze zamknięte - zobacz <a href="#zamkniete-dane">Gdy dane są zamknięte</a>.</td></tr>
+                <tr><td><span class="ui">Nie można teraz zmienić hasła: klucze Twoich danych są zamknięte (sejf kluczy serwera). Poproś
+                    administratora o otwarcie sejfu.</span></td><td>Kłopot po stronie serwera, np. po jego przeniesieniu. Rozwiązuje go
+                    administrator (<a href="administracja.html">Instalacja i administracja</a>).</td></tr>
+            </tbody>
+        </table></div>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p>
+            <p>Na stronie logowania nie ma przycisku „nie pamiętam hasła”. Gdy zapomnisz hasła, nowe ustawia Ci administrator - a Twoje dane
+                otwiera wtedy kod odzyskiwania. Cała droga jest opisana w części <a href="#zapomniane-haslo">Zapomniane hasło</a>.</p></div>
+    </section>
+
+    <section id="szyfrowanie">
+        <h2>Szyfrowanie Twoich danych</h2>
+        <p class="path"><b>Gdzie</b> działa samo; stan widać w <span class="ui">Dane → Ustawienia</span>, zakładka <span class="ui">Konto i bezpieczeństwo</span>, karta <span class="ui">Szyfrowanie Twoich danych</span></p>
+
+        <div class="ind" id="czym-jest-szyfrowanie">
+            <h3>Czym jest szyfrowanie</h3>
+            <p class="plain"><b>Prostymi słowami:</b> Twoje dane leżą na serwerze zamienione w nieczytelny ciąg znaków, który da się odczytać tylko
+                Twoim hasłem.</p>
+            <p><a class="term" href="slownik.html#szyfrowanie">Szyfrowanie</a> działa jak skrytka w banku. Bank przechowuje skrytkę, może ją
+                przenieść do innego pomieszczenia, a nawet zrobić jej kopię - ale klucz masz tylko Ty, więc nikt z banku nie zajrzy do środka.
+                W FinTeczce „bankiem” jest serwer z programem, „skrytką” - Twoje dane w bazie, a „kluczem” - Twoje hasło.</p>
+            <p>Jest jedna różnica: żeby coś policzyć (wartość portfela, podatek, sumę wydatków), program musi skrytkę otworzyć. Robi to tylko
+                po Twoim zalogowaniu, na czas sesji, i tylko w pamięci serwera - w bazie i w jej kopiach dane cały czas pozostają zaszyfrowane.</p>
+            <p class="read"><b>Jak czytać:</b> jeśli ktoś ukradnie plik bazy, dysk serwera albo kopię zapasową, zobaczy w Twoich danych tylko
+                nieczytelne znaki. Bez Twojego hasła albo kodu odzyskiwania nic z nimi nie zrobi.</p>
+            <p>Szyfrowanie włącza się samo przy pierwszym logowaniu - dla nowego konta od razu po rejestracji. Niczego nie musisz ustawiać;
+                jedyne, o co program prosi, to zapisanie <a href="#kod-odzyskiwania">kodu odzyskiwania</a>.</p>
+        </div>
+
+        <h3 id="co-jest-zaszyfrowane">Co jest zaszyfrowane</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Część programu</th><th>Co jest zaszyfrowane</th></tr></thead>
+            <tbody>
+                <tr><td>Portfel</td><td>Rachunki inwestycyjne (nazwa, numer rachunku, opis, kontakt), transakcje (liczba sztuk, cena, kurs waluty,
+                    kwoty, prowizja, podatek, notatka), straty podatkowe, zapisane importy i reguły importu, dane do pobierania raportów
+                    Interactive Brokers, własne kursy walorów, docelowa struktura portfela, lista instytucji.</td></tr>
+                <tr><td>Wydatki, majątek i cele</td><td>Konta bankowe z numerami i nazwami banków, lokaty, operacje (kwoty, opisy, kontrahenci,
+                    kategorie), reguły i własne kategorie, kredyty i stany kont w Majątku, cele finansowe.</td></tr>
+                <tr><td>Nieruchomości i media</td><td>Nieruchomości (nazwa, adres, numer księgi wieczystej i działki, powierzchnia, ceny, notatki),
+                    polisy, przeglądy, najem, nazwy liczników, odczyty, ustawienia fotowoltaiki.</td></tr>
+                <tr><td>Czerwona teczka</td><td>Treść wpisów i odpowiedzi bliskich na pytania kontrolne.</td></tr>
+                <tr><td>Ustawienia osobiste</td><td>Założenia do ceny docelowej, zapamiętany wygląd, Twoje klucze do usług AI oraz pytania
+                    i odpowiedzi z historii analiz AI.</td></tr>
+            </tbody>
+        </table></div>
+        <p><b>Co zostaje niezaszyfrowane</b> i dlaczego. Program w tle pobiera notowania i kursy walut - także wtedy, gdy nikt nie jest
+            zalogowany. Musi więc wiedzieć, <i>jakich</i> walorów i walut dotyczą Twoje operacje, choć nie wie, <i>ile</i> ich masz. Jawne są:</p>
+        <ul>
+            <li>login;</li>
+            <li>daty i rodzaje operacji, walory, waluty i typy kont - bez liczby sztuk, cen i kwot;</li>
+            <li>lista obserwowanych walorów i informacja, komu udostępniasz portfel;</li>
+            <li>dane wspólne dla wszystkich: katalog walorów, notowania, kursy walut, inflacja.</li>
+        </ul>
+        <p>Osobną grupą są dane, których serwer potrzebuje, żeby coś wysłać pod Twoją nieobecność: Twoja nazwa i adres e-mail, imiona, adresy
+            i pytania bliskich z czerwonej teczki, wiadomość osobista do nich oraz dziennik powiadomień. One też są w bazie zaszyfrowane, ale
+            kluczem serwera, a nie Twoim hasłem - inaczej program nie mógłby wysłać powiadomienia, gdy Cię nie ma.</p>
+
+        <h3 id="kto-moze-odczytac">Kto może odczytać Twoje dane</h3>
+        <figure><svg viewBox="0 0 720 250" role="img" aria-label="Twoje dane otwierają: Twoje hasło, kod odzyskiwania i klucz dostępu, jeśli go dodasz. Nie otwiera ich administrator ani osoba, która zdobyła kopię bazy.">
+            <rect x="8" y="22" width="216" height="44" rx="6" fill="none" stroke="var(--green)" stroke-width="1.5"/>
+            <text x="116" y="49" text-anchor="middle" font-size="15" fill="currentColor">Twoje hasło</text>
+            <rect x="8" y="88" width="216" height="44" rx="6" fill="none" stroke="var(--green)" stroke-width="1.5"/>
+            <text x="116" y="115" text-anchor="middle" font-size="15" fill="currentColor">Kod odzyskiwania</text>
+            <rect x="8" y="154" width="216" height="44" rx="6" fill="none" stroke="var(--green)" stroke-width="1.5"/>
+            <text x="116" y="181" text-anchor="middle" font-size="15" fill="currentColor">Passkey (jeśli go dodasz)</text>
+            <line x1="224" y1="44" x2="290" y2="92" stroke="var(--green)" stroke-width="1.5"/>
+            <line x1="224" y1="110" x2="290" y2="110" stroke="var(--green)" stroke-width="1.5"/>
+            <line x1="224" y1="176" x2="290" y2="128" stroke="var(--green)" stroke-width="1.5"/>
+            <rect x="290" y="70" width="170" height="80" rx="6" fill="none" stroke="var(--accent)" stroke-width="2"/>
+            <text x="375" y="105" text-anchor="middle" font-size="16" fill="currentColor">Twoje dane</text>
+            <text x="375" y="128" text-anchor="middle" font-size="14" fill="currentColor">zaszyfrowane</text>
+            <line x1="460" y1="92" x2="530" y2="44" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="5 4"/>
+            <line x1="460" y1="128" x2="530" y2="176" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="5 4"/>
+            <rect x="530" y="22" width="182" height="44" rx="6" fill="none" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="5 4"/>
+            <text x="621" y="49" text-anchor="middle" font-size="15" fill="currentColor">Administrator</text>
+            <rect x="530" y="154" width="182" height="44" rx="6" fill="none" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="5 4"/>
+            <text x="621" y="181" text-anchor="middle" font-size="15" fill="currentColor">Ktoś z kopią bazy</text>
+            <line x1="56" y1="227" x2="84" y2="227" stroke="var(--green)" stroke-width="1.5"/>
+            <text x="92" y="232" font-size="14" fill="currentColor">otwiera dane</text>
+            <line x1="536" y1="227" x2="564" y2="227" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="5 4"/>
+            <text x="572" y="232" font-size="14" fill="currentColor">nie otwiera danych</text>
+        </svg><figcaption>Do Twoich danych prowadzą tylko Twoje klucze. Administrator i osoba, która zdobyła kopię bazy, żadnego z nich nie mają.</figcaption></figure>
+        <ul>
+            <li><b>Ty</b> - po zalogowaniu hasłem, kodem odzyskiwania (gdy hasło przepadło) albo kluczem dostępu, któremu na to pozwalasz.</li>
+            <li><b>Osoba, której udostępniasz portfel</b> - tylko portfel (i czerwoną teczkę, jeśli ją dołączasz), tylko do podglądu. Zobacz
+                <a href="#szyfrowanie-a-udostepnianie">Szyfrowanie a udostępnianie</a>.</li>
+            <li><b>Bliscy z czerwonej teczki</b> - wyłącznie dokument teczki, i dopiero wtedy, gdy program im go wyśle, a oni poprawnie odpowiedzą
+                na pytania kontrolne (<a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a>).</li>
+            <li><b>Nikt inny</b> - ani administrator, ani ktoś, kto wejdzie w posiadanie bazy lub jej kopii.</li>
+        </ul>
+
+        <h3 id="co-widzi-administrator">Co widzi administrator</h3>
+        <p>Administrator ma w <span class="ui">Ustawieniach</span> listę użytkowników. Widzi w niej: login, nazwę, rolę, status (aktywny albo
+            zablokowany), to, czy szyfrowanie danych i logowanie dwuskładnikowe są włączone, oraz datę ostatniego logowania. Może nadać lub
+            odebrać uprawnienia administratora, zablokować konto, ustawić nowe hasło i wyłączyć komuś logowanie dwuskładnikowe. Zmianę
+            uprawnień, nowe hasło i wyłączenie logowania dwuskładnikowego potwierdza własnym hasłem.</p>
+        <p>Administrator <b>nie może</b> obejrzeć cudzego portfela, wydatków, nieruchomości ani czerwonej teczki. Nie pomoże mu w tym nawet
+            ustawienie komuś nowego hasła: nowe hasło wpuszcza na konto, ale danych nie otwiera - do tego potrzebny jest kod odzyskiwania
+            właściciela. Okno resetu hasła mówi to administratorowi wprost: <span class="ui">Dane tego użytkownika są zaszyfrowane jego hasłem.
+            Bez klucza awaryjnego po resecie otworzy je dopiero swoim kodem odzyskiwania - administrator nie może tego zrobić za niego.</span></p>
+        <p>Kopia zapasowa całej instalacji, którą robi administrator, zawiera dane użytkowników nadal zaszyfrowane ich kluczami.</p>
+
+        <h3 id="karta-szyfrowania">Karta „Szyfrowanie Twoich danych”</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Element</th><th>Co pokazuje / do czego służy</th></tr></thead>
+            <tbody>
+                <tr><td>Znacznik <span class="ui">włączone</span> albo <span class="ui">przy następnym logowaniu</span></td><td>Stan szyfrowania.
+                    Drugi napis zobaczysz tylko wyjątkowo, gdy szyfrowanie nie zdążyło się jeszcze włączyć - stanie się to przy najbliższym
+                    logowaniu i wtedy dostaniesz kod odzyskiwania.</td></tr>
+                <tr><td><span class="ui">Włączone</span></td><td>Dzień, w którym szyfrowanie zaczęło działać.</td></tr>
+                <tr><td><span class="ui">Kod odzyskiwania</span></td><td>Dzień wydania obecnego kodu, np. „z dnia 15.10.2026”. Samego kodu program
+                    tu nie pokazuje - nie ma go w czytelnej postaci.</td></tr>
+                <tr><td><span class="ui">Twoje hasło</span> i przycisk <span class="ui">Nowy kod odzyskiwania</span></td><td>Wydanie nowego kodu
+                    odzyskiwania - opisane w części <a href="#nowy-kod">Nowy kod odzyskiwania</a>.</td></tr>
+                <tr><td><span class="ui">Klucz awaryjny: reset hasła przez administratora nie odbierze mi dostępu do danych</span></td><td>Pole
+                    wyboru opisane niżej.</td></tr>
+                <tr><td>Ostrzeżenie <span class="ui">Hasło ustawił administrator - dane otworzysz kodem odzyskiwania.</span></td><td>Pojawia się
+                    zamiast powyższych pól, gdy dane są zamknięte po resecie hasła. Odnośnik <span class="ui">Otwórz dane</span> prowadzi do strony
+                    opisanej w części <a href="#zamkniete-dane">Gdy dane są zamknięte</a>.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Na koncie demonstracyjnym tej karty nie ma - jego dane są zmyślone i nie są szyfrowane.</p>
+
+        <div class="ind" id="klucz-awaryjny">
+            <h3>Klucz awaryjny</h3>
+            <p class="plain"><b>Prostymi słowami:</b> zapasowy klucz do Twoich danych zostawiony na serwerze - na wypadek utraty i hasła,
+                i kodu odzyskiwania.</p>
+            <p>Zwykle jest tak: nie pamiętasz hasła, administrator ustawia nowe, a dane otwierasz kodem odzyskiwania. Jeśli kodu też nie masz,
+                dane przepadają. <a class="term" href="slownik.html#klucz-awaryjny">Klucz awaryjny</a> zmienia tę zasadę: po ustawieniu nowego
+                hasła przez administratora po prostu się logujesz, a dane są otwarte - bez kodu.</p>
+            <p class="read"><b>Jak czytać:</b> to wymiana wygody na prywatność. Karta opisuje ją tak: <span class="ui">Zapomniane hasło nie zamknie
+                wtedy danych na zawsze, ale osoba z dostępem do serwera mogłaby je technicznie odczytać.</span> Bez klucza awaryjnego nikt poza
+                Tobą danych nie otworzy - ale też nikt Ci nie pomoże, gdy zgubisz hasło i kod. Klucz awaryjny jest domyślnie wyłączony; decyzja
+                należy do Ciebie.</p>
+            <ol class="steps">
+                <li>Na karcie <span class="ui">Szyfrowanie Twoich danych</span> wpisz hasło w polu <span class="ui">Twoje hasło</span>.</li>
+                <li>Zaznacz pole <span class="ui">Klucz awaryjny: reset hasła przez administratora nie odbierze mi dostępu do danych</span>.</li>
+                <li>W oknie <span class="ui">Włączyć klucz awaryjny?</span> przeczytaj opis skutków i kliknij <span class="ui">Włącz klucz
+                    awaryjny</span>. Zobaczysz potwierdzenie <span class="ui">Klucz awaryjny włączony.</span></li>
+            </ol>
+            <p>Wyłączenie jest prostsze: odznacz pole. Działa od razu i nie wymaga hasła, bo zmniejsza ryzyko, a nie je zwiększa
+                (<span class="ui">Klucz awaryjny wyłączony.</span>).</p>
+        </div>
+
+        <h3 id="w-tle">Co program robi bez Ciebie</h3>
+        <p>Poza Twoją sesją klucze są zamknięte i serwer nie potrafi odczytać Twoich kwot ani nazw. Mimo to kilka rzeczy dzieje
+            się w tle - dzięki temu, że nie wymagają one Twoich zaszyfrowanych danych albo zostały przygotowane wcześniej, w czasie Twojej sesji:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Co</th><th>Jak to działa przy zamkniętych kluczach</th></tr></thead>
+            <tbody>
+                <tr><td>Notowania, kursy walut, inflacja</td><td>To dane publiczne, wspólne dla wszystkich. Program pobiera je dla walorów i walut,
+                    które występują w operacjach - z części niezaszyfrowanej.</td></tr>
+                <tr><td>Powiadomienia o terminach i podsumowanie miesiąca</td><td>W czasie Twojej sesji program układa z Twoich danych plan
+                    powiadomień i odświeża go co kilka minut. Plan jest zapisany tak, żeby serwer mógł go odczytać bez Ciebie, więc wysyłka działa
+                    także po wylogowaniu. Podsumowanie miesiąca ma stan z ostatniego otwarcia danych - z datą w treści.</td></tr>
+                <tr><td>Alerty cenowe</td><td>Porównują publiczne notowania z ustawionymi przez Ciebie progami - działają po każdym odświeżeniu notowań.</td></tr>
+                <tr><td>Czerwona teczka dla bliskich</td><td>Dokument dla każdej bliskiej osoby powstaje zawczasu, gdy korzystasz z programu: po
+                    zmianach w teczce, raz na dobę i tuż przed wylogowaniem. Jest zabezpieczony odpowiedziami tej osoby. Dlatego dotrze do bliskich
+                    także wtedy, gdy Ciebie już nie będzie i nikt nie poda Twojego hasła.</td></tr>
+                <tr><td>Samoczynne pobieranie raportów Interactive Brokers</td><td>Wymaga otwartych danych, więc działa tylko wtedy, gdy Twoje klucze
+                    są akurat otwarte. W pozostałe dni program Cię pomija i nadrabia przy kolejnej okazji.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Szczegóły powiadomień opisuje rozdział <a href="ustawienia.html">Ustawienia</a>, czerwonej teczki -
+            <a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a>, a pobierania raportów - <a href="import.html">Import, eksport i raporty</a>.</p>
+
+        <h3 id="szyfrowanie-a-udostepnianie">Szyfrowanie a udostępnianie portfela</h3>
+        <p>W menu <span class="ui">Dla bliskich → Udostępnianie</span> możesz pokazać swój portfel innej osobie z kontem w tej samej FinTeczce.
+            Ty jesteś wtedy właścicielem, a ona widzem (<a class="term" href="slownik.html#wlasciciel-i-widz">właściciel i widz</a>). Żeby widz
+            mógł odczytać zaszyfrowany portfel, program przekazuje mu kopię klucza do tej jednej części Twoich danych - zabezpieczoną tak, że
+            otworzy ją tylko on.</p>
+        <ul>
+            <li>Widz dostaje klucz do <b>portfela</b>, a do <b>czerwonej teczki</b> tylko wtedy, gdy ją dołączysz do udostępnienia.</li>
+            <li>Wydatki, nieruchomości, media, majątek i cele są zawsze prywatne - klucza do nich nie dostaje nikt.</li>
+            <li>Widz widzi udostępnione dane także poza Twoją sesją - nie musisz być w tym czasie w programie.</li>
+            <li>Cofnięcie udostępnienia odbiera klucz od razu - także w oknie, które widz ma akurat otwarte.</li>
+            <li>Jeśli widz ma konto, ale jeszcze nigdy się nie logował, zobaczy Twoje dane dopiero po swoim pierwszym logowaniu i Twoim
+                następnym wejściu do programu.</li>
+        </ul>
+        <p>Jak udostępniać i co widzi widz - w rozdziale <a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a>.</p>
+
+        <div class="box warn"><p class="box-title">Uwaga: czego szyfrowanie nie załatwi</p>
+            <p>Szyfrowanie chroni dane <b>zapisane</b> - bazę i jej kopie. Nie pomoże, gdy ktoś pozna Twoje hasło (przed tym broni
+                <a href="#dwuskladnikowe">logowanie dwuskładnikowe</a>). Nie ochroni też przed osobą, która przejęła pełną kontrolę nad
+                <b>działającym</b> serwerem: mogłaby przechwycić hasło w chwili logowania i odczytać dane osób zalogowanych w tym czasie.
+                Danych osób, które się wtedy nie logują, to nie odsłania.</p></div>
+    </section>
+
+    <section id="kod-odzyskiwania">
+        <h2>Kod odzyskiwania</h2>
+        <p class="path"><b>Gdzie</b> strona <span class="ui">Kod odzyskiwania danych</span> - pojawia się sama po pierwszym logowaniu; nowy kod: <span class="ui">Dane → Ustawienia</span>, karta <span class="ui">Szyfrowanie Twoich danych</span></p>
+        <figure><a href="../img/instrukcja/kod-odzyskiwania.webp"><img src="../img/instrukcja/kod-odzyskiwania.webp" width="1600" height="1000" loading="lazy" alt="Strona „Kod odzyskiwania danych”: kod w ośmiu grupach po cztery znaki, wskazówki, przyciski „Wydrukuj” i „Kopiuj”, pole „Kod jest zapisany w bezpiecznym miejscu” i przycisk „Dalej”"></a><figcaption>Strona z kodem odzyskiwania - program pokazuje go tylko raz (kod na rysunku jest zmyślony).</figcaption></figure>
+
+        <div class="ind" id="czym-jest-kod-odzyskiwania">
+            <h3>Czym jest kod odzyskiwania</h3>
+            <p class="plain"><b>Prostymi słowami:</b> zapasowy klucz do Twoich danych - 32 znaki, które otwierają je wtedy, gdy hasło przepadło.</p>
+            <p><a class="term" href="slownik.html#kod-odzyskiwania">Kod odzyskiwania</a> to losowy ciąg 32 znaków zapisany w 8 grupach po 4,
+                np. <span class="ui">7K2M-9XQ4-B6TN-0HWD-3FJR-V8PC-5YA1-GZ6E</span> (to zmyślony przykład). Strona z kodem nazywa go tak:
+                <span class="ui">Jedyny sposób na otwarcie Twoich danych bez hasła</span>.</p>
+            <p>Po co to jest: Twoje dane są zaszyfrowane hasłem. Gdy hasło zapomnisz i administrator ustawi Ci nowe, to nowe hasło wpuści Cię
+                na konto, ale danych nie otworzy. Otworzy je dopiero kod odzyskiwania. Strona ostrzega: <span class="ui">Bez niego są nie do
+                odzyskania, także dla administratora.</span></p>
+            <p class="read"><b>Jak czytać:</b> kod jest tak samo ważny jak hasło i tak samo tajny. Kto ma Twój kod i dostęp do Twojego konta,
+                otworzy Twoje dane. Kto zgubi i hasło, i kod - traci dane.</p>
+        </div>
+
+        <h3 id="kiedy-kod">Kiedy program pokazuje kod</h3>
+        <ul>
+            <li><b>Przy pierwszym logowaniu</b> (dla nowego konta - od razu po rejestracji), gdy włącza się szyfrowanie.</li>
+            <li><b>Po otwarciu danych kodem odzyskiwania.</b> Użyty kod przestaje działać, a program wydaje nowy.</li>
+            <li><b>Po „zacznij od nowa”</b> - z nowymi kluczami dostajesz nowy kod.</li>
+            <li><b>Na Twoje żądanie</b> - przyciskiem <span class="ui">Nowy kod odzyskiwania</span> w Ustawieniach.</li>
+        </ul>
+        <p>W pierwszych trzech przypadkach program zaraz po zalogowaniu otwiera stronę <span class="ui">Kod odzyskiwania danych</span>:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Element</th><th>Do czego służy</th></tr></thead>
+            <tbody>
+                <tr><td>Kod (duże znaki pośrodku)</td><td>Twój kod odzyskiwania. Składa się z cyfr i wielkich liter; nie ma w nim liter I, L, O
+                    ani U, żeby przy przepisywaniu z kartki nie mylić ich z cyframi 1 i 0.</td></tr>
+                <tr><td><span class="ui">Wydrukuj</span></td><td>Otwiera drukowanie strony z kodem. Przyciski i pole wyboru nie trafiają na wydruk.</td></tr>
+                <tr><td><span class="ui">Kopiuj</span></td><td>Kopiuje kod do schowka (<span class="ui">Kod skopiowany - wklej go do menedżera
+                    haseł.</span>).</td></tr>
+                <tr><td><span class="ui">Kod jest zapisany w bezpiecznym miejscu</span></td><td>Pole wyboru. Dopóki go nie zaznaczysz, przycisk
+                    <span class="ui">Dalej</span> jest nieaktywny.</td></tr>
+                <tr><td><span class="ui">Dalej</span></td><td>Zamyka stronę i przechodzi do programu. <b>Po kliknięciu kodu nie da się już
+                    wyświetlić.</b></td></tr>
+            </tbody>
+        </table></div>
+        <p>Jeśli przejdziesz na inną stronę bez kliknięcia <span class="ui">Dalej</span>, u góry każdej strony zostaje pasek
+            <span class="ui">Zapisz kod odzyskiwania swoich danych - bez niego po resecie hasła danych nie da się otworzyć.</span> z odnośnikiem
+            <span class="ui">Pokaż kod</span>. Kod czeka na Ciebie najwyżej 30&nbsp;minut i znika przy wylogowaniu. Potem strona pokaże już tylko
+            informację <span class="ui">Kod był już pokazany albo jego czas minął.</span> - wtedy wygeneruj nowy kod w Ustawieniach.</p>
+
+        <h3 id="przechowywanie-kodu">Jak przechować kod</h3>
+        <p>Strona z kodem podpowiada trzy rzeczy:</p>
+        <ul>
+            <li><span class="ui">Wydrukuj go albo zapisz w menedżerze haseł. Dobre miejsce to papierowa czerwona teczka.</span>
+                <a class="term" href="slownik.html#menedzer-hasel">Menedżer haseł</a> to program, który przechowuje hasła w zaszyfrowanym sejfie
+                i podpowiada je przy logowaniu. Papierowa <a class="term" href="slownik.html#czerwona-teczka">czerwona teczka</a> to domowa teczka
+                z najważniejszymi dokumentami i wskazówkami dla bliskich.</li>
+            <li><span class="ui">Nie zapisuj go w FinTeczce ani obok kopii serwera.</span> Kod zapisany w programie jest zamknięty razem
+                z danymi, które ma otworzyć - jak zapasowy klucz zatrzaśnięty w mieszkaniu. A kod leżący obok kopii serwera daje złodziejowi
+                kopii to, czego mu brakowało.</li>
+            <li><span class="ui">Kod widzisz tylko teraz. Nowy wygenerujesz w Ustawieniach (po podaniu hasła).</span></li>
+        </ul>
+
+        <h3 id="nowy-kod">Nowy kod odzyskiwania</h3>
+        <p>Kod zginął albo ktoś mógł go zobaczyć? Wydaj nowy - poprzedni od razu przestaje działać.</p>
+        <ol class="steps">
+            <li>Otwórz <span class="ui">Ustawienia</span>, kartę <span class="ui">Szyfrowanie Twoich danych</span>.</li>
+            <li>W polu <span class="ui">Twoje hasło</span> wpisz hasło.</li>
+            <li>Kliknij <span class="ui">Nowy kod odzyskiwania</span>.</li>
+            <li>Na karcie pojawi się napis <span class="ui">Nowy kod odzyskiwania - zapisz go teraz, poprzedni przestał działać:</span> i sam
+                kod. Zapisz go od razu - po odświeżeniu strony zniknie. Stary wydruk zniszcz.</li>
+        </ol>
+        <p>Nowy kod możesz wydać tylko wtedy, gdy znasz hasło i dane są otwarte. Gdy hasło ustawił administrator, program odpowie
+            <span class="ui">Najpierw otwórz swoje dane kodem odzyskiwania.</span></p>
+        <details class="more"><summary>Dla dociekliwych: jak program sprawdza wpisany kod</summary>
+            <p>Przy wpisywaniu kodu wielkość liter nie ma znaczenia, a spacje i myślniki są pomijane - możesz wpisać kod jednym ciągiem albo
+                z odstępami. Litera O jest czytana jako zero, a litery I oraz L jako jedynka, więc typowe pomyłki przy przepisywaniu z kartki
+                nie szkodzą. Kod o złej długości albo z niedozwolonym znakiem program odrzuca od razu komunikatem <span class="ui">Kod odzyskiwania ma 32 znaków (8 grup
+                po 4) - sprawdź, czy jest przepisany w całości.</span></p></details>
+    </section>
+
+    <section id="zamkniete-dane">
+        <h2>Gdy dane są zamknięte</h2>
+        <p>„Zamknięte” (zablokowane) dane to takie, do których program nie ma w tej chwili klucza. Sesja trwa, widzisz menu i strony,
+            ale zamiast swoich nazw i kwot zobaczysz puste pola i zera, a próba zapisania czegokolwiek skończy się komunikatem
+            <span class="ui">Twoje zaszyfrowane dane są teraz zamknięte - najpierw je otwórz (zaloguj się ponownie albo podaj kod
+            odzyskiwania).</span> Nic przy tym nie ginie - dane leżą w bazie nietknięte i czekają na klucz.</p>
+        <p>O zamkniętych danych informuje pasek u góry każdej strony. Są trzy odmiany:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pasek</th><th>Dlaczego</th><th>Co zrobić</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Twoje zaszyfrowane dane są zamknięte - hasło ustawił administrator.</span></td>
+                    <td>Administrator ustawił Ci nowe hasło, a ono nie otwiera danych.</td>
+                    <td>Kliknij <span class="ui">Otwórz je kodem odzyskiwania</span> - opis niżej.</td></tr>
+                <tr><td><span class="ui">Klucze Twoich danych są zamknięte - zaloguj się ponownie.</span></td>
+                    <td>Klucze zamknęły się w trakcie pracy, np. po wylogowaniu w innej karcie przeglądarki albo po zmianie hasła na innym
+                        urządzeniu.</td>
+                    <td>Zaloguj się ponownie.</td></tr>
+                <tr><td><span class="ui">Twoje zaszyfrowane dane są chwilowo zamknięte: sejf kluczy serwera czeka na otwarcie przez
+                    administratora (Ustawienia). Po otwarciu sejfu zaloguj się ponownie.</span></td>
+                    <td>Kłopot po stronie serwera - zwykle po jego przeniesieniu albo odtworzeniu po awarii.</td>
+                    <td>Poczekaj, aż administrator otworzy sejf (<a href="administracja.html">Instalacja i administracja</a>), i zaloguj się
+                        ponownie. <b>Nie zaczynaj od nowa</b> - dane wrócą same.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="zapomniane-haslo">Zapomniane hasło</h3>
+        <p>Program nie wysyła odnośników do zmiany hasła i nie zna Twojego hasła, więc nie może go „przypomnieć”. Droga jest taka:</p>
+        <ol class="steps">
+            <li>Poproś administratora o nowe hasło. Ustawia je w <span class="ui">Ustawieniach</span>, zakładka <span class="ui">Użytkownicy
+                i kopia</span>, przycisk <span class="ui">Reset hasła</span> przy Twoim loginie.</li>
+            <li>Zaloguj się hasłem od administratora.</li>
+            <li>Program otworzy stronę <span class="ui">Otwórz swoje dane</span>. Podaj kod odzyskiwania i ustaw własne nowe hasło (opis
+                formularza niżej).</li>
+            <li>Zapisz nowy kod odzyskiwania, który program pokaże na końcu.</li>
+        </ol>
+        <p>Co da się odzyskać, zależy od tego, co Ci zostało:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Masz</th><th>Wynik</th></tr></thead>
+            <tbody>
+                <tr><td>Kod odzyskiwania</td><td>Odzyskujesz wszystko. Po podaniu kodu ustawiasz nowe hasło i dostajesz nowy kod.</td></tr>
+                <tr><td>Włączony <a href="#klucz-awaryjny">klucz awaryjny</a></td><td>Odzyskujesz wszystko bez kodu: po zalogowaniu hasłem od
+                    administratora dane są od razu otwarte. Potem zmień hasło na własne.</td></tr>
+                <tr><td><a href="#passkeys">Klucz dostępu</a> z napisem <span class="ui">loguje bez hasła i otwiera dane</span></td><td>Logujesz
+                    się nim jak dotąd i masz dostęp do danych - także po ustawieniu nowego hasła przez administratora. Żeby dane znów otwierało
+                    hasło, i tak potrzebny będzie kod odzyskiwania.</td></tr>
+                <tr><td>Nic z powyższych</td><td>Zaszyfrowanych danych nie da się odzyskać. Zostaje <a href="#zacznij-od-nowa">„zacznij od
+                    nowa”</a>.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="box warn"><p class="box-title">Uwaga</p>
+            <p>Administratorowi nowe hasło może ustawić tylko inny administrator - przy własnym loginie nie ma przycisku
+                <span class="ui">Reset hasła</span>. Jeśli jesteś jedynym administratorem, pilnuj hasła i kodu odzyskiwania szczególnie
+                starannie.</p></div>
+
+        <h3 id="otworz-dane">Strona „Otwórz swoje dane”</h3>
+        <figure><a href="../img/instrukcja/odblokuj-dane.webp"><img src="../img/instrukcja/odblokuj-dane.webp" width="1600" height="1330" loading="lazy" alt="Strona „Otwórz swoje dane”: pola kodu odzyskiwania, obecnego hasła i nowego hasła z przyciskiem „Otwórz dane i zmień hasło”, a niżej rozwinięta część „Nie mam kodu odzyskiwania” z przyciskiem „Usuń zaszyfrowane dane i zacznij od nowa”"></a><figcaption>Strona „Otwórz swoje dane” pojawia się po zalogowaniu hasłem ustawionym przez administratora. Część „Nie mam kodu odzyskiwania” jest tu rozwinięta.</figcaption></figure>
+        <p>Strona pojawia się sama po zalogowaniu hasłem ustawionym przez administratora. Wrócisz do niej też z paska u góry
+            (<span class="ui">Otwórz je kodem odzyskiwania</span>) i z karty <span class="ui">Szyfrowanie Twoich danych</span>
+            (<span class="ui">Otwórz dane</span>).</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Kod odzyskiwania</span></td><td>Twój kod - 8 grup po 4 znaki. Musi to być kod z ostatniego wydruku:
+                    wydanie nowego kodu unieważnia poprzedni.</td></tr>
+                <tr><td><span class="ui">Twoje obecne hasło</span></td><td>Hasło użyte przed chwilą do logowania - to od administratora.</td></tr>
+                <tr><td><span class="ui">Nowe hasło (min. 8 znaków)</span></td><td>Twoje własne nowe hasło. Musi być inne niż obecne: obecne zna
+                    administrator, więc nie może otwierać Twoich danych.</td></tr>
+                <tr><td><span class="ui">Powtórz nowe hasło</span></td><td>Nowe hasło jeszcze raz.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Przycisk <span class="ui">Otwórz dane i zmień hasło</span> robi kilka rzeczy naraz: otwiera dane, ustawia nowe hasło (hasło od
+            administratora przestaje działać), wylogowuje pozostałe urządzenia i pokazuje <b>nowy kod odzyskiwania</b> - stary jest już zużyty.
+            Klucze dostępu przestają otwierać dane i zostają drugim składnikiem, tak jak po zwykłej zmianie hasła.</p>
+        <p>Odnośnik <span class="ui">Pomiń - dane zostaną zamknięte</span> wpuszcza do programu bez otwierania danych. Przydaje się, gdy kod
+            masz w domu, a logujesz się gdzie indziej - zaszyfrowane dane poczekają.</p>
+        <details class="more"><summary>Dla dociekliwych: ta sama strona po awarii serwera</summary>
+            <p>Stronę <span class="ui">Otwórz swoje dane</span> zobaczysz także w rzadkim przypadku, gdy administrator po awarii serwera nie miał
+                ani hasła do sejfu kluczy, ani aktualnej kopii zapasowej i musiał porzucić dawne klucze serwera. Twoje hasło działa wtedy przy
+                logowaniu, ale samo nie otwiera już danych. W polu <span class="ui">Twoje obecne hasło</span> wpisujesz swoje zwykłe hasło,
+                podajesz kod odzyskiwania i ustawiasz nowe hasło. Kto nie ma kodu, zaczyna od nowa.</p></details>
+        <div class="tbl"><table>
+            <thead><tr><th>Komunikat</th><th>Co znaczy</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Kod odzyskiwania nie pasuje. Sprawdź, czy to kod z ostatniego wydruku - wygenerowanie nowego unieważnia
+                    poprzedni.</span></td><td>Literówka albo stary kod. Hasło zostaje bez zmian - możesz spróbować ponownie.</td></tr>
+                <tr><td><span class="ui">Obecne hasło jest nieprawidłowe.</span></td><td>Pomyłka w haśle od administratora. Liczy się do
+                    <a href="#blokada">blokady</a>.</td></tr>
+                <tr><td><span class="ui">Nowe hasła nie są identyczne.</span></td><td>Nowe hasło i jego powtórzenie się różnią.</td></tr>
+                <tr><td><span class="ui">Nowe hasło musi być inne niż obecne - obecne mógł ustawić administrator, więc nie może otwierać Twoich
+                    danych.</span></td><td>Wymyśl inne hasło niż to od administratora.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="zacznij-od-nowa">Nie mam kodu: „zacznij od nowa”</h3>
+        <p>Na stronie <span class="ui">Otwórz swoje dane</span> jest rozwijana część <span class="ui">Nie mam kodu odzyskiwania</span>. To wyjście
+            ostateczne dla osoby, która straciła i hasło, i kod: program usuwa dane, których już nikt nie otworzy, i zakłada Ci nowe klucze.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Co znika</th><th>Co zostaje</th></tr></thead>
+            <tbody>
+                <tr><td>Portfel, wydatki, media, wpisy czerwonej teczki i ustawienia - wszystko, co było zaszyfrowane utraconymi kluczami.</td>
+                    <td>Konto (login i hasło), udostępnienia oraz osoby z czerwonej teczki. Odpowiedzi tych osób trzeba wpisać ponownie; do tego
+                        czasu dostałyby teczkę przygotowaną wcześniej.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Dane, które ktoś udostępnił Tobie, zobaczysz ponownie, gdy ta osoba się zaloguje - od razu, jeśli jest akurat zalogowana.</p>
+        <ol class="steps">
+            <li>Rozwiń <span class="ui">Nie mam kodu odzyskiwania</span> i przeczytaj opis skutków.</li>
+            <li>W polu <span class="ui">Na potwierdzenie wpisz: zaczynam od nowa</span> wpisz dokładnie te słowa.</li>
+            <li>W polu <span class="ui">Twoje obecne hasło</span> wpisz hasło użyte do logowania.</li>
+            <li>Kliknij <span class="ui">Usuń zaszyfrowane dane i zacznij od nowa</span>. Program pokaże nowy kod odzyskiwania - tym razem
+                zapisz go od razu.</li>
+        </ol>
+        <div class="box warn"><p class="box-title">Uwaga</p>
+            <p>Strona ostrzega: <span class="ui">Tego nie da się cofnąć. Jeśli kod może się jeszcze znaleźć, wybierz „Pomiń” - zaszyfrowane
+                dane poczekają.</span> Nie ma terminu, w którym trzeba podjąć decyzję.</p></div>
+        <p>Program sam pilnuje, żeby nie doszło do skasowania danych, które da się jeszcze otworzyć. Odmówi, gdy:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Komunikat</th><th>Co zrobić zamiast tego</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Twoje dane są otwarte - nie trzeba zaczynać od nowa.</span></td><td>Nic - dane są dostępne.</td></tr>
+                <tr><td><span class="ui">Twoje hasło otwiera dane - wyloguj się i zaloguj ponownie zamiast zaczynać od nowa.</span></td>
+                    <td>Zaloguj się jeszcze raz.</td></tr>
+                <tr><td><span class="ui">Twoje dane otwiera passkey - wyloguj się i użyj „Zaloguj się passkeyem” zamiast zaczynać od nowa.</span></td>
+                    <td>Zaloguj się kluczem dostępu. Jeśli nie masz już urządzenia z tym kluczem, usuń go w Ustawieniach - dopiero wtedy program
+                        pozwoli zacząć od nowa.</td></tr>
+                <tr><td><span class="ui">Sejf kluczy serwera jest zamknięty - Twoje dane wrócą, gdy administrator go otworzy. Nie zaczynaj
+                    od nowa.</span></td><td>Poczekaj na administratora.</td></tr>
+            </tbody>
+        </table></div>
+    </section>
+
+    <section id="dwuskladnikowe">
+        <h2>Logowanie dwuskładnikowe</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dane → Ustawienia</span>, zakładka <span class="ui">Konto i bezpieczeństwo</span>, karta <span class="ui">Logowanie dwuskładnikowe</span></p>
+
+        <div class="ind" id="czym-jest-dwuskladnikowe">
+            <h3>Po co drugi składnik</h3>
+            <p class="plain"><b>Prostymi słowami:</b> do zalogowania potrzeba dwóch rzeczy naraz - czegoś, co znasz (hasło), i czegoś, co masz
+                przy sobie (telefon albo inne własne urządzenie).</p>
+            <p>Tak działa karta do bankomatu: sama karta nie wystarczy, sam PIN też nie. Przy
+                <a class="term" href="slownik.html#logowanie-dwuskladnikowe">logowaniu dwuskładnikowym</a> ktoś, kto pozna Twoje hasło - bo je
+                podejrzał, wyłudził albo znalazł w wycieku z innego serwisu, w którym używasz tego samego hasła - nadal nie wejdzie na Twoje konto, bo nie ma
+                Twojego telefonu.</p>
+            <p>W FinTeczce drugim składnikiem może być:</p>
+            <ul>
+                <li><b>kod z aplikacji</b> - sześć cyfr z aplikacji uwierzytelniającej w telefonie;</li>
+                <li><b>klucz dostępu (passkey)</b> - potwierdzenie odciskiem palca, twarzą albo PIN-em urządzenia (część
+                    <a href="#passkeys">Klucze dostępu</a>);</li>
+                <li><b>kod zapasowy</b> - jednorazowy kod z listy, na wypadek gdy nie masz pod ręką ani telefonu, ani klucza dostępu.</li>
+            </ul>
+            <p class="read"><b>Jak czytać znacznik na karcie:</b> <span class="ui">włączone</span> - po haśle program zawsze prosi o drugi
+                składnik; <span class="ui">wyłączone</span> - wystarcza samo hasło. Logowanie dwuskładnikowe jest włączone, gdy masz włączony kod
+                z aplikacji <b>albo</b> dodany choć jeden klucz dostępu.</p>
+        </div>
+        <p>Na koncie demonstracyjnym tej karty nie ma. Każdą zmianę w tej karcie potwierdzasz hasłem - jak mówi program,
+            <span class="ui">sama otwarta sesja przeglądarki nie wystarczy</span>. Dzięki temu osoba, która usiądzie do Twojego niezablokowanego
+            komputera, nie wyłączy Ci zabezpieczeń ani nie podmieni ich na własne.</p>
+
+        <h3 id="wlaczanie-kodu">Włączanie kodu z aplikacji</h3>
+        <p><a class="term" href="slownik.html#aplikacja-uwierzytelniajaca">Aplikacja uwierzytelniająca</a> to darmowa aplikacja w telefonie,
+            która co 30&nbsp;sekund pokazuje nowy sześciocyfrowy kod. Program wymienia przykłady: Google Authenticator, Microsoft Authenticator,
+            Aegis, 1Password. Telefon wylicza kod sam - z sekretu, który zapisujesz w nim jeden raz, i z aktualnej godziny. Dlatego zegar
+            telefonu musi być ustawiony poprawnie (najlepiej automatycznie).</p>
+        <figure><a href="../img/instrukcja/bezpieczenstwo-2fa.webp"><img src="../img/instrukcja/bezpieczenstwo-2fa.webp" width="1600" height="1000" loading="lazy" alt="Ustawienia: karta „Logowanie dwuskładnikowe” w trakcie włączania - kod QR, klucz do wpisania ręcznie, pola „Kod z aplikacji (6 cyfr)” i „Hasło (do włączenia)”; obok karta „Szyfrowanie Twoich danych”"></a><figcaption>Włączanie kodu z aplikacji: kod QR do zeskanowania, a pod nim ten sam klucz do wpisania ręcznie (dane na rysunku są przykładowe).</figcaption></figure>
+        <ol class="steps">
+            <li>Zainstaluj w telefonie aplikację uwierzytelniającą, jeśli jeszcze jej nie masz.</li>
+            <li>W FinTeczce otwórz <span class="ui">Ustawienia</span> i na karcie <span class="ui">Logowanie dwuskładnikowe</span>, w części
+                <span class="ui">Kod z aplikacji</span>, kliknij <span class="ui">Włącz kod z aplikacji</span>.</li>
+            <li>Program pokaże kod QR (kwadratowy obrazek do zeskanowania) i <span class="ui">Klucz do wpisania ręcznie</span>. W aplikacji
+                w telefonie wybierz dodawanie konta i zeskanuj kod QR aparatem. Jeśli nie możesz skanować, przepisz do aplikacji klucz.</li>
+            <li>W aplikacji pojawi się pozycja „FinTeczka” z Twoim loginem i sześciocyfrowym kodem. Przepisz ten kod do pola
+                <span class="ui">Kod z aplikacji (6 cyfr)</span>.</li>
+            <li>W polu <span class="ui">Hasło (do włączenia)</span> wpisz swoje hasło i kliknij <span class="ui">Włącz</span>
+                (<span class="ui">Anuluj</span> przerywa bez zmian).</li>
+            <li>Program potwierdzi: <span class="ui">Kod z aplikacji włączony - przy kolejnym logowaniu aplikacja o niego poprosi.</span>
+                Niżej pokażą się <b>kody zapasowe</b> - zapisz je, zanim zrobisz cokolwiek innego.</li>
+        </ol>
+        <p>Jeśli kod nie przechodzi, zobaczysz <span class="ui">Kod nie pasuje - sprawdź, czy zegar telefonu jest ustawiony automatycznie,
+            i wpisz kod widoczny teraz w aplikacji.</span> Kod QR i klucz są tajne tak samo jak hasło: kto je skopiuje, będzie widział te same
+            kody co Ty. Nie rób im zdjęć „na zapas”.</p>
+
+        <div class="ind" id="kody-zapasowe">
+            <h3>Kody zapasowe</h3>
+            <p class="plain"><b>Prostymi słowami:</b> dziesięć jednorazowych „wytrychów” na wypadek, gdy telefon się zgubi, zepsuje albo
+                rozładuje.</p>
+            <p><a class="term" href="slownik.html#kody-zapasowe">Kod zapasowy</a> ma 10 znaków w dwóch grupach po 5, np.
+                <span class="ui">4GH7K-2MX9P</span> (zmyślony przykład). Wpisujesz go w tym samym polu co kod z aplikacji. Każdy kod działa
+                <b>tylko raz</b> - po użyciu skreśl go z listy.</p>
+            <p>Program pokazuje kody zapasowe tylko w dwóch sytuacjach:</p>
+            <ul>
+                <li><b>przy włączeniu logowania dwuskładnikowego</b> - czyli gdy włączasz kod z aplikacji albo dodajesz pierwszy klucz dostępu.
+                    Każde włączenie, także ponowne po wyłączeniu, wydaje <b>nowe</b> kody, a wcześniejsze przestają działać;</li>
+                <li><b>na żądanie</b> - w części <span class="ui">Kody zapasowe</span> wpisz hasło w polu <span class="ui">Hasło (do nowych
+                    kodów)</span> i kliknij <span class="ui">Nowe kody zapasowe</span>. Poprzednie kody przestają wtedy działać.</li>
+            </ul>
+            <p>Dołożenie drugiego sposobu (np. klucza dostępu, gdy masz już kod z aplikacji) kodów nie zmienia.</p>
+            <p class="read"><b>Jak czytać:</b> wiersz <span class="ui">Pozostało</span> pokazuje, ile kodów jeszcze masz, np. „7 z 10”. Gdy
+                zostają dwa albo mniej, liczba jest wyróżniona - to pora na <span class="ui">Nowe kody zapasowe</span>.</p>
+            <p>Gdy program pokazuje nowe kody, strona sama przewija się do nich, a nad listą widać napis: <span class="ui">Nowe kody zapasowe -
+                zapisz je teraz (menedżer haseł, papierowa czerwona teczka); wcześniejsze, jeśli jakieś były, przestały działać.</span>
+                Potem już ich nie zobaczysz - program nie przechowuje ich w czytelnej postaci. Trzymaj je tam, gdzie kod odzyskiwania,
+                a nie wyłącznie w telefonie, który mają zastąpić.</p>
+        </div>
+
+        <h3 id="logowanie-z-kodem">Logowanie z kodem</h3>
+        <p>Przy włączonym logowaniu dwuskładnikowym po podaniu loginu i hasła otwiera się strona <span class="ui">Potwierdź logowanie</span>:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Element</th><th>Do czego służy</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Kod z aplikacji albo kod zapasowy</span></td><td>Wpisz sześć cyfr widocznych teraz w aplikacji
+                    uwierzytelniającej albo jeden z kodów zapasowych. Gdy masz tylko klucze dostępu (bez kodu z aplikacji), pole nazywa się
+                    <span class="ui">Kod zapasowy</span>.</td></tr>
+                <tr><td><span class="ui">Potwierdź</span></td><td>Sprawdza kod i kończy logowanie.</td></tr>
+                <tr><td><span class="ui">Użyj passkeya</span></td><td>Potwierdzenie kluczem dostępu zamiast kodu - widoczne, gdy masz dodany
+                    klucz dostępu, a przeglądarka je obsługuje.</td></tr>
+                <tr><td><span class="ui">Zaloguj się ponownie</span></td><td>Powrót do strony z loginem i hasłem.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Na wpisanie kodu masz 5&nbsp;minut od podania hasła - potem program wraca do strony logowania. Zasady sprawdzania kodów:</p>
+        <ul>
+            <li>Kod z aplikacji działa przez swoje 30&nbsp;sekund, a program przyjmuje też kod sąsiedni (tuż przed i tuż po) - na wypadek, gdyby
+                zegar telefonu trochę się spieszył albo spóźniał.</li>
+            <li>Ten sam kod z aplikacji nie zadziała drugi raz. Jeśli logujesz się dwa razy pod rząd, poczekaj na następny kod.</li>
+            <li>Spacje i myślniki w kodzie nie przeszkadzają; w kodzie zapasowym nie ma też znaczenia wielkość liter.</li>
+        </ul>
+        <div class="tbl"><table>
+            <thead><tr><th>Komunikat</th><th>Co znaczy</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Kod nie pasuje. Sprawdź, czy zegar telefonu jest ustawiony automatycznie, i wpisz kod widoczny teraz
+                    w aplikacji.</span></td><td>Zły albo przeterminowany kod. Możesz spróbować ponownie.</td></tr>
+                <tr><td><span class="ui">Za dużo błędnych kodów - zaloguj się ponownie.</span></td><td>Pięć błędnych kodów w jednym logowaniu.
+                    Trzeba zacząć od loginu i hasła.</td></tr>
+                <tr><td><span class="ui">Za dużo błędnych kodów - spróbuj ponownie za kilka minut.</span></td><td>Chwilowa blokada kodów - jak przy
+                    hasłach: minuta po pięciu błędach z rzędu, potem dwa razy dłużej po każdej kolejnej pomyłce, najwyżej 30&nbsp;minut.
+                    W tym czasie nie przejdzie też poprawny kod.</td></tr>
+                <tr><td><span class="ui">Hasło albo zabezpieczenia konta zmieniły się w trakcie logowania - zaloguj się ponownie.</span></td>
+                    <td>Między hasłem a kodem ktoś zmienił Twoje hasło albo konto zostało zablokowane. Zacznij logowanie od początku.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Blokada kodów jest osobna od <a href="#blokada">blokady hasła</a>: seria błędnych kodów nie blokuje hasła, a seria błędnych
+            haseł - kodów.</p>
+        <details class="more"><summary>Dla dociekliwych: dwa rzadkie przypadki</summary>
+            <p><b>Zamknięty sejf kluczy serwera.</b> Program przechowuje sekret kodów z aplikacji i kody zapasowe zaszyfrowane kluczem serwera.
+                Gdy serwer został przeniesiony i jego sejf kluczy czeka na otwarcie, strona pokaże ostrzeżenie, że kody zadziałają dopiero, gdy
+                administrator otworzy sejf. Klucz dostępu działa także wtedy. Administrator może otworzyć sejf wprost na tej stronie -
+                opisuje to rozdział <a href="administracja.html">Instalacja i administracja</a>.</p>
+            <p><b>Czerwona teczka.</b> Program uznaje logowanie za zakończone dopiero po drugim składniku. Samo poprawne hasło - np. wpisane
+                przez kogoś, kto je zna, ale nie ma Twojego telefonu - nie zatrzymuje odliczania do powiadomienia bliskich
+                (<a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a>).</p></details>
+
+        <h3 id="wylaczanie-dwuskladnikowego">Wyłączanie</h3>
+        <ol class="steps">
+            <li>Na karcie <span class="ui">Logowanie dwuskładnikowe</span>, w części <span class="ui">Kod z aplikacji</span>, wpisz hasło w polu
+                <span class="ui">Hasło (do wyłączenia)</span>.</li>
+            <li>Kliknij <span class="ui">Wyłącz kod z aplikacji</span>. Program potwierdzi: <span class="ui">Kod z aplikacji wyłączony.</span></li>
+        </ol>
+        <p>Co dalej, zależy od kluczy dostępu:</p>
+        <ul>
+            <li><b>Nie masz kluczy dostępu</b> - logowanie dwuskładnikowe jest wyłączone, wystarcza hasło. Kody zapasowe przestają istnieć.</li>
+            <li><b>Masz klucze dostępu</b> - logowanie dwuskładnikowe zostaje włączone: po haśle program poprosi o klucz dostępu albo kod
+                zapasowy. Żeby wyłączyć je całkiem, usuń także klucze dostępu.</li>
+        </ul>
+        <p>Pozycję „FinTeczka” w aplikacji uwierzytelniającej możesz po wyłączeniu usunąć - przy ponownym włączeniu program pokaże nowy kod QR,
+            a stary wpis przestanie pasować.</p>
+
+        <h3 id="zgubiony-telefon">Zgubiony albo nowy telefon</h3>
+        <ul>
+            <li><b>Masz kody zapasowe albo klucz dostępu.</b> Zaloguj się hasłem i kodem zapasowym (albo kluczem dostępu). Potem wyłącz kod
+                z aplikacji i włącz go ponownie, skanując nowy kod QR nowym telefonem. Na koniec wydaj nowe kody zapasowe.</li>
+            <li><b>Nie masz niczego.</b> Poproś administratora. Na liście użytkowników ma przy Twoim loginie przycisk
+                <span class="ui">Wyłącz 2FA</span> („2FA” to skrót od angielskiego określenia logowania dwuskładnikowego). Po jego użyciu
+                logujesz się samym hasłem, a kod z aplikacji, kody zapasowe i <b>wszystkie klucze dostępu</b> tego konta przestają działać.
+                Twoje dane zostają nietknięte - otwiera je hasło.</li>
+            <li><b>Wymieniasz telefon planowo.</b> Póki masz stary telefon: wyłącz kod z aplikacji i włącz go od razu ponownie na nowym.</li>
+        </ul>
+        <p>Administrator nie może wyłączyć drugiego składnika na własnym koncie przyciskiem z listy - robi to w swojej karcie, z hasłem, albo
+            prosi o to innego administratora.</p>
+    </section>
+
+    <section id="passkeys">
+        <h2>Klucze dostępu (passkeys)</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dane → Ustawienia</span>, zakładka <span class="ui">Konto i bezpieczeństwo</span>, karta <span class="ui">Logowanie dwuskładnikowe</span>, część <span class="ui">Passkeys</span></p>
+
+        <div class="ind" id="czym-jest-passkey">
+            <h3>Czym jest klucz dostępu</h3>
+            <p class="plain"><b>Prostymi słowami:</b> logowanie bez wpisywania hasła - potwierdzasz, że to Ty, na własnym urządzeniu: odciskiem
+                palca, twarzą albo jego PIN-em.</p>
+            <p><a class="term" href="slownik.html#passkey">Klucz dostępu</a>, po angielsku <i>passkey</i> (program używa tej nazwy), to tajny
+                klucz zapisany w Twoim urządzeniu: telefonie, komputerze albo małym kluczu sprzętowym wkładanym do gniazda USB. Program podaje
+                przykłady: nowe telefony, Windows Hello, klucze YubiKey. Klucz nigdy nie opuszcza urządzenia - FinTeczka dostaje tylko
+                potwierdzenie, że urządzenie go ma i że zostało właśnie odblokowane przez Ciebie.</p>
+            <p>Co to daje: nie ma hasła, które można podejrzeć, zgadnąć albo wyłudzić. Klucz dostępu działa wyłącznie pod adresem, pod którym
+                został dodany, więc fałszywa strona udająca FinTeczkę nic nim nie zdziała.</p>
+            <p class="read"><b>Jak czytać listę kluczy:</b> przy każdym kluczu jest jego nazwa, znacznik roli, dzień dodania i dzień ostatniego
+                użycia. Znacznik mówi, co klucz potrafi:</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Znacznik</th><th>Co potrafi klucz</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">drugi składnik</span></td><td>Po wpisaniu hasła potwierdza logowanie - zamiast kodu z aplikacji.</td></tr>
+                    <tr><td><span class="ui">loguje bez hasła i otwiera dane</span></td><td>To samo, a do tego: loguje bez hasła przyciskiem
+                        <span class="ui">Zaloguj się passkeyem</span> i sam otwiera Twoje zaszyfrowane dane.</td></tr>
+                </tbody>
+            </table></div>
+            <p>Która rola przypadnie kluczowi, zależy od urządzenia. Żeby otwierać dane, urządzenie musi umieć przekazać programowi dodatkowy
+                sekret powiązany z kluczem - na ekranie program nazywa tę zdolność skrótem „PRF”. Urządzenie bez niej da klucz, który jest
+                drugim składnikiem po haśle.</p>
+        </div>
+
+        <h3 id="dodawanie-passkeya">Dodawanie klucza dostępu</h3>
+        <ol class="steps">
+            <li>Otwórz <span class="ui">Ustawienia</span> na urządzeniu, na którym chcesz mieć klucz (albo miej to urządzenie pod ręką), i przejdź
+                do części <span class="ui">Passkeys</span> na karcie <span class="ui">Logowanie dwuskładnikowe</span>.</li>
+            <li>W polu <span class="ui">Nazwa, np. Telefon albo Laptop</span> wpisz nazwę, po której poznasz klucz (najwyżej 60 znaków; puste
+                pole da nazwę „Passkey”).</li>
+            <li>W polu <span class="ui">Hasło (do zmian passkeys)</span> wpisz swoje hasło.</li>
+            <li>Kliknij <span class="ui">Dodaj passkey</span>. Przeglądarka albo system otworzy własne okno: wybierz, gdzie zapisać klucz,
+                i potwierdź odciskiem palca, twarzą albo PIN-em urządzenia.</li>
+            <li>Jeśli urządzenie potrafi otwierać dane, poprosi o potwierdzenie <b>drugi raz</b> - to włączenie otwierania danych tym kluczem.</li>
+            <li>Przeczytaj komunikat z wynikiem (tabela niżej). Jeśli to Twój pierwszy drugi składnik, program pokaże też
+                <a href="#kody-zapasowe">kody zapasowe</a> - zapisz je.</li>
+        </ol>
+        <div class="tbl"><table>
+            <thead><tr><th>Komunikat</th><th>Co znaczy</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Passkey dodany - loguje bez hasła i otwiera Twoje dane.</span></td><td>Pełny sukces.</td></tr>
+                <tr><td><span class="ui">Passkey dodany jako drugi składnik - to urządzenie nie potrafi otwierać danych (brak PRF).</span></td>
+                    <td>Klucz działa po haśle, ale nie zaloguje bez hasła.</td></tr>
+                <tr><td><span class="ui">Passkey dodany jako drugi składnik.</span> (z opisem przyczyny)</td><td>Urządzenie potrafi otwierać dane,
+                    ale drugie potwierdzenie się nie udało. Spróbuj później przyciskiem <span class="ui">Otwieraj nim dane</span>.</td></tr>
+                <tr><td><span class="ui">Anulowano albo urządzenie nie potwierdziło passkeya.</span></td><td>Okno systemu zostało zamknięte albo
+                    potwierdzenie się nie powiodło. Nic się nie zmieniło.</td></tr>
+                <tr><td><span class="ui">Ten passkey jest już dodany do konta.</span></td><td>To urządzenie ma już klucz do Twojego konta.</td></tr>
+                <tr><td><span class="ui">Wpisz hasło w polu „Hasło (do zmian passkeys)”…</span></td><td>Pole hasła jest puste - bez hasła program
+                    nie zacznie.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="box warn"><p class="box-title">Uwaga: pierwszy klucz dostępu włącza logowanie dwuskładnikowe</p>
+            <p>Od chwili dodania pierwszego klucza samo hasło już nie wystarczy: po haśle program poprosi o klucz dostępu albo kod zapasowy
+                (albo kod z aplikacji, jeśli go włączysz). Dlatego przy pierwszym kluczu program wydaje kody zapasowe. Gdyby wynik dodawania
+                nie dotarł z przeglądarki, karta pokaże ostrzeżenie, że kody mogły nie zostać pokazane - wtedy odśwież stronę, sprawdź, czy
+                klucz jest na liście, i wydaj kody przyciskiem <span class="ui">Nowe kody zapasowe</span>.</p></div>
+
+        <h3 id="logowanie-passkeyem">Logowanie kluczem dostępu</h3>
+        <p><b>Bez hasła.</b> Na stronie logowania kliknij <span class="ui">Zaloguj się passkeyem</span>, wybierz klucz w oknie systemu i potwierdź
+            na urządzeniu. Nie wpisujesz ani loginu, ani hasła, a program nie pyta już o kod - klucz dostępu sam łączy „coś, co masz”
+            (urządzenie) z „czymś, czym jesteś albo co znasz” (odcisk palca, twarz, PIN). Pole <span class="ui">Zapamiętaj mnie</span> działa
+            tak samo jak przy haśle.</p>
+        <p>Tak zalogujesz się tylko kluczem ze znacznikiem <span class="ui">loguje bez hasła i otwiera dane</span>. Przy innym zobaczysz:
+            <span class="ui">Ten passkey nie otwiera Twoich danych - zaloguj się hasłem, a passkey potwierdzi logowanie jako drugi
+            składnik.</span></p>
+        <p><b>Po haśle.</b> Zaloguj się loginem i hasłem, a na stronie <span class="ui">Potwierdź logowanie</span> kliknij
+            <span class="ui">Użyj passkeya</span>. Pięć nieudanych potwierdzeń w jednym logowaniu kończy je komunikatem
+            <span class="ui">Za dużo nieudanych prób - zaloguj się ponownie.</span></p>
+        <p>Klucz, który otwiera dane, nie zależy od hasła. Zaloguje Cię i otworzy dane także wtedy, gdy administrator ustawił Ci nowe hasło,
+            oraz wtedy, gdy sejf kluczy serwera czeka na otwarcie.</p>
+
+        <h3 id="otwieraj-nim-dane">Przycisk „Otwieraj nim dane”</h3>
+        <p>Po trzech zdarzeniach klucze dostępu tracą znacznik <span class="ui">loguje bez hasła i otwiera dane</span> i zostają drugim
+            składnikiem: po zmianie hasła, po otwarciu danych kodem odzyskiwania i po „zacznij od nowa”. To celowe - gdyby ktoś dodał własny
+            klucz, korzystając z Twojego zalogowanego komputera, zmiana hasła odcina mu dostęp do danych.</p>
+        <ol class="steps">
+            <li>W polu <span class="ui">Hasło (do zmian passkeys)</span> wpisz (nowe) hasło.</li>
+            <li>Przy wybranym kluczu kliknij <span class="ui">Otwieraj nim dane</span> i potwierdź na urządzeniu.</li>
+            <li>Program odpowie: <span class="ui">Passkey „…” loguje teraz bez hasła i otwiera Twoje dane.</span></li>
+        </ol>
+        <p>Przycisk widać tylko przy kluczach z urządzeń, które to potrafią, i tylko w przeglądarce obsługującej klucze dostępu. Zrób to na
+            urządzeniu, na którym klucz jest zapisany.</p>
+
+        <h3 id="usuwanie-passkeya">Usuwanie klucza dostępu</h3>
+        <ol class="steps">
+            <li>W polu <span class="ui">Hasło (do zmian passkeys)</span> wpisz hasło.</li>
+            <li>Przy kluczu kliknij ikonę kosza (<span class="ui">Usuń</span>).</li>
+            <li>W oknie <span class="ui">Usunąć passkey?</span> potwierdź przyciskiem <span class="ui">Usuń</span>. Zobaczysz
+                <span class="ui">Passkey usunięty.</span></li>
+        </ol>
+        <p>Okno uprzedza: <span class="ui">Sam passkey zostaje w urządzeniu - usuń go tam ręcznie.</span> FinTeczka przestaje go przyjmować,
+            ale wpis w telefonie albo komputerze kasujesz samodzielnie, w jego ustawieniach. Gdy usuniesz ostatni klucz, a nie masz włączonego kodu
+            z aplikacji, logowanie dwuskładnikowe się wyłącza i znikają kody zapasowe.</p>
+
+        <h3 id="ograniczenia-passkeys">Ograniczenia i pułapki</h3>
+        <ul>
+            <li><b>Bezpieczny adres.</b> Klucze dostępu działają tylko, gdy program jest otwierany przez https (albo na tym samym komputerze, na
+                którym działa) i w przeglądarce, która je obsługuje. W przeciwnym razie karta pokazuje <span class="ui">Ta przeglądarka nie
+                obsługuje passkeys albo strona nie działa przez HTTPS.</span>, a przycisków do logowania kluczem nie widać.</li>
+            <li><b>Jeden adres.</b> Klucz działa tylko pod adresem, pod którym został dodany. Gdy administrator zmieni adres programu, klucze trzeba
+                dodać od nowa.</li>
+            <li><b>Zawsze z potwierdzeniem.</b> Program wymaga, żeby urządzenie sprawdziło Cię odciskiem, twarzą albo PIN-em - samo dotknięcie
+                klucza nie wystarczy.</li>
+            <li><b>Hasło nadal istnieje.</b> Klucz dostępu nie usuwa hasła. Hasłem potwierdzasz zmiany w Ustawieniach i nim (z kodem
+                odzyskiwania w odwodzie) ratujesz się, gdy urządzenie przepadnie.</li>
+            <li><b>Zgubione urządzenie.</b> Zaloguj się inaczej (hasło i kod z aplikacji, kod zapasowy albo inny klucz) i usuń zgubiony klucz
+                z listy.</li>
+            <li><b>„Wyłącz 2FA” u administratora</b> kasuje wszystkie klucze dostępu konta - po takiej pomocy dodajesz je od nowa.</li>
+            <li><b>„Zacznij od nowa”</b> jest niedostępne, dopóki jakiś klucz otwiera dane - program nie pozwoli skasować danych, do których
+                wciąż jest klucz.</li>
+        </ul>
+    </section>
+
+    <section id="przywracanie">
+        <h2>Przywracanie kopii w pustej instalacji</h2>
+        <p class="path"><b>Gdzie</b> strona pierwszego uruchomienia <span class="ui">Witaj w FinTeczce</span>, odnośnik <span class="ui">Przywróć dane z kopii zapasowej</span></p>
+        <p><a class="term" href="slownik.html#kopia-zapasowa">Kopia zapasowa</a> FinTeczki to jeden plik (z końcówką <span class="ui">.ftkopia</span>)
+            z danymi całej instalacji - wszystkich użytkowników naraz - zaszyfrowany osobnym hasłem kopii. Tworzy go administrator
+            w <span class="ui">Ustawieniach</span>. Ta część dotyczy jednej sytuacji: program został postawiony od nowa, np. po awarii serwera,
+            i jest jeszcze pusty.</p>
+        <p>Strona <span class="ui">Przywracanie kopii</span> działa bez logowania tylko w pustej instalacji, zanim powstanie pierwsze konto.
+            Tak długo każdy, kto ma plik kopii i zna jej hasło, może ją wczytać:</p>
+        <ol class="steps">
+            <li>Na stronie pierwszego uruchomienia kliknij <span class="ui">Przywróć dane z kopii zapasowej</span>.</li>
+            <li>Kliknij <span class="ui">Wybierz plik kopii</span> i wskaż plik kopii.</li>
+            <li>W polu <span class="ui">Hasło do kopii</span> wpisz hasło ustawione przy tworzeniu kopii i kliknij <span class="ui">Sprawdź
+                kopię</span>.</li>
+            <li>Program pokaże, co jest w pliku: <span class="ui">Utworzona</span> (kiedy i przez kogo), <span class="ui">Wersja aplikacji</span>,
+                <span class="ui">Użytkownicy</span> i <span class="ui">Zawartość</span>. Sprawdź, czy to właściwa kopia.</li>
+            <li>Kliknij <span class="ui">Przywróć dane z kopii</span>, a po komunikacie o przywróceniu - <span class="ui">Przejdź do logowania</span>.</li>
+        </ol>
+        <p>Po przywróceniu program informuje: <span class="ui">Zaloguj się ponownie - loginy i hasła są takie jak w kopii.</span> Dla każdej
+            osoby oznacza to:</p>
+        <ul>
+            <li>logujesz się tym samym loginem i hasłem co w dniu zrobienia kopii i to samo hasło otwiera Twoje dane;</li>
+            <li>zobaczysz dane z dnia kopii - późniejszych zmian w niej nie ma;</li>
+            <li>jeśli program działa teraz pod innym adresem niż dawniej, klucze dostępu trzeba dodać od nowa.</li>
+        </ul>
+        <p>Gdy w programie jest już choć jedno konto, strona odsyła do logowania: <span class="ui">Bez logowania kopię można przywrócić tylko
+            w pustej instalacji, zanim powstanie pierwsze konto.</span> Kopię przywraca wtedy administrator w <span class="ui">Ustawieniach</span>
+            (zakładka <span class="ui">Użytkownicy i kopia</span>, karta <span class="ui">Kopia zapasowa</span>). Odnośnik
+            <span class="ui">Zamiast tego załóż nowe konto</span> wraca do zwykłej rejestracji pierwszego konta.</p>
+        <p>Tworzenie kopii, przywracanie w działającej instalacji i postępowanie po awarii serwera opisuje rozdział
+            <a href="administracja.html">Instalacja i administracja</a>.</p>
+    </section>
+
+    <section id="konto-demonstracyjne">
+        <h2>Konto demonstracyjne</h2>
+        <p><a class="term" href="slownik.html#konto-demonstracyjne">Konto demonstracyjne</a> to gotowe konto ze zmyślonymi danymi - rachunkami,
+            operacjami, obligacjami i czerwoną teczką - na którym można obejrzeć program bez wpisywania czegokolwiek. Login to
+            <span class="ui">demo</span>, hasło też <span class="ui">demo</span>.</p>
+        <ul>
+            <li><b>Włącza je administrator</b> - w <span class="ui">Ustawieniach</span>, zakładka <span class="ui">Użytkownicy i kopia</span>,
+                karta <span class="ui">Konto demonstracyjne</span>, przycisk <span class="ui">Włącz konto demo</span>. Po instalacji jest
+                wyłączone. Wyłączenie (<span class="ui">Wyłącz konto demo</span>) blokuje logowanie i kończy otwarte sesje tego konta.</li>
+            <li><b>Podpowiedź na stronie logowania.</b> Gdy konto jest włączone, pod formularzem widać: <span class="ui">Chcesz najpierw zobaczyć
+                aplikację? Zaloguj się na konto demonstracyjne: login demo, hasło demo (fikcyjne dane, tylko podgląd).</span></li>
+            <li><b>Tylko podgląd.</b> U góry każdej strony jest pasek <span class="ui">Konto demonstracyjne z fikcyjnymi danymi - możesz wszystko
+                obejrzeć; przyciski zmian są widoczne, ale wyłączone.</span> Próba zmiany kończy się komunikatem <span class="ui">Konto
+                demonstracyjne służy tylko do podglądu - zmiany są wyłączone.</span></li>
+            <li><b>Nigdy nie jest administratorem</b> i nie liczy się jako „pierwsze konto”.</li>
+        </ul>
+        <p>Z punktu widzenia tego rozdziału konto demonstracyjne różni się od zwykłego wszystkim, co ważne: jego hasło jest publiczne, więc
+            dane nie są szyfrowane i nie ma kodu odzyskiwania; w <span class="ui">Ustawieniach</span> nie ma kart
+            <span class="ui">Szyfrowanie Twoich danych</span> ani <span class="ui">Logowanie dwuskładnikowe</span>, a profil i hasło są
+            <span class="ui">tylko do obejrzenia</span>. Do własnych danych załóż własne konto. Więcej o koncie demonstracyjnym - w rozdziale
+            <a href="pierwsze-kroki.html">Pierwsze kroki</a>.</p>
+    </section>
+
+    <section id="dobre-nawyki">
+        <h2>Dobre nawyki</h2>
+        <p>Program pilnuje tego, co da się wymusić. Reszta zależy od Ciebie. Poniżej ogólne wskazówki - nie są to funkcje programu, tylko
+            zwyczaje, które sprawiają, że opisane wyżej zabezpieczenia mają sens.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Co może pójść źle</th><th>Co wtedy pomaga</th></tr></thead>
+            <tbody>
+                <tr><td>Ktoś pozna Twoje hasło</td><td>Logowanie dwuskładnikowe - bez Twojego telefonu albo klucza dostępu hasło nie wystarczy.</td></tr>
+                <tr><td>Nie pamiętasz hasła</td><td>Kod odzyskiwania schowany poza programem (albo włączony wcześniej klucz awaryjny czy klucz
+                    dostępu, który otwiera dane).</td></tr>
+                <tr><td>Telefon z kodami przepada</td><td>Kody zapasowe zapisane poza telefonem.</td></tr>
+                <tr><td>Ktoś kradnie serwer, dysk albo plik kopii</td><td>Szyfrowanie - działa samo, o ile hasło nie jest łatwe do odgadnięcia.</td></tr>
+                <tr><td>Psuje się dysk serwera</td><td>Kopia zapasowa trzymana poza serwerem. Szyfrowanie przed tym nie chroni.</td></tr>
+            </tbody>
+        </table></div>
+        <ul>
+            <li><b>Mocne hasło.</b> Program wymaga tylko 8 znaków, ale to hasło otwiera wszystkie Twoje dane. Lepsze jest długie - na przykład
+                kilka niepowiązanych słów - niż krótkie z wykrzyknikiem na końcu. Niech to będzie hasło używane wyłącznie tutaj.</li>
+            <li><b>Menedżer haseł.</b> Zapamięta hasło za Ciebie i podpowie je tylko na właściwej stronie. Kod odzyskiwania i kody zapasowe
+                też można w nim zapisać.</li>
+            <li><b>Kod odzyskiwania w dwóch miejscach poza programem</b> - np. w menedżerze haseł i na wydruku w papierowej czerwonej teczce.
+                Nie w FinTeczce i nie obok kopii serwera. Po każdym nowym kodzie zniszcz stary zapis.</li>
+            <li><b>Drugi składnik.</b> Włącz kod z aplikacji albo dodaj klucz dostępu, zwłaszcza gdy program jest dostępny z internetu.
+                Kody zapasowe zapisz od razu.</li>
+            <li><b>Więcej niż jedna droga wejścia.</b> Kod z aplikacji i klucz dostępu, albo klucze na dwóch urządzeniach - utrata jednego
+                urządzenia nie zamyka wtedy drogi do konta.</li>
+            <li><b>Cudzy komputer.</b> Odznacz <span class="ui">Zapamiętaj mnie</span> i po pracy kliknij <span class="ui">Wyloguj</span>.</li>
+            <li><b>Podejrzenie, że ktoś widział kod albo hasło.</b> Zmień hasło i wydaj nowy kod odzyskiwania - stary od razu przestaje działać.</li>
+            <li><b>Kopia zapasowa.</b> Jeśli administrujesz programem, rób kopie regularnie, trzymaj je poza serwerem, a hasło do kopii
+                zapisz tam, gdzie kod odzyskiwania - program go nie przechowuje i nie da się go odzyskać. Jeśli tylko korzystasz
+                z programu, zapytaj administratora, czy kopie powstają.</li>
+        </ul>
+    </section>
+
+    <section id="pytania">
+        <h2>Najczęstsze pytania</h2>
+
+        <h3 id="pytanie-nie-pamietam-hasla">Nie pamiętam hasła. Co teraz?</h3>
+        <p>Poproś administratora o ustawienie nowego hasła (<span class="ui">Reset hasła</span> na liście użytkowników). Po zalogowaniu tym
+            hasłem program otworzy stronę <span class="ui">Otwórz swoje dane</span> - podaj na niej kod odzyskiwania i ustaw własne nowe
+            hasło. Na końcu zapisz nowy kod odzyskiwania. Krok po kroku: <a href="#zapomniane-haslo">Zapomniane hasło</a>.</p>
+
+        <h3 id="pytanie-bez-hasla-i-kodu">Nie mam ani hasła, ani kodu odzyskiwania. Czy administrator odzyska moje dane?</h3>
+        <p>Nie. Administrator może ustawić nowe hasło do konta, ale zaszyfrowanych danych nie otworzy - nikt tego nie zrobi. Są dwa
+            wyjątki, oba przygotowane zawczasu: włączony <a href="#klucz-awaryjny">klucz awaryjny</a> (wtedy po nowym haśle od administratora
+            dane są otwarte) i klucz dostępu ze znacznikiem <span class="ui">loguje bez hasła i otwiera dane</span>. Bez nich zostaje
+            <a href="#zacznij-od-nowa">„zacznij od nowa”</a>: konto zostaje, zaszyfrowane dane znikają.</p>
+
+        <h3 id="pytanie-administrator">Czy administrator widzi mój portfel i wydatki?</h3>
+        <p>Nie. Widzi listę kont: login, nazwę, rolę, status, to, czy szyfrowanie i logowanie dwuskładnikowe są włączone, oraz datę ostatniego
+            logowania. Treść Twoich danych jest zaszyfrowana Twoim hasłem. Wyjątkiem jest włączony przez Ciebie klucz awaryjny - wtedy osoba
+            z dostępem do serwera mogłaby technicznie odczytać dane. Szczegóły: <a href="#co-widzi-administrator">Co widzi administrator</a>.</p>
+
+        <h3 id="pytanie-telefon">Telefon z aplikacją uwierzytelniającą przepadł. Jak się zalogować?</h3>
+        <p>Po haśle wpisz jeden z kodów zapasowych albo użyj klucza dostępu. Potem wyłącz kod z aplikacji i włącz go ponownie na nowym
+            telefonie. Jeśli nie masz ani kodów zapasowych, ani klucza dostępu, administrator wyłączy Ci logowanie dwuskładnikowe przyciskiem
+            <span class="ui">Wyłącz 2FA</span> - dane zostają nietknięte. Zobacz <a href="#zgubiony-telefon">Zgubiony albo nowy telefon</a>.</p>
+
+        <h3 id="pytanie-dobre-haslo-nie-dziala">Wpisuję dobre hasło, a program odpowiada „Nieprawidłowy login lub hasło”. Dlaczego?</h3>
+        <p>Strona logowania pokazuje ten sam komunikat w kilku sytuacjach. Najczęstsza to <a href="#blokada">chwilowa blokada</a> po pięciu
+            błędnych hasłach z rzędu - wtedy przez minutę (a po kolejnych pomyłkach dłużej, do 30&nbsp;minut) nie przechodzi także poprawne
+            hasło. Odczekaj i spróbuj raz, uważnie. Inne możliwości: administrator zablokował konto albo - w przypadku konta
+            <span class="ui">demo</span> - wyłączył konto demonstracyjne.</p>
+
+        <h3 id="pytanie-haslo-w-ustawieniach">Dlaczego w Ustawieniach program ciągle prosi o hasło, skoro już trwa moja sesja?</h3>
+        <p>Zmiany zabezpieczeń - włączenie i wyłączenie kodu z aplikacji, nowe kody zapasowe, dodanie i usunięcie klucza dostępu, nowy kod
+            odzyskiwania, klucz awaryjny, zmiana hasła - wymagają hasła za każdym razem. Otwarta sesja nie dowodzi, że przy komputerze
+            siedzisz Ty: ktoś mógł podejść do niezablokowanego ekranu. Błędne hasła wpisane w tych polach liczą się do tej samej blokady
+            co przy logowaniu.</p>
+
+        <h3 id="pytanie-passkey-po-zmianie-hasla">Po zmianie hasła klucz dostępu przestał logować bez hasła. Czy coś się zepsuło?</h3>
+        <p>Nie - tak ma być. Zmiana hasła, otwarcie danych kodem odzyskiwania i „zacznij od nowa” odbierają kluczom dostępu otwieranie
+            danych; zostają one drugim składnikiem po haśle. Zaloguj się hasłem, wpisz je w polu <span class="ui">Hasło (do zmian
+            passkeys)</span> i kliknij <span class="ui">Otwieraj nim dane</span> przy kluczu
+            (<a href="#otwieraj-nim-dane">Przycisk „Otwieraj nim dane”</a>).</p>
+
+        <h3 id="pytanie-kod-po-zmianie-hasla">Czy po zmianie hasła trzeba zapisać nowy kod odzyskiwania?</h3>
+        <p>Nie. Zwykła zmiana hasła w <span class="ui">Ustawieniach</span> kodu nie zmienia - dotychczasowy działa dalej. Nowy kod powstaje
+            tylko wtedy, gdy użyjesz starego do otwarcia danych, gdy zaczynasz od nowa albo gdy klikniesz <span class="ui">Nowy kod
+            odzyskiwania</span>. Datę wydania obecnego kodu pokazuje karta <span class="ui">Szyfrowanie Twoich danych</span>.</p>
+    </section>
+
+</main>
+<aside class="m-toc" aria-label="Na tej stronie"></aside>
+</div>
+<footer class="m-foot">
+    <p>FinTeczka nie jest doradztwem inwestycyjnym ani podatkowym - wyliczenia są pomocnicze, a za decyzje i treść zeznań odpowiada użytkownik.</p>
+    <p>Instrukcja, jej rysunki i zrzuty ekranu są chronione prawem autorskim. Wolno je czytać i podawać do nich odnośniki; kopiowanie i publikowanie w innym miejscu wymaga zgody - <a href="./#prawa">zasady korzystania</a>.</p>
+    <p>Ta strona nie używa ciasteczek, statystyk ani zewnętrznych skryptów. © 2026 FinTeczka</p>
+</footer>
+</body>
+</html>

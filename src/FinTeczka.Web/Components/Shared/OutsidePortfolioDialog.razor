@@ -1,0 +1,101 @@
+@inject TransactionService Transactions
+@inject ToastService Toast
+@inject UserContext Ctx
+
+@* Partia obligacji poza portfelem (Opis.txt pkt 37) - np. obligacje dziecka: etykieta „dla kogo” albo powrót do portfela. Zapis po potwierdzeniu,
+   strony przeliczają się same (zdarzenie zmiany portfela). Wspólne dla Portfela i strony obligacji; dla jednej partii (przycisk w wierszu)
+   albo wielu zaznaczonych w tabeli - wszystkie dostają tę samą etykietę albo wracają do portfela. *@
+<AppDialog @bind-Visible="visible" Width="500px" IsModal="true" ShowCloseIcon="true">
+    <Header>@(Many ? $"Poza portfelem: {Lots(acquisitionIds.Count)}" : wasOutside ? "Partia poza portfelem" : "Przenieś poza portfel")</Header>
+    <Content>
+        <p class="small"><b>@description</b></p>
+        <p class="muted small">@(Many ? "Partie zostają" : "Partia zostaje") do wglądu w Portfelu i na stronie obligacji, ale nie @(Many ? "liczą" : "liczy") się
+            do wartości portfela, wyników, wskaźników (TWR, XIRR) ani szacunku podatku - np. obligacje kupione dla dziecka. Zakup liczy się jak wypłata
+            pieniędzy z portfela, a wykup i odsetki @(Many ? "tych partii" : "tej partii") - jak wpłata.</p>
+        <div class="mt-1"><TextField @bind-Value="label" Label="@(Many ? "Etykieta - dla kogo (np. Dziecko X), wspólna dla zaznaczonych" : "Etykieta - dla kogo (np. Dziecko X)")" /></div>
+        @if (knownLabels.Count > 0)
+        {
+            <div class="flex gap-1 flex-wrap mt-1">
+                @foreach (var known in knownLabels)
+                {
+                    <button class="btn btn-sm @(known == label ? "active" : "")" type="button" @onclick="() => label = known">@known</button>
+                }
+            </div>
+        }
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => visible = false">Anuluj</button>
+        @if (wasOutside)
+        {
+            <button class="btn" disabled="@busy" @onclick="() => SaveAsync(false)">Wróć do portfela</button>
+        }
+        <button class="btn btn-primary" disabled="@busy" @onclick="() => SaveAsync(true)">@(allOutside ? "Zapisz etykietę" : "Poza portfel")</button>
+    </FooterTemplate>
+</AppDialog>
+
+@code {
+    /// <summary>Po udanym zapisie: operacje nabycia partii, których dotyczył - np. strona odznacza ich wiersze.</summary>
+    [Parameter] public EventCallback<IReadOnlyList<Guid>> Saved { get; set; }
+
+    /// <summary>wasOutside - któraś z partii jest już poza portfelem (przycisk powrotu), allOutside - wszystkie (zmiana samej etykiety).</summary>
+    private bool visible, wasOutside, allOutside, busy;
+    private IReadOnlyList<Guid> acquisitionIds = [];
+    private string description = "";
+    private string? label;
+    private IReadOnlyList<string> knownLabels = [];
+
+    private bool Many => acquisitionIds.Count > 1;
+
+    private static string Lots(int count) => Fmt.Count(count, "partia", "partie", "partii");
+
+    /// <param name="acquisitionId">Operacja nabycia partii (<see cref="FinTeczka.Domain.Portfolio.Lot.OpenTransactionId"/>).</param>
+    /// <param name="description">Opis partii w oknie (seria, data zakupu, liczba).</param>
+    /// <param name="labels">Etykiety innych partii poza portfelem - do wyboru jednym kliknięciem.</param>
+    public void Open(Guid acquisitionId, string description, bool isOutside, string? currentLabel, IEnumerable<string> labels) =>
+        OpenMany([(acquisitionId, isOutside, currentLabel)], description, labels);
+
+    /// <summary>Wiele partii naraz (zaznaczone w tabeli): etykieta podpowiadana, gdy partie już poza portfelem mają jedną wspólną.</summary>
+    /// <param name="lots">Operacje nabycia partii z ich obecnym stanem.</param>
+    /// <param name="description">Opis zaznaczonych partii w oknie (liczba, serie).</param>
+    public void OpenMany(IReadOnlyCollection<(Guid AcquisitionId, bool IsOutside, string? Label)> lots, string description, IEnumerable<string> labels)
+    {
+        var current = lots.Where(l => l.IsOutside).Select(l => l.Label).Distinct().ToList();
+        acquisitionIds = lots.Select(l => l.AcquisitionId).Distinct().ToList();
+        (this.description, wasOutside, allOutside, label) = (description, current.Count > 0, lots.All(l => l.IsOutside), current is [var common] ? common : null);
+        knownLabels = labels.Where(l => !string.IsNullOrWhiteSpace(l)).Distinct().Order(StringComparer.CurrentCulture).ToList();
+        visible = true;
+        StateHasChanged();
+    }
+
+    private async Task SaveAsync(bool outside)
+    {
+        busy = true;
+        try
+        {
+            var changed = await Transactions.SetOutsidePortfolioAsync(Ctx.UserId, acquisitionIds, outside, label);
+            if (!Many)
+            {
+                Toast.Success(outside ? "Partia poza portfelem - do wglądu, bez wpływu na wartość i wyniki portfela." : "Partia wróciła do portfela.");
+            }
+            else if (changed == 0)
+            {
+                Toast.Info("Zaznaczone partie są już tak ustawione - nic się nie zmieniło.");
+            }
+            else
+            {
+                Toast.Success(outside ? $"Poza portfelem: {Lots(changed)} - do wglądu, bez wpływu na wartość i wyniki portfela." : $"Do portfela wróciło: {Lots(changed)}.");
+            }
+
+            visible = false;
+            await Saved.InvokeAsync(acquisitionIds);
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+        {
+            Toast.Error(ex.Message);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

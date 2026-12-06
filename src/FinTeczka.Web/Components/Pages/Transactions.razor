@@ -1,0 +1,27 @@
+@page "/transactions"
+@inherits FinTeczkaComponentBase
+
+<PageTitle>Transakcje · FinTeczka</PageTitle>
+
+<PageHeader Title="Transakcje" Subtitle="Wpłaty, wypłaty, kupno, sprzedaż, dywidendy, przelewy i wymiany walut" IconName="list" HelpHref="portfel.html#strona-transakcje">
+    <Actions>
+        <a class="btn" href="@($"export/transactions.csv?owner={Ctx.OwnerId}")" target="_blank" title="Wszystkie operacje w pliku CSV"><Icon Name="download" Size="18" /> CSV</a>
+        <a class="btn" href="@($"export/transactions.xlsx?owner={Ctx.OwnerId}")" target="_blank" title="Wszystkie operacje w arkuszu Excela"><Icon Name="download" Size="18" /> Excel</a>
+        @if (Ctx.ShowEditControls)
+        {
+            <EditLock>
+                <a class="btn" href="import"><Icon Name="upload" Size="18" /> Import</a>
+                <button class="btn btn-primary" @onclick="() => grid!.OpenNewAsync()"><Icon Name="plus" Size="18" /> Dodaj operację</button>
+            </EditLock>
+        }
+    </Actions>
+</PageHeader>
+
+<div class="card">
+    <TransactionsGrid @ref="grid" SettingsKey="Operacje" />
+</div>
+
+@code {
+    private TransactionsGrid? grid;
+    protected override Task LoadAsync() => Task.CompletedTask;
+}

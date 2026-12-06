@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pierwsze kroki - Instrukcja FinTeczki</title>
+<meta name="description" content="Czym jest FinTeczka, jak wygląda ekran, jak działają menu, tabele i wykresy oraz jak przejść od pustego konta do pierwszych wyników.">
+<link rel="canonical" href="https://finteczka.pl/instrukcja/pierwsze-kroki.html">
+<link rel="license" href="./#prawa">
+<meta name="color-scheme" content="dark light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="icon" href="../img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/manual.css">
+<script src="../js/manual.js" defer></script>
+</head>
+<body data-chapter="pierwsze-kroki">
+<a class="skip" href="#tresc">Przejdź do treści</a>
+<header class="m-top">
+    <a class="m-brand" href="../" aria-label="FinTeczka - strona programu"><img src="../img/logo.svg" width="30" height="30" alt=""><span>Fin<b>Teczka</b></span></a>
+    <a class="m-title" href="./">Instrukcja</a>
+    <div class="m-tools"><a class="m-btn" href="../">Strona programu</a></div>
+</header>
+<div class="m-layout">
+<nav class="m-side" aria-label="Rozdziały"><a href="./">Początek</a><div class="g">Na start</div><a href="pierwsze-kroki.html" aria-current="page">Pierwsze kroki</a><a href="bezpieczenstwo.html">Logowanie i ochrona danych</a><div class="g">Przegląd</div><a href="pulpit.html">Pulpit i kalendarz</a><a href="konta.html">Konta i instytucje</a><a href="majatek-i-cele.html">Majątek i cele</a><div class="g">Inwestycje</div><a href="portfel.html">Portfel i transakcje</a><a href="obligacje.html">Obligacje skarbowe</a><div class="g">Rynek</div><a href="rynek.html">Notowania i instrumenty</a><div class="g">Analiza</div><a href="wskazniki.html">Wskaźniki: wyniki i ryzyko</a><a href="wskazniki-struktura.html">Wskaźniki: struktura i dochód</a><a href="podatki.html">Podatki i symulator podatkowy</a><div class="g">Dom i budżet</div><a href="wydatki.html">Wydatki</a><a href="nieruchomosci.html">Nieruchomości</a><a href="media.html">Media i fotowoltaika</a><div class="g">Dla bliskich</div><a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a><div class="g">Dane</div><a href="import.html">Import, eksport i raporty</a><a href="ustawienia.html">Ustawienia</a><a href="administracja.html">Instalacja i administracja</a><div class="g">Na koniec</div><a href="slownik.html">Słownik pojęć</a></nav>
+<main class="m-doc" id="tresc">
+    <p class="m-crumb">Instrukcja · Na start</p>
+    <h1>Pierwsze kroki</h1>
+    <p class="lead">Ten rozdział pokazuje, czym jest FinTeczka, jak wygląda jej ekran i jak działają elementy, które spotkasz na każdej stronie: menu, pasek górny, kafelki z liczbami, tabele i wykresy. Na końcu znajdziesz ścieżkę „pierwsza godzina z programem” - od pustego konta do pierwszych wyników.</p>
+
+    <section id="czym-jest">
+        <h2>Czym jest FinTeczka</h2>
+        <p>FinTeczka to program do pilnowania domowych finansów w jednym miejscu. Zbiera to, co zwykle leży w kilku bankach, u kilku brokerów i w szufladzie z papierami, i pokazuje jako jedną całość: ile masz, ile zarabiasz, ile wydajesz, ile zapłacisz podatku i co powinni wiedzieć Twoi bliscy, gdyby Ciebie zabrakło.</p>
+        <p>Program nie wykonuje za Ciebie żadnych operacji - nie kupuje, nie sprzedaje i nie loguje się do banku. Pokazuje i liczy to, co do niego wpiszesz albo wczytasz z plików pobranych od brokera lub z banku.</p>
+
+        <h3 id="obszary">Z czego składa się program</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Obszar</th><th>Do czego służy</th><th>Rozdział instrukcji</th></tr></thead>
+            <tbody>
+                <tr><td>Inwestycje</td><td>Twój <a class="term" href="slownik.html#portfel">portfel</a>, czyli wszystko, co masz kupione po to, żeby zarabiało: <a class="term" href="slownik.html#akcja">akcje</a> (udziały w spółkach), <a class="term" href="slownik.html#fundusz-inwestycyjny">fundusze</a> (wspólne koszyki wielu papierów naraz), <a class="term" href="slownik.html#kryptowaluta">kryptowaluty</a> - u wielu brokerów naraz. Program pokazuje, ile to jest dziś warte, jaki masz na tym zysk albo stratę i z jakich operacji to wynika.</td><td><a href="portfel.html">Portfel i transakcje</a>, <a href="konta.html">Konta i instytucje</a>, <a href="rynek.html">Notowania i instrumenty</a>, <a href="wskazniki.html">Wskaźniki: wyniki i ryzyko</a>, <a href="wskazniki-struktura.html">Wskaźniki: struktura i dochód</a></td></tr>
+                <tr><td>Obligacje skarbowe</td><td><a class="term" href="slownik.html#obligacje-skarbowe">Obligacje skarbowe</a> to pożyczka, której udzielasz państwu w zamian za odsetki. Program wycenia każdy zakup z osobna, dzień po dniu, i pilnuje terminów odsetek i wykupu.</td><td><a href="obligacje.html">Obligacje skarbowe</a></td></tr>
+                <tr><td>Podatki</td><td>Pomocnicze wyliczenie zeznania <a class="term" href="slownik.html#pit-38">PIT-38</a> (roczne rozliczenie zysków z giełdy) z całej historii operacji - metodą FIFO albo ze wskazanej partii (np. zamykana pozycja w XTB) - oraz <span class="ui">Symulator podatkowy</span>, który pokazuje, jak planowana sprzedaż albo zakup zmieniłyby tegoroczny podatek.</td><td><a href="podatki.html">Podatki i symulator podatkowy</a></td></tr>
+                <tr><td>Wydatki</td><td>Operacje z kont bankowych wczytane z wyciągów, podzielone na kategorie: na co idą pieniądze i ile średnio wydajesz w miesiącu.</td><td><a href="wydatki.html">Wydatki</a></td></tr>
+                <tr><td>Nieruchomości i media</td><td>Dom, mieszkania i działki: przeglądy, ubezpieczenia, najem, liczniki prądu, wody i gazu, a także rachunek, kiedy zwróci się fotowoltaika.</td><td><a href="nieruchomosci.html">Nieruchomości</a>, <a href="media.html">Media i fotowoltaika</a></td></tr>
+                <tr><td>Majątek i cele</td><td><a class="term" href="slownik.html#majatek-netto">Majątek netto</a> to wszystko, co masz, minus wszystkie Twoje długi (np. kredyt). Program pokazuje go dziś i w czasie, a w celach liczy, kiedy przy założonych wpłatach uzbierasz potrzebną kwotę.</td><td><a href="majatek-i-cele.html">Majątek i cele</a></td></tr>
+                <tr><td>Czerwona teczka</td><td><a class="term" href="slownik.html#czerwona-teczka">Czerwona teczka</a> to komplet informacji dla bliskich na trudną chwilę: gdzie są konta, polisy, kontakty i co po kolei zrobić. Program może ją sam przekazać zaufanym osobom, gdy długo Cię w nim nie będzie.</td><td><a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a></td></tr>
+                <tr><td>Przegląd całości</td><td>Strona startowa z najważniejszymi liczbami i wspólny kalendarz terminów z całego programu.</td><td><a href="pulpit.html">Pulpit i kalendarz</a></td></tr>
+                <tr><td>Dane</td><td>Wczytywanie plików od brokerów i z banków, pliki do pobrania (arkusze, raporty PDF) oraz ustawienia.</td><td><a href="import.html">Import, eksport i raporty</a>, <a href="ustawienia.html">Ustawienia</a></td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="wlasny-serwer">Program działa na Twoim serwerze</h3>
+        <p>FinTeczka nie jest serwisem internetowym prowadzonym przez jakąś firmę. To program, który ktoś - Ty albo osoba z Twojego otoczenia - uruchamia na własnym serwerze: domowym mini-PC, NAS-ie albo niedrogim, wynajętym serwerze VPS. Potem otwierasz go w zwykłej przeglądarce, na komputerze albo telefonie. Twoje dane leżą więc u Ciebie, a nie u obcego dostawcy.</p>
+        <p>Jak program zainstalować, zaktualizować i zabezpieczyć kopią, opisuje rozdział <a href="administracja.html">Instalacja i administracja</a>. Jeśli program przygotował Ci ktoś inny, możesz ten rozdział pominąć.</p>
+
+        <h3 id="role">Kto jest kim: użytkownik, administrator, konto demonstracyjne</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Rola</th><th>Co może</th></tr></thead>
+            <tbody>
+                <tr><td>Użytkownik</td><td>Każda osoba z własnym loginem i hasłem. Ma swoje konta, portfel, wydatki i teczkę. Na stronie rejestracji program przypomina: „Twoje konta i dane są widoczne tylko dla Ciebie, dopóki ich nie udostępnisz”. Z jednej instalacji może korzystać kilka osób (np. domownicy) i żadna nie widzi danych pozostałych.</td></tr>
+                <tr><td><a class="term" href="slownik.html#administrator">Administrator</a></td><td>Użytkownik, który dodatkowo opiekuje się programem. Zostaje nim pierwsze założone konto. W <span class="ui">Ustawieniach</span> widzi dodatkowe zakładki: <span class="ui">Źródła danych</span>, <span class="ui">Serwer i poczta</span> oraz <span class="ui">Użytkownicy i kopia</span>. Zakłada konta innym, ustawia nowe hasło, gdy ktoś swoje zapomni, robi kopię zapasową. Wrażliwych danych innych osób nie odczyta - są zaszyfrowane ich hasłami.</td></tr>
+                <tr><td><a class="term" href="slownik.html#konto-demonstracyjne">Konto demonstracyjne</a></td><td>Konto pokazowe ze zmyślonymi danymi (login <span class="ui">demo</span>, hasło <span class="ui">demo</span>), żeby obejrzeć program przed wpisaniem czegokolwiek. Jest tylko do odczytu: wszystko widać, niczego nie da się zmienić. Włącza je administrator; domyślnie jest wyłączone. Więcej w sekcji <a href="#tylko-do-odczytu">Tryb tylko do odczytu</a>.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Twoje wrażliwe dane (kwoty, nazwy kont, notatki, wpisy teczki) są zaszyfrowane Twoim hasłem - także w kopiach zapasowych. Dlatego hasła i kodu odzyskiwania nie wolno zgubić. Wyjaśnia to rozdział <a href="bezpieczenstwo.html">Logowanie i ochrona danych</a>.</p></div>
+    </section>
+
+    <section id="pierwsze-wejscie">
+        <h2>Pierwsze wejście: rejestracja i logowanie</h2>
+        <p>Tu tylko skrót - wszystkie szczegóły (hasło, kod odzyskiwania, logowanie dwuskładnikowe, klucze dostępu) znajdziesz w rozdziale <a href="bezpieczenstwo.html">Logowanie i ochrona danych</a>.</p>
+
+        <h3 id="rejestracja">Zakładanie konta</h3>
+        <p>Gdy program jest świeżo zainstalowany i nie ma w nim jeszcze nikogo, sam otwiera stronę <span class="ui">Witaj w FinTeczce</span> z napisem „Utwórz pierwsze konto - otrzyma ono uprawnienia administratora”. Kolejne osoby zakładają konto na stronie <span class="ui">Załóż konto</span>, do której prowadzi odnośnik <span class="ui">Zarejestruj się</span> pod formularzem logowania.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Login</span></td><td>Nazwa, którą będziesz podawać przy logowaniu.</td></tr>
+                <tr><td><span class="ui">Imię i nazwisko (wyświetlane)</span></td><td>Jak program ma się do Ciebie zwracać i jak pokazywać Cię innym (np. przy udostępnianiu portfela). Można zostawić puste - wtedy program używa loginu.</td></tr>
+                <tr><td><span class="ui">E-mail (opcjonalnie)</span></td><td>Adres do powiadomień. Nie jest wymagany.</td></tr>
+                <tr><td><span class="ui">Hasło (min. 8 znaków)</span></td><td>Hasło do konta - tym samym hasłem są szyfrowane Twoje dane.</td></tr>
+                <tr><td><span class="ui">Powtórz hasło</span></td><td>To samo hasło jeszcze raz, żeby wykluczyć literówkę.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Przycisk <span class="ui">Utwórz konto</span> zakłada konto i od razu Cię loguje. Zaraz potem program pokazuje <a class="term" href="slownik.html#kod-odzyskiwania">kod odzyskiwania</a> - jedyny sposób na otwarcie Twoich danych po zapomnieniu hasła. Zapisz go w bezpiecznym miejscu, zanim pójdziesz dalej.</p>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Administrator może wyłączyć samodzielną rejestrację. Zobaczysz wtedy komunikat „Rejestracja jest wyłączona. Poproś administratora o utworzenie konta.” - konto założy Ci administrator i poda hasło startowe.</p></div>
+
+        <h3 id="logowanie">Logowanie</h3>
+        <p>Na stronie <span class="ui">Zaloguj się</span> wpisz <span class="ui">Login</span> i <span class="ui">Hasło</span>, a potem kliknij <span class="ui">Zaloguj</span>. Zaznaczone pole <span class="ui">Zapamiętaj mnie</span> sprawia, że na tym urządzeniu nie trzeba logować się przy każdym otwarciu przeglądarki - na cudzym albo wspólnym komputerze lepiej je odznaczyć.</p>
+        <ul>
+            <li>Jeśli masz włączone <a class="term" href="slownik.html#logowanie-dwuskladnikowe">logowanie dwuskładnikowe</a> (drugie potwierdzenie po haśle, np. kod z aplikacji w telefonie), program poprosi o nie w następnym kroku.</li>
+            <li>Przycisk <span class="ui">Zaloguj się passkeyem</span> pojawia się tylko w przeglądarce, która obsługuje <a class="term" href="slownik.html#passkey">klucze dostępu (passkeys)</a> - logowanie odciskiem palca, twarzą albo kluczem sprzętowym zamiast wpisywania hasła.</li>
+            <li>Gdy administrator włączył konto demonstracyjne, pod formularzem widać podpowiedź: login <span class="ui">demo</span>, hasło <span class="ui">demo</span>.</li>
+            <li>Po błędzie zobaczysz komunikat „Nieprawidłowy login lub hasło.” - program celowo nie mówi, co z tych dwóch było złe.</li>
+        </ul>
+        <p>Wylogujesz się ikoną <span class="ui">Wyloguj</span> na prawym końcu paska górnego.</p>
+    </section>
+
+    <section id="uklad-ekranu">
+        <h2>Układ ekranu</h2>
+        <p>Po zalogowaniu każda strona programu wygląda podobnie i składa się z trzech części.</p>
+        <figure><svg viewBox="0 0 720 300" role="img" aria-label="Schemat ekranu: po lewej menu boczne, u góry pasek górny, pod nim treść strony">
+            <rect x="10" y="10" width="700" height="280" rx="10" fill="none" stroke="var(--line-2)" stroke-width="2"/>
+            <rect x="10" y="10" width="170" height="280" rx="10" fill="none" stroke="var(--accent)" stroke-width="2"/>
+            <text x="95" y="42" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">Menu boczne</text>
+            <text x="30" y="76" font-size="14" fill="currentColor">Pulpit</text>
+            <text x="30" y="100" font-size="14" fill="currentColor">Kalendarz…</text>
+            <text x="30" y="130" font-size="14" fill="var(--mut)">INWESTYCJE</text>
+            <text x="30" y="154" font-size="14" fill="currentColor">Portfel…</text>
+            <text x="30" y="184" font-size="14" fill="var(--mut)">RYNEK, ANALIZA…</text>
+            <text x="30" y="270" font-size="14" fill="var(--mut)">Twoje imię</text>
+            <rect x="180" y="10" width="530" height="50" fill="none" stroke="var(--accent)" stroke-width="2"/>
+            <text x="196" y="41" font-size="14" fill="currentColor">Pasek górny: kursy · portfel · notowania · motyw · wyloguj</text>
+            <text x="200" y="92" font-size="15" font-weight="700" fill="currentColor">Treść strony</text>
+            <rect x="200" y="106" width="110" height="52" rx="6" fill="none" stroke="var(--line-2)" stroke-width="2"/>
+            <rect x="322" y="106" width="110" height="52" rx="6" fill="none" stroke="var(--line-2)" stroke-width="2"/>
+            <rect x="444" y="106" width="110" height="52" rx="6" fill="none" stroke="var(--line-2)" stroke-width="2"/>
+            <rect x="566" y="106" width="124" height="52" rx="6" fill="none" stroke="var(--line-2)" stroke-width="2"/>
+            <text x="216" y="137" font-size="14" fill="var(--mut)">kafelek</text>
+            <text x="338" y="137" font-size="14" fill="var(--mut)">kafelek</text>
+            <text x="460" y="137" font-size="14" fill="var(--mut)">kafelek</text>
+            <text x="582" y="137" font-size="14" fill="var(--mut)">kafelek</text>
+            <rect x="200" y="170" width="490" height="104" rx="6" fill="none" stroke="var(--line-2)" stroke-width="2"/>
+            <text x="216" y="228" font-size="14" fill="var(--mut)">wykresy i tabele</text>
+        </svg><figcaption>Trzy części ekranu: menu boczne po lewej, pasek górny i treść strony.</figcaption></figure>
+        <ul>
+            <li><b>Menu boczne</b> po lewej - przejścia między stronami programu. Opisuje je sekcja <a href="#menu">Menu boczne</a>.</li>
+            <li><b>Pasek górny</b> - przesuwający się pasek kursów i kilka przycisków, które działają na każdej stronie. Opisuje go sekcja <a href="#pasek-gorny">Pasek górny</a>.</li>
+            <li><b>Treść strony</b> - zaczyna się nagłówkiem: nazwa strony, jedno zdanie o tym, co na niej jest, i po prawej przyciski najważniejszych działań (np. <span class="ui">Dodaj operację</span>). Niżej są kafelki z liczbami, wykresy i tabele. Wiele stron dzieli treść na zakładki - rząd przycisków pod nagłówkiem, z których jeden jest podświetlony.</li>
+        </ul>
+        <figure><a href="../img/instrukcja/pulpit.webp"><img src="../img/instrukcja/pulpit.webp" width="1600" height="1000" loading="lazy" alt="Ekran programu: menu boczne po lewej, pasek kursów u góry, kafelki Pulpitu z liczbami i wykresem wartości portfela"></a><figcaption>Cały ekran programu na koncie demonstracyjnym: menu boczne, pasek górny i Pulpit.</figcaption></figure>
+
+        <h3 id="szerokosc">Szerokość strony</h3>
+        <p>Na bardzo szerokim monitorze treść ma standardowo ograniczoną szerokość i stoi pośrodku, żeby wiersze tabel nie rozciągały się w nieskończoność. Jeśli wolisz wykorzystać cały ekran, przełącz szerokość na pełną:</p>
+        <ul>
+            <li>ikoną w pasku górnym (podpowiedź „Szerokość strony: standardowa - kliknij, by wykorzystać cały ekran”) - ikona jest widoczna tylko w oknie na tyle szerokim, że po bokach treści zostają puste pasy;</li>
+            <li>albo w <span class="ui">Ustawieniach</span>, zakładka <span class="ui">Konto i bezpieczeństwo</span>, karta <span class="ui">Profil</span>, pole <span class="ui">Szerokość strony</span>: <span class="ui">Standardowa</span> albo <span class="ui">Pełna</span>.</li>
+        </ul>
+        <p>Zmiana działa od razu i jest zapamiętana w tej przeglądarce, a nie na koncie - na innym komputerze ustawisz ją osobno.</p>
+
+        <h3 id="motyw">Motyw: jasny, ciemny, systemowy</h3>
+        <p>Motyw to zestaw kolorów programu. <span class="ui">Jasny</span> ma jasne tło, <span class="ui">Ciemny</span> - ciemne tło z przygaszonymi kolorami i dużym kontrastem tekstu, a <span class="ui">Systemowy</span> sam wybiera jeden z nich według ustawienia Twojego komputera albo telefonu (i zmienia się razem z nim, np. wieczorem).</p>
+        <ul>
+            <li>Najszybciej: ikona w pasku górnym. Każde kliknięcie przechodzi do następnego motywu w kolejności systemowy → jasny → ciemny; po najechaniu myszą widać bieżący, np. „Motyw: ciemny”.</li>
+            <li>W <span class="ui">Ustawieniach</span>: karta <span class="ui">Profil</span>, pole <span class="ui">Motyw</span>, a potem przycisk <span class="ui">Zapisz profil</span>.</li>
+        </ul>
+        <p>Wykresy zmieniają kolory razem z motywem. Motyw jest zapisany na Twoim koncie.</p>
+    </section>
+
+    <section id="menu">
+        <h2>Menu boczne</h2>
+        <p>Menu po lewej stronie prowadzi do wszystkich stron programu. Pozycje są ułożone według obszarów: na górze przeglądy całości, niżej grupy z nagłówkami. Strona, na której jesteś, jest podświetlona. Po kliknięciu pozycja podświetla się od razu, a u góry ekranu przesuwa się cienki pasek - to znak, że nowa strona właśnie się wczytuje.</p>
+
+        <h3 id="pozycje-menu">Wszystkie pozycje menu</h3>
+        <p>Nie przejmuj się, jeśli nie znasz jeszcze wszystkich słów z tej tabeli. Każde jest wyjaśnione w rozdziale o swojej stronie i w <a href="slownik.html">Słowniku pojęć</a>.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pozycja</th><th>Co tam jest</th></tr></thead>
+            <tbody>
+                <tr><th colspan="2">Bez grupy - przeglądy całości</th></tr>
+                <tr><td><span class="ui">Pulpit</span></td><td>Strona startowa: najważniejsze liczby, wykres wartości portfela i skróty, ułożone z kafelków dobranych według własnego uznania. Do Pulpitu prowadzi też logo programu nad menu.</td></tr>
+                <tr><td><span class="ui">Kalendarz</span></td><td>Terminy z całego programu w jednym miejscu: <a class="term" href="slownik.html#dywidenda">dywidendy</a> (wypłaty części zysku spółki jej akcjonariuszom) i wyniki spółek, obligacje, podatki, nieruchomości, pojazdy, kredyty, lokaty i cele.</td></tr>
+                <tr><td><span class="ui">Majątek</span></td><td>Inwestycje, konta bankowe, nieruchomości i ruchomości (złoto, biżuteria, samochód) minus kredyty - ile to razem jest dziś i jak zmieniało się w czasie.</td></tr>
+                <tr><td><span class="ui">Konta i instytucje</span></td><td>Banki, domy maklerskie i giełdy, a pod nimi Twoje konta bankowe, lokaty, rachunki inwestycyjne i kredyty. Tu zakłada się nowe konta.</td></tr>
+                <tr><td><span class="ui">Cele</span></td><td>Cele finansowe z prognozą: kiedy przy założonych wpłatach i <a class="term" href="slownik.html#stopa-zwrotu">stopie zwrotu</a> (ile procent rocznie zarabiają Twoje pieniądze) uzbierasz potrzebną kwotę.</td></tr>
+                <tr><th colspan="2">Inwestycje</th></tr>
+                <tr><td><span class="ui">Portfel</span></td><td>Wszystkie posiadane papiery wartościowe z bieżącą wyceną - łącznie albo z podziałem na rachunki.</td></tr>
+                <tr><td><span class="ui">Obligacje skarbowe</span></td><td>Detaliczne obligacje skarbowe (np. EDO, COI, ROS, ROD, TOS, OTS) z codzienną wyceną, zakupem, wykupem i kalkulatorem.</td></tr>
+                <tr><td><span class="ui">Transakcje</span></td><td>Lista wszystkich operacji: wpłaty, wypłaty, kupno, sprzedaż, dywidendy, przelewy i wymiany walut. Tu dodaje się i poprawia operacje ręcznie.</td></tr>
+                <tr><th colspan="2">Rynek</th></tr>
+                <tr><td><span class="ui">Notowania</span></td><td>Tablica obserwowanych indeksów, walut, surowców i spółek z bieżącym kursem i zmianą.</td></tr>
+                <tr><td><span class="ui">Instrumenty</span></td><td>Katalog walorów znanych programowi - wspólna baza z Twoimi zmianami i walorami prywatnymi. Stąd wchodzi się na stronę pojedynczego waloru.</td></tr>
+                <tr><td><span class="ui">Kursy na dziś</span></td><td>Wpisanie naraz kursów posiadanych walorów, gdy nie przychodzą ze źródła notowań.</td></tr>
+                <tr><th colspan="2">Analiza</th></tr>
+                <tr><td><span class="ui">Wskaźniki</span></td><td>Stopy zwrotu, ryzyko, dochód pasywny, wkład pozycji, struktura portfela z rebalansowaniem i porównanie z alternatywami.</td></tr>
+                <tr><td><span class="ui">Podatki</span></td><td>PIT-38: zyski kapitałowe i dywidendy zagraniczne, liczone z pełnej historii albo w osobnym kalkulatorze.</td></tr>
+                <tr><td><span class="ui">Symulator podatkowy</span></td><td>Symulacje: jak sprzedaż albo zakup zmieniłyby tegoroczny podatek.</td></tr>
+                <tr><th colspan="2">Dom i budżet</th></tr>
+                <tr><td><span class="ui">Wydatki</span></td><td>Konta bankowe i wyciągi: operacje, kategorie, podsumowania i średnie miesięczne wydatki.</td></tr>
+                <tr><td><span class="ui">Nieruchomości</span></td><td>Dom, mieszkania, działki - media, przeglądy, ubezpieczenia i najem.</td></tr>
+                <tr><th colspan="2">Dla bliskich</th></tr>
+                <tr><td><span class="ui">Czerwona teczka</span></td><td>Wszystko, czego bliscy będą potrzebować w trudnej chwili, oraz ustawienie powiadomienia bliskich.</td></tr>
+                <tr><td><span class="ui">Udostępnianie</span></td><td>Pokazanie swojego portfela innemu użytkownikowi do podglądu i lista portfeli udostępnionych Tobie.</td></tr>
+                <tr><th colspan="2">Dane</th></tr>
+                <tr><td><span class="ui">Import</span></td><td>Wczytywanie plików od brokerów - przeciągasz plik, a program sam rozpoznaje, skąd pochodzi.</td></tr>
+                <tr><td><span class="ui">Eksport i raporty</span></td><td>Operacje i pozycje do plików CSV i Excela, roczny raport PDF, zestawienie dla księgowego.</td></tr>
+                <tr><td><span class="ui">Ustawienia</span></td><td>Profil, bezpieczeństwo konta, powiadomienia, a u administratora także konfiguracja całego programu.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="zwijanie-menu">Zwijanie menu i stopka z imieniem</h3>
+        <p>Przycisk <span class="ui">Zwiń menu</span> obok logo zwęża menu do samych ikon, żeby zostawić więcej miejsca na treść. Nazwę pozycji zobaczysz wtedy po najechaniu myszą na ikonę. Ponowne kliknięcie rozwija menu. Zwinięcie trwa do odświeżenia strony albo ponownego otwarcia programu.</p>
+        <p>Na dole menu widać kółko z Twoimi inicjałami i wyświetlaną nazwę - po tym poznasz, które konto jest zalogowane. Po najechaniu myszą pokazuje się login.</p>
+        <p>Na telefonie i wąskim oknie menu jest schowane - patrz sekcja <a href="#telefon">Telefon i tablet</a>.</p>
+
+        <h3 id="znaczniki-menu">Bursztynowe znaczniki „warto zajrzeć”</h3>
+        <p class="plain"><b>Prostymi słowami:</b> gdy na jakiejś stronie czeka coś do sprawdzenia, kwadracik z ikoną przy jej pozycji w menu zmienia kolor z niebieskiego na bursztynowy (żółtopomarańczowy).</p>
+        <p>To nie alarm ani błąd, tylko delikatna podpowiedź. Powód przeczytasz w dymku po najechaniu myszą na pozycję menu - także przy zwiniętym menu. Program sprawdza cztery rzeczy:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pozycja menu</th><th>Kiedy robi się bursztynowa</th><th>Gdzie zajrzeć</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Podatki</span></td><td>Wartość Twoich aktywów w USA przekracza próg 60&nbsp;000&nbsp;USD, od którego osoby spoza Stanów Zjednoczonych może dotyczyć amerykański <a class="term" href="slownik.html#podatek-od-spadkow-usa">podatek od spadków</a>. Dymek podaje policzoną kwotę.</td><td>Zakładka <span class="ui">Spadek w USA</span> na stronie <span class="ui">Podatki</span> - rozdział <a href="podatki.html">Podatki i symulator podatkowy</a>.</td></tr>
+                <tr><td><span class="ui">Wydatki</span></td><td>Są operacje bankowe, których program nie umiał pewnie zakwalifikować - np. przelew, który wygląda na przesunięcie pieniędzy między własnymi kontami (<a class="term" href="slownik.html#przelew-wlasny">przelew własny</a>). Dymek podaje ich liczbę.</td><td>Zakładka <span class="ui">Do sprawdzenia</span> na stronie <span class="ui">Wydatki</span> - rozdział <a href="wydatki.html">Wydatki</a>.</td></tr>
+                <tr><td><span class="ui">Wydatki</span></td><td>W operacjach kont widać <a class="term" href="slownik.html#stale-obciazenie">stałe obciążenia</a> (np. nowy abonament), których nie ma na Twojej liście w zakładce <span class="ui">Stałe obciążenia</span>. Dotyczy listy, którą już prowadzisz. Dymek podaje ich liczbę.</td><td>Zakładka <span class="ui">Stałe obciążenia</span> na stronie <span class="ui">Wydatki</span>, przycisk <span class="ui">Wykryj</span> - rozdział <a href="wydatki.html#stale-wykrywanie">Wydatki</a>.</td></tr>
+                <tr><td><span class="ui">Ustawienia</span> (tylko u administratora)</td><td>Któreś <a class="term" href="slownik.html#zrodlo-danych">źródło danych</a> (serwis, z którego program pobiera np. notowania) nie działa dłużej, niż wynosi ustawiony próg powiadomień o awariach. Dymek podaje nazwę źródła.</td><td><span class="ui">Ustawienia</span>, zakładka <span class="ui">Źródła danych</span> - rozdział <a href="administracja.html">Instalacja i administracja</a>.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Gdy przy jednej pozycji menu są dwa powody naraz (np. przy <span class="ui">Wydatkach</span>), dymek podaje oba, oddzielone średnikiem.</p>
+        <details class="more"><summary>Dla dociekliwych: kiedy znacznik się pojawia i znika</summary>
+            <p>Sprawdzenia wymagają przeliczenia portfela i operacji, więc program pamięta ich wynik przez kilka minut. Po zmianie w portfelu albo w wydatkach liczy go od razu od nowa. Znacznik przy <span class="ui">Wydatkach</span> dotyczy zawsze Twoich własnych wydatków - także wtedy, gdy oglądasz portfel udostępniony przez kogoś innego. Jeśli któregoś sprawdzenia nie da się wykonać, program po prostu nie pokazuje tego jednego znacznika; samo ostrzeżenie i tak widać na właściwej stronie.</p>
+        </details>
+    </section>
+
+    <section id="pasek-gorny">
+        <h2>Pasek górny</h2>
+        <p>Pasek u góry zostaje na miejscu przy przewijaniu strony. Od lewej do prawej znajdziesz na nim:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Element</th><th>Co robi</th></tr></thead>
+            <tbody>
+                <tr><td>Przycisk <span class="ui">Menu</span></td><td>Tylko na telefonie i w wąskim oknie: otwiera schowane menu boczne.</td></tr>
+                <tr><td>Pasek kursów</td><td>Przesuwający się rząd obserwowanych walorów: symbol, ostatni kurs i zmiana z dnia w procentach (zielona, czerwona albo szara). Kliknięcie otwiera stronę waloru.</td></tr>
+                <tr><td>Lista portfeli</td><td>Widoczna tylko wtedy, gdy ktoś udostępnił Ci swój portfel: wybór między <span class="ui">Mój portfel</span> a portfelem tej osoby z dopiskiem „(podgląd)”.</td></tr>
+                <tr><td>Stan notowań</td><td>Napis w rodzaju „Notowania 5 min temu” - kiedy ostatnio pobrano kursy. Kliknięcie (podpowiedź <span class="ui">Odśwież notowania teraz</span>) pobiera je od razu.</td></tr>
+                <tr><td>Szerokość strony</td><td>Tylko w bardzo szerokim oknie: przełącza treść między standardową a pełną szerokością (patrz <a href="#szerokosc">Szerokość strony</a>).</td></tr>
+                <tr><td>Motyw</td><td>Przełącza motyw: systemowy, jasny, ciemny (patrz <a href="#motyw">Motyw</a>).</td></tr>
+                <tr><td><span class="ui">Wyloguj</span></td><td>Kończy pracę na tym urządzeniu i wraca do strony logowania.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="pasek-kursow">Pasek kursów</h3>
+        <p>Żeby zrozumieć pasek, wystarczy kilka pojęć. <a class="term" href="slownik.html#walor">Walor</a> to wszystko, co ma swój kurs i da się kupić albo obserwować: akcja spółki, fundusz, waluta, kryptowaluta. <a class="term" href="slownik.html#symbol">Symbol</a> to jego krótki kod, np. „ABC”, a <a class="term" href="slownik.html#kurs">kurs</a> - jego bieżąca cena. <a class="term" href="slownik.html#indeks">Indeks</a> to jedna liczba, która mówi, jak radzi sobie cała grupa spółek (np. największe spółki z jednej giełdy) - indeksu nie da się kupić, ale dobrze pokazuje nastrój rynku.</p>
+        <p>Pasek pokazuje walory z Twojej listy obserwowanych - tej samej, którą widzisz i zmieniasz na stronie <span class="ui">Notowania</span> (pole <span class="ui">Dodaj do obserwowanych…</span>). Nowe konto dostaje na start listę domyślną, przygotowaną przez administratora. Walor bez żadnego kursu na pasek nie trafia; przy pustej liście pasek jest pusty.</p>
+        <p class="read"><b>Jak czytać:</b> „ABC 123,45 +1,20%” znaczy: walor ABC kosztuje teraz 123,45 (w swojej walucie, a indeks - w punktach) i od końca poprzedniego dnia notowań podrożał o 1,2%. Zielony kolor to wzrost, czerwony - spadek, szary - bez zmiany.</p>
+        <p>Pasek odświeża się sam po każdym pobraniu notowań. Jeśli w systemie masz włączone ograniczenie animacji, pasek stoi w miejscu.</p>
+
+        <h3 id="stan-notowan">Stan i odświeżanie notowań</h3>
+        <p><a class="term" href="slownik.html#notowania">Notowania</a> to bieżące ceny walorów pobierane z zewnętrznych serwisów. Program pobiera je sam w tle - o tym, jak często, mówi sekcja <a href="#odswiezanie">Kiedy dane się odświeżają</a>. Napis na pasku pokazuje, jak dawno to było: „przed chwilą”, „12 min temu”, „3 godz. temu”, „2 dni temu”, a zaraz po uruchomieniu programu, zanim cokolwiek pobrano - „nigdy”.</p>
+        <p>Kliknięcie w ten napis pobiera notowania natychmiast. W trakcie pobierania ikona się kręci i widać napis „Odświeżanie…”. Gdy skończy, otwarta strona sama przeliczy się na nowych kursach - nie trzeba jej przeładowywać. W wąskim oknie zostaje sama ikona, bez napisu.</p>
+
+        <h3 id="lista-portfeli">Lista portfeli</h3>
+        <p>Inny użytkownik tej samej instalacji może pokazać Ci swój portfel do podglądu (i odwrotnie) - to <a class="term" href="slownik.html#udostepnianie">udostępnianie</a>. Wtedy w pasku górnym pojawia się lista, w której wybierasz, czyj portfel oglądasz. Wybranie cudzego portfela włącza tryb tylko do odczytu, opisany w sekcji <a href="#tylko-do-odczytu">Tryb tylko do odczytu</a>. Jak udostępnić portfel, opisuje rozdział <a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a>.</p>
+
+        <h3 id="paski-informacyjne">Paski informacyjne pod paskiem górnym</h3>
+        <p>Tuż pod paskiem górnym program czasem wyświetla wąski pasek z ważną informacją o całej sesji:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Treść paska</th><th>Co znaczy</th></tr></thead>
+            <tbody>
+                <tr><td>„Konto demonstracyjne z fikcyjnymi danymi - możesz wszystko obejrzeć; przyciski zmian są widoczne, ale wyłączone.”</td><td>Zalogowano na konto demonstracyjne.</td></tr>
+                <tr><td>„Podgląd portfela użytkownika … - tryb tylko do odczytu.” z przyciskiem <span class="ui">Wróć do mojego portfela</span></td><td>Oglądasz portfel udostępniony przez inną osobę.</td></tr>
+                <tr><td>„Zapisz kod odzyskiwania swoich danych - bez niego po resecie hasła danych nie da się otworzyć.” z odnośnikiem <span class="ui">Pokaż kod</span></td><td>Masz nowy kod odzyskiwania, którego zapisanie nie jest jeszcze potwierdzone.</td></tr>
+                <tr><td>„Twoje zaszyfrowane dane są zamknięte - hasło ustawił administrator.” z odnośnikiem <span class="ui">Otwórz je kodem odzyskiwania</span></td><td>Administrator ustawił Ci nowe hasło; żeby znów zobaczyć swoje dane, podaj kod odzyskiwania.</td></tr>
+                <tr><td>„Klucze Twoich danych są zamknięte - zaloguj się ponownie.”</td><td>Program nie może teraz odczytać Twoich zaszyfrowanych danych - wyloguj się i zaloguj jeszcze raz.</td></tr>
+                <tr><td>„Twoje zaszyfrowane dane są chwilowo zamknięte: sejf kluczy serwera czeka na otwarcie przez administratora…”</td><td>Serwer czeka, aż administrator otworzy w <span class="ui">Ustawieniach</span> tak zwany sejf kluczy. Gdy to zrobi, zaloguj się ponownie.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Cztery ostatnie paski dotyczą szyfrowania danych i są wyjaśnione w rozdziale <a href="bezpieczenstwo.html">Logowanie i ochrona danych</a>.</p>
+    </section>
+
+    <section id="kafelki">
+        <h2>Kafelki z liczbami i symbole walorów</h2>
+
+        <div class="ind" id="kafelek">
+            <h3>Kafelek z liczbą</h3>
+            <p class="plain"><b>Prostymi słowami:</b> prostokąt z jedną ważną liczbą i krótkim podpisem, np. <span class="ui">Wartość papierów</span> albo <span class="ui">Koszt nabycia</span>.</p>
+            <p>Kafelki stoją u góry większości stron i odpowiadają na pytanie „ile?”. Każdy ma podpis (co to za liczba), dużą wartość, a często także drobniejszą linijkę pod spodem: drugą kwotę, krótki opis albo plakietkę ze zmianą. Najważniejszy kafelek strony jest granatowy. Niektóre kafelki po najechaniu myszą pokazują podpowiedź, jak liczba została policzona, a w kilku miejscach wartość jest odnośnikiem (np. symbol waloru prowadzi na jego stronę).</p>
+            <p class="read"><b>Jak czytać:</b> kreska „—” zamiast liczby znaczy „brak danych”, a nie zero. Kwoty w złotych mają dopisek „zł”, w innych walutach - trzyliterowy kod, np. „USD” albo „EUR”. Tysiące oddziela odstęp, a grosze przecinek: 12&nbsp;345,67&nbsp;zł.</p>
+        </div>
+
+        <div class="ind" id="kolory">
+            <h3>Kolory zysku i straty</h3>
+            <p class="plain"><b>Prostymi słowami:</b> zielony to plus, czerwony to minus, szary to zero albo brak zmiany.</p>
+            <p>Ta zasada obowiązuje w całym programie: w kafelkach, tabelach, na pasku kursów i w plakietkach. Kwoty i procenty, które opisują wynik, mają też znak: „+” przy zysku, „-” przy stracie. Na granatowych kafelkach głównych kolory są jaśniejsze, żeby dało się je przeczytać na ciemnym tle. W motywie ciemnym odcienie są rozjaśnione z tego samego powodu.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Kafelek <span class="ui">Wynik niezrealizowany</span> pokazuje „+1&nbsp;000,00&nbsp;zł” na zielono i plakietkę „+10,00%”. To <a class="term" href="slownik.html#zysk-niezrealizowany">zysk niezrealizowany</a>, czyli „na papierze”: po sprzedaży wszystkiego po dzisiejszych kursach byłoby o 1&nbsp;000&nbsp;zł więcej, niż wynosił koszt zakupu, czyli o jedną dziesiątą więcej. Gdyby kursy spadły, na kafelku byłoby np. „-500,00&nbsp;zł” na czerwono.</p></div>
+        </div>
+
+        <div class="ind" id="zmiana-dzis">
+            <h3>Plakietka zmiany i zmiana „dziś”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> mała kolorowa etykieta ze strzałką w górę albo w dół, która mówi, o ile coś się zmieniło.</p>
+            <p>Najczęściej spotkasz plakietkę z dopiskiem „dziś”, np. „+120,00&nbsp;zł dziś” na kafelku <span class="ui">Wartość papierów</span> w <span class="ui">Portfelu</span>, na stronie rachunku i na stronie waloru. Pokazuje, o ile zmieniła się wartość od końca poprzedniego dnia notowań - czyli ile „zarobił” albo „stracił” dzisiejszy dzień na giełdzie. Na <span class="ui">Pulpicie</span> ta sama zmiana jest podana kwotą i procentem, a w <span class="ui">Majątku</span> plakietka pokazuje zmianę z 12 miesięcy.</p>
+            <p class="read"><b>Jak czytać:</b> zmiana „dziś” to nie Twój łączny zysk, tylko ruch z jednego dnia. Portfel wart 10&nbsp;000&nbsp;zł z plakietką „-100,00&nbsp;zł dziś” jest dziś o 1% tańszy niż wczoraj wieczorem, nawet jeśli od zakupu zysk na nim jest dużo większy.</p>
+            <div class="box note"><p class="box-title">Warto wiedzieć</p><p>W weekend i święto giełdy nie pracują, więc zmiana „dziś” pokazuje ruch z ostatniego dnia, w którym były notowania. Kursy nie są też podawane co do sekundy - program pobiera je co kilkanaście minut.</p></div>
+        </div>
+
+        <div class="ind" id="symbol-link">
+            <h3>Symbol waloru jako odnośnik</h3>
+            <p class="plain"><b>Prostymi słowami:</b> gdziekolwiek widzisz symbol waloru, możesz go kliknąć i przejść na stronę tego waloru.</p>
+            <p>Działa to na Pulpicie, w Portfelu, w Transakcjach, we Wskaźnikach, w Obligacjach, w Podatkach, w Symulatorze podatkowym, w Notowaniach i w katalogu Instrumentów. Na stronie waloru są jego wykresy, Twoje pozycje i operacje - opisuje ją rozdział <a href="rynek.html">Notowania i instrumenty</a>. Obok symbolu program pokazuje małą ikonę: logo spółki pobrane automatycznie, a gdy go nie ma - ikonę jej strony internetowej albo zastępczy znaczek.</p>
+            <p>Zwykłym tekstem, bez odnośnika, zostają tylko: wiersze zbiorcze (np. „Pozostałe”), pozycje ze składu funduszy, których nie ma w katalogu, walory w samodzielnym kalkulatorze podatku, podgląd importu i podpisy na wykresach.</p>
+        </div>
+
+        <div class="ind" id="szybkie-wyszukiwanie">
+            <h3>Szybkie przejście do innego waloru</h3>
+            <p class="path"><b>Gdzie</b> strona dowolnego waloru, pole <span class="ui">Przejdź do waloru…</span></p>
+            <p>Gdy jesteś już na stronie jakiegoś waloru, nie musisz wracać do listy, żeby otworzyć inny. Zacznij pisać symbol albo nazwę - podpowiedzi pojawiają się od pierwszej litery, z ostatnim kursem i zmianą z dnia. Pierwsza podpowiedź jest podświetlona: <kbd>Enter</kbd> ją otwiera, strzałki <kbd>↑</kbd> i <kbd>↓</kbd> zmieniają wybór, <kbd>Esc</kbd> czyści pole. Walor, na którego stronie jesteś, ma na liście dopisek „otwarty”. Gdy nic nie pasuje, zobaczysz napis „Brak walorów na „…” w katalogu.”</p>
+        </div>
+    </section>
+
+    <section id="tabele">
+        <h2>Tabele</h2>
+        <p>Większość danych program pokazuje w tabelach, a wszystkie tabele działają tak samo. Naucz się ich raz, tutaj - pozostałe rozdziały opisują już tylko kolumny.</p>
+        <figure><a href="../img/instrukcja/transakcje.webp"><img src="../img/instrukcja/transakcje.webp" width="1600" height="1000" loading="lazy" alt="Strona Transakcje: pasek wyszukiwania i filtrów nad tabelą operacji"></a><figcaption>Tabela operacji na stronie Transakcje - tak wyglądają tabele w całym programie.</figcaption></figure>
+
+        <h3 id="sortowanie">Sortowanie</h3>
+        <p>Kliknij nagłówek kolumny, żeby ułożyć wiersze według niej - od najmniejszej do największej wartości albo alfabetycznie. Kliknij ten sam nagłówek jeszcze raz, żeby odwrócić kolejność. Strzałka w nagłówku pokazuje, według której kolumny i w którą stronę tabela jest ułożona.</p>
+        <p><b>Sortowanie po kilku kolumnach:</b> przytrzymaj <kbd>Ctrl</kbd> (albo <kbd>Shift</kbd>, a na komputerach Apple także <kbd>Cmd</kbd>) i kliknij kolejny nagłówek. Program dokłada tę kolumnę do sortowania, a przy nagłówkach pojawiają się numery kolejności. Zwykłe kliknięcie bez klawisza wraca do sortowania po jednej kolumnie.</p>
+        <div class="box example"><p class="box-title">Przykład</p><p>W <span class="ui">Transakcjach</span> kliknij nagłówek <span class="ui">Konto</span>, a potem z wciśniętym <kbd>Ctrl</kbd> nagłówek <span class="ui">Data</span>. Operacje ułożą się kontami, a w obrębie każdego konta - według dat.</p></div>
+
+        <h3 id="filtry">Filtry kolumn</h3>
+        <p>Filtr zostawia w tabeli tylko te wiersze, które Cię interesują. Otwiera go ikona filtra w nagłówku kolumny. Zależnie od tego, co kolumna zawiera, filtr ma jedną z trzech postaci:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Rodzaj filtra</th><th>W jakich kolumnach</th><th>Jak działa</th></tr></thead>
+            <tbody>
+                <tr><td>Lista wartości</td><td>Kolumny z powtarzalnymi wartościami: konto, rodzaj operacji, kategoria, waluta. To najczęstszy rodzaj.</td><td>Zaznaczasz na liście te wartości, które mają zostać. Długą listę można przeszukać, a pole wyboru obok pola szukania zaznacza (albo odznacza) wszystkie pozycje listy naraz - po wpisaniu szukanego tekstu wszystkie znalezione.</td></tr>
+                <tr><td>Warunek</td><td>Liczby i daty.</td><td>Wybierasz porównanie - <span class="ui">Równe</span>, <span class="ui">Różne od</span>, <span class="ui">Mniejsze niż</span>, <span class="ui">Mniejsze lub równe</span>, <span class="ui">Większe niż</span>, <span class="ui">Większe lub równe</span> - i wpisujesz wartość. Można dodać drugi warunek i połączyć je słowem <span class="ui">I</span> (oba naraz) albo <span class="ui">LUB</span> (którykolwiek).</td></tr>
+                <tr><td>Tekst</td><td>Opisy, notatki, symbole.</td><td>Wpisujesz fragment tekstu; filtr od razu jest ustawiony na <span class="ui">Zawiera</span>, więc znajduje także słowo ze środka opisu. Do wyboru są też <span class="ui">Nie zawiera</span>, <span class="ui">Zaczyna się od</span> i <span class="ui">Kończy się na</span>.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Filtr zatwierdza przycisk <span class="ui">Filtruj</span>, a usuwa <span class="ui">Wyczyść</span>. Wielkość liter nie ma znaczenia („abc” znajdzie też „ABC”). Kolumny z samymi przyciskami filtra nie mają. Można filtrować kilka kolumn naraz - zostają wiersze, które spełniają wszystkie filtry.</p>
+        <p>Nad niektórymi tabelami jest dodatkowy pasek z polem wyszukiwania i gotowymi filtrami - np. w <span class="ui">Transakcjach</span>: <span class="ui">Szukaj (symbol, typ, notatka)…</span>, lista <span class="ui">Wszystkie typy</span> i <span class="ui">Zakres dat</span>. Liczniki i sumy pokazywane nad tabelą liczą się zawsze z wierszy widocznych po filtrach.</p>
+
+        <h3 id="wybor-kolumn">Wybór kolumn i ich szerokości</h3>
+        <p>W pasku nad tabelą jest lista <span class="ui">Kolumny</span>. Odznacz na niej kolumny, których nie potrzebujesz, a tabela zrobi się węższa i czytelniejsza; pozycja <span class="ui">Wszystkie</span> przywraca komplet. Kolumn z przyciskami (bez tytułu) nie da się ukryć.</p>
+        <p>Kolumny mają stałe szerokości. Gdy tabela nie mieści się na ekranie, przewija się w poziomie - nic się nie ściska ani nie nakłada. Długie nazwy zawijają się najwyżej do dwóch linii. W tabelach pozycji i operacji (Portfel, Transakcje, strona rachunku, strona waloru) szerokość kolumny zmienisz, przeciągając krawędź jej nagłówka.</p>
+
+        <h3 id="grupowanie">Grupowanie</h3>
+        <p>Grupowanie składa wiersze o tej samej wartości w rozwijane grupy z nagłówkiem, np. wszystkie wymiany walut razem. Jest dostępne w tabelach operacji: <span class="ui">Transakcje</span>, operacje na stronie rachunku i na stronie waloru, operacje w <span class="ui">Wydatkach</span> oraz dywidendy w <span class="ui">Podatkach</span>.</p>
+        <ol class="steps">
+            <li>Nad tabelą znajdź pole z napisem „Przeciągnij tu nagłówek kolumny, aby grupować”.</li>
+            <li>Złap myszą nagłówek kolumny (np. <span class="ui">Operacja</span>) i upuść go na to pole.</li>
+            <li>Tabela podzieli się na grupy z nagłówkami w rodzaju „Operacja: Wymiana walut (7)” - nazwa kolumny, wartość i liczba wierszy w grupie.</li>
+            <li>Żeby zrezygnować, usuń kolumnę z pola grupowania krzyżykiem przy jej nazwie.</li>
+        </ol>
+
+        <h3 id="liczba-wierszy">Strony i liczba wierszy</h3>
+        <p>Długa tabela jest podzielona na strony. Pod tabelą są przyciski <span class="ui">Pierwsza strona</span>, <span class="ui">Poprzednia strona</span>, numery stron, <span class="ui">Następna strona</span> i <span class="ui">Ostatnia strona</span>, a obok napis w rodzaju „Strona 1 z 22 (pozycji: 547)”. Przy wielu stronach numery są pokazywane po osiem; „…” przechodzi do kolejnej ósemki.</p>
+        <p>Lista <span class="ui">pozycji na stronę</span> ustala, ile wierszy widać naraz: 10, 25, 50, 100 albo <span class="ui">Wszystkie</span> (niektóre tabele mają jeszcze własną liczbę startową, np. 20). Przy wyborze <span class="ui">Wszystkie</span> długa tabela przewija się w swoim okienku, a jej nagłówek zostaje na górze.</p>
+
+        <h3 id="zaznaczanie-wierszy">Zaznaczanie wielu wierszy</h3>
+        <p>W kilku tabelach tę samą zmianę można zrobić dla wielu wierszy naraz. Takie tabele mają na początku wąską kolumnę z polami wyboru.</p>
+        <ol class="steps">
+            <li>Zaznacz pole wyboru w każdym wierszu, którego ma dotyczyć zmiana. Pole w nagłówku kolumny zaznacza wszystkie wiersze widoczne po filtrach - także te na kolejnych stronach tabeli - a kliknięte ponownie odznacza je.</li>
+            <li>Na dole okna pojawia się pasek z licznikiem, np. <span class="ui">Zaznaczono: 5 partii</span>, i przyciskami działań.</li>
+            <li>Wybierz działanie z paska. Przycisk <span class="ui">Odznacz</span> rezygnuje z zaznaczenia bez żadnej zmiany.</li>
+        </ol>
+        <div class="tbl"><table>
+            <thead><tr><th>Tabela</th><th>Co można zrobić z zaznaczonymi</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Partie obligacji</span> (Obligacje skarbowe)</td><td><span class="ui">Poza portfel…</span> - przeniesienie partii poza portfel ze wspólną etykietą albo powrót do portfela (rozdział <a href="obligacje.html#jak-oznaczyc-poza-portfelem">Obligacje skarbowe</a>).</td></tr>
+                <tr><td>Operacje w <span class="ui">Transakcjach</span>, na stronie rachunku i na stronie waloru</td><td><span class="ui">Usuń zaznaczone</span> - usunięcie operacji po potwierdzeniu (rozdział <a href="portfel.html#usuwanie">Portfel i transakcje</a>).</td></tr>
+                <tr><td><span class="ui">Operacje</span> w Wydatkach</td><td><span class="ui">Kategoria…</span>, <span class="ui">Rodzaj…</span> i <span class="ui">Skasuj</span> (rozdział <a href="wydatki.html#operacje-zaznaczone">Wydatki</a>).</td></tr>
+            </tbody>
+        </table></div>
+        <p class="read"><b>Jak czytać:</b> zaznaczenie dotyczy tylko wierszy, które widać po filtrach. Gdy zmienisz filtr i zaznaczony wiersz zniknie z tabeli, przestaje być zaznaczony - licznik na pasku zawsze pokazuje dokładnie te wiersze, których dotyczy działanie.</p>
+
+        <h3 id="szczegoly-wiersza">Rozwijanie wiersza</h3>
+        <p>W niektórych tabelach wiersz da się rozwinąć strzałką na jego początku, żeby zobaczyć szczegóły - np. w <span class="ui">Portfelu</span> pod pozycją kryją się poszczególne zakupy, z których się składa. Co dokładnie widać po rozwinięciu, opisują rozdziały o danej stronie.</p>
+
+        <h3 id="domyslny-wyglad">Zapamiętywanie wyglądu i „Domyślny wygląd”</h3>
+        <p>Program zapamiętuje ustawienie każdej z głównych tabel - osobno dla każdej: sortowanie, filtry, widoczne kolumny, ich szerokości, grupy i liczbę wierszy na stronie. Zapis jest na Twoim koncie, więc tabela wygląda tak samo na komputerze i w telefonie, dziś i za miesiąc. Nie jest zapamiętywany tylko numer strony - tabela zawsze otwiera się na pierwszej.</p>
+        <p>Przycisk <span class="ui">Domyślny wygląd</span> w pasku nad tabelą cofa wszystkie te zmiany naraz i przywraca tabelę do stanu, w jakim przyszła z programem. Jest nieaktywny, dopóki nic w tabeli nie jest zmienione.</p>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Zapamiętany filtr działa także przy następnym wejściu. Jeśli w tabeli „brakuje” wierszy, sprawdź najpierw, czy nie został w niej dawny filtr - najszybciej przyciskiem <span class="ui">Domyślny wygląd</span>.</p></div>
+        <p>Małe tabele pomocnicze (w oknach i podglądach) nie mają paska nad tabelą i niczego nie zapamiętują. Na koncie demonstracyjnym zmiany wyglądu tabel trwają tylko do odświeżenia strony. Pusta tabela pokazuje napis „Brak pozycji do wyświetlenia”.</p>
+    </section>
+
+    <section id="wykresy">
+        <h2>Wykresy</h2>
+        <p>Wykresy czasowe pokazują, jak coś zmieniało się z dnia na dzień: wartość portfela, kurs waloru, majątek, stopę zwrotu. Oś pozioma to czas, pionowa - wartość.</p>
+
+        <h3 id="dymki">Dymki z wartościami</h3>
+        <p>Najedź myszą na wykres (na telefonie - dotknij go), a pojawi się dymek z datą i dokładnymi wartościami w tym punkcie. Gdy wykres ma kilka linii, dymek wymienia je wszystkie: kolorowa kropka, nazwa i wartość, np. „Wartość: 10&nbsp;000&nbsp;zł”.</p>
+
+        <h3 id="okresy">Przyciski okresów</h3>
+        <p>Nad wieloma wykresami jest rząd przycisków, które wybierają, jak daleko wstecz sięga wykres. Każdy wykres ma własny zestaw; skróty znaczą:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Przycisk</th><th>Okres</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">1D</span>, <span class="ui">1T</span></td><td>Jeden dzień i jeden tydzień - tylko na stronie waloru, z kursami z ciągu dnia.</td></tr>
+                <tr><td><span class="ui">1M</span>, <span class="ui">3M</span>, <span class="ui">6M</span></td><td>Ostatni miesiąc, trzy miesiące, pół roku.</td></tr>
+                <tr><td><span class="ui">YTD</span></td><td>Od 1 stycznia bieżącego roku do dziś (skrót od angielskiego „year to date”).</td></tr>
+                <tr><td><span class="ui">1R</span>, <span class="ui">3L</span>, <span class="ui">5L</span></td><td>Ostatni rok, trzy lata, pięć lat.</td></tr>
+                <tr><td><span class="ui">MAX</span></td><td>Cała historia, jaką program ma.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="przyblizanie">Przybliżanie i przesuwanie</h3>
+        <p>Wykresy czasowe można przybliżać jak mapę w telefonie - żeby z kilku lat wyłuskać jeden burzliwy miesiąc.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Co chcesz zrobić</th><th>Mysz</th><th>Ekran dotykowy</th></tr></thead>
+            <tbody>
+                <tr><td>Przybliżyć albo oddalić</td><td>Kółko myszy - wykres przybliża się wokół miejsca, w którym stoi kursor.</td><td>Rozsuń albo zsuń dwa palce.</td></tr>
+                <tr><td>Przesunąć w czasie</td><td>Przytrzymaj lewy przycisk i przeciągnij w lewo albo w prawo.</td><td>Przeciągnij palcem w lewo albo w prawo.</td></tr>
+                <tr><td>Wrócić do całości</td><td>Kliknij dwa razy.</td><td>Zsuń dwa palce do końca albo wybierz okres przyciskiem nad wykresem.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Dwuklik wraca do okresu wybranego przyciskiem (np. <span class="ui">1R</span>), a gdy wykres nie ma przycisków - do całego zakresu. Wybranie innego okresu przyciskiem również kasuje przybliżenie.</p>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Kółko myszy służy zwykle do przewijania strony, więc wykres nie przechwytuje go od razu. Zaczyna przybliżać dopiero wtedy, gdy klikniesz wykres albo zatrzymasz nad nim kursor na krótką chwilę. Jeśli zakręcisz kółkiem wcześniej, strona przewinie się jak zwykle, a nad wykresem mignie podpowiedź „Kliknij wykres albo zatrzymaj na nim kursor, żeby przybliżać kółkiem”. Gdy wykres pokazuje cały zakres, kółko w dół znów przewija stronę.</p></div>
+        <p>Przybliżanie działa na wykresach czasowych: na stronie waloru, na Pulpicie, w Majątku, we Wskaźnikach, w Celach i w Obligacjach skarbowych. Wykresy kołowe, słupkowe i mapy pozycji tego nie potrzebują; mapa świata we Wskaźnikach ma własne przybliżanie, opisane w rozdziale <a href="wskazniki-struktura.html">Wskaźniki: struktura i dochód</a>.</p>
+        <details class="more"><summary>Dla dociekliwych: dlaczego długi wykres jest „wygładzony” i co wraca po przybliżeniu</summary>
+            <p>Kilka lat codziennych notowań to tysiące punktów - więcej, niż ekran ma pikseli w poziomie. Żeby strona działała płynnie, program rysuje na długim wykresie najwyżej 360 punktów każdej linii, wybranych tak, by zostały wszystkie szczyty i dołki. Kształt linii jest więc taki sam, tylko rysuje się szybciej. Gdy przybliżysz wykres do krótszego okresu, wracają wszystkie punkty z tego okresu. Wykresu nie da się przybliżać bez końca - najwęższy widok to mały ułamek całego zakresu - ani przesunąć poza dane.</p>
+        </details>
+    </section>
+
+    <section id="okna-i-komunikaty">
+        <h2>Okna, puste strony i komunikaty</h2>
+
+        <h3 id="okna">Okna dialogowe</h3>
+        <p>Dodawanie i poprawianie danych odbywa się w oknach, które otwierają się nad stroną: okno operacji, okno konta, okno nieruchomości. Każde ma tytuł, pola do wypełnienia i przyciski na dole - zwykle <span class="ui">Anuluj</span> i przycisk zapisu (np. <span class="ui">Zapisz</span>).</p>
+        <ul>
+            <li>Okno zamyka krzyżyk <span class="ui">Zamknij</span> w rogu, przycisk <span class="ui">Anuluj</span> albo klawisz <kbd>Esc</kbd>. Zamknięcie bez zapisu niczego nie zmienia.</li>
+            <li>Jeśli w oknie jest rozwinięta lista, pierwszy <kbd>Esc</kbd> zamyka tylko listę, a dopiero następny - okno.</li>
+            <li>Po otwarciu kursor stoi od razu w pierwszym polu. Klawisz <kbd>Tab</kbd> przechodzi do kolejnych pól i nie wychodzi poza okno.</li>
+            <li>Gdy okno jest otwarte, strona pod spodem się nie przewija.</li>
+            <li>Na telefonie okno zajmuje cały ekran.</li>
+        </ul>
+        <p>Do pól z kwotami można wkleić liczbę skopiowaną z banku razem z dodatkami - np. „1&nbsp;234,56&nbsp;zł” albo „4,25&nbsp;%”. Program sam usunie odstępy, znak waluty i procent.</p>
+
+        <h3 id="potwierdzenia">Pytania o potwierdzenie</h3>
+        <p>Zanim program zrobi coś, czego nie da się łatwo cofnąć, pyta w małym oknie, czy na pewno - np. „Usunąć operację?”. <span class="ui">Anuluj</span> rezygnuje, drugi przycisk (np. <span class="ui">Usuń</span>) potwierdza; przy usuwaniu jest czerwony.</p>
+
+        <h3 id="powiadomienia">Powiadomienia w rogu ekranu</h3>
+        <p>Wynik każdego działania program pokazuje krótkim powiadomieniem w prawym dolnym rogu: że coś się zapisało, że czegoś nie można zrobić albo że wystąpił błąd. Powiadomienie znika samo po około 5 sekundach, a komunikat o błędzie po około 9 - upływ czasu pokazuje pasek na jego dolnej krawędzi. Najechanie myszą zatrzymuje odliczanie, żeby dało się je spokojnie przeczytać; krzyżyk zamyka powiadomienie od razu.</p>
+
+        <h3 id="stany-puste">Puste strony</h3>
+        <p>Strona, na której nie ma jeszcze danych, nie jest po prostu biała. Pokazuje ikonę, krótki tytuł, podpowiedź, co zrobić, i często od razu właściwy przycisk. Kilka przykładów:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Gdzie</th><th>Co zobaczysz</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Pulpit</span> na nowym koncie</td><td>„Zacznij od dodania konta” z przyciskami <span class="ui">Dodaj konto</span>, <span class="ui">Importuj dane</span> i <span class="ui">Obligacje skarbowe</span>.</td></tr>
+                <tr><td><span class="ui">Portfel</span></td><td>„Brak pozycji” - „Dodaj operację kupna albo zaimportuj historię transakcji.” z przyciskiem <span class="ui">Przejdź do transakcji</span>.</td></tr>
+                <tr><td><span class="ui">Konta i instytucje</span></td><td>„Brak kont” z przyciskami <span class="ui">Instytucja</span>, <span class="ui">Konto bankowe</span> i <span class="ui">Rachunek inwestycyjny</span>.</td></tr>
+                <tr><td><span class="ui">Obligacje skarbowe</span></td><td>„Brak obligacji” z przyciskiem <span class="ui">Kup obligacje</span>.</td></tr>
+                <tr><td><span class="ui">Notowania</span></td><td>„Brak obserwowanych instrumentów” - „Dodaj indeks, walutę lub spółkę polem powyżej.”</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="wczytywanie">Wczytywanie</h3>
+        <p>Podczas przechodzenia na inną stronę u góry ekranu przesuwa się cienki pasek, a dotychczasowa treść jest lekko przygaszona. Gdy strona liczy coś dłużej, w miejscu treści widać kręcące się kółko. Nie trzeba klikać drugi raz.</p>
+
+        <h3 id="bledy">Komunikaty o błędach</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Co widzisz</th><th>Co to znaczy i co zrobić</th></tr></thead>
+            <tbody>
+                <tr><td>Czerwone powiadomienie z konkretnym zdaniem</td><td>Program nie mógł wykonać działania i mówi dlaczego - np. brakuje wymaganego pola albo dane sobie przeczą. Popraw to, o czym mówi komunikat, i spróbuj ponownie.</td></tr>
+                <tr><td>„Nie udało się wczytać danych: …” albo „Wystąpił nieoczekiwany błąd: …”</td><td>Coś poszło nie tak po stronie programu. Spróbuj jeszcze raz; jeśli się powtarza, przekaż treść komunikatu administratorowi.</td></tr>
+                <tr><td>Karta „Coś poszło nie tak” z przyciskiem <span class="ui">Spróbuj ponownie</span></td><td>Strona nie dała się wyświetlić. Kliknij przycisk albo przejdź na inną stronę z menu - reszta programu działa dalej.</td></tr>
+                <tr><td>„Konto demonstracyjne służy tylko do podglądu - zmiany są wyłączone.”</td><td>Próbujesz coś zmienić na koncie demonstracyjnym.</td></tr>
+                <tr><td>Okienko na środku ekranu z napisem „Łączenie z serwerem…”</td><td>Przeglądarka straciła połączenie z serwerem (np. telefon się uśpił, zniknęła sieć albo serwer jest właśnie uruchamiany ponownie). Program sam próbuje połączyć się na nowo. Jeśli się nie uda, kliknij <span class="ui">Spróbuj ponownie</span> albo odśwież stronę.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>FinTeczka cały czas „rozmawia” z serwerem - dlatego liczby odświeżają się same, ale też dlatego program nie działa bez połączenia z serwerem. To, co nie zostało zapisane przed utratą połączenia (np. wypełnione, ale niezatwierdzone okno), może przepaść.</p></div>
+    </section>
+
+    <section id="waluty-i-odswiezanie">
+        <h2>Waluty i odświeżanie danych</h2>
+
+        <div class="ind" id="waluty">
+            <h3>Waluty i przeliczanie na złote</h3>
+            <p class="plain"><b>Prostymi słowami:</b> każda rzecz ma swoją walutę, ale sumy program podaje w złotych, żeby dało się je dodać.</p>
+            <p>Akcja amerykańskiej spółki kosztuje w dolarach, niemieckiej - w euro. Żeby powiedzieć, ile wart jest cały portfel, program przelicza wszystko na złote po kursie waluty. <a class="term" href="slownik.html#kurs-walutowy">Kurs walutowy</a> mówi, ile złotych trzeba dać za jedną jednostkę obcej waluty.</p>
+            <p class="read"><b>Jak czytać:</b> kwota z dopiskiem „zł” jest w złotych (także wtedy, gdy powstała z przeliczenia), a kwota z kodem „USD”, „EUR” albo innym jest w walucie oryginalnej. W wielu miejscach program pokazuje obie naraz: cenę w walucie waloru i wartość w złotych.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Masz 10 akcji po 100&nbsp;USD. Przy kursie 4&nbsp;zł za dolara są warte 1&nbsp;000&nbsp;USD, czyli 4&nbsp;000&nbsp;zł. Jeśli cena akcji się nie zmieni, a dolar podrożeje do 4,20&nbsp;zł, w programie zobaczysz 4&nbsp;200&nbsp;zł - to 200&nbsp;zł zysku na samej walucie.</p></div>
+            <p>Do bieżącej wyceny program bierze bieżące kursy walut. Do podatków i do wartości z przeszłości używa kursów średnich Narodowego Banku Polskiego (<a class="term" href="slownik.html#kurs-nbp">kurs NBP</a>) z odpowiedniego dnia. Dokładne zasady opisują rozdziały <a href="portfel.html">Portfel i transakcje</a> oraz <a href="podatki.html">Podatki i symulator podatkowy</a>.</p>
+        </div>
+
+        <h3 id="odswiezanie">Kiedy dane się odświeżają</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Co</th><th>Kiedy</th></tr></thead>
+            <tbody>
+                <tr><td>Notowania walorów, indeksów i walut</td><td>Same, w tle: zaraz po uruchomieniu programu, a potem co ustalony czas - domyślnie co 15 minut. Dodatkowo na żądanie: kliknięciem stanu notowań w pasku górnym albo przyciskiem <span class="ui">Odśwież teraz</span> na stronie <span class="ui">Notowania</span>.</td></tr>
+                <tr><td>Otwarta strona</td><td>Sama, chwilę po każdym pobraniu notowań oraz po każdej zmianie Twoich danych (nowa operacja, import, poprawka). Nie trzeba przeładowywać strony w przeglądarce.</td></tr>
+                <tr><td>Dane, które zmieniają się rzadko</td><td>Raz dziennie w tle - np. wskaźniki inflacji potrzebne do wyceny obligacji skarbowych, terminy wyników i dywidend spółek, kursy NBP.</td></tr>
+                <tr><td>Nowy walor (po imporcie albo pierwszej operacji)</td><td>Jego historia notowań i ikona pobierają się przy najbliższym odświeżeniu notowań - przez chwilę wykres może być pusty.</td></tr>
+                <tr><td>Bursztynowe znaczniki w menu</td><td>Co kilka minut oraz od razu po zmianie w portfelu albo w wydatkach.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Odstęp odświeżania notowań ustawia administrator (<span class="ui">Ustawienia</span>, pole <span class="ui">Odświeżanie notowań co (min)</span>); może też wyłączyć odświeżanie samoczynne przełącznikiem <span class="ui">Automatyczne odświeżanie notowań</span>. Odświeżenie na żądanie działa także wtedy.</p>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Kursy w programie nie są kursami „na żywo” jak w aplikacji brokera. Pochodzą z zewnętrznych serwisów, bywają opóźnione i odświeżają się co kilkanaście minut. Do oglądania majątku to wystarcza; do składania zleceń na giełdzie używaj kursów u swojego brokera. Skąd program bierze dane i co robić, gdy walor nie ma kursu, opisują rozdziały <a href="rynek.html">Notowania i instrumenty</a> oraz <a href="administracja.html">Instalacja i administracja</a>.</p></div>
+    </section>
+
+    <section id="tylko-do-odczytu">
+        <h2>Tryb tylko do odczytu</h2>
+        <p>W dwóch sytuacjach program pozwala wszystko oglądać, ale niczego zmieniać. O obu przypomina pasek pod paskiem górnym.</p>
+
+        <h3 id="konto-demo">Konto demonstracyjne</h3>
+        <p>Konto demonstracyjne (login <span class="ui">demo</span>, hasło <span class="ui">demo</span>) zawiera zmyślone rachunki, operacje, obligacje i czerwoną teczkę. Służy do tego, żeby zobaczyć, jak program wygląda z danymi, zanim wpiszesz własne. Włącza je i wyłącza administrator w <span class="ui">Ustawieniach</span> (karta <span class="ui">Konto demonstracyjne</span>); wyłączenie od razu kończy trwające sesje demonstracyjne.</p>
+        <ul>
+            <li>Przyciski i pola zmian są widoczne - żeby dało się ocenić cały program - ale wyszarzone i nie reagują.</li>
+            <li>Próba zmiany kończy się komunikatem „Konto demonstracyjne służy tylko do podglądu - zmiany są wyłączone.”</li>
+            <li>Motyw i szerokość strony można zmieniać przyciskami w pasku górnym.</li>
+            <li>Sortowanie, filtry i inne ustawienia tabel działają, ale tylko do odświeżenia strony.</li>
+            <li>W <span class="ui">Ustawieniach</span> karty użytkownika - profil, hasło, szyfrowanie, logowanie dwuskładnikowe, powiadomienia i asystent AI - są tylko do obejrzenia: wyszarzone, bez możliwości zapisu.</li>
+            <li>Dane konta demonstracyjnego program co tydzień zakłada od nowa (w nocy), żeby daty były aktualne; administrator może to też zrobić przyciskiem w <span class="ui">Ustawieniach</span>. Jeśli akurat wtedy oglądasz program, zaloguj się ponownie.</li>
+            <li>Konto demonstracyjne nigdy nie jest administratorem.</li>
+        </ul>
+        <p>Własne konto założysz przez rejestrację albo u administratora - dane z konta demonstracyjnego nie przenoszą się na Twoje.</p>
+
+        <h3 id="cudzy-portfel">Cudzy portfel udostępniony do podglądu</h3>
+        <p>Gdy inny użytkownik udostępni Ci swój portfel, możesz go otworzyć na dwa sposoby: z listy portfeli w pasku górnym albo na stronie <span class="ui">Udostępnianie</span>, w karcie <span class="ui">Udostępnione mnie</span>, przyciskiem <span class="ui">Otwórz</span>. Osoba, do której należą dane, to <a class="term" href="slownik.html#wlasciciel-i-widz">właściciel</a>; Ty jesteś wtedy widzem.</p>
+        <p>Pod paskiem górnym pojawia się napis „Podgląd portfela użytkownika … - tryb tylko do odczytu.”, a <span class="ui">Pulpit</span> ma podtytuł „Portfel: …” z imieniem właściciela. Przyciski zmian są ukryte. Do swoich danych wracasz przyciskiem <span class="ui">Wróć do mojego portfela</span> albo wybierając <span class="ui">Mój portfel</span> z listy.</p>
+        <p>Udostępnienie obejmuje inwestycje. Sprawy domowe właściciela pozostają prywatne - na tych stronach widzisz wtedy własne dane albo informację, że strona nie działa dla cudzego portfela:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Strona</th><th>Co widać podczas oglądania cudzego portfela</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Pulpit</span>, <span class="ui">Portfel</span>, <span class="ui">Obligacje skarbowe</span>, <span class="ui">Transakcje</span>, <span class="ui">Wskaźniki</span>, <span class="ui">Podatki</span></td><td>Dane właściciela, bez możliwości zmian. Z Pulpitu znikają kafelki z jego prywatnymi danymi.</td></tr>
+                <tr><td><span class="ui">Kalendarz</span></td><td>Terminy walorów, obligacji i podatków właściciela. Nieruchomości, kredyty, lokaty i cele są prywatne.</td></tr>
+                <tr><td><span class="ui">Eksport i raporty</span></td><td>Pliki dotyczą oglądanego, udostępnionego portfela.</td></tr>
+                <tr><td><span class="ui">Majątek</span>, <span class="ui">Cele</span>, <span class="ui">Wydatki</span>, <span class="ui">Nieruchomości</span>, <span class="ui">Kursy na dziś</span></td><td>Twoje własne dane, nie właściciela - z niebieską informacją na górze strony, np. „Wydatki są prywatne - tu widzisz własne konta bankowe, nie konta właściciela udostępnionego portfela.”</td></tr>
+                <tr><td><span class="ui">Import</span></td><td>„Import dostępny tylko dla własnego portfela”.</td></tr>
+                <tr><td><span class="ui">Symulator podatkowy</span></td><td>„Symulator działa tylko dla własnego portfela”.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Właściciel może razem z portfelem udostępnić także czerwoną teczkę. Opisuje to rozdział <a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a>.</p>
+    </section>
+
+    <section id="telefon">
+        <h2>Telefon, tablet i instalacja jako aplikacja</h2>
+        <p>FinTeczka działa w przeglądarce telefonu i tabletu tak samo jak na komputerze - to te same strony, tylko ułożone inaczej, żeby zmieściły się na mniejszym ekranie.</p>
+
+        <h3 id="waski-ekran">Co zmienia się na wąskim ekranie</h3>
+        <ul>
+            <li><b>Menu jest schowane.</b> W oknie węższym niż około 1000 pikseli (telefon, tablet trzymany pionowo, zwężone okno przeglądarki) otwierasz je przyciskiem <span class="ui">Menu</span> na lewym końcu paska górnego. Wysuwa się z lewej strony; zamyka się samo po wybraniu pozycji albo po dotknięciu przyciemnionego tła obok.</li>
+            <li><b>Pasek górny jest krótszy.</b> Stan notowań to sama ikona (bez napisu „Notowania … temu”) - dotknięcie nadal odświeża kursy. Na telefonie nie ma też listy portfeli; cudzy portfel otworzysz ze strony <span class="ui">Udostępnianie</span> przyciskiem <span class="ui">Otwórz</span>, a wrócisz przyciskiem <span class="ui">Wróć do mojego portfela</span>.</li>
+            <li><b>Kafelki i karty stoją jedna pod drugą</b> zamiast obok siebie, a formularze mają jedną kolumnę pól.</li>
+            <li><b>Okna zajmują cały ekran.</b></li>
+            <li><b>Tabele przewijają się w bok.</b> Kolumny zachowują swoje szerokości - przesuń tabelę palcem w poziomie. Na telefonie warto ukryć zbędne kolumny listą <span class="ui">Kolumny</span>.</li>
+            <li><b>Wykresy przybliżasz dwoma palcami</b> i przesuwasz jednym, w poziomie. Ruch palcem w pionie przewija stronę.</li>
+            <li><b>Dymki przy pozycjach menu</b> (np. powód bursztynowego znacznika) pokazują się po najechaniu myszą, więc na ekranie dotykowym ich nie zobaczysz - to samo ostrzeżenie jest na stronie, do której znacznik prowadzi.</li>
+        </ul>
+        <p>Kilka widoków ma na telefonie własną, czytelniejszą postać (np. mapa pozycji w Portfelu albo wykres „Skąd i dokąd” w Wydatkach) - piszą o tym rozdziały o tych stronach.</p>
+        <figure class="phone"><a href="../img/instrukcja/telefon-menu.webp"><img src="../img/instrukcja/telefon-menu.webp" width="600" height="1298" loading="lazy" alt="Menu programu na telefonie: wysunięty pasek boczny z pozycjami od Pulpitu do Symulatora podatkowego, a pod nim przyciemniona treść strony"></a><figcaption>Na telefonie menu wysuwa się nad treść strony.</figcaption></figure>
+
+        <div class="ind" id="pwa">
+            <h3>Instalacja jako aplikacja</h3>
+            <p class="plain"><b>Prostymi słowami:</b> FinTeczkę można „przypiąć” do ekranu telefonu albo komputera, żeby otwierała się własną ikoną, w osobnym oknie, bez paska adresu przeglądarki.</p>
+            <p>Taka strona zainstalowana jak aplikacja nazywa się <a class="term" href="slownik.html#pwa">PWA</a>. Niczego nie pobierasz ze sklepu z aplikacjami - instaluje ją przeglądarka, w której masz otwartą FinTeczkę.</p>
+            <ol class="steps">
+                <li>Otwórz FinTeczkę w przeglądarce na telefonie albo komputerze i zaloguj się.</li>
+                <li>W menu przeglądarki znajdź polecenie instalacji albo dodania strony do ekranu głównego (jego nazwa zależy od przeglądarki i systemu).</li>
+                <li>Potwierdź. Na ekranie pojawi się ikona FinTeczki - od teraz otwierasz program tak jak każdą inną aplikację.</li>
+            </ol>
+            <div class="box warn"><p class="box-title">Uwaga</p><p>Zainstalowana aplikacja to nadal okno na Twój serwer. Na urządzeniu zostają tylko logo i ikony - żadne dane finansowe nie są na nim przechowywane i zawsze przychodzą z serwera. Bez połączenia z serwerem (np. poza domem, jeśli serwer jest dostępny tylko w sieci domowej) aplikacja się nie otworzy. O tym, pod jakim adresem program jest dostępny, decyduje administrator - patrz rozdział <a href="administracja.html">Instalacja i administracja</a>.</p></div>
+        </div>
+
+        <h3 id="ograniczony-ruch">Ograniczenie animacji i drukowanie</h3>
+        <p>Jeśli w ustawieniach systemu masz włączone ograniczanie ruchu na ekranie, program to uszanuje: pasek kursów stoi w miejscu, a przejścia między stronami nie są animowane. Przy drukowaniu strony z przeglądarki menu boczne, pasek górny i przyciski działań są pomijane - na papier trafia sama treść.</p>
+    </section>
+
+    <section id="pierwsza-godzina">
+        <h2>Pierwsza godzina z programem</h2>
+        <p>Poniżej ścieżka od pustego konta do pierwszych wyników. Nie musisz przechodzić jej całej naraz ani w tej kolejności - każdy obszar działa osobno. Jeśli administrator włączył konto demonstracyjne, możesz najpierw obejrzeć na nim, jak wygląda program wypełniony danymi.</p>
+
+        <h3 id="krok-inwestycje">Inwestycje: od rachunku do podatku</h3>
+        <ol class="steps">
+            <li><b>Zapisz kod odzyskiwania.</b> Program pokazuje go zaraz po założeniu konta; dopóki go nie potwierdzisz, przypomina o tym pasek pod paskiem górnym (odnośnik <span class="ui">Pokaż kod</span>). Szczegóły: <a href="bezpieczenstwo.html">Logowanie i ochrona danych</a>.</li>
+            <li><b>Załóż rachunek inwestycyjny.</b> <a class="term" href="slownik.html#rachunek-inwestycyjny">Rachunek inwestycyjny</a> to miejsce, w którym trzymasz papiery wartościowe i pieniądze na ich zakup - zwykle u <a class="term" href="slownik.html#broker">brokera</a>, czyli firmy, przez którą kupujesz na giełdzie. Otwórz <span class="ui">Konta i instytucje</span> i kliknij <span class="ui">Rachunek inwestycyjny</span>. Szczegóły: <a href="konta.html">Konta i instytucje</a>. Ten krok możesz pominąć, jeśli zaczynasz od importu - import sam zakłada brakujące rachunki.</li>
+            <li><b>Wczytaj historię od brokera.</b> Pobierz u brokera plik z historią operacji, otwórz <span class="ui">Import</span> i przeciągnij plik na stronę. Program sam rozpozna, od kogo pochodzi, i pokaże podgląd tego, co zamierza zapisać - dopiero po Twoim zatwierdzeniu operacje trafiają do programu, a cały import da się potem wycofać. Szczegóły i lista obsługiwanych brokerów: <a href="import.html">Import, eksport i raporty</a>.</li>
+            <li><b>Albo wpisz operacje ręcznie.</b> Otwórz <span class="ui">Transakcje</span> i kliknij <span class="ui">Dodaj operację</span> - np. wpłatę pieniędzy na rachunek, a potem kupno. Szczegóły: <a href="portfel.html">Portfel i transakcje</a>.</li>
+            <li><b>Obejrzyj Portfel.</b> Strona <span class="ui">Portfel</span> pokaże, co masz, ile to jest warte i jaki jest wynik. Jeśli któryś walor nie ma kursu, zajrzyj do rozdziału <a href="rynek.html">Notowania i instrumenty</a> - kurs można też wpisać ręcznie na stronie <span class="ui">Kursy na dziś</span>.</li>
+            <li><b>Zajrzyj do Wskaźników.</b> Strona <span class="ui">Wskaźniki</span> odpowiada na pytania „ile naprawdę zarabiam?” i „jak bardzo to się waha?”. Im pełniejsza historia operacji, tym wiarygodniejsze liczby. Szczegóły: <a href="wskazniki.html">Wskaźniki: wyniki i ryzyko</a> oraz <a href="wskazniki-struktura.html">Wskaźniki: struktura i dochód</a>.</li>
+            <li><b>Sprawdź Podatki.</b> Strona <span class="ui">Podatki</span> pokazuje pomocnicze wyliczenie PIT-38 z wczytanej historii. To wyliczenie pomocnicze - za treść zeznania odpowiadasz Ty. Szczegóły: <a href="podatki.html">Podatki i symulator podatkowy</a>.</li>
+        </ol>
+        <div class="box tip"><p class="box-title">Wskazówka</p><p>Wczytaj historię od samego początku, a nie tylko z ostatniego roku. Żeby policzyć zysk ze sprzedaży, program musi wiedzieć, kiedy i za ile dany papier został kupiony.</p></div>
+
+        <h3 id="krok-reszta">Reszta domowych finansów</h3>
+        <ol class="steps">
+            <li><b>Dodaj obligacje skarbowe.</b> Otwórz <span class="ui">Obligacje skarbowe</span> i kliknij <span class="ui">Kup obligacje</span> - wpisujesz zakup, a program wycenia go codziennie. Szczegóły: <a href="obligacje.html">Obligacje skarbowe</a>.</li>
+            <li><b>Dodaj konta bankowe i wydatki.</b> Pobierz z banku <a class="term" href="slownik.html#wyciag-bankowy">wyciąg</a> (plik z listą operacji na koncie), otwórz <span class="ui">Wydatki</span> i wczytaj go w zakładce <span class="ui">Import</span>. Konta bankowe utworzą się same, a przelewy między własnymi kontami nie będą liczone jako wydatki. Szczegóły: <a href="wydatki.html">Wydatki</a>.</li>
+            <li><b>Dodaj nieruchomości.</b> Otwórz <span class="ui">Nieruchomości</span> i kliknij <span class="ui">Nowa nieruchomość</span>. Potem możesz dopisać ubezpieczenie, przeglądy, liczniki i najem. Szczegóły: <a href="nieruchomosci.html">Nieruchomości</a> oraz <a href="media.html">Media i fotowoltaika</a>.</li>
+            <li><b>Zobacz całość.</b> Strona <span class="ui">Majątek</span> zbierze inwestycje, konta, nieruchomości i kredyty w jedną liczbę, a w <span class="ui">Celach</span> ustawisz, do czego dążysz. Szczegóły: <a href="majatek-i-cele.html">Majątek i cele</a>. Na koniec ułóż po swojemu <span class="ui">Pulpit</span> przyciskiem <span class="ui">Dostosuj</span> - rozdział <a href="pulpit.html">Pulpit i kalendarz</a>.</li>
+        </ol>
+
+        <h3 id="krok-bezpieczenstwo">Bliscy i bezpieczeństwo</h3>
+        <ol class="steps">
+            <li><b>Wypełnij czerwoną teczkę.</b> Otwórz <span class="ui">Czerwona teczka</span> i dopisz to, czego program nie wie sam: polisy, kontakty, instrukcje (<span class="ui">Dodaj wpis</span>). Konta bankowe, nieruchomości i kredyty wpisane w programie trafiają do teczki samoczynnie. Przyciskiem <span class="ui">Powiadomienie bliskich</span> ustawisz, komu i kiedy teczka ma zostać przekazana. Szczegóły: <a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a>.</li>
+            <li><b>Włącz logowanie dwuskładnikowe.</b> <span class="ui">Ustawienia</span>, zakładka <span class="ui">Konto i bezpieczeństwo</span>, karta <span class="ui">Logowanie dwuskładnikowe</span>. Po włączeniu samo hasło nie wystarczy, żeby wejść na Twoje konto. Szczegóły: <a href="bezpieczenstwo.html">Logowanie i ochrona danych</a>.</li>
+            <li><b>Zrób kopię zapasową.</b> <a class="term" href="slownik.html#kopia-zapasowa">Kopia zapasowa</a> to plik z całą zawartością programu, z którego da się wszystko odtworzyć po awarii. Robi ją administrator: <span class="ui">Ustawienia</span>, zakładka <span class="ui">Użytkownicy i kopia</span>, karta <span class="ui">Kopia zapasowa</span>. Jeśli nie jesteś administratorem, zapytaj go, czy kopie są robione. Szczegóły: <a href="administracja.html">Instalacja i administracja</a>.</li>
+        </ol>
+    </section>
+
+    <section id="pytania">
+        <h2>Najczęstsze pytania</h2>
+
+        <h3 id="pytanie-administrator-widzi">Czy administrator widzi moje dane?</h3>
+        <p>Nie widzi wrażliwych danych: kwot, nazw i numerów kont, notatek, wydatków, nieruchomości ani treści czerwonej teczki. Są zaszyfrowane Twoim hasłem i otwierają się tylko podczas Twojej sesji. Administrator widzi listę użytkowników i może ustawić Ci nowe hasło - program poprosi Cię wtedy o otwarcie danych Twoim kodem odzyskiwania. Więcej: <a href="bezpieczenstwo.html">Logowanie i ochrona danych</a>.</p>
+
+        <h3 id="pytanie-wyszarzone">Dlaczego przyciski są wyszarzone albo w ogóle ich nie ma?</h3>
+        <p>Jesteś w trybie tylko do odczytu. Na koncie demonstracyjnym przyciski są widoczne, ale wyłączone. Przy oglądaniu cudzego, udostępnionego portfela przyciski zmian są ukryte - wróć do swoich danych przyciskiem <span class="ui">Wróć do mojego portfela</span> na pasku pod paskiem górnym. Oba przypadki opisuje sekcja <a href="#tylko-do-odczytu">Tryb tylko do odczytu</a>.</p>
+
+        <h3 id="pytanie-kolko">Kręcę kółkiem myszy nad wykresem, a przewija się strona. Jak przybliżyć wykres?</h3>
+        <p>Najpierw kliknij wykres albo zatrzymaj nad nim kursor na krótką chwilę - dopiero wtedy kółko zaczyna przybliżać. To celowe: inaczej przewijanie strony „grzęzłoby” na każdym wykresie. Dwuklik wraca do całego okresu. Szczegóły: <a href="#przyblizanie">Przybliżanie i przesuwanie</a>.</p>
+
+        <h3 id="pytanie-tabela">W tabeli brakuje wierszy albo kolumn. Jak przywrócić pierwotny wygląd?</h3>
+        <p>Program pamięta filtry i ukryte kolumny każdej tabeli, także między logowaniami. Kliknij <span class="ui">Domyślny wygląd</span> w pasku nad tabelą - cofa sortowanie, filtry, wybór i szerokości kolumn, grupy i liczbę wierszy. Sprawdź też dodatkowe filtry nad tabelą (pole wyszukiwania, zakres dat) - one nie są częścią zapamiętanego wyglądu i czyści się je osobno.</p>
+
+        <h3 id="pytanie-bursztyn">Ikona przy pozycji menu zmieniła kolor na bursztynowy. Czy coś się zepsuło?</h3>
+        <p>Nie. To podpowiedź, że na tej stronie jest coś do obejrzenia: w <span class="ui">Podatkach</span> - aktywa w USA ponad próg podatku od spadków, w <span class="ui">Wydatkach</span> - operacje do sprawdzenia albo stałe obciążenia, których nie ma na Twojej liście, a u administratora w <span class="ui">Ustawieniach</span> - długa awaria źródła danych. Powód jest w dymku po najechaniu myszą. Znacznik znika sam, gdy powód ustanie. Szczegóły: <a href="#znaczniki-menu">Bursztynowe znaczniki</a>.</p>
+
+        <h3 id="pytanie-notowania">Jak często odświeżają się kursy i czy mogę to wymusić?</h3>
+        <p>Same, co ustalony czas - domyślnie co 15 minut - oraz zaraz po uruchomieniu programu. Kliknij stan notowań w pasku górnym (napis „Notowania … temu”), żeby pobrać je od razu. Odstęp zmienia administrator. Szczegóły: <a href="#odswiezanie">Kiedy dane się odświeżają</a>.</p>
+
+        <h3 id="pytanie-offline">Czy po zainstalowaniu na telefonie FinTeczka działa bez internetu?</h3>
+        <p>Nie. Zainstalowana aplikacja to wygodny skrót z własną ikoną i oknem, ale wszystkie dane zawsze pobiera z Twojego serwera. Na telefonie nie są zapisywane żadne dane finansowe. Bez połączenia z serwerem program się nie otworzy.</p>
+
+        <h3 id="pytanie-brak-przycisku">Nie widzę przycisku szerokości strony ani listy portfeli w pasku górnym. Dlaczego?</h3>
+        <p>Oba elementy pojawiają się tylko wtedy, gdy mają sens. Przycisk szerokości jest widoczny dopiero w bardzo szerokim oknie, w którym po bokach treści zostają puste pasy - na mniejszym ekranie treść i tak zajmuje całą szerokość (ustawienie jest też w <span class="ui">Ustawieniach</span>, w karcie <span class="ui">Profil</span>). Lista portfeli pojawia się, gdy ktoś udostępnił Ci swój portfel, i jest ukryta na telefonie.</p>
+    </section>
+</main>
+<aside class="m-toc" aria-label="Na tej stronie"></aside>
+</div>
+<footer class="m-foot">
+    <p>FinTeczka nie jest doradztwem inwestycyjnym ani podatkowym - wyliczenia są pomocnicze, a za decyzje i treść zeznań odpowiada użytkownik.</p>
+    <p>Instrukcja, jej rysunki i zrzuty ekranu są chronione prawem autorskim. Wolno je czytać i podawać do nich odnośniki; kopiowanie i publikowanie w innym miejscu wymaga zgody - <a href="./#prawa">zasady korzystania</a>.</p>
+    <p>Ta strona nie używa ciasteczek, statystyk ani zewnętrznych skryptów. © 2026 FinTeczka</p>
+</footer>
+</body>
+</html>

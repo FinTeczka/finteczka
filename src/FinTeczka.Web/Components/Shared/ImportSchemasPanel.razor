@@ -1,0 +1,173 @@
+@inject ImportSchemaService Schemas
+@inject ToastService Toast
+@inject UserContext Ctx
+@inject IJSRuntime JS
+
+@* Schematy importu (Opis.txt pkt 49): plik nieobsługiwanego brokera → schemat od zewnętrznego AI → kolejny format na tej stronie. *@
+<div class="card mt-2">
+    <div class="card-header">
+        <h3><Icon Name="sparkles" Size="18" /> Schematy importu - pliki innych brokerów</h3>
+        <button class="btn btn-sm" @onclick="DownloadInstructionAsync"><Icon Name="download" Size="15" /> Instrukcja dla AI</button>
+    </div>
+    <ol class="schema-steps">
+        <li>Pobierz <b>instrukcję dla AI</b> (przycisk obok).</li>
+        <li>Wyślij ją razem z plikiem eksportu ze swojego rachunku (CSV, arkusz, XML albo JSON) do dowolnego asystenta AI (np. ChatGPT, Claude, Gemini)
+            z prośbą o schemat. Wystarczy początek pliku z kilkunastoma operacjami każdego rodzaju - numery rachunków i nazwisko możesz usunąć.</li>
+        <li>Wklej otrzymany schemat JSON poniżej i zapisz - pojawi się jako nowe źródło importu. Sprawdź podgląd operacji przed zapisem.</li>
+    </ol>
+
+    <EditLock>
+        <div class="field mt-2">
+            <textarea class="input mono" rows="@(json.Length > 0 ? 14 : 4)" placeholder="@Placeholder" @bind="json" @bind:event="oninput"></textarea>
+        </div>
+        @if (errors.Count > 0)
+        {
+            <div class="alert alert-error mt-1"><Icon Name="alert" Size="18" /><div><b>Schemat wymaga poprawek</b><ul>@foreach (var e in errors) { <li>@e</li> }</ul></div></div>
+        }
+        <div class="flex gap-1 mt-1 flex-wrap">
+            <button class="btn btn-primary btn-sm" @onclick="SaveAsync" disabled="@(saving || string.IsNullOrWhiteSpace(json))"><Icon Name="check" Size="15" /> @(editedId is null ? "Zapisz schemat" : "Zapisz zmiany")</button>
+            <label class="btn btn-sm"><Icon Name="upload" Size="15" /> Wczytaj plik .json<InputFile OnChange="LoadFileAsync" accept=".json,.txt" style="display:none" /></label>
+            @if (editedId is not null || json.Length > 0)
+            {
+                <button class="btn btn-sm btn-ghost" @onclick="Clear">Anuluj</button>
+            }
+        </div>
+    </EditLock>
+
+    @if (schemas.Count > 0)
+    {
+        <div class="table-wrap mt-2">
+            <table class="simple fixed-cols" style="min-width:820px">
+                <colgroup><col style="width:180px" /><col style="width:260px" /><col style="width:110px" /><col style="width:150px" /><col style="width:120px" /></colgroup>
+                <thead><tr><th></th><th>Schemat</th><th>Plik</th><th>Instytucja</th><th class="num">Reguł rodzaju</th></tr></thead>
+                <tbody>
+                    @foreach (var s in schemas)
+                    {
+                        var schema = s;
+                        var valid = ImportSchemas.Validate(schema).Count == 0;
+                        <tr>
+                            <td class="nowrap">
+                                <button class="btn btn-sm btn-primary" disabled="@(!valid)" title="@(valid ? "Importuj plik według schematu" : "Schemat wymaga poprawek - edytuj go")"
+                                        @onclick="() => OnUse.InvokeAsync(schema.Id)">Użyj</button>
+                                <button class="icon-btn" title="Pobierz schemat (.json)" @onclick="() => DownloadAsync(schema)"><Icon Name="download" Size="16" /></button>
+                                <EditLock>
+                                    <button class="icon-btn" title="Edytuj" @onclick="() => Edit(schema)"><Icon Name="edit" Size="16" /></button>
+                                    <button class="icon-btn" title="Usuń" @onclick="() => DeleteAsync(schema)"><Icon Name="trash" Size="16" /></button>
+                                </EditLock>
+                            </td>
+                            <td><div class="clamp2">@schema.Name</div>@if (schema.Description is { } d) { <div class="muted small clamp2">@d</div> }</td>
+                            <td>@ImportSchemas.FileLabel(schema.File)</td>
+                            <td><div class="clamp2">@(schema.Broker ?? "—")</div></td>
+                            <td class="num">@schema.Types.Count</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+<ConfirmDialog @ref="confirm" />
+
+@code {
+    /// <summary>Schemat wybrany do importu (przejście do wyboru pliku).</summary>
+    [Parameter] public EventCallback<Guid> OnUse { get; set; }
+    /// <summary>Zapisany albo usunięty schemat - lista formatów importu do odświeżenia.</summary>
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private const string Placeholder = "{ \"format\": \"finteczka-import-schema\", \"version\": 1, … } - schemat od AI";
+
+    private ConfirmDialog? confirm;
+    private IReadOnlyList<ImportSchema> schemas = [];
+    private string json = string.Empty;
+    private Guid? editedId;
+    private List<string> errors = [];
+    private bool saving;
+
+    protected override async Task OnInitializedAsync() => schemas = await Schemas.GetAsync(Ctx.UserId);
+
+    private async Task DownloadInstructionAsync() =>
+        await JS.InvokeVoidAsync("finteczka.downloadText", ImportSchemaInstruction.FileName, ImportSchemaInstruction.Markdown, "text/markdown;charset=utf-8");
+
+    private async Task DownloadAsync(ImportSchema schema) =>
+        await JS.InvokeVoidAsync("finteczka.downloadText", $"schemat-importu-{Slug(schema.Name)}.json", ImportSchemas.ToJson(schema with { Id = Guid.Empty }),
+            "application/json;charset=utf-8");
+
+    private static string Slug(string name) =>
+        string.Join('-', new string(name.ToLowerInvariant().Select(c => char.IsLetterOrDigit(c) ? c : ' ').ToArray()).Split(' ', StringSplitOptions.RemoveEmptyEntries));
+
+    private void Edit(ImportSchema schema)
+    {
+        (editedId, errors) = (schema.Id, []);
+        json = ImportSchemas.ToJson(schema with { Id = Guid.Empty });
+    }
+
+    private void Clear() => (editedId, json, errors) = (null, string.Empty, []);
+
+    private async Task LoadFileAsync(InputFileChangeEventArgs e)
+    {
+        if (e.File.Size > ImportSchemas.MaxJsonChars * 4L)
+        {
+            Toast.Error("Plik jest za duży jak na schemat importu.");
+            return;
+        }
+
+        using var reader = new StreamReader(e.File.OpenReadStream(ImportSchemas.MaxJsonChars * 4L));
+        json = await reader.ReadToEndAsync();
+        errors = [];
+    }
+
+    private async Task SaveAsync()
+    {
+        if (saving)
+        {
+            return;
+        }
+
+        saving = true;
+        try
+        {
+            var saved = await Schemas.SaveAsync(Ctx.UserId, json, editedId);
+            Toast.Success(editedId is null ? $"Zapisano schemat „{saved.Name}” - jest na liście źródeł importu." : "Zapisano zmiany schematu.");
+            Clear();
+            schemas = await Schemas.GetAsync(Ctx.UserId);
+            await OnChanged.InvokeAsync();
+        }
+        catch (DomainException ex)
+        {
+            errors = ex.Message.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries).ToList();
+        }
+        catch (AccessDeniedException ex)
+        {
+            Toast.Error(ex.Message);
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private async Task DeleteAsync(ImportSchema schema)
+    {
+        if (!await confirm!.AskAsync("Usunąć schemat?", $"Schemat „{schema.Name}” zniknie z listy źródeł importu. Zaimportowane operacje zostają.", "Usuń"))
+        {
+            return;
+        }
+
+        try
+        {
+            await Schemas.DeleteAsync(Ctx.UserId, schema.Id);
+            Toast.Success("Usunięto schemat.");
+            if (editedId == schema.Id)
+            {
+                Clear();
+            }
+
+            schemas = await Schemas.GetAsync(Ctx.UserId);
+            await OnChanged.InvokeAsync();
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+        {
+            Toast.Error(ex.Message);
+        }
+    }
+}

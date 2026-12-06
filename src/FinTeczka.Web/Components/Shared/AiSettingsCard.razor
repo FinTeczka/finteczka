@@ -1,0 +1,162 @@
+@inherits FinTeczkaComponentBase
+@inject AiAnalysisService Ai
+@using FinTeczka.Domain.Ai
+
+@* Ustawienia analizy walorów przez AI (Opis.txt pkt 36) - własny klucz API każdego użytkownika, osobno dla każdego dostawcy. *@
+<div class="card" id="asystent-ai">
+    <div class="card-header">
+        <h3><Icon Name="cpu" Size="18" /> Asystent AI</h3>
+        <span class="chip @(view is { IsConfigured: true } ? "pos" : "")">@(view is { IsConfigured: true } v ? v.Current.Provider.DisplayName() : "nieustawiony")</span>
+    </div>
+    <p class="muted small">Karta „Analiza AI” na stronie waloru wysyła dane waloru do wybranego modelu z Twoim kluczem API - zapytania rozlicza dostawca
+        na Twoim koncie. Klucz jest zaszyfrowany Twoim kluczem danych, nie widzą go inni użytkownicy i nie wraca do przeglądarki.</p>
+
+    @if (view is not null)
+    {
+        <div class="field mt-1">
+            <SelectField TValue="AiProvider" TItem="ProviderOption" DataSource="@ProviderOptions" @bind-Value="Provider" Label="Dostawca" Text="Label" ValueField="Value" />
+        </div>
+
+        @if (provider == AiProvider.OpenAiCompatible)
+        {
+            <div class="field mt-1">
+                <TextField @bind-Value="baseUrl" Label="Adres serwera (np. https://openrouter.ai/api/v1, http://192.168.1.10:11434/v1)" />
+            </div>
+            <p class="muted small">OpenRouter, Mistral, DeepSeek, Groq, xAI albo własny serwer (Ollama, LM Studio). Zapytania wysyła serwer FinTeczki - adres musi być dla niego osiągalny.</p>
+        }
+
+        <div class="field mt-1">
+            <TextField @bind-Value="apiKey" Password="true" Label="@KeyPlaceholder" autocomplete="off" />
+        </div>
+        @if (provider.KeyPage() is { } keyPage)
+        {
+            <p class="muted small">Klucz utworzysz na <a href="@keyPage" target="_blank" rel="noopener noreferrer">@keyPage.Replace("https://", string.Empty)</a>.</p>
+        }
+
+        <div class="field mt-1">
+            <TextField @bind-Value="model" Label="@ModelPlaceholder" list="ai-models" autocomplete="off" />
+            <datalist id="ai-models">
+                @foreach (var option in models)
+                {
+                    <option value="@option.Id">@(option.DisplayName ?? option.Id)</option>
+                }
+            </datalist>
+        </div>
+        @if (provider == AiProvider.Anthropic)
+        {
+            <div class="field mt-1">
+                <SelectField TValue="AiEffort" TItem="EffortOption" DataSource="@EffortOptions" @bind-Value="effort" Label="Dokładność analizy" Text="Label" ValueField="Value" />
+            </div>
+            <p class="muted small">Dokładna analiza (wysiłek „high”) myśli dłużej i zużywa więcej tokenów; szybka („medium”) jest tańsza i krótsza.</p>
+        }
+
+        @if (models.Count > 0)
+        {
+            <p class="muted small">Dostępnych modeli dla klucza: @models.Count - kliknij pole modelu, żeby wybrać z listy.</p>
+        }
+
+        <div class="flex gap-1 flex-wrap mt-1">
+            <button class="btn btn-primary" disabled="@busy" @onclick="SaveAsync">Zapisz</button>
+            <button class="btn" disabled="@busy" @onclick="LoadModelsAsync" title="Bezpłatne - sprawdza też klucz"><Icon Name="refresh" Size="16" /> Pobierz listę modeli</button>
+            @if (view.Of(provider).HasKey)
+            {
+                <button class="btn" disabled="@busy" @onclick="RemoveKeyAsync"><Icon Name="trash" Size="16" /> Usuń klucz</button>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    public sealed record ProviderOption(AiProvider Value, string Label);
+    public sealed record EffortOption(AiEffort Value, string Label);
+
+    private static readonly List<EffortOption> EffortOptions = [new(AiEffort.Thorough, AiEffort.Thorough.DisplayName()), new(AiEffort.Fast, AiEffort.Fast.DisplayName())];
+
+    private static readonly List<ProviderOption> ProviderOptions = AiProviders.All.Select(p => new ProviderOption(p, p.DisplayName())).ToList();
+
+    protected override bool ReloadOnMarketData => false;
+
+    private AiSettingsView? view;
+    private AiProvider provider;
+    private string? apiKey;
+    private string? model;
+    private string? baseUrl;
+    private AiEffort effort;
+    private bool busy;
+    private List<AiModelInfo> models = [];
+
+    /// <summary>Zmiana dostawcy w formularzu pokazuje jego zapisane ustawienia (klucze innych dostawców zostają).</summary>
+    private AiProvider Provider
+    {
+        get => provider;
+        set
+        {
+            if (provider != value)
+            {
+                provider = value;
+                FillForm();
+            }
+        }
+    }
+
+    private string KeyPlaceholder => view?.Of(provider) is { HasKey: true } saved
+        ? $"Nowy klucz API (zapisany: {saved.KeyHint}) - puste pole zostawia zapisany"
+        : provider.RequiresKey() ? "Klucz API" : "Klucz API (jeśli serwer go wymaga)";
+
+    private string ModelPlaceholder => provider.DefaultModel() is { Length: > 0 } fallback ? $"Model (domyślnie {fallback})" : "Model (nazwa z serwera)";
+
+    protected override async Task LoadAsync()
+    {
+        view = await Ai.GetSettingsAsync(Ctx.UserId);
+        provider = view.Active;
+        effort = view.Effort;
+        FillForm();
+    }
+
+    private void FillForm()
+    {
+        var saved = view?.Of(provider);
+        model = saved?.Model;
+        baseUrl = view?.Of(AiProvider.OpenAiCompatible).BaseUrl;
+        apiKey = null;
+        models = [];
+    }
+
+    private AiSettingsInput Input => new(provider, model, apiKey, baseUrl, provider == AiProvider.Anthropic ? effort : null);
+
+    private async Task SaveAsync()
+    {
+        busy = true;
+        if (await RunAsync(() => Ai.SaveSettingsAsync(Ctx.UserId, Input), "Zapisano ustawienia asystenta AI."))
+        {
+            view = await Ai.GetSettingsAsync(Ctx.UserId);
+            FillForm();
+        }
+
+        busy = false;
+    }
+
+    private async Task LoadModelsAsync()
+    {
+        busy = true;
+        await RunAsync(async () =>
+        {
+            models = (await Ai.ListModelsAsync(Ctx.UserId, Input)).ToList();
+            var works = string.IsNullOrWhiteSpace(apiKey) && view?.Of(provider).HasKey != true ? "Połączenie działa" : "Klucz działa";
+            Toast.Success(models.Count > 0 ? $"{works} - pobrano listę modeli ({models.Count})." : $"{works}, ale serwer nie podał żadnego modelu.");
+        });
+        busy = false;
+    }
+
+    private async Task RemoveKeyAsync()
+    {
+        busy = true;
+        if (await RunAsync(() => Ai.RemoveKeyAsync(Ctx.UserId, provider), "Usunięto klucz API."))
+        {
+            view = await Ai.GetSettingsAsync(Ctx.UserId);
+            FillForm();
+        }
+
+        busy = false;
+    }
+}

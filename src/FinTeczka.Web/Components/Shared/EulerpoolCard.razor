@@ -1,0 +1,118 @@
+@inherits FinTeczkaComponentBase
+@inject SettingsService SettingsService
+@inject IBackupMarketData Backup
+@inject FundProfileService FundProfiles
+@inject IAppClock Clock
+@using FinTeczka.Infrastructure.MarketData.Eulerpool
+
+@* Klucz Eulerpool - kraje i sektory funduszy spoza obsługiwanych emitentów (Opis.txt pkt 72) i zapasowe dane po Yahoo; tylko dla administratora. *@
+<div class="card">
+    <div class="card-header">
+        <h3><Icon Name="globe" Size="18" /> Eulerpool - składy i zapas po Yahoo <HelpTip Href="ustawienia.html#eulerpool" Text="Składy i koszt TER ETF-ów, fundamenty spółek (AAQS, finanse 10 lat, EPS, insiderzy), puls rynku i zapas notowań" /></h3>
+        <span class="chip @(keySet ? "pos" : "")">@(keySet ? "klucz zapisany" : "wyłączone")</span>
+    </div>
+    <p class="muted small">
+        Z kluczem program pobiera z Eulerpool: składy i parametry ETF-ów (w tym koszt roczny TER, AUM, emitenta i indeks), kartę fundamentalną spółek
+        (jakość AAQS, rating, Fair Value, sprawozdania 10 lat, zaskoczenia EPS, rekomendacje, insiderów i akcjonariat — odświeżane co 7 dni i dołączane do Asystenta AI),
+        puls rynku na stronie Notowania (Fear &amp; Greed oraz kalendarz makro — co 4 godziny), a gdy Yahoo zawiedzie - zapasowe notowania, terminy wyników,
+        dywidendy, sektor, podziały, historię, średni cel analityków i logo spółek. Darmowy klucz ma limit zapytań w miesiącu -
+        program zatrzymuje się na @EulerpoolClient.MonthlyBudget.ToString("N0", Fmt.Pl) zapytaniach.
+    </p>
+    <ol class="small steps-list">
+        <li>Załóż własne, darmowe konto na <a href="https://eulerpool.com/developers" target="_blank" rel="noopener noreferrer">eulerpool.com</a> i skopiuj klucz API (każda instalacja powinna używać własnego klucza na użytek prywatny, żeby nie wyczerpywać cudzego limitu).</li>
+        <li>Wklej go poniżej i zapisz. Klucz trafia tylko do zapytań do Eulerpool i nie jest tu później wyświetlany. Po zapisaniu program
+            sprawdza go próbnym zapytaniem i od razu pobiera kraje funduszy, które ich nie mają; zapas po Yahoo działa sam.</li>
+    </ol>
+    <div class="field mt-2">
+        <TextField @bind-Value="key" Password="true" Label="@(keySet ? "Nowy klucz (zastąpi zapisany)" : "Klucz API Eulerpool")" />
+    </div>
+    <div class="flex gap-1 flex-wrap mt-1">
+        <button class="btn btn-primary" @onclick="SaveAsync" disabled="@(busy || string.IsNullOrWhiteSpace(key))">Zapisz</button>
+        @if (keySet)
+        {
+            <button class="btn" @onclick="CheckAsync" disabled="@busy"><Icon Name="check" Size="16" /> @(busy ? "Sprawdzam…" : "Sprawdź klucz")</button>
+            <button class="btn" @onclick="RemoveAsync" disabled="@busy"><Icon Name="trash" Size="16" /> Usuń klucz</button>
+        }
+    </div>
+    @if (check is not null)
+    {
+        <p class="small mt-1 @(checkOk ? "pos" : "neg")">@check</p>
+    }
+    @if (keySet)
+    {
+        <hr />
+        <div class="stat-line"><span>Zapytania w tym miesiącu</span><span>@usage.ToString("N0", Fmt.Pl) z @EulerpoolClient.MonthlyLimit.ToString("N0", Fmt.Pl)</span></div>
+    }
+    <p class="muted small mt-1">Odrzucony klucz, wyczerpany zapas albo awaria Eulerpool widać w karcie „Źródła danych” (i w powiadomieniach o awariach).</p>
+</div>
+
+@code {
+    /// <summary>Po zapisaniu albo usunięciu klucza - stan zaszyfrowanych sekretów w Ustawieniach do odświeżenia.</summary>
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private string? key;
+    private bool keySet, busy, checkOk;
+    private int usage;
+    /// <summary>Wynik ostatniego sprawdzenia klucza w tej karcie (null - nie sprawdzano).</summary>
+    private string? check;
+
+    protected override async Task LoadAsync()
+    {
+        keySet = await SettingsService.GetEulerpoolKeyAsync() is not null;
+        usage = await SettingsService.GetEulerpoolUsageAsync(DateOnly.FromDateTime(Clock.UtcNow));
+    }
+
+    private async Task SaveAsync()
+    {
+        if (await RunAsync(() => SettingsService.SetEulerpoolKeyAsync(Ctx.UserId, key)))
+        {
+            (key, keySet) = (null, true);
+            await Changed.InvokeAsync();
+            await CheckAsync();
+        }
+    }
+
+    /// <summary>
+    /// Próbne zapytanie do Eulerpool, a gdy klucz działa - kraje funduszy, które ich nie mają (bez czekania na zadania dzienne).
+    /// Wynik zostaje w karcie, licznik zapytań się odświeża.
+    /// </summary>
+    private async Task CheckAsync()
+    {
+        busy = true;
+        check = null;
+        StateHasChanged();
+        try
+        {
+            await Backup.CheckAsync();
+            var withCountries = await FundProfiles.RefetchWithoutCountriesAsync(Ctx.UserId);
+            (checkOk, check) = (true, withCountries > 0
+                ? $"Klucz działa. Kraje pobrane dla funduszy: {withCountries} - widać je w zakładce Wskaźniki → Struktura."
+                : "Klucz działa - Eulerpool odpowiada. Wszystkie fundusze w użyciu mają już kraje albo Eulerpool ich nie zna.");
+            Toast.Success(check);
+        }
+        catch (ApiKeyRejectedException)
+        {
+            (checkOk, check) = (false, "Eulerpool odrzucił klucz - sprawdź, czy wklejony jest cały i czy konto jest aktywne.");
+            Toast.Error(check);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidOperationException or DomainException)
+        {
+            (checkOk, check) = (false, $"Nie udało się sprawdzić klucza: {ex.Message}");
+            Toast.Error(check);
+        }
+        finally
+        {
+            usage = await SettingsService.GetEulerpoolUsageAsync(DateOnly.FromDateTime(Clock.UtcNow));
+            busy = false;
+        }
+    }
+
+    private async Task RemoveAsync()
+    {
+        if (await RunAsync(() => SettingsService.SetEulerpoolKeyAsync(Ctx.UserId, null), "Usunięto klucz - Eulerpool nie będzie pytany."))
+        {
+            (keySet, check) = (false, null);
+            await Changed.InvokeAsync();
+        }
+    }
+}

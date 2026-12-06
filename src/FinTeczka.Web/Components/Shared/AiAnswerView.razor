@@ -1,0 +1,176 @@
+@using FinTeczka.Application.Ai
+@* Odpowiedź modelu AI sformatowana przez aplikację: ustalony format JSON - podsumowanie, sekcje, tabele sygnałów i poziomów, scenariusze;
+   odpowiedź spoza formatu - nagłówki, akapity i listy z samego tekstu. *@
+@if (Answer is { } a)
+{
+    <div class="ai-answer">
+        <div class="ai-summary @ToneClass(a.Tone)">
+            <div class="ai-summary-head"><span class="chip @ChipClass(a.Tone)">wydźwięk: @AiAnswer.ToneLabel(a.Tone)</span></div>
+            <p><AiInline Text="@a.Summary" /></p>
+        </div>
+
+        @foreach (var part in a.Sections)
+        {
+            <section class="ai-section">
+                @if (part.Title.Length > 0)
+                {
+                    <h4><AiInline Text="@part.Title" /></h4>
+                }
+                @foreach (var paragraph in part.Paragraphs)
+                {
+                    <p><AiInline Text="@paragraph" /></p>
+                }
+                @if (part.Points.Count > 0)
+                {
+                    <ul>
+                        @foreach (var point in part.Points)
+                        {
+                            <li><AiInline Text="@point" /></li>
+                        }
+                    </ul>
+                }
+            </section>
+        }
+
+        @if (a.Signals.Count > 0)
+        {
+            <h4>Sygnały</h4>
+            <div class="table-wrap">
+                <table class="simple fixed-cols ai-table">
+                    <colgroup><col style="width: 190px" /><col style="width: 140px" /><col style="width: 120px" /><col style="width: 380px" /></colgroup>
+                    <thead><tr><th>Wskaźnik</th><th>Wartość</th><th>Wydźwięk</th><th>Komentarz</th></tr></thead>
+                    <tbody>
+                        @foreach (var signal in a.Signals)
+                        {
+                            <tr>
+                                <td class="ai-name"><AiInline Text="@signal.Name" /></td>
+                                <td class="ai-value">@signal.Value</td>
+                                <td><span class="chip chip-xs @ChipClass(signal.Tone)">@AiAnswer.ToneLabel(signal.Tone)</span></td>
+                                <td><AiInline Text="@signal.Comment" /></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        @if (a.Levels.Count > 0)
+        {
+            <h4>Poziomy cenowe</h4>
+            <div class="table-wrap">
+                <table class="simple fixed-cols ai-table">
+                    <colgroup><col style="width: 170px" /><col style="width: 150px" /><col style="width: 480px" /></colgroup>
+                    <thead><tr><th>Rodzaj</th><th class="num">Cena</th><th>Komentarz</th></tr></thead>
+                    <tbody>
+                        @foreach (var level in a.Levels.OrderByDescending(l => l.Price))
+                        {
+                            <tr>
+                                <td><span class="chip chip-xs @LevelClass(level.Kind)">@AiAnswer.LevelLabel(level.Kind)</span></td>
+                                <td class="num">@Fmt.Price(level.Price) @Currency</td>
+                                <td><AiInline Text="@level.Comment" /></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        @if (a.Scenarios.Count > 0)
+        {
+            <h4>Scenariusze</h4>
+            <div class="ai-scenarios">
+                @foreach (var scenario in a.Scenarios)
+                {
+                    <div class="ai-scenario">
+                        <div class="ai-scenario-head">
+                            <strong><AiInline Text="@scenario.Name" /></strong>
+                            @if (scenario.Probability.Length > 0)
+                            {
+                                <span class="chip chip-xs">@scenario.Probability</span>
+                            }
+                        </div>
+                        <p><AiInline Text="@scenario.Description" /></p>
+                    </div>
+                }
+            </div>
+        }
+
+        @if (a.Risks.Count > 0)
+        {
+            <h4>Ryzyka</h4>
+            <ul class="ai-list risks">
+                @foreach (var risk in a.Risks)
+                {
+                    <li><AiInline Text="@risk" /></li>
+                }
+            </ul>
+        }
+
+        @if (a.Watch.Count > 0)
+        {
+            <h4>Do obserwacji</h4>
+            <ul class="ai-list watch">
+                @foreach (var item in a.Watch)
+                {
+                    <li><AiInline Text="@item" /></li>
+                }
+            </ul>
+        }
+    </div>
+}
+else
+{
+    <div class="ai-answer ai-plain">
+        <p class="muted small">Model nie dotrzymał ustalonego formatu - poniżej jego odpowiedź jako tekst.</p>
+        @foreach (var block in AiText.Blocks(Text))
+        {
+            switch (block.Kind)
+            {
+                case AiBlockKind.Heading:
+                    <h4><AiInline Text="@block.Items[0]" /></h4>
+                    break;
+                case AiBlockKind.Bullets:
+                    <ul>@foreach (var item in block.Items) { <li><AiInline Text="@item" /></li> }</ul>
+                    break;
+                case AiBlockKind.Numbered:
+                    <ol>@foreach (var item in block.Items) { <li><AiInline Text="@item" /></li> }</ol>
+                    break;
+                default:
+                    <p><AiInline Text="@block.Items[0]" /></p>
+                    break;
+            }
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public AiAnswer? Answer { get; set; }
+    /// <summary>Tekst odpowiedzi - pokazywany, gdy <see cref="Answer"/> jest null.</summary>
+    [Parameter] public string? Text { get; set; }
+    /// <summary>Waluta waloru - do cen poziomów.</summary>
+    [Parameter] public string? Currency { get; set; }
+
+    private static string ChipClass(AiTone tone) => tone switch
+    {
+        AiTone.Positive => "pos",
+        AiTone.Negative => "neg",
+        AiTone.Mixed => "warn",
+        _ => string.Empty,
+    };
+
+    private static string ToneClass(AiTone tone) => tone switch
+    {
+        AiTone.Positive => "tone-pos",
+        AiTone.Negative => "tone-neg",
+        AiTone.Mixed => "tone-mixed",
+        _ => "tone-neutral",
+    };
+
+    private static string LevelClass(AiLevelKind kind) => kind switch
+    {
+        AiLevelKind.Support => "pos",
+        AiLevelKind.Resistance => "neg",
+        AiLevelKind.Target => "accent",
+        _ => "warn",
+    };
+}

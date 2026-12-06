@@ -1,0 +1,1505 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Podatki i symulator podatkowy - Instrukcja FinTeczki</title>
+<meta name="description" content="Jak FinTeczka wylicza PIT-38, dywidendy zagraniczne, straty z lat ubiegłych, podatek OKI i podatek od spadków w USA oraz jak czytać Symulator podatkowy.">
+<link rel="canonical" href="https://finteczka.pl/instrukcja/podatki.html">
+<link rel="license" href="./#prawa">
+<meta name="color-scheme" content="dark light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="icon" href="../img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/manual.css">
+<script src="../js/manual.js" defer></script>
+</head>
+<body data-chapter="podatki">
+<a class="skip" href="#tresc">Przejdź do treści</a>
+<header class="m-top">
+    <a class="m-brand" href="../" aria-label="FinTeczka - strona programu"><img src="../img/logo.svg" width="30" height="30" alt=""><span>Fin<b>Teczka</b></span></a>
+    <a class="m-title" href="./">Instrukcja</a>
+    <div class="m-tools"><a class="m-btn" href="../">Strona programu</a></div>
+</header>
+<div class="m-layout">
+<nav class="m-side" aria-label="Rozdziały"><a href="./">Początek</a><div class="g">Na start</div><a href="pierwsze-kroki.html">Pierwsze kroki</a><a href="bezpieczenstwo.html">Logowanie i ochrona danych</a><div class="g">Przegląd</div><a href="pulpit.html">Pulpit i kalendarz</a><a href="konta.html">Konta i instytucje</a><a href="majatek-i-cele.html">Majątek i cele</a><div class="g">Inwestycje</div><a href="portfel.html">Portfel i transakcje</a><a href="obligacje.html">Obligacje skarbowe</a><div class="g">Rynek</div><a href="rynek.html">Notowania i instrumenty</a><div class="g">Analiza</div><a href="wskazniki.html">Wskaźniki: wyniki i ryzyko</a><a href="wskazniki-struktura.html">Wskaźniki: struktura i dochód</a><a href="podatki.html" aria-current="page">Podatki i symulator podatkowy</a><div class="g">Dom i budżet</div><a href="wydatki.html">Wydatki</a><a href="nieruchomosci.html">Nieruchomości</a><a href="media.html">Media i fotowoltaika</a><div class="g">Dla bliskich</div><a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a><div class="g">Dane</div><a href="import.html">Import, eksport i raporty</a><a href="ustawienia.html">Ustawienia</a><a href="administracja.html">Instalacja i administracja</a><div class="g">Na koniec</div><a href="slownik.html">Słownik pojęć</a></nav>
+<main class="m-doc" id="tresc">
+    <p class="m-crumb">Instrukcja · Analiza</p>
+    <h1>Podatki i symulator podatkowy</h1>
+    <p class="lead">FinTeczka zbiera z Twoich operacji wszystko, co potrzebne do rocznego zeznania z inwestycji: sprzedaże z kosztami, dywidendy,
+        podatek zapłacony za granicą i straty z poprzednich lat. Ten rozdział tłumaczy od zera, skąd bierze się podatek od zysków z giełdy,
+        co pokazują strony <span class="ui">Podatki</span> i <span class="ui">Symulator podatkowy</span> i jak czytać każdą liczbę.</p>
+
+    <div class="box warn">
+        <p class="box-title">Najpierw przeczytaj: to są wyliczenia pomocnicze</p>
+        <p>Wyliczenia podatkowe FinTeczki są pomocnicze i informacyjne. <b>Nie są doradztwem podatkowym</b> ani wiążącą interpretacją przepisów.
+            Wynik zależy od tego, czy w programie są wszystkie Twoje operacje i czy są poprawne: daty, kwoty, kursy walut, kraje spółek.
+            Tam, gdzie przepisy albo praktyka urzędów i sądów nie są jednoznaczne, program przyjmuje określone zasady - opisuje je sekcja
+            <a href="#zalozenia">Zasady przyjęte przez program</a>.</p>
+        <p>Przed złożeniem zeznania porównaj wynik z dokumentami od brokerów (PIT-8C, roczne zestawienia), a w razie wątpliwości zapytaj
+            doradcę podatkowego. <b>Za treść zeznania odpowiadasz Ty</b> - nie program i nie jego autorzy. To samo zastrzeżenie zobaczysz na dole
+            stron <span class="ui">Podatki</span> i <span class="ui">Symulator podatkowy</span> oraz w pliku PDF z rozliczeniem.</p>
+    </div>
+
+    <section id="podstawy">
+        <h2>Podatek od zysków z inwestycji - od zera</h2>
+        <p>Zanim otworzysz stronę <span class="ui">Podatki</span>, warto znać kilka pojęć. Każde z nich wraca potem w tabelach i kafelkach programu.</p>
+
+        <div class="ind" id="podatek-belki">
+            <h3>Podatek od zysków kapitałowych („podatek Belki”)</h3>
+            <p class="plain"><b>Prostymi słowami:</b> państwo zabiera 19% tego, co zarobisz na oszczędnościach i inwestycjach.</p>
+            <p><a class="term" href="slownik.html#podatek-belki">Podatek Belki</a> to potoczna nazwa podatku od zysków kapitałowych. Płaci się go
+                od zysku ze sprzedaży papierów (na przykład <a class="term" href="slownik.html#akcja">akcji</a> albo
+                <a class="term" href="slownik.html#etf">ETF-ów</a>), od <a class="term" href="slownik.html#dywidenda">dywidend</a>, czyli części zysku
+                spółki wypłacanej jej właścicielom, i od <a class="term" href="slownik.html#odsetki">odsetek</a>. Stawka jest jedna: 19%.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Kupujesz akcje za 1&nbsp;000&nbsp;zł i sprzedajesz je za 1&nbsp;500&nbsp;zł.
+                Zarabiasz 500&nbsp;zł. Podatek to 19% z 500&nbsp;zł, czyli 95&nbsp;zł. Od samego 1&nbsp;000&nbsp;zł, wyłożonego na zakup, podatku nie ma.</p></div>
+        </div>
+
+        <div class="ind" id="platnik">
+            <h3>Kiedy podatek płaci za Ciebie bank albo broker, a kiedy rozliczasz się samodzielnie</h3>
+            <p class="plain"><b>Prostymi słowami:</b> część podatków ktoś pobiera za Ciebie od razu, a część trzeba wykazać samodzielnie w rocznym zeznaniu.</p>
+            <p>Instytucja, która sama pobiera podatek i odprowadza go do urzędu, to <a class="term" href="slownik.html#platnik">płatnik</a>.
+                Dostajesz wtedy kwotę już pomniejszoną o 19% i nic więcej nie robisz. Gdy płatnika nie ma, dostajesz całą kwotę, a podatek
+                wyliczasz i płacisz samodzielnie po zakończeniu roku. FinTeczka dzieli Twoje operacje właśnie według tej zasady:</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Co się stało</th><th>Kto rozlicza podatek</th><th>Gdzie to widać w programie</th></tr></thead>
+                <tbody>
+                    <tr><td>Sprzedaż akcji, ETF-ów albo funduszy na zwykłym rachunku</td><td>Ty, w rocznym zeznaniu</td><td><span class="ui">PIT-38 - część C</span>, tabela <span class="ui">Rozliczenie sprzedaży (FIFO)</span></td></tr>
+                    <tr><td>Zyski i straty z kontraktów CFD</td><td>Ty, w rocznym zeznaniu</td><td><span class="ui">PIT-38 - część C</span>, wiersz <span class="ui">w tym CFD / pochodne</span></td></tr>
+                    <tr><td>Dywidenda spółki zagranicznej</td><td>Ty - dopłacasz różnicę do 19%</td><td><span class="ui">PIT-38 - część G</span></td></tr>
+                    <tr><td>Odsetki od gotówki u brokera, który nie jest płatnikiem</td><td>Ty</td><td><span class="ui">PIT-38 - część G</span></td></tr>
+                    <tr><td>Dywidenda spółki polskiej u polskiego brokera</td><td>Broker (płatnik)</td><td>tylko informacyjnie: <span class="ui">pobrał płatnik</span></td></tr>
+                    <tr><td>Dywidenda spółki polskiej na koncie bez płatnika, bez pobranego podatku</td><td>Ty - 19% w zeznaniu</td><td>wiersz <span class="ui">Wypłaty krajowe bez pobranego podatku</span></td></tr>
+                    <tr><td>Odsetki i wykup obligacji skarbowych</td><td>Płatnik - przy wypłacie</td><td>poza PIT-38; w szacunku „gdyby sprzedać wszystko dziś”</td></tr>
+                    <tr><td>Sprzedaż kryptowalut</td><td>Ty, w osobnej części zeznania</td><td>karta <span class="ui">PIT-38 - waluty wirtualne</span></td></tr>
+                    <tr><td>Wszystko na rachunkach IKE, IKZE, PPK i PPE</td><td>Bez podatku na bieżąco</td><td>poza PIT-38, wiersz informacyjny pod częścią C</td></tr>
+                    <tr><td>Zyski na rachunku OKI</td><td>Bez podatku od zysków; osobny podatek od wartości aktywów</td><td>zakładka <span class="ui">OKI</span></td></tr>
+                </tbody>
+            </table></div>
+            <p>To, czy broker jest płatnikiem, program ustala sam: polscy brokerzy i banki są płatnikami, zagraniczni - nie. Możesz to zmienić
+                w oknie rachunku, w polu <span class="ui">Podatek od odsetek od gotówki</span> - opis w sekcji
+                <a href="#odsetki-platnik">Odsetki od gotówki</a>.</p>
+        </div>
+
+        <div class="ind" id="pit-38-i-pit-8c">
+            <h3>PIT-38 i PIT-8C</h3>
+            <p class="plain"><b>Prostymi słowami:</b> PIT-38 to zeznanie, które składasz Ty. PIT-8C to kartka z liczbami, którą dostajesz od brokera.</p>
+            <p><a class="term" href="slownik.html#pit-38">PIT-38</a> to roczne zeznanie podatkowe z inwestycji. Wpisujesz w nim, ile masz ze
+                sprzedaży papierów, ile one kosztowały i jakie dywidendy przyszły z zagranicy. Składa się je do 30 kwietnia następnego roku
+                (dokładne terminy - sekcja <a href="#terminy">Terminy podatkowe</a>).</p>
+            <p><a class="term" href="slownik.html#pit-8c">PIT-8C</a> to informacja roczna od brokera: podaje w niej Twój przychód i koszty za
+                dany rok. Część brokerów przysyła zamiast niej albo obok niej własne roczne zestawienie. FinTeczka nie zastępuje tych dokumentów -
+                liczy to samo z Twoich operacji, tak żeby dało się porównać wynik i zobaczyć, z czego się składa.</p>
+            <p>Do PIT-38 dołącza się załącznik <a class="term" href="slownik.html#pit-zg">PIT/ZG</a>: dochody uzyskane za granicą, osobno dla
+                każdego kraju. Program przygotowuje do niego rozpiskę dochodów ze sprzedaży według kraju spółki. Załącznik tylko informuje urząd -
+                kwoty podatku nie zmienia. Kiedy się go składa, a kiedy zwykle nie, opisuje sekcja o kartach raportu (wiersz
+                <span class="ui">PIT/ZG - dochody ze zbycia wg kraju emitenta</span>).</p>
+        </div>
+
+        <div class="ind" id="przychod-koszt-dochod">
+            <h3>Przychód, koszt, dochód i strata</h3>
+            <p class="plain"><b>Prostymi słowami:</b> przychód to pieniądze ze sprzedaży, koszt to tyle, ile płacisz przy zakupie i w prowizjach,
+                a dochód to różnica.</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Pojęcie</th><th>Co znaczy</th></tr></thead>
+                <tbody>
+                    <tr><td><a class="term" href="slownik.html#przychod">Przychód</a></td><td>Cała kwota ze sprzedaży papierów: liczba sztuk razy cena sprzedaży. Jeszcze nie zysk.</td></tr>
+                    <tr><td><a class="term" href="slownik.html#koszt-uzyskania">Koszty uzyskania przychodu</a></td><td>Wydatki poniesione, żeby ten przychód mieć: cena zakupu sprzedanych sztuk, prowizja od zakupu i prowizja od sprzedaży.</td></tr>
+                    <tr><td><a class="term" href="slownik.html#dochod">Dochód</a></td><td>Przychód minus koszty, gdy wynik jest dodatni. Od dochodu liczy się podatek.</td></tr>
+                    <tr><td><a class="term" href="slownik.html#strata-podatkowa">Strata</a></td><td>Przychód minus koszty, gdy wynik jest ujemny. Podatku nie ma, a stratę możesz odliczyć w kolejnych latach.</td></tr>
+                </tbody>
+            </table></div>
+            <p>W zeznaniu nie liczy się każdej sprzedaży osobno. Program sumuje przychody ze wszystkich sprzedaży w roku na zwykłych rachunkach
+                i sumuje ich koszty. Zysk na jednej spółce i strata na drugiej znoszą się więc nawzajem, także gdy są u różnych brokerów.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>W ciągu roku na Spółce A zarabiasz 3&nbsp;000&nbsp;zł, a na Spółce B tracisz
+                1&nbsp;000&nbsp;zł. Dochód roku to 2&nbsp;000&nbsp;zł, a podatek 19% wynosi 380&nbsp;zł.</p></div>
+            <details class="more"><summary>Dla dociekliwych: zaokrąglenia</summary>
+                <p>Dochód po odliczeniu strat z lat ubiegłych program zaokrągla do pełnych złotych (końcówka od 50 groszy w górę) i dopiero od tej
+                    kwoty liczy 19%, które też zaokrągla do pełnych złotych. Przy dywidendach zagranicznych zaokrąglana jest dopiero różnica do zapłaty.
+                    Dlatego w tabelach zobaczysz grosze, a w wierszach <span class="ui">Podstawa opodatkowania (zaokrąglona)</span>
+                    i <span class="ui">Podatek należny 19%</span> - pełne złote.</p>
+            </details>
+        </div>
+
+        <div class="ind" id="kolejnosc-partii">
+            <h3>Która partia została sprzedana: FIFO albo wskazana partia</h3>
+            <p class="plain"><b>Prostymi słowami:</b> jeśli te same akcje były kupowane kilka razy po różnych cenach, trzeba ustalić, które z nich właśnie
+                sprzedajesz - bo od tego zależy koszt, a więc i podatek.</p>
+            <p><a class="term" href="slownik.html#partia">Partia</a> to jeden zakup: pakiet sztuk kupiony w jednym dniu po jednej cenie. Gdy sprzedajesz
+                tylko część posiadanych akcji, program musi dobrać do sprzedaży partię zakupu. Robi to na dwa sposoby:</p>
+            <ul>
+                <li><a class="term" href="slownik.html#fifo">FIFO</a> (z angielskiego „pierwsze weszło, pierwsze wyszło”) - sprzedaje się najpierw
+                    najstarszą partię, potem kolejną. To zasada domyślna.</li>
+                <li><a class="term" href="slownik.html#wskazana-partia">Wskazana partia</a> - sprzedaje się tę partię, którą wskazano przy sprzedaży,
+                    np. zamykaną pozycję w XTB. Program użyje jej zamiast najstarszej.</li>
+            </ul>
+            <p>Dlatego o wyliczeniu PIT-38 w FinTeczce mówi się zawsze: FIFO albo wskazana partia (np. zamykana pozycja w XTB).</p>
+            <figure><svg viewBox="0 0 720 230" role="img" aria-label="Dwie partie zakupu tej samej spółki i jedna sprzedaż: według FIFO koszt bierze się z partii starszej, przy wskazanej partii - z tej, którą wskazano">
+                <rect x="20" y="30" width="200" height="70" rx="6" fill="none" stroke="var(--accent)" stroke-width="2"/>
+                <text x="120" y="58" text-anchor="middle" font-size="15" fill="currentColor">Partia 1 (styczeń)</text>
+                <text x="120" y="82" text-anchor="middle" font-size="14" fill="currentColor">10 szt. po 100 zł</text>
+                <rect x="20" y="130" width="200" height="70" rx="6" fill="none" stroke="var(--line-2)" stroke-width="2"/>
+                <text x="120" y="158" text-anchor="middle" font-size="15" fill="currentColor">Partia 2 (marzec)</text>
+                <text x="120" y="182" text-anchor="middle" font-size="14" fill="currentColor">10 szt. po 150 zł</text>
+                <rect x="500" y="80" width="200" height="70" rx="6" fill="none" stroke="var(--mut)" stroke-width="2"/>
+                <text x="600" y="108" text-anchor="middle" font-size="15" fill="currentColor">Sprzedaż (czerwiec)</text>
+                <text x="600" y="132" text-anchor="middle" font-size="14" fill="currentColor">10 szt. po 200 zł</text>
+                <line x1="220" y1="65" x2="496" y2="105" stroke="var(--accent)" stroke-width="2"/>
+                <line x1="220" y1="165" x2="496" y2="128" stroke="var(--line-2)" stroke-width="2" stroke-dasharray="6 5"/>
+                <text x="360" y="62" text-anchor="middle" font-size="14" fill="currentColor">FIFO: koszt 1 000 zł, dochód 1 000 zł</text>
+                <text x="360" y="186" text-anchor="middle" font-size="14" fill="currentColor">wskazana partia 2: koszt 1 500 zł, dochód 500 zł</text>
+            </svg><figcaption>Ta sama sprzedaż, dwa różne koszty - zależnie od tego, która partia została sprzedana.</figcaption></figure>
+            <div class="box example"><p class="box-title">Przykład</p><p>W styczniu kupujesz 10 akcji Spółki A po 100&nbsp;zł, w marcu kolejne 10 po
+                150&nbsp;zł. W czerwcu sprzedajesz 10 akcji po 200&nbsp;zł, czyli za 2&nbsp;000&nbsp;zł.</p>
+                <p><b>FIFO:</b> sprzedana jest partia ze stycznia. Koszt 1&nbsp;000&nbsp;zł, dochód 1&nbsp;000&nbsp;zł, podatek 190&nbsp;zł.</p>
+                <p><b>Wskazana partia z marca:</b> koszt 1&nbsp;500&nbsp;zł, dochód 500&nbsp;zł, podatek 95&nbsp;zł.</p>
+                <p>Gdy kiedyś sprzedasz wszystkie 20 akcji, łączny dochód wyjdzie taki sam w obu przypadkach - zmienia się tylko to, ile z niego
+                    przypada na który rok.</p></div>
+            <p>Jak to działa w programie:</p>
+            <ul>
+                <li>Kolejkę partii program prowadzi osobno dla każdego rachunku papierów. Akcje tej samej spółki u dwóch brokerów to dwie osobne kolejki.</li>
+                <li>Papiery przeniesione z rachunku na rachunek zabierają ze sobą datę i koszt pierwotnego zakupu.</li>
+                <li>Partię wskazuje import (numer pozycji z raportu XTB) albo Ty, w oknie sprzedaży, w polu <span class="ui">Sprzedawana partia</span>.
+                    Pole pojawia się, gdy na rachunku jest więcej niż jedna partia tego waloru. Domyślny wybór to
+                    <span class="ui">Najstarsza partia (FIFO)</span>. Dodawanie operacji opisuje rozdział <a href="portfel.html">Portfel i transakcje</a>.</li>
+                <li>Gdy wskazana partia ma mniej sztuk, niż sprzedajesz, albo nie ma jej już na rachunku, program rozlicza resztę od najstarszej
+                    partii i dopisuje uwagę do raportu.</li>
+                <li>W tabeli sprzedaży partia inna niż najstarsza ma znaczek <span class="ui">wskazana</span>.</li>
+            </ul>
+            <div class="box warn"><p class="box-title">Uwaga</p><p>Wskazana partia zamiast FIFO to jedna z zasad przyjętych przez program w sprawie,
+                w której przepisy nie są jednoznaczne. Urząd może uznać papiery na jednym rachunku za nierozróżnialne i wymagać kolejności FIFO.</p></div>
+        </div>
+
+        <div class="ind" id="kurs-nbp">
+            <h3>Waluty obce: kurs NBP z dnia poprzedzającego</h3>
+            <p class="plain"><b>Prostymi słowami:</b> podatek liczy się w złotych, więc każdą kwotę w dolarach czy euro trzeba przeliczyć - zawsze
+                urzędowym kursem z poprzedniego dnia roboczego.</p>
+            <p><a class="term" href="slownik.html#kurs-nbp">Kurs NBP</a> to średni kurs waluty ogłaszany przez Narodowy Bank Polski w każdy dzień
+                roboczy. Do podatków bierze się kurs z ostatniego dnia roboczego <b>przed</b> dniem, w którym powstał przychód albo koszt.
+                Zakup i sprzedaż przelicza się osobno: zakup kursem sprzed dnia rozrachunku zakupu, sprzedaż - kursem sprzed dnia rozrachunku sprzedaży.
+                Program pobiera kursy NBP sam.</p>
+            <p class="read"><b>Jak czytać:</b> wynik w złotych może się różnić od wyniku w walucie - nawet znakiem. Zmiana kursu waluty między
+                zakupem a sprzedażą też jest częścią dochodu albo straty.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Kupujesz 10 akcji po 100&nbsp;USD, gdy kurs NBP wynosi 4,00&nbsp;zł. Koszt:
+                1&nbsp;000&nbsp;USD, czyli 4&nbsp;000&nbsp;zł. Sprzedajesz je po 110&nbsp;USD, gdy kurs wynosi 3,60&nbsp;zł. Przychód: 1&nbsp;100&nbsp;USD,
+                czyli 3&nbsp;960&nbsp;zł. W dolarach masz 100&nbsp;USD zysku, ale w złotych 40&nbsp;zł straty - i to ona trafia do zeznania.</p></div>
+            <details class="more"><summary>Dla dociekliwych: dni bez kursu</summary>
+                <p>Kurs bierze się z dnia roboczego, w którym NBP ogłosił tabelę kursów. Soboty, niedziele i polskie święta są pomijane - po długim
+                    weekendzie obowiązuje ostatni kurs sprzed niego. Gdy programowi brakuje kursu dla jakiejś operacji, nie zgaduje: zostawia ją bez kwoty
+                    w złotych, oznacza dane jako <span class="ui">Niepełne</span> i wypisuje uwagę „brak kursu NBP”.</p>
+            </details>
+        </div>
+
+        <div class="ind" id="rozrachunek">
+            <h3>Dzień rozrachunku a rok podatkowy</h3>
+            <p class="plain"><b>Prostymi słowami:</b> akcje nie zmieniają właściciela w chwili kliknięcia „sprzedaj”, tylko dzień albo dwa później.
+                Dla podatku liczy się ten późniejszy dzień.</p>
+            <p><a class="term" href="slownik.html#rozrachunek">Rozrachunek</a> to dzień, w którym papiery faktycznie przechodzą na kupującego,
+                a pieniądze na sprzedającego. Zapis „T+2” znaczy: dwa dni robocze po dniu transakcji. FinTeczka przyjmuje, że przychód powstaje
+                w dniu rozrachunku. Z tego wynikają dwie rzeczy:</p>
+            <ul>
+                <li><b>kurs NBP</b> bierze się z dnia roboczego przed rozrachunkiem, a nie przed transakcją,</li>
+                <li><b>rok zeznania</b> to rok rozrachunku. Sprzedaż z ostatnich dni grudnia może trafić do zeznania za następny rok.</li>
+            </ul>
+            <div class="box example"><p class="box-title">Przykład</p><p>Sprzedajesz akcje na warszawskiej giełdzie w piątek 30.12.2022. Rozrachunek
+                wypada dwa dni robocze później, we wtorek 3.01.2023. Ta sprzedaż należy do zeznania za 2023&nbsp;r., a nie za 2022&nbsp;r.</p></div>
+            <p>Skąd program zna dzień rozrachunku:</p>
+            <ul>
+                <li>Jeśli broker podał go w pliku, który importujesz, program bierze datę z dokumentu.</li>
+                <li>Jeśli nie, wyznacza ją sam z kalendarza rynku, omijając soboty, niedziele i dni wolne danego rynku.</li>
+            </ul>
+            <div class="tbl"><table>
+                <thead><tr><th>Rynek</th><th>Cykl rozrachunku przyjmowany przez program</th></tr></thead>
+                <tbody>
+                    <tr><td>Giełda w Warszawie (GPW, NewConnect), papiery w złotych</td><td>T+2, a od 11.10.2027 T+1. Do terminu nie liczą się dni robocze bez sesji: Wielki Piątek i 31 grudnia</td></tr>
+                    <tr><td>Giełdy w USA, papiery w dolarach</td><td>T+1 od 28.05.2024, wcześniej T+2</td></tr>
+                    <tr><td>Giełdy strefy euro (także papiery notowane tam w innej walucie)</td><td>T+2, a od 11.10.2027 T+1</td></tr>
+                    <tr><td>Giełda w Londynie</td><td>T+2, a od 11.10.2027 T+1</td></tr>
+                    <tr><td>Giełdy w Szwajcarii, Szwecji, Danii, Norwegii i Czechach</td><td>T+2, a od 11.10.2027 T+1</td></tr>
+                    <tr><td>Giełdy w Kanadzie, papiery w dolarach kanadyjskich</td><td>T+1 od 27.05.2024, wcześniej T+2</td></tr>
+                    <tr><td>Rynek nierozpoznany</td><td>dzień transakcji, z uwagą w raporcie</td></tr>
+                </tbody>
+            </table></div>
+            <div class="box warn"><p class="box-title">Uwaga</p><p>Rynek program rozpoznaje po giełdzie i walucie wpisanej przy walorze. Gdy giełdy
+                brakuje albo jest spoza tej tabeli, w raporcie pojawi się uwaga „nierozpoznany rynek” - data podatkowa i kurs NBP są wtedy
+                liczone od dnia transakcji. Dni wolne każdego rynku program zna z jego kalendarza: na przykład w Szwajcarii i w Czechach
+                31 grudnia giełda nie pracuje, ale rozrachunek się odbywa, a w Szwecji, Danii i Norwegii - nie. W Warszawie depozyt papierów
+                (KDPW) nie wlicza do terminu dni roboczych bez sesji, dlatego sprzedaż z 29 grudnia rozlicza się już w styczniu.
+                Uzupełnij giełdę na stronie waloru (rozdział <a href="rynek.html">Notowania i instrumenty</a>) i sprawdź sprzedaże z końca roku.</p></div>
+            <p>Część brokerów i poradników liczy od dnia zawarcia transakcji, a nie rozrachunku. Różnica ma znaczenie tylko przy sprzedażach
+                z ostatnich dni grudnia - i tam warto porównać wynik z dokumentem brokera.</p>
+        </div>
+
+        <div class="ind" id="prowizje">
+            <h3>Prowizje jako koszt</h3>
+            <p class="plain"><b>Prostymi słowami:</b> opłaty za zakup i sprzedaż zmniejszają dochód, a więc i podatek.</p>
+            <p><a class="term" href="slownik.html#prowizja">Prowizja</a> to opłata, którą <a class="term" href="slownik.html#broker">broker</a>
+                pobiera za wykonanie zlecenia. Program dolicza do kosztów:</p>
+            <ul>
+                <li>prowizję i opłaty od zakupu - wchodzą w koszt partii, przeliczone tym samym kursem NBP co zakup,</li>
+                <li>prowizję i opłaty od sprzedaży - doliczane osobno, przeliczone kursem NBP sprzedaży.</li>
+            </ul>
+            <div class="box example"><p class="box-title">Przykład</p><p>Kupujesz akcje za 1&nbsp;000&nbsp;zł i płacisz 5&nbsp;zł prowizji. Sprzedajesz
+                za 1&nbsp;500&nbsp;zł i znów płacisz 5&nbsp;zł. Koszty to 1&nbsp;010&nbsp;zł, dochód 490&nbsp;zł, a nie 500&nbsp;zł.</p></div>
+            <p>Dlatego przy ręcznym wpisywaniu operacji warto podawać prowizję - bez niej program policzy wyższy dochód, niż wykaże broker.</p>
+        </div>
+    </section>
+
+    <section id="strona-podatki">
+        <h2>Strona „Podatki”: układ, rok i przyciski</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Analiza → Podatki</span></p>
+        <p>Strona zbiera wszystko, co dotyczy rocznego rozliczenia inwestycji. U góry jest nagłówek z wyborem roku i przyciskami, pod nim
+            pasek zakładek, a na samym dole każdej zakładki - ramka <span class="ui">Zastrzeżenie</span>.</p>
+        <figure><a href="../img/instrukcja/podatki.webp"><img src="../img/instrukcja/podatki.webp" width="1600" height="1000" loading="lazy" alt="Strona Podatki, zakładka PIT-38: cztery kafelki oraz karty części C i części G zeznania"></a><figcaption>Strona „Podatki”, zakładka „PIT-38” (konto demonstracyjne).</figcaption></figure>
+
+        <h3 id="naglowek-strony">Nagłówek: rok i przyciski</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Element</th><th>Do czego służy</th></tr></thead>
+            <tbody>
+                <tr><td>Lista z rokiem</td><td>Wybór roku podatkowego: bieżący i dziewięć poprzednich. Widać ją na zakładkach <span class="ui">PIT-38</span> i <span class="ui">OKI</span>. Po zmianie roku raport liczy się od nowa.</td></tr>
+                <tr><td><span class="ui">PDF</span></td><td>Pobiera rozliczenie wybranego roku w pliku PDF: rozpiskę do zeznania i tabele wyliczeń.</td></tr>
+                <tr><td><span class="ui">Excel</span></td><td>Pobiera te same wyliczenia w arkuszach Excela.</td></tr>
+                <tr><td><span class="ui">Dla księgowego</span></td><td>Pobiera skoroszyt z arkuszami rozliczenia i wszystkimi operacjami roku.</td></tr>
+                <tr><td><span class="ui">Symulator podatkowy</span></td><td>Przechodzi do strony <a href="#symulator">Symulator podatkowy</a>.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Przyciski <span class="ui">PDF</span>, <span class="ui">Excel</span> i <span class="ui">Dla księgowego</span> są widoczne tylko na zakładce
+            <span class="ui">PIT-38</span>. Zawartość plików opisuje sekcja <a href="#pliki">PDF, Excel i zestawienie dla księgowego</a>.</p>
+
+        <h3 id="zakladki">Zakładki</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Zakładka</th><th>Co zawiera</th><th>Kiedy ją widać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">PIT-38</span></td><td>Raport roczny: kafelki, uwagi, części C i G, podział na konta, sprzedaże, dywidendy.</td><td>zawsze</td></tr>
+                <tr><td><span class="ui">Straty z lat ubiegłych</span></td><td>Lista strat do odliczenia i ich dotychczasowe odliczenia.</td><td>zawsze</td></tr>
+                <tr><td><span class="ui">Kalkulator</span></td><td>Podatek z operacji wpisanych ręcznie albo wczytanych z pliku - bez zapisywania ich w programie.</td><td>zawsze</td></tr>
+                <tr><td><span class="ui">Stawki z umów</span></td><td>Limit odliczenia podatku zapłaconego za granicą i tabela stawek dla krajów.</td><td>zawsze</td></tr>
+                <tr><td><span class="ui">OKI</span></td><td>Szacunek podatku od wartości aktywów na rachunkach OKI.</td><td>gdy masz rachunek rodzaju OKI</td></tr>
+                <tr><td><span class="ui">Spadek w USA</span></td><td>Wartość walorów spółek z USA wobec kwoty wolnej w amerykańskim podatku od spadków.</td><td>gdy masz w portfelu walory spółek z USA</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="skad-dane">Skąd biorą się liczby</h3>
+        <p>Raport liczy się z Twoich operacji (kupna, sprzedaże, dywidendy, odsetki, podatki) i z kursów NBP. Bieżące notowania nie mają na niego
+            wpływu, więc odświeżenie kursów niczego tu nie zmienia (z wycen korzystają tylko zakładki <span class="ui">OKI</span>
+            i <span class="ui">Spadek w USA</span>). Zmienia go każda dodana, poprawiona albo usunięta operacja.</p>
+        <p>Dla roku bieżącego raport obejmuje operacje do dziś - kafelek główny ma wtedy podpis <span class="ui">stan na</span> z dzisiejszą datą.
+            Dla lat ubiegłych podpis brzmi <span class="ui">rok zamknięty</span>.</p>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Podatek będzie poprawny tylko wtedy, gdy program zna całą historię
+            sprzedawanych papierów - także zakupy sprzed lat. Sprzedaż, do której brakuje zakupu, trafia do raportu z przychodem, ale bez kosztu,
+            a dane są oznaczone jako <span class="ui">Niepełne</span>. Jak wczytać historię od brokera, opisuje rozdział
+            <a href="import.html">Import, eksport i raporty</a>.</p></div>
+
+        <h3 id="kto-widzi">Portfel udostępniony i konto demonstracyjne</h3>
+        <p>Osoba, której udostępniasz portfel, widzi Twój raport, straty i stawki, ale niczego nie zmienia. Limit odliczenia podatku zagranicznego
+            wybiera tylko właściciel portfela. Na koncie demonstracyjnym wszystko jest do obejrzenia, bez zapisu. Udostępnianie opisuje rozdział
+            <a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a>.</p>
+    </section>
+
+    <section id="pit-38">
+        <h2>Zakładka „PIT-38”: raport roczny</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Analiza → Podatki</span>, zakładka <span class="ui">PIT-38</span></p>
+        <p>To główny widok strony. Czyta się go od góry: najpierw wynik w czterech kafelkach, potem uwagi, potem rozpiska do formularza,
+            a na końcu tabele, z których te liczby powstały.</p>
+
+        <h3 id="kafelki-pit">Cztery kafelki</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Kafelek</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr id="kafelek-razem"><td><span class="ui">Razem do zapłaty za [rok]</span></td><td>Suma wszystkiego, co wynika z raportu: podatek 19% z części C, dopłata od dywidend i odsetek zagranicznych, 19% od wypłat krajowych bez pobranego podatku i podatek od kryptowalut. Podpis: <span class="ui">stan na</span> z datą albo <span class="ui">rok zamknięty</span>.</td></tr>
+                <tr id="kafelek-czesc-c"><td><span class="ui">Dochód ze zbycia (część C)</span></td><td>Przychód minus koszty ze sprzedaży papierów, przed odliczeniem strat z lat ubiegłych. Zielony z plusem - dochód, czerwony z minusem - strata. Podpis: <span class="ui">podatek 19%</span> z kwotą po odliczeniu strat.</td></tr>
+                <tr id="kafelek-czesc-g"><td><span class="ui">Dywidendy zagraniczne (część G)</span></td><td>Suma dywidend i odsetek z zagranicy brutto, czyli przed jakimkolwiek podatkiem, w złotych. Podpis: <span class="ui">do dopłaty</span> - tyle zostaje do zapłacenia w Polsce.</td></tr>
+                <tr id="kafelek-kompletnosc"><td><span class="ui">Kompletność danych</span></td><td><span class="ui">Pełne</span> albo <span class="ui">Niepełne</span>. Pod spodem liczba wierszy sprzedaży i dywidend oraz - gdy są - odnośnik z liczbą uwag <span class="ui">do sprawdzenia</span>, który przewija do listy uwag.</td></tr>
+            </tbody>
+        </table></div>
+        <p class="read"><b>Jak czytać kompletność:</b> <span class="ui">Niepełne</span> na czerwono znaczy, że w jakiejś operacji brakuje kwoty
+            w złotych: sprzedaż nie ma zakupu w historii albo zabrakło kursu NBP. Wynik jest wtedy zaniżony albo zawyżony i nie nadaje się do
+            przepisania. <span class="ui">Pełne</span> na bursztynowo znaczy: kwoty są, ale program ma uwagi warte przeczytania.
+            <span class="ui">Pełne</span> na zielono - bez uwag.</p>
+
+        <h3 id="uwagi">Ramka „Do weryfikacji przed złożeniem zeznania”</h3>
+        <p>Pod kafelkami program wypisuje wszystko, co zauważył w danych. Najczęstsze uwagi i co z nimi zrobić:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Uwaga zaczyna się od…</th><th>Co znaczy</th><th>Co możesz zrobić</th></tr></thead>
+            <tbody>
+                <tr><td>„brak zakupu w historii dla … szt.”</td><td>Sprzedanych sztuk jest więcej, niż program zna zakupów. Przychód jest wykazany, koszt nie.</td><td>Dodaj albo zaimportuj brakujące zakupy.</td></tr>
+                <tr><td>„brak kursu NBP”</td><td>Dla dnia operacji nie ma kursu waluty, więc nie da się jej przeliczyć na złote.</td><td>Sprawdź datę i walutę operacji; kursy program pobiera sam.</td></tr>
+                <tr><td>„nierozpoznany rynek”</td><td>Walor nie ma giełdy albo jest z rynku, którego kalendarza program nie zna. Przyjęto dzień transakcji.</td><td>Uzupełnij giełdę na stronie waloru.</td></tr>
+                <tr><td>„wskazana partia…”</td><td>Wskazanej partii było za mało albo nie ma jej na rachunku; resztę rozliczono od najstarszej.</td><td>Popraw wskazanie w sprzedaży albo wczytaj ponownie pliki brokera z okresu zakupu.</td></tr>
+                <tr><td>„podatek u źródła … przekracza stawkę z umowy”</td><td>Za granicą pobrano od dywidendy więcej, niż wolno odliczyć w Polsce.</td><td>Patrz <a href="#podatek-u-zrodla">Podatek u źródła</a>.</td></tr>
+                <tr><td>„brak stawki z umowy … w tabeli”</td><td>Kraju spółki nie ma w tabeli stawek; przyjęto typowe 15%.</td><td>Administrator dopisuje kraj w zakładce <span class="ui">Stawki z umów</span>.</td></tr>
+                <tr><td>„brak kraju emitenta”</td><td>Walor, z którego przyszła wypłata, nie ma kraju - a od kraju spółki zależy stawka z umowy.</td><td>Uzupełnij kraj na stronie waloru.</td></tr>
+                <tr><td>„kraj US pochodzi z notowania w USA…”</td><td>Akcja z giełdy w USA ma w nazwie formę spółki spoza USA albo oznaczenie kwitu (ADR) - podatek pobrał najpewniej inny kraj.</td><td>Sprawdź i ustaw kraj emitenta na stronie waloru.</td></tr>
+                <tr><td>„opłaty zapisane osobno … nie weszły do kosztów”</td><td>Opłaty zapisane osobnymi operacjami (nie przy kupnie ani sprzedaży) program tylko wylicza - nie każda jest kosztem.</td><td>Opłatę związaną z kupnem albo sprzedażą papierów możesz doliczyć do kosztów w zeznaniu samodzielnie.</td></tr>
+                <tr><td>„… zł kosztu przepada”</td><td>Przy wypłacie za akcje część kosztu przypisana wypłacie i część zostawiona przy akcjach dają razem mniej niż 100% - tak jak w PIT-8C brokera.</td><td>Nic nie trzeba robić; proporcje można zmienić w operacji wypłaty.</td></tr>
+                <tr><td>„koszty i swapy otwartych pozycji CFD … nie weszły do wyliczenia”</td><td>Opłaty pozycji, która do końca liczonego roku nie miała zamknięcia - policzą się w roku jej zamknięcia.</td><td>Nic nie trzeba robić, gdy uwaga kończy się zdaniem, że zamknięcie jest w późniejszych operacjach. Gdy radzi wczytać raport, a pozycja jest już zamknięta, wczytaj ponownie raport brokera z jej zamknięciem.</td></tr>
+                <tr><td>„konto nie ma kraju brokera”</td><td>Rachunek u zagranicznego brokera ma wyniki kontraktów CFD, a nie ma wpisanego kraju - wyniki nie weszły do rozpiski PIT/ZG.</td><td>Wpisz kraj siedziby brokera w edycji rachunku.</td></tr>
+                <tr><td>„z wypłaty za akcje potrącono podatek”</td><td>Podatek pobrany z wypłaty za akcje nie jest kosztem i program go nie odlicza.</td><td>Podatek zapłacony za granicą odlicz samodzielnie w części C zeznania.</td></tr>
+                <tr><td>„koszty kryptowalut przeniesione z … r. policzone bez tej operacji”</td><td>Operacja na kryptowalutach z wcześniejszego roku nie ma kursu NBP, więc koszty przeniesione na ten rok są niepełne.</td><td>Sprawdź datę i walutę tej operacji.</td></tr>
+                <tr><td>„Niedopasowany podatek u źródła…” albo „…zwrot podatku u źródła”</td><td>Podatek albo jego zwrot zaksięgowano osobno i nie udało się go przypisać do żadnej wypłaty.</td><td>Popraw podatek w operacji dywidendy, której dotyczy.</td></tr>
+                <tr><td>„kraj GB pochodzi z notowania w Londynie…”</td><td>Walor wygląda na kwit depozytowy spółki spoza Wielkiej Brytanii - podatek pobrał inny kraj.</td><td>Ustaw właściwy kraj emitenta na stronie waloru.</td></tr>
+                <tr><td>„Odsetki na koncie … liczone w części G”</td><td>Zagraniczny broker pobrał podatek od odsetek, a konto nie jest oznaczone jako płatnik.</td><td>Jeśli broker pobrał polski podatek 19%, zmień ustawienie konta - patrz <a href="#odsetki-platnik">Odsetki od gotówki</a>.</td></tr>
+                <tr><td>„… wypłat krajowych bez pobranego podatku”</td><td>Dywidendy polskich spółek przyszły na konto bez płatnika w pełnej kwocie. Program doliczył 19%.</td><td>Jeśli podatek jednak pobrano, uzupełnij go w operacji.</td></tr>
+                <tr><td>„od wypłaty krajowej pobrano tylko …”</td><td>Podatek pobrano tylko częściowo. Brakującej części program nie dolicza.</td><td>Sprawdź dokument wypłaty.</td></tr>
+                <tr><td>„Podatek zapłacony za granicą odliczono do 19% przychodu…”</td><td>Wybrany jest limit „Do 19%”; uwaga podaje, o ile odliczenie jest wyższe niż przy stawkach z umów.</td><td>Patrz <a href="#limit-odliczenia">Limit odliczenia</a>.</td></tr>
+                <tr><td>„Odliczenie straty za … wpisano bez podziału na lata”</td><td>Program nie wie, w których zeznaniach odliczono stratę.</td><td>Rozpisz odliczenia w zakładce <span class="ui">Straty z lat ubiegłych</span>.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="czesc-c">Karta „PIT-38 - część C (papiery wartościowe)”</h3>
+        <p>Część C formularza to sprzedaż papierów wartościowych i instrumentów pochodnych. Wiersze karty odpowiadają kolejnym polom tej części.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Wiersz</th><th>Skąd bierze się liczba</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Przychód</span></td><td>Suma kwot ze wszystkich sprzedaży rozliczonych w tym roku na zwykłych rachunkach, w złotych. Do tego zyski z kontraktów CFD i wypłaty gotówki za akcje.</td></tr>
+                <tr><td><span class="ui">Koszty uzyskania przychodu</span></td><td>Suma kosztów sprzedanych partii: cena zakupu z prowizją plus prowizja sprzedaży, w złotych. Do tego straty z CFD i koszt przypisany wypłatom za akcje.</td></tr>
+                <tr><td><span class="ui">w tym CFD / pochodne: przychód / koszt</span></td><td>Ile z powyższych kwot pochodzi z kontraktów CFD. Wiersz pojawia się tylko, gdy takie operacje były.</td></tr>
+                <tr><td><span class="ui">w tym wypłaty za akcje (wydzielenia, ułamki): przychód / koszt</span></td><td>Ile pochodzi z gotówki wypłaconej zamiast akcji. Po najechaniu myszą - lista wypłat. Tylko gdy były.</td></tr>
+                <tr><td><span class="ui">w tym opcje (pozycje zamknięte w roku): przychód / koszt</span></td><td>Ile pochodzi z opcji, których pozycje zamknęły się w tym roku (zasady w sekcji <a href="#opcje">Opcje</a>). Tylko gdy były.</td></tr>
+                <tr><td><span class="ui">Dochód</span></td><td>Przychód minus koszty, gdy wynik jest dodatni; inaczej zero.</td></tr>
+                <tr><td><span class="ui">Strata</span></td><td>Koszty minus przychód, gdy koszty są większe; inaczej zero.</td></tr>
+                <tr><td><span class="ui">Straty z lat ubiegłych do odliczenia</span></td><td>Kwota strat z zakładki <span class="ui">Straty z lat ubiegłych</span>, którą program odliczył w tym roku. Nigdy więcej niż dochód.</td></tr>
+                <tr><td><span class="ui">Podstawa opodatkowania (zaokrąglona)</span></td><td>Dochód minus odliczone straty, zaokrąglony do pełnych złotych.</td></tr>
+                <tr><td><span class="ui">Podatek należny 19%</span></td><td>19% podstawy, zaokrąglone do pełnych złotych.</td></tr>
+                <tr><td><span class="ui">Wynik na rachunkach IKE/IKZE/PPK/PPE (nieopodatkowany na bieżąco)</span></td><td>Zysk albo strata ze sprzedaży na rachunkach, których nie rozlicza się w PIT-38. Tylko informacja - do zeznania nie wchodzi.</td></tr>
+            </tbody>
+        </table></div>
+        <p>W części C nie ma obligacji skarbowych (podatek pobiera płatnik) ani kryptowalut (mają własną kartę niżej).</p>
+
+        <h3 id="czesc-g">Karta „PIT-38 - część G (dywidendy z zagranicy)”</h3>
+        <p>Część G to dywidendy i odsetki z zagranicy, od których w Polsce nikt nie pobrał podatku. Pojęcia z tej karty tłumaczy sekcja
+            <a href="#dywidendy">Dywidendy, odsetki i podatek u źródła</a>.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Wiersz</th><th>Skąd bierze się liczba</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Przychody (brutto)</span></td><td>Suma dywidend i odsetek zagranicznych z tego roku przed podatkiem, każda przeliczona kursem NBP sprzed dnia wypłaty.</td></tr>
+                <tr><td><span class="ui">Zryczałtowany podatek 19%</span></td><td>19% powyższej kwoty - tyle należałoby się w Polsce, gdyby za granicą nic nie pobrano.</td></tr>
+                <tr><td><span class="ui">Podatek zapłacony za granicą (do odliczenia, …)</span></td><td>Część podatku pobranego za granicą, którą wolno odjąć. W nawiasie widać wybrany limit: <span class="ui">najwyżej stawka z umowy</span> albo <span class="ui">najwyżej 19% przychodu</span>.</td></tr>
+                <tr><td><span class="ui">w tym … ponad stawki z umów</span></td><td>Tylko przy limicie „Do 19%”: o ile odliczenie jest wyższe, niż byłoby przy stawkach z umów.</td></tr>
+                <tr><td><span class="ui">Różnica do zapłaty (zaokrąglona)</span></td><td>Podatek 19% minus odliczenie, zaokrąglone do pełnych złotych. To dopłata w Polsce.</td></tr>
+                <tr><td>Dopisek o płatniku</td><td>Ile podatku pobrali płatnicy od dywidend polskich spółek i odsetek. Tylko informacja.</td></tr>
+                <tr><td><span class="ui">Wypłaty krajowe bez pobranego podatku: … → podatek 19%</span></td><td>Dywidendy polskich spółek na koncie bez płatnika, od których nie pobrano podatku, i 19% od nich. Tylko gdy takie były.</td></tr>
+                <tr><td><span class="ui">PIT/ZG - dochody ze zbycia wg kraju emitenta</span></td><td>Lista krajów z dochodem albo stratą ze sprzedaży papierów spółek z danego kraju (bez Polski) oraz z kontraktów CFD u zagranicznego brokera. Podstawa do załącznika PIT/ZG. Przy kraju ze stratą jest dopisek „bez załącznika”, a pod listą - krótka uwaga, kiedy załącznik się składa.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Przy sprzedaży akcji i funduszy kraj w rozpisce PIT/ZG to kraj spółki (emitenta),
+            a nie kraj brokera ani giełdy - tak wskazują interpretacje podatkowe z 2025&nbsp;r. Kontrakty CFD nie mają emitenta: ich wynik u zagranicznego
+            brokera trafia do kraju siedziby brokera, który wpisuje się w edycji rachunku (rozdział <a href="konta.html">Konta i instytucje</a>).
+            U polskiego brokera to dochód krajowy i w rozpisce go nie ma.
+            Pozycja <span class="ui">Nieustalony (?)</span> oznacza walory bez wpisanego kraju - uzupełnij go na stronie waloru.</p></div>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Załącznik PIT/ZG nie zmienia kwoty podatku. Wykazuje się w nim tylko kraje
+            z dochodem - kraju ze stratą nie. Gdy masz PIT-8C od polskiego biura maklerskiego, załącznika zwykle się nie składa. Urzędy nie są
+            zgodne, czy trzeba go składać, gdy zysk ze sprzedaży podlega opodatkowaniu tylko w Polsce - to jedna z zasad opisanych
+            w zastrzeżeniu na dole strony.</p></div>
+
+        <h3 id="wg-kont">Karta „Podsumowanie wg kont”</h3>
+        <p>Ta sama suma, podzielona na rachunki. Służy do porównania z PIT-8C albo rocznym zestawieniem konkretnego brokera. Kwoty są tu
+            sprzed odliczenia strat z lat ubiegłych i sprzed zaokrągleń zeznania.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Konto</span></td><td>Nazwa rachunku.</td></tr>
+                <tr><td><span class="ui">Przychód</span></td><td>Przychód ze sprzedaży, CFD i wypłat za akcje na tym rachunku.</td></tr>
+                <tr><td><span class="ui">Koszty</span></td><td>Koszty tych sprzedaży.</td></tr>
+                <tr><td><span class="ui">Wynik</span></td><td>Przychód minus koszty; ze znakiem i w kolorze.</td></tr>
+                <tr><td><span class="ui">Podatek 19%</span></td><td>19% dodatniego wyniku tego jednego rachunku.</td></tr>
+                <tr><td><span class="ui">Dywidendy zagr. brutto</span></td><td>Dywidendy i odsetki zagraniczne na tym rachunku przed podatkiem.</td></tr>
+                <tr><td><span class="ui">Podatek 19% od dywidend</span></td><td>19% poprzedniej kolumny.</td></tr>
+                <tr><td><span class="ui">Podatek u źródła</span></td><td>Podatek pobrany od tych wypłat za granicą.</td></tr>
+                <tr><td><span class="ui">w tym do odliczenia</span></td><td>Część podatku u źródła, którą wolno odliczyć przy wybranym limicie.</td></tr>
+                <tr><td><span class="ui">Dopłata od dywidend</span></td><td>Podatek 19% od dywidend minus kwota do odliczenia.</td></tr>
+                <tr><td><span class="ui">Pobrał płatnik</span></td><td>Podatek pobrany przez płatnika od wypłat krajowych. Po najechaniu myszą - przychód, którego dotyczył.</td></tr>
+            </tbody>
+        </table></div>
+        <p class="read"><b>Jak czytać:</b> suma kolumny <span class="ui">Podatek 19%</span> może być wyższa niż podatek w całym zeznaniu. Strata na
+            jednym rachunku zmniejsza dochód z innego dopiero w zeznaniu, a tu każdy rachunek jest policzony osobno. Broker podaje zwykle kwoty
+            zaokrąglone do pełnych złotych, więc różnice poniżej złotówki nie są rozbieżnością. Kryptowalut w tej tabeli nie ma - liczy się je
+            bez podziału na konta.</p>
+
+        <h3 id="tabela-sprzedazy">Tabela „Rozliczenie sprzedaży (FIFO)”</h3>
+        <p>Każdy wiersz to jedna para: sprzedaż i partia zakupu, z której pochodzą sprzedane sztuki. Jedna sprzedaż może zająć kilka wierszy,
+            gdy sprzedane sztuki pochodzą z kilku zakupów. Gdy w roku nie było sprzedaży, zobaczysz napis <span class="ui">Brak sprzedaży w tym roku</span>.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Papier</span></td><td>Symbol waloru (odnośnik do jego strony) i nazwa rachunku.</td></tr>
+                <tr><td><span class="ui">Ilość</span></td><td>Liczba sztuk z tej partii sprzedanych w tej sprzedaży.</td></tr>
+                <tr><td><span class="ui">Nabycie</span></td><td>Dzień zakupu i cena jednej sztuki z walutą. Pod spodem kurs NBP z datą, którym przeliczono zakup, albo „PLN”. Znaczek <span class="ui">wskazana</span> - partia wybrana przy sprzedaży zamiast najstarszej. Czerwone <span class="ui">brak zakupu</span> - program nie zna zakupu.</td></tr>
+                <tr><td><span class="ui">Koszt</span></td><td>Koszt w złotych: zakup z prowizją i prowizja sprzedaży. Pod spodem koszt zakupu w walucie zakupu i - osobno - prowizja sprzedaży w walucie sprzedaży.</td></tr>
+                <tr><td><span class="ui">Sprzedaż</span></td><td>Dzień transakcji, strzałka i pogrubiony dzień rozrachunku - to on decyduje o roku i kursie. Obok cena sprzedaży. Pod spodem kurs NBP z datą; przy papierach w złotych - skąd wzięto dzień rozrachunku (np. „Wyznaczono: GPW / KDPW T+2” albo „Data rozrachunku z dokumentu”).</td></tr>
+                <tr><td><span class="ui">Przychód</span></td><td>Kwota ze sprzedaży w złotych, pod spodem w walucie.</td></tr>
+                <tr><td><span class="ui">Wynik</span></td><td>Przychód minus koszt w złotych, ze znakiem i w kolorze. Kreska, gdy danych brakuje.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Tabela ma sortowanie, filtry w nagłówkach i podział na strony po 20 wierszy, a jej wygląd program zapamiętuje. Obsługę tabel opisuje
+            rozdział <a href="pierwsze-kroki.html">Pierwsze kroki</a>.</p>
+        <div class="box tip"><p class="box-title">Wskazówka</p><p>Każdy wiersz zawiera komplet danych do sprawdzenia przeliczenia: cenę w walucie,
+            kurs NBP i jego datę. Jeśli Twój wynik różni się od dokumentu brokera, porównaj najpierw daty kursów i liczbę sztuk w partiach.</p></div>
+
+        <h3 id="tabela-dywidend">Tabela „Dywidendy i odsetki”</h3>
+        <p>Lista wszystkich wypłat z roku - i tych, które rozliczasz samodzielnie, i tych, które rozliczył płatnik. W nagłówku karty jest suma brutto
+            i suma podatku u źródła (po zastosowaniu filtrów - z dopiskiem <span class="ui">po filtrach</span>) oraz lista wyboru grupowania.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Data</span></td><td>Dzień wypłaty, a przy grupie - zakres dat.</td></tr>
+                <tr><td><span class="ui">Papier</span></td><td>Symbol i kod kraju spółki. Przy odsetkach od gotówki - „Odsetki”. Przy grupie liczba wypłat.</td></tr>
+                <tr><td><span class="ui">Konto</span></td><td>Rachunek, na który przyszła wypłata.</td></tr>
+                <tr><td><span class="ui">Rozliczenie</span></td><td>Kto rozlicza podatek: <span class="ui">PIT-38 część G</span> (Ty, wypłata zagraniczna), <span class="ui">PIT-38 - podatek niepobrany</span> (Ty, wypłata krajowa bez podatku), <span class="ui">pobrał płatnik</span> (nic nie robisz), <span class="ui">mieszane</span> (grupa z różnymi wypłatami).</td></tr>
+                <tr><td><span class="ui">Brutto</span></td><td>Kwota przed podatkiem w złotych, pod spodem w walucie wypłaty.</td></tr>
+                <tr><td><span class="ui">Podatek u źródła</span></td><td>Podatek pobrany przy wypłacie w złotych i jako procent kwoty brutto; pod spodem w walucie. Gwiazdka oznacza, że doliczono dopłatę, korektę albo zwrot zaksięgowany osobno.</td></tr>
+                <tr><td><span class="ui">Kurs NBP</span></td><td>Kurs i jego data dla pojedynczej wypłaty w walucie obcej; inaczej kreska.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Lista grupowania pozwala złożyć drobne wypłaty w jeden wiersz: <span class="ui">Każda wypłata osobno</span>,
+            <span class="ui">Konto + papier + dzień</span>, <span class="ui">Konto + papier</span>, <span class="ui">Papier (wszystkie konta)</span>
+            albo <span class="ui">Konto</span>. Zmienia to tylko widok - wyliczenie zostaje to samo.</p>
+    </section>
+
+    <section id="dywidendy">
+        <h2>Dywidendy, odsetki i podatek u źródła</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Analiza → Podatki</span>, zakładki <span class="ui">PIT-38</span> i <span class="ui">Stawki z umów</span></p>
+
+        <div class="ind" id="podatek-u-zrodla">
+            <h3>Dywidenda zagraniczna i podatek u źródła</h3>
+            <p class="plain"><b>Prostymi słowami:</b> od dywidendy z zagranicy podatek bierze najpierw kraj spółki, a potem - różnicę do 19% - Polska.</p>
+            <p><a class="term" href="slownik.html#podatek-u-zrodla">Podatek u źródła</a> to podatek pobrany w kraju spółki, zanim dywidenda dotrze
+                na Twój rachunek. W Polsce od tej samej dywidendy należy się 19% kwoty brutto. Żeby nie płacić dwa razy, podatek zapłacony
+                za granicą odejmuje się od polskiego - ale tylko do pewnego limitu. Zasady tego odejmowania ustalają
+                <a class="term" href="slownik.html#umowa-o-unikaniu-podwojnego-opodatkowania">umowy o unikaniu podwójnego opodatkowania</a>,
+                które Polska zawarła z poszczególnymi krajami.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Spółka z USA wypłaca Ci 100&nbsp;USD dywidendy. Kurs NBP z poprzedniego dnia to
+                4,00&nbsp;zł, więc brutto to 400&nbsp;zł. W USA pobrano 15%, czyli 15&nbsp;USD = 60&nbsp;zł. Polski podatek 19% z 400&nbsp;zł to 76&nbsp;zł.
+                Odejmujesz 60&nbsp;zł zapłacone w USA. Do zapłaty w Polsce zostaje 16&nbsp;zł.</p></div>
+            <p class="read"><b>Jak czytać:</b> w tabeli <span class="ui">Dywidendy i odsetki</span> kolumna <span class="ui">Podatek u źródła</span> pokazuje
+                kwotę i procent. Procent równy stawce z umowy (dla USA 15%) znaczy, że wszystko jest w porządku. Procent wyższy znaczy, że część
+                podatku zagranicznego nie zmieści się w odliczeniu.</p>
+            <details class="more"><summary>Dla dociekliwych: jak program liczy odliczenie</summary>
+                <ul>
+                    <li>Limit liczy się osobno dla każdej wypłaty. Wiersze jednej spółki z tego samego dnia na jednym rachunku to jedna wypłata -
+                        brokerzy potrafią zaksięgować jedną dywidendę w kilku wierszach, osobno dla każdej pozycji.</li>
+                    <li>Broker zaokrągla podatek do centa. Gdy podatek przekracza limit tylko o takie zaokrąglenie (najwyżej o 1 cent w walucie
+                        wypłaty), program odlicza go w całości i nie zgłasza przekroczenia stawki - ale nigdy więcej niż 19% wypłaty.</li>
+                    <li>Stawka z umowy liczy się najwyżej do 19%. Dla kraju, którego nie ma w tabeli, program przyjmuje typowe 15% i dodaje uwagę.</li>
+                    <li>Od odsetek zagranicznych podatek odlicza się zawsze do 19%, bez względu na wybrany limit.</li>
+                    <li>Zwrot podatku u źródła zaksięgowany osobno program przelicza kursem wypłaty, której dotyczy, a nie kursem z dnia zwrotu -
+                        dzięki temu w podatku zapłaconym za granicą nie zostaje różnica kursowa.</li>
+                    <li>Grosze zostają do końca: zaokrąglana do pełnych złotych jest dopiero różnica do zapłaty.</li>
+                    <li>Straty z lat ubiegłych nie zmniejszają podatku od dywidend - dotyczą tylko części C.</li>
+                </ul>
+            </details>
+        </div>
+
+        <div class="ind" id="limit-odliczenia">
+            <h3>Limit odliczenia i jego przełącznik</h3>
+            <p class="plain"><b>Prostymi słowami:</b> gdy za granicą pobrano więcej, niż przewiduje umowa, są dwa poglądy na to, ile wolno odliczyć.
+                Program pozwala wybrać jeden z nich.</p>
+            <p class="path"><b>Gdzie</b> zakładka <span class="ui">Stawki z umów</span>, karta <span class="ui">Limit odliczenia podatku zapłaconego za granicą od dywidend</span></p>
+            <div class="tbl"><table>
+                <thead><tr><th>Przycisk</th><th>Co znaczy</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Do stawki z umowy</span></td><td>Ustawienie domyślne i ostrożniejsze. Odliczasz najwyżej tyle, ile wynosi stawka z umowy z krajem spółki (z tabeli niżej) i nie więcej niż 19%. Nadwyżkę można odzyskać tylko w kraju, który ją pobrał. Tak liczą organy podatkowe w interpretacjach indywidualnych.</td></tr>
+                    <tr><td><span class="ui">Do 19% (limit z ustawy)</span></td><td>Odliczasz podatek zagraniczny do 19% przychodu, bez względu na umowę. Tak orzekają sądy administracyjne, ale urząd może zakwestionować różnicę. Raport pokazuje ją osobno i dodaje o tym uwagę.</td></tr>
+                </tbody>
+            </table></div>
+            <div class="box example"><p class="box-title">Przykład</p><p>Od tej samej dywidendy 400&nbsp;zł brutto pobrano w USA nie 15%, ale 30%, czyli
+                120&nbsp;zł (tak bywa, gdy u brokera nie ma formularza W-8BEN).</p>
+                <p><b>Do stawki z umowy:</b> odliczasz 15% = 60&nbsp;zł. Dopłata w Polsce 16&nbsp;zł, a pozostałe 60&nbsp;zł podatku zagranicznego nie
+                    jest odliczalne.</p>
+                <p><b>Do 19%:</b> odliczasz 76&nbsp;zł. Dopłata w Polsce 0&nbsp;zł. Raport pokaże, że 16&nbsp;zł odliczenia jest ponad stawkę z umowy.</p></div>
+            <p>Wybór działa od razu na raport PIT-38, pliki do pobrania, Symulator podatkowy i stopy zwrotu po podatku we
+                <a href="wskazniki.html">Wskaźnikach</a>. Po kliknięciu zobaczysz komunikat <span class="ui">Zapisano limit odliczenia.</span></p>
+            <p>Limit zmienia tylko właściciel portfela. Osoba z podglądem zobaczy dopisek <span class="ui">Limit wybiera właściciel portfela.</span>,
+                a na koncie demonstracyjnym - <span class="ui">Na tym koncie ustawienia nie można zmienić.</span></p>
+            <div class="box warn"><p class="box-title">Uwaga</p><p>To sprawa sporna między urzędami a sądami. Instrukcja nie podpowiada, który wariant
+                wybrać - opisuje tylko, co każdy z nich robi z liczbami. W razie wątpliwości zapytaj doradcę podatkowego.</p></div>
+        </div>
+
+        <div class="ind" id="stawki-z-umow">
+            <h3>Tabela stawek z umów</h3>
+            <p class="path"><b>Gdzie</b> zakładka <span class="ui">Stawki z umów</span>, karta <span class="ui">Podatek u źródła od dywidend według umów o unikaniu podwójnego opodatkowania</span></p>
+            <p>Tabela mówi, jaki najwyższy podatek u źródła od dywidend przewiduje umowa Polski z danym krajem. Te stawki obowiązują przy limicie
+                <span class="ui">Do stawki z umowy</span>. Tabela jest jedna dla wszystkich użytkowników programu, a zmienia ją
+                <a class="term" href="slownik.html#administrator">administrator</a>.</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Kraj</span></td><td>Polska nazwa kraju spółki.</td></tr>
+                    <tr><td><span class="ui">Kod</span></td><td>Dwuliterowy kod kraju, np. US, DE, GB - ten sam, który jest wpisany przy walorze.</td></tr>
+                    <tr><td><span class="ui">Stawka</span></td><td>Stawka z umowy w procentach.</td></tr>
+                    <tr><td><span class="ui">Uwagi</span></td><td>Dopisek, np. o tym, że kraj pobiera więcej, niż wynosi stawka z umowy, i kto zwraca nadwyżkę.</td></tr>
+                    <tr><td><span class="ui">Zmieniono</span></td><td>Dzień ostatniej zmiany wiersza.</td></tr>
+                </tbody>
+            </table></div>
+            <p>Po instalacji tabela ma wartości startowe:</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Stawka</th><th>Kraje</th></tr></thead>
+                <tbody>
+                    <tr><td class="num">15%</td><td>USA, Niemcy, Szwajcaria, Francja, Holandia, Irlandia, Luksemburg, Kanada, Hiszpania, Szwecja, Dania, Norwegia, Finlandia, Australia, Belgia, Austria</td></tr>
+                    <tr><td class="num">10%</td><td>Wielka Brytania, Japonia, Włochy, Chiny, Hongkong, Korea Południowa, Tajwan, Słowacja</td></tr>
+                    <tr><td class="num">5%</td><td>Czechy</td></tr>
+                </tbody>
+            </table></div>
+            <p>Administrator widzi dodatkowo przycisk <span class="ui">Dodaj kraj</span> oraz ikony zmiany i usunięcia przy każdym wierszu. Okno
+                <span class="ui">Stawka z umowy</span> ma trzy pola:</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Kod kraju (ISO)</span></td><td>Dwie litery, np. US. Przy zmianie istniejącego wiersza pole jest zablokowane.</td></tr>
+                    <tr><td><span class="ui">Stawka (%)</span></td><td>Liczba od 0 do 100. Chodzi o stawkę dla osoby fizycznej z artykułu umowy o dywidendach, a nie o niższą stawkę dla spółek z dużym udziałem.</td></tr>
+                    <tr><td><span class="ui">Uwagi</span></td><td>Dowolny dopisek, nieobowiązkowy.</td></tr>
+                </tbody>
+            </table></div>
+            <p>Zmiana stawki od razu przelicza PIT-38 wszystkich użytkowników. Po usunięciu kraju dywidendy z niego liczą się z typową stawką 15%
+                i uwagą w raporcie.</p>
+        </div>
+
+        <div class="ind" id="korekty-podatku">
+            <h3>Podatek u źródła zaksięgowany osobno</h3>
+            <p>Bywa, że broker nie pobiera podatku razem z dywidendą, tylko księguje go innego dnia - albo po czasie oddaje nadpłatę. W programie
+                to operacje <span class="ui">Podatek</span> i <span class="ui">Zwrot podatku</span> ze wskazaną spółką. Program sam dopasowuje je do
+                dywidend tej spółki na tym samym rachunku:</p>
+            <ul>
+                <li>dopłata podatku trafia do ostatniej wypłaty przed nią, a gdy takiej nie ma - do najbliższej po niej,</li>
+                <li>zwrot zmniejsza najpierw podatek tych wypłat z ostatnich 12 miesięcy, od których pobrano więcej niż stawka z umowy, zaczynając od
+                    najnowszej; reszta trafia do ostatniej wypłaty przed zwrotem.</li>
+            </ul>
+            <p>Każde takie dopasowanie program wypisuje w uwagach z kwotą i datą, tak żeby dało się sprawdzić, czy dotyczy właściwej wypłaty. W tabeli wypłat
+                taki wiersz ma gwiazdkę przy podatku. Jeśli zwrot zaksięgowano już w następnym roku, a dotyczy dywidendy z roku raportu, program
+                dopisze uwagę, że wyliczenie za ten rok go nie obejmuje i że zmienia on podatek zapłacony za granicą.</p>
+        </div>
+
+        <div class="ind" id="dywidendy-polskie">
+            <h3>Dywidendy spółek polskich</h3>
+            <p class="plain"><b>Prostymi słowami:</b> u polskiego brokera podatek od polskiej dywidendy jest już pobrany. U zagranicznego - może nie być,
+                i wtedy płacisz go samodzielnie.</p>
+            <ul>
+                <li><b>Konto z płatnikiem</b> (polski broker albo konto z ustawieniem „pobiera broker”): program przyjmuje, że 19% pobrał płatnik -
+                    także wtedy, gdy podatku nie ma w zaimportowanym pliku. Wypłata nie wchodzi do zeznania; w tabeli ma znaczek
+                    <span class="ui">pobrał płatnik</span>.</li>
+                <li><b>Konto bez płatnika</b> (np. zagraniczny broker), wypłata bez żadnego podatku: program dolicza 19% do kwoty
+                    <span class="ui">Razem do zapłaty</span>, pokazuje wiersz <span class="ui">Wypłaty krajowe bez pobranego podatku</span> w karcie
+                    części G, oznacza wypłatę jako <span class="ui">PIT-38 - podatek niepobrany</span> i dodaje uwagę.</li>
+                <li><b>Konto bez płatnika</b>, podatek pobrany tylko częściowo: program niczego nie dolicza, tylko ostrzega, ile procent pobrano zamiast 19%.</li>
+            </ul>
+            <p>Za polską program uznaje spółkę z krajem emitenta „PL”. Gdy walor nie ma wpisanego kraju, decyduje waluta: papier w złotych jest
+                traktowany jak krajowy, w innej walucie - jak zagraniczny.</p>
+        </div>
+
+        <div class="ind" id="odsetki-platnik">
+            <h3>Odsetki od gotówki i ustawienie konta</h3>
+            <p>Brokerzy płacą czasem odsetki od wolnych środków na rachunku. Kto rozlicza od nich podatek, zależy od tego, czy broker jest płatnikiem.
+                Ustawia się to w oknie rachunku inwestycyjnego (rozdział <a href="konta.html">Konta i instytucje</a>), w polu
+                <span class="ui">Podatek od odsetek od gotówki</span>:</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Wybór</th><th>Skutek</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Automatycznie (według instytucji)</span></td><td>Polscy brokerzy i banki - płatnik; pozostali - rozliczasz samodzielnie. Pod polem widać, co wychodzi dla tego rachunku.</td></tr>
+                    <tr><td><span class="ui">Pobiera broker (płatnik) - poza PIT-38</span></td><td>Odsetki nie trafiają do zeznania. Dla zagranicznego brokera, który polskim klientom sam pobiera 19%.</td></tr>
+                    <tr><td><span class="ui">Rozliczam samodzielnie w PIT-38</span></td><td>Odsetki trafiają do części G; podatek pobrany za granicą odlicza się do 19%.</td></tr>
+                </tbody>
+            </table></div>
+            <p>To samo ustawienie decyduje, czy konto jest „z płatnikiem” przy dywidendach spółek polskich. Odsetki od obligacji skarbowych zawsze
+                rozlicza płatnik - nie ma ich w PIT-38.</p>
+        </div>
+    </section>
+
+    <section id="straty">
+        <h2>Straty z lat ubiegłych</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Analiza → Podatki</span>, zakładka <span class="ui">Straty z lat ubiegłych</span></p>
+
+        <div class="ind" id="zasady-strat">
+            <h3>Zasady odliczania</h3>
+            <p class="plain"><b>Prostymi słowami:</b> jeśli jakiś rok kończysz na giełdzie stratą, możesz o tę stratę zmniejszać dochód z giełdy
+                w kolejnych pięciu latach.</p>
+            <p>Strata z jednego roku nie przepada. Wolno ją odliczać od dochodu z części C przez pięć kolejnych lat, na dwa sposoby:</p>
+            <ul>
+                <li><b>po kawałku</b> - w każdym z tych lat najwyżej 50% kwoty straty,</li>
+                <li><b>jednorazowo</b> - raz, w jednym z tych lat, do 5&nbsp;mln&nbsp;zł, a to, co zostanie, w pozostałych latach po najwyżej 50% rocznie.
+                    Ten wariant dotyczy strat z 2019&nbsp;r. i późniejszych.</li>
+            </ul>
+            <p>Odliczenie nigdy nie przekracza dochodu roku - straty nie da się „odliczyć na minus”. Po pięciu latach niewykorzystana część przepada.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Rok 2023 kończysz stratą 10&nbsp;000&nbsp;zł. W 2025&nbsp;r. masz
+                8&nbsp;000&nbsp;zł dochodu.</p>
+                <p><b>Po kawałku:</b> odliczasz najwyżej 5&nbsp;000&nbsp;zł. Podatek od 3&nbsp;000&nbsp;zł to 570&nbsp;zł.</p>
+                <p><b>Jednorazowo:</b> odliczasz 8&nbsp;000&nbsp;zł (tyle, ile wynosi dochód). Podatek 0&nbsp;zł, a pozostałe 2&nbsp;000&nbsp;zł straty
+                    zostaje na kolejne lata.</p></div>
+            <p>Wariant jednorazowy przysługuje osobno dla każdej straty i nigdy nie daje gorszego wyniku. Dlatego program przyjmuje go sam, dopóki
+                w żadnym zapisanym zeznaniu odliczenie nie przekroczyło 50% danej straty. Odliczenie ponad 50% oznacza, że wariant jednorazowy został już
+                wykorzystany - od tej chwili zostaje tylko 50% rocznie.</p>
+        </div>
+
+        <h3 id="tabela-strat">Karta „Straty do odliczenia”</h3>
+        <p>Nad tabelą jest wiersz <span class="ui">Maksymalne odliczenie w [bieżący rok] r.</span> - suma tego, co ze wszystkich wpisanych strat
+            da się odliczyć w tegorocznym zeznaniu. Tę kwotę raport PIT-38 bierze do wiersza <span class="ui">Straty z lat ubiegłych do odliczenia</span>
+            (nie więcej niż dochód).</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Rok</span></td><td>Rok, w którym powstała strata. Dopisek <span class="ui">(ostatni raz w PIT za …)</span> - piąty rok już się skończył i stratę można odliczyć jeszcze tylko w zeznaniu za ten rok; <span class="ui">(przedawniona)</span> - minął termin tego zeznania i straty nie da się już odliczyć.</td></tr>
+                <tr><td><span class="ui">Strata</span></td><td>Kwota straty z zeznania za ten rok.</td></tr>
+                <tr><td><span class="ui">Już odliczono</span></td><td>Suma odliczeń wpisanych przez Ciebie. Po najechaniu myszą - rozbicie na lata zeznań.</td></tr>
+                <tr><td><span class="ui">Pozostało</span></td><td>Strata minus dotychczasowe odliczenia.</td></tr>
+                <tr><td><span class="ui">Jednorazowo do 5 mln</span></td><td>Stan wariantu jednorazowego - patrz niżej.</td></tr>
+                <tr><td><span class="ui">Notatka</span></td><td>Twój dopisek, np. od którego brokera pochodzi strata.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="tbl"><table>
+            <thead><tr><th>Napis w kolumnie „Jednorazowo do 5 mln”</th><th>Co znaczy</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">dostępne</span></td><td>Żadne odliczenie tej straty nie przekroczyło 50% - program może odliczyć resztę naraz.</td></tr>
+                <tr><td><span class="ui">wykorzystane w PIT za …</span></td><td>W zeznaniu za podany rok odliczono ponad 50% - zostaje wariant „do 50% rocznie”.</td></tr>
+                <tr><td><span class="ui">nie wiadomo - rozpisz odliczenia na lata</span></td><td>Wpisano tylko łączną kwotę odliczeń. Program liczy wtedy ostrożnie, do 50% rocznie.</td></tr>
+                <tr><td><span class="ui">nie dotyczy (strata sprzed 2019 r.)</span></td><td>Dla starszych strat wariantu jednorazowego nie ma.</td></tr>
+                <tr><td>kreska</td><td>Strata jest odliczona w całości.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="dodaj-strate">Jak wpisać stratę</h3>
+        <ol class="steps">
+            <li>Otwórz zakładkę <span class="ui">Straty z lat ubiegłych</span> i kliknij <span class="ui">Dodaj stratę</span>.</li>
+            <li>W polu <span class="ui">Rok straty</span> wpisz rok, w którym strata powstała (program podpowiada rok poprzedni).</li>
+            <li>W polu <span class="ui">Kwota straty</span> wpisz kwotę z zeznania PIT-38 za tamten rok.</li>
+            <li>W polach <span class="ui">Odliczono w PIT za …</span> wpisz, ile tej straty zostało już odliczone w zeznaniach za kolejne lata. Pola pojawiają
+                się tylko dla lat już zakończonych - odliczenie za rok bieżący liczy program. Przy stracie z poprzedniego roku pól jeszcze nie ma,
+                a okno przypomina, w zeznaniu za który rok można ją odliczyć najwcześniej.</li>
+            <li>Jeśli chcesz, wypełnij pole <span class="ui">Notatka</span>. Na koniec kliknij <span class="ui">Zapisz</span>.</li>
+        </ol>
+        <p>Dla jednego roku może być tylko jeden wpis - przy próbie dodania drugiego program poprosi o poprawienie istniejącego. Kwota musi być
+            dodatnia, rok nie może być przyszły, a suma odliczeń nie może przekroczyć straty. Wpis poprawisz ikoną ołówka, a usuniesz ikoną kosza.</p>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Odliczenia wpisuj z podziałem na lata, tak jak były w złożonych zeznaniach. Tylko
+            wtedy program wie, czy wariant jednorazowy jest jeszcze dostępny, i poprawnie policzy raport za lata ubiegłe. Jeśli strata pochodzi ze
+            starszej wersji programu i ma jedną łączną kwotę, okno przypisze ją do ostatniego zakończonego roku i poprosi o poprawienie.</p></div>
+
+        <h3 id="wykryj-straty">Przycisk „Wykryj z historii”</h3>
+        <p>Program może sam przeliczyć wszystkie zakończone lata od Twojej pierwszej operacji i wypisać te, które zamknęły się stratą. Pod tabelą
+            pojawi się lista <span class="ui">Straty wyliczone z historii transakcji</span> z przyciskiem <span class="ui">Dodaj</span> przy każdym
+            roku (albo napisem <span class="ui">dodana</span>, gdy taki rok już jest w tabeli). Dopisek <span class="ui">(dane niepełne)</span> ostrzega,
+            że w tamtym roku brakuje zakupu albo kursu - kwotę trzeba wtedy sprawdzić w złożonym zeznaniu. Gdy strat nie ma, zobaczysz komunikat
+            „W historii transakcji nie znaleziono lat zamkniętych stratą.”</p>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Strata dodana z historii ma notatkę „Wyliczona z historii” i nie ma wpisanych
+            odliczeń. Jeśli część jest już odliczona, otwórz wpis i uzupełnij pola <span class="ui">Odliczono w PIT za …</span>. Wiążąca jest kwota ze
+            złożonego zeznania, a nie z wyliczenia programu.</p></div>
+
+        <details class="more"><summary>Dla dociekliwych: jak program rozlicza straty w różnych miejscach</summary>
+            <ul>
+                <li>Raport za rok bieżący odlicza najwyższą możliwą kwotę ze wszystkich strat z pięciu poprzednich lat, nie więcej niż dochód.</li>
+                <li>Raport za rok ubiegły bierze pod uwagę tylko odliczenia z zeznań wcześniejszych niż ten rok. Gdy odliczenia wpisano bez podziału
+                    na lata, całą kwotę traktuje jak odliczoną wcześniej i dodaje uwagę.</li>
+                <li>Strata jest uznawana za przedawnioną dopiero po terminie złożenia zeznania za piąty rok po niej.</li>
+                <li>Straty dotyczą tylko części C. Nie zmniejszają podatku od dywidend ani dochodu z kryptowalut.</li>
+                <li>Te same zasady stosują: kafelek podatku na Pulpicie, Symulator podatkowy i stopy zwrotu po podatku we Wskaźnikach.</li>
+            </ul>
+        </details>
+    </section>
+
+    <section id="szczegolne-przypadki">
+        <h2>Kryptowaluty, CFD, wypłata za akcje i obligacje</h2>
+        <p>Kilka rodzajów operacji rozlicza się inaczej niż zwykłą sprzedaż akcji. Program rozpoznaje je sam po rodzaju operacji i waloru.</p>
+
+        <div class="ind" id="kryptowaluty">
+            <h3>Kryptowaluty (waluty wirtualne)</h3>
+            <p class="plain"><b>Prostymi słowami:</b> kryptowaluty mają w zeznaniu osobną rubrykę i osobne zasady - bez dobierania partii.</p>
+            <p>Gdy na zwykłym rachunku (np. na giełdzie kryptowalut) masz kupna albo sprzedaże
+                <a class="term" href="slownik.html#kryptowaluta">kryptowalut</a>, w zakładce <span class="ui">PIT-38</span> pojawia się karta
+                <span class="ui">PIT-38 - waluty wirtualne (dochód liczony osobno)</span>:</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Wiersz</th><th>Skąd bierze się liczba</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Przychód ze zbycia</span></td><td>Suma kwot ze sprzedaży kryptowalut w tym roku.</td></tr>
+                    <tr><td><span class="ui">Koszty roku (wszystkie zakupy i koszty zbycia)</span></td><td>Wszystkie tegoroczne wydatki na zakup kryptowalut - także tych, które wciąż masz - oraz opłaty przy sprzedaży.</td></tr>
+                    <tr><td><span class="ui">Nadwyżka kosztów z lat ubiegłych</span></td><td>Koszty z poprzednich lat, których nie pokrył tamtejszy przychód.</td></tr>
+                    <tr><td><span class="ui">Dochód</span></td><td>Przychód minus koszty roku i nadwyżka z lat ubiegłych, gdy wynik jest dodatni.</td></tr>
+                    <tr><td><span class="ui">Nadwyżka kosztów na kolejny rok</span></td><td>Gdy koszty są większe od przychodu - tyle przechodzi na następny rok.</td></tr>
+                    <tr><td><span class="ui">Podatek należny 19%</span></td><td>19% dochodu zaokrąglonego do pełnych złotych.</td></tr>
+                </tbody>
+            </table></div>
+            <div class="box example"><p class="box-title">Przykład</p><p>W 2024&nbsp;r. kupujesz kryptowalutę za 10&nbsp;000&nbsp;zł i niczego nie
+                sprzedajesz. Przychód 0&nbsp;zł, koszty 10&nbsp;000&nbsp;zł - nadwyżka 10&nbsp;000&nbsp;zł przechodzi na 2025&nbsp;r. W 2025&nbsp;r.
+                sprzedajesz całość za 15&nbsp;000&nbsp;zł. Dochód: 15&nbsp;000 minus 10&nbsp;000 = 5&nbsp;000&nbsp;zł, podatek 950&nbsp;zł.</p></div>
+            <p>Czym to się różni od akcji:</p>
+            <ul>
+                <li>nie ma kolejności partii - liczy się cały przychód roku i całe koszty roku,</li>
+                <li>dochodu ani straty z kryptowalut nie łączy się z papierami wartościowymi; strata na kryptowalutach nie zmniejsza podatku od akcji,</li>
+                <li>nie ma „straty z lat ubiegłych” - zamiast niej nadwyżka kosztów przechodzi na kolejny rok,</li>
+                <li>kwoty w walucie obcej przelicza się kursem NBP z dnia roboczego przed dniem transakcji,</li>
+                <li>gdy operacja z wcześniejszego roku nie ma kursu NBP, program liczy koszty przeniesione bez niej, dodaje uwagę i oznacza
+                    raport jako niepełny.</li>
+            </ul>
+        </div>
+
+        <div class="ind" id="cfd">
+            <h3>Kontrakty CFD i inne instrumenty pochodne</h3>
+            <p><a class="term" href="slownik.html#cfd">CFD</a> to kontrakt na różnicę kursową: umowa z brokerem o rozliczenie zmiany ceny, bez
+                kupowania samego papieru. W programie wynik takich pozycji zapisują operacje <span class="ui">Zysk z CFD / pochodnych</span>
+                i <span class="ui">Strata z CFD / pochodnych</span>. W części C zyski są przychodem, a straty i koszty pozycji (np. opłaty za
+                jej utrzymanie) - kosztami, tak jak wykazuje to broker w PIT-8C. Każdą kwotę przelicza się kursem NBP z dnia roboczego przed dniem
+                operacji. W karcie części C widać je w wierszu <span class="ui">w tym CFD / pochodne: przychód / koszt</span>.</p>
+            <p>Koszty pozycji liczą się do podatku dopiero wtedy, gdy pozycja się zamyka. Import z XTB zapisuje przy każdej operacji CFD numer
+                pozycji, więc opłaty naliczone w grudniu za pozycję zamkniętą w styczniu trafiają do zeznania za rok zamknięcia - tak samo,
+                czy wczytasz jeden raport z obu lat, czy dwa osobne. Opłaty pozycji, która jest jeszcze otwarta, czekają poza wyliczeniem,
+                a raport podaje ich liczbę i sumę.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Otwierasz pozycję w listopadzie 2025&nbsp;r. Do końca grudnia broker
+                nalicza 40&nbsp;zł opłat za jej utrzymanie. Zamykasz ją w styczniu 2026&nbsp;r. z zyskiem 500&nbsp;zł i kolejnymi 10&nbsp;zł opłat.
+                W zeznaniu za 2025&nbsp;r. nie ma z tej pozycji nic, a w zeznaniu za 2026&nbsp;r. jest 500&nbsp;zł przychodu i 50&nbsp;zł kosztów.</p></div>
+            <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Operacje CFD wczytane starszą wersją programu nie mają numeru pozycji
+                i liczą się w dniu zapisania. Wystarczy wczytać raporty XTB jeszcze raz - program niczego nie zdubluje, tylko uzupełni numery.</p></div>
+        </div>
+
+        <div class="ind" id="opcje">
+            <h3>Opcje</h3>
+            <p class="plain"><b>Prostymi słowami:</b> premia za opcję liczy się do podatku dopiero wtedy, gdy pozycja się zamyka - nie w dniu,
+                w którym ją kupisz albo wystawisz.</p>
+            <p><a class="term" href="slownik.html#opcja">Opcja</a> daje prawo kupna albo sprzedaży akcji po ustalonej cenie do określonego dnia.
+                Kto opcję kupuje, płaci <a class="term" href="slownik.html#premia-opcyjna">premię</a>; kto ją
+                <a class="term" href="slownik.html#wystawienie-opcji">wystawia</a>, premię dostaje i bierze na siebie obowiązek. Pozycja
+                w opcji zamyka się sprzedażą albo odkupem, wygaśnięciem w terminie, wykonaniem albo przydzieleniem.</p>
+            <p>Program liczy opcje według interpretacji Dyrektora Krajowej Informacji Skarbowej z 7 listopada 2025 r.:</p>
+            <ul>
+                <li>premie i prowizje są przychodem albo kosztem dopiero w dniu zamknięcia pozycji - także gdy opcję otwarto w poprzednim roku,</li>
+                <li>przychód przelicza się kursem NBP z dnia roboczego przed dniem zamknięcia, a koszt - przed dniem, w którym go zapłacono
+                    (premia kupionej opcji i prowizja od otwarcia - przed otwarciem),</li>
+                <li>akcje kupione albo sprzedane przy wykonaniu lub przydzieleniu mają cenę wykonania - premia zostaje w wyniku samej opcji.</li>
+            </ul>
+            <div class="box example"><p class="box-title">Przykład</p><p>W grudniu wystawiasz opcję i dostajesz 400&nbsp;zł premii, płacąc 10&nbsp;zł
+                prowizji. Opcja wygasa w marcu następnego roku. W zeznaniu za rok grudniowy jej nie ma. W zeznaniu za kolejny rok przychód to
+                400&nbsp;zł, a koszt - 10&nbsp;zł prowizji (kwoty w walucie przelicza się kursami NBP jak wyżej).</p></div>
+            <p>W karcie części C widać to w wierszu <span class="ui">w tym opcje (pozycje zamknięte w roku): przychód / koszt</span>. Gdy na koniec
+                roku zostały wystawione opcje, pod kartą pojawia się lista <span class="ui">Wystawione opcje otwarte na koniec okresu</span> - ich
+                premia wejdzie do zeznania za rok zamknięcia. Część doradców uznaje premię za przychód już w dniu jej otrzymania; tę różnicę
+                opisuje zastrzeżenie pod wyliczeniami.</p>
+        </div>
+
+        <div class="ind" id="wyplata-za-akcje">
+            <h3>Wypłata gotówki za akcje</h3>
+            <p class="plain"><b>Prostymi słowami:</b> czasem zamiast akcji dostajesz pieniądze. Dla podatku to sprzedaż, a nie dywidenda.</p>
+            <p>Zdarza się to w dwóch sytuacjach. Pierwsza to <a class="term" href="slownik.html#wydzielenie">wydzielenie</a>: spółka oddziela część
+                działalności w nową spółkę, a broker zamiast jej akcji wypłaca równowartość w gotówce. Druga to ułamek akcji, którego nie da się
+                zapisać na rachunku. W programie służy do tego operacja <span class="ui">Wypłata za akcje (wydzielenie, ułamki)</span>.</p>
+            <p>W raporcie taka wypłata jest przychodem części C, liczonym jak sprzedaż: kursem NBP z dnia roboczego przed rozrachunkiem i w roku
+                rozrachunku. Widać ją w wierszu <span class="ui">w tym wypłaty za akcje (wydzielenia, ułamki): przychód / koszt</span>.</p>
+            <p>Koszt takiej wypłaty zależy od dwóch pól w oknie operacji:</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Kwota wypłaty</span></td><td>Ile gotówki przyszło.</td></tr>
+                    <tr><td><span class="ui">Koszt potrącony z wypłaty</span></td><td>Opłata pobrana przy wypłacie, jeśli była.</td></tr>
+                    <tr><td><span class="ui">Koszt wypłaty: część kosztu nabycia akcji (%)</span></td><td>Jaka część kosztu zakupu posiadanych akcji tej spółki przechodzi na wypłatę. Puste - cała wypłata jest dochodem, a koszt zostaje przy akcjach.</td></tr>
+                    <tr><td><span class="ui">Koszt pozostałych akcji (% dotychczasowego)</span></td><td>Ile kosztu zostaje przy akcjach. Puste - reszta po odjęciu części przypisanej wypłacie. Pole jest czynne dopiero po wpisaniu poprzedniego.</td></tr>
+                </tbody>
+            </table></div>
+            <div class="box example"><p class="box-title">Przykład</p><p>Masz akcje Spółki A kupione za 600&nbsp;zł. Dostajesz 100&nbsp;zł wypłaty za
+                akcje i wpisujesz, że przejmuje ona 10% kosztu. Koszt wypłaty to 60&nbsp;zł, dochód 40&nbsp;zł. Przy akcjach zostaje koszt
+                540&nbsp;zł - przy ich przyszłej sprzedaży dochód będzie o tyle większy.</p></div>
+            <p>Import z XTB zapisuje tak wiersze typu „Spinoff”. Dla wydzielenia, którego proporcje program zna (Solventum z 3M, 3.04.2024),
+                koszt wpisuje sam - tymi samymi proporcjami, którymi liczy broker w PIT-8C. Przy innym wydzieleniu import zapisuje wypłatę bez
+                kosztu i podpowiada, żeby proporcje uzupełnić w operacji. Szczegóły importu: <a href="import.html">Import, eksport i raporty</a>.</p>
+            <p>Podatek potrącony z takiej wypłaty nie jest kosztem. Jeśli import zapisze go przy operacji, program nie doliczy go do kosztów
+                i doda w raporcie uwagę - podatek zapłacony za granicą odlicza się w zeznaniu samodzielnie.</p>
+        </div>
+
+        <div class="ind" id="obligacje-w-podatkach">
+            <h3>Obligacje skarbowe i inne obligacje</h3>
+            <p><a class="term" href="slownik.html#obligacje-skarbowe">Obligacji skarbowych</a> nie ma w raporcie PIT-38. Podatek 19% od ich odsetek
+                pobiera płatnik przy wypłacie odsetek albo przy wykupie, więc dostajesz kwotę już po podatku. Program uwzględnia ten podatek tylko
+                w szacunku „gdyby sprzedać wszystko dziś” (sekcja <a href="#szacunek">Podatek na bieżąco</a>). Jak liczy się wartość i odsetki
+                obligacji, opisuje rozdział <a href="obligacje.html">Obligacje skarbowe</a>.</p>
+            <p>Obligacje inne niż skarbowe, np. firmowe notowane na giełdzie, program rozlicza jak pozostałe papiery: ich sprzedaż trafia do
+                części C.</p>
+        </div>
+    </section>
+
+    <section id="pliki">
+        <h2>PDF, Excel i zestawienie dla księgowego</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Analiza → Podatki</span>, zakładka <span class="ui">PIT-38</span>, przyciski w nagłówku strony</p>
+        <p>Wszystkie trzy pliki dotyczą roku wybranego na liście i liczą się z tych samych danych co raport na ekranie, z wybranym limitem
+            odliczenia. Przeglądarka pobierze plik albo otworzy go w nowej karcie.</p>
+
+        <h3 id="pdf-rozliczenia">Przycisk „PDF”: rozliczenie do wydruku</h3>
+        <p>Plik <a class="term" href="slownik.html#pdf">PDF</a> w układzie poziomym, z numerami stron. Nadaje się do wydruku, do pokazania doradcy
+            albo do porównania z wyliczeniem brokera. Zawiera kolejno:</p>
+        <ul>
+            <li>nagłówek z Twoją nazwą, stanem danych (<span class="ui">stan na</span> z datą albo <span class="ui">rok zamknięty</span>), dniem i godziną
+                wygenerowania oraz informacją, czy dane są kompletne,</li>
+            <li><b>Rozpiska do zeznania PIT-38</b> - część C, część G, wypłaty krajowe bez pobranego podatku i waluty wirtualne (gdy są), a na końcu
+                podatek do zapłaty za rok oraz - informacyjnie - podatek pobrany przez płatników i wynik na rachunkach poza zeznaniem,</li>
+            <li><b>PIT/ZG</b> - przychód, koszty, dochód i strata według kraju spółki,</li>
+            <li><b>Podsumowanie według kont</b>,</li>
+            <li><b>Rozliczenie sprzedaży (FIFO)</b> - każda sprzedana partia z datami, cenami, kursami NBP i kwotami w walucie i w złotych,</li>
+            <li><b>Dywidendy i odsetki</b> - każda wypłata z kursem, podatkiem u źródła i kwotą do odliczenia,</li>
+            <li><b>Do weryfikacji</b> - te same uwagi co na ekranie,</li>
+            <li><b>Zasady obliczeń</b> - krótki opis metody, zastrzeżenie i lista zasad przyjętych w sprawach spornych.</li>
+        </ul>
+
+        <h3 id="excel-rozliczenia">Przycisk „Excel”: wyliczenia w arkuszach</h3>
+        <p>Skoroszyt <a class="term" href="slownik.html#xlsx">XLSX</a> z tymi samymi danymi, do własnych sprawdzeń i sum. Ma sześć arkuszy:
+            <span class="ui">PIT-38</span> (rozpiska), <span class="ui">Sprzedaż (FIFO)</span>, <span class="ui">Dywidendy i odsetki</span>,
+            <span class="ui">Wg kont</span>, <span class="ui">PIT-ZG</span> i <span class="ui">Uwagi</span>. W arkuszach sprzedaży i wypłat każda liczba
+            ma osobną kolumnę: cena, kurs NBP, data kursu, kwota w walucie i w złotych.</p>
+
+        <h3 id="dla-ksiegowego">Przycisk „Dla księgowego”</h3>
+        <p>Skoroszyt z arkuszami rozliczenia i dodatkowo ze wszystkimi operacjami roku - do przekazania osobie, która przygotowuje Twoje
+            zeznanie. Ten sam plik pobierzesz ze strony <span class="ui">Eksport i raporty</span>; jego zawartość opisuje rozdział
+            <a href="import.html">Import, eksport i raporty</a>.</p>
+        <div class="box note"><p class="box-title">Wersja Podstawowa i FinTeczka Plus</p>
+            <p>Rozliczenie <a href="#oki">OKI</a> oraz monitorowanie amerykańskiego podatku od spadku (<a href="#spadek-usa">Spadek w USA</a>)
+                są zawsze bezpłatne w wersji Podstawowej (Core). Moduł <a href="ustawienia.html#finteczka-plus">FinTeczka Plus</a>
+                w oficjalnych wydaniach obejmuje pomocnicze zestawienie do PIT-38 i PIT/ZG, eksporty PDF/XLSX, zestawienie dla księgowego,
+                <a href="#kalkulator">kalkulator PIT-38</a>, symulator podatkowy i plan odliczania strat (wszystkie te funkcje działają bez klucza do
+                <b>31&nbsp;grudnia&nbsp;2026</b>). Wyliczenia zawsze mają charakter pomocniczy
+                i wymagają weryfikacji z dokumentami od brokerów (PIT-8C).</p>
+        </div>
+    </section>
+
+    <section id="kalkulator">
+        <h2>Zakładka „Kalkulator”: gdy nie masz pełnej historii</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Analiza → Podatki</span>, zakładka <span class="ui">Kalkulator</span></p>
+        <p>Kalkulator liczy podatek z operacji, które wpiszesz tu ręcznie albo wczytasz z pliku. Przydaje się, gdy nie prowadzisz w programie
+            całego portfela, a chcesz policzyć jeden rok, albo gdy chcesz coś sprawdzić „na boku”. Wynik to ten sam raport co w zakładce
+            <span class="ui">PIT-38</span>, tylko z podanych tu danych.</p>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Operacje z kalkulatora nie zapisują się w programie i nie mieszają się
+            z Twoim portfelem. Znikają po opuszczeniu strony. Kalkulator dobiera partie zawsze od najstarszej (FIFO) - partii wskazać się tu nie da -
+            i traktuje każdy wpisany walor jak akcję na zwykłym rachunku.</p></div>
+
+        <h3 id="kalkulator-transakcje">Karta „Transakcje (kupno i sprzedaż)”</h3>
+        <p>Wpisz wszystkie sprzedaże z roku, który liczysz, i <b>wszystkie zakupy sprzedanych papierów - także te sprzed lat</b>. Bez zakupu
+            program nie zna kosztu.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Data</span></td><td>Dzień transakcji.</td></tr>
+                <tr><td><span class="ui">Typ</span></td><td><span class="ui">Kupno</span> albo <span class="ui">Sprzedaż</span>.</td></tr>
+                <tr><td><span class="ui">Symbol</span></td><td>Dowolne oznaczenie waloru, byle to samo przy zakupie i sprzedaży. Po nim (i po walucie) program łączy sprzedaż z zakupem.</td></tr>
+                <tr><td><span class="ui">Ilość</span></td><td>Liczba sztuk.</td></tr>
+                <tr><td><span class="ui">Cena</span></td><td>Cena jednej sztuki w walucie transakcji.</td></tr>
+                <tr><td><span class="ui">Waluta</span></td><td>Waluta ceny.</td></tr>
+                <tr><td><span class="ui">Prowizja</span></td><td>Opłata za tę transakcję, w tej samej walucie. Wchodzi do kosztów.</td></tr>
+                <tr><td><span class="ui">Giełda</span></td><td>Skrót giełdy, np. WSE albo GPW, NYSE albo NASDAQ, XETRA, LSE. Po nim program wyznacza dzień rozrachunku. Bez giełdy przyjmie dzień transakcji i doda uwagę.</td></tr>
+                <tr><td><span class="ui">Kraj</span></td><td>Dwuliterowy kod kraju spółki, np. US - do rozpiski PIT/ZG.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Przycisk z plusem dodaje wiersz do tabeli pod formularzem. Formularz zostawia datę, walutę, giełdę, kraj i symbol, żeby łatwiej było
+            wpisać kolejną transakcję. Wiersz usuniesz ikoną kosza.</p>
+
+        <h3 id="kalkulator-csv">Wczytanie z pliku CSV</h3>
+        <p>Zamiast wpisywać ręcznie, możesz przygotować plik <a class="term" href="slownik.html#csv">CSV</a> - zwykły plik tekstowy, w którym
+            każdy wiersz to jedna transakcja, a pola rozdziela średnik albo przecinek. Przycisk <span class="ui">Wzór CSV</span> pobiera gotowy
+            przykład, a <span class="ui">Wczytaj CSV</span> dopisuje transakcje z pliku do tabeli.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Zawartość</th><th>Obowiązkowa</th></tr></thead>
+            <tbody>
+                <tr><td>Data</td><td>2024-03-15 albo 15.03.2024</td><td>tak</td></tr>
+                <tr><td>Symbol</td><td>oznaczenie waloru</td><td>tak</td></tr>
+                <tr><td>Typ</td><td>K, kupno, zakup, buy - albo S, sprzedaż, sell (wielkość liter bez znaczenia)</td><td>tak</td></tr>
+                <tr><td>Ilość</td><td>liczba sztuk</td><td>tak</td></tr>
+                <tr><td>Cena</td><td>z przecinkiem albo kropką</td><td>tak</td></tr>
+                <tr><td>Waluta</td><td>np. PLN, USD, EUR</td><td>tak</td></tr>
+                <tr><td>Prowizja</td><td>kwota opłaty</td><td>nie</td></tr>
+                <tr><td>Giełda</td><td>skrót giełdy</td><td>nie</td></tr>
+                <tr><td>Kraj</td><td>kod kraju spółki</td><td>nie</td></tr>
+                <tr><td>DataRozrachunku</td><td>dzień rozrachunku, jeśli znasz go z dokumentu brokera</td><td>nie</td></tr>
+            </tbody>
+        </table></div>
+        <p>Pierwszy wiersz z nazwami kolumn jest pomijany. Plik może mieć do 5&nbsp;MB. Przy błędzie program podaje numer wiersza - np. gdy
+            brakuje kolumn albo typ transakcji jest nieznany - i niczego nie wczytuje.</p>
+
+        <h3 id="kalkulator-dywidendy">Karta „Dywidendy zagraniczne” i obliczenie</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Data wypłaty</span></td><td>Dzień, w którym dywidenda wpłynęła.</td></tr>
+                <tr><td><span class="ui">Symbol</span></td><td>Oznaczenie spółki.</td></tr>
+                <tr><td><span class="ui">Brutto</span></td><td>Kwota przed podatkiem, w walucie wypłaty.</td></tr>
+                <tr><td><span class="ui">Podatek u źródła</span></td><td>Podatek pobrany za granicą, w tej samej walucie.</td></tr>
+                <tr><td><span class="ui">Waluta</span></td><td>Waluta wypłaty.</td></tr>
+                <tr><td><span class="ui">Kraj (ISO)</span></td><td>Kod kraju spółki - od niego zależy stawka z umowy.</td></tr>
+                <tr><td><span class="ui">Rok podatkowy</span></td><td>Rok, za który liczysz podatek.</td></tr>
+                <tr><td><span class="ui">Odliczenie strat</span></td><td>Kwota strat z lat ubiegłych do odliczenia. Wpisujesz ją ręcznie - kalkulator nie korzysta z zakładki <span class="ui">Straty z lat ubiegłych</span>.</td></tr>
+            </tbody>
+        </table></div>
+        <ol class="steps">
+            <li>Dodaj transakcje (ręcznie albo z pliku) i - jeśli były - dywidendy przyciskiem <span class="ui">Dodaj dywidendę</span>.</li>
+            <li>Ustaw <span class="ui">Rok podatkowy</span> i ewentualne <span class="ui">Odliczenie strat</span>.</li>
+            <li>Kliknij <span class="ui">Oblicz podatek</span>.</li>
+            <li>Pod kartami pojawi się raport: kafelki, uwagi, części C i G oraz tabele - czytaj go tak samo jak <a href="#pit-38">zakładkę PIT-38</a>.</li>
+        </ol>
+        <p>Kalkulator stosuje limit odliczenia podatku zagranicznego wybrany w zakładce <span class="ui">Stawki z umów</span>. Symbole w jego
+            raporcie nie są odnośnikami, bo tych walorów nie ma w programie.</p>
+    </section>
+
+    <section id="szacunek">
+        <h2>Podatek na bieżąco: kafelek na Pulpicie</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Pulpit</span>, kafelek <span class="ui">Podatek do zapłaty za [rok]</span></p>
+        <p>Nie musisz czekać do wiosny, żeby wiedzieć, ile wyniesie podatek. Kafelek na Pulpicie pokazuje dwie liczby i prowadzi kliknięciem do
+            strony <span class="ui">Podatki</span>. W oknie dostosowania Pulpitu nazywa się <span class="ui">Podatek za bieżący rok</span>
+            (rozdział <a href="pulpit.html">Pulpit i kalendarz</a>).</p>
+
+        <div class="ind" id="podatek-do-dzis">
+            <h3>Podatek do zapłaty za bieżący rok</h3>
+            <p class="plain"><b>Prostymi słowami:</b> tyle podatku wynika z tego, co w tym roku już się wydarzyło.</p>
+            <p>To ta sama liczba, co kafelek <span class="ui">Razem do zapłaty</span> w zakładce <span class="ui">PIT-38</span> dla bieżącego roku:
+                sprzedaże, dywidendy i pozostałe operacje do dziś, po odliczeniu strat z lat ubiegłych.</p>
+        </div>
+
+        <div class="ind" id="gdyby-sprzedac">
+            <h3>„Gdyby sprzedać wszystko dziś”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> tyle podatku wyszłoby za ten rok po zamianie dziś na gotówkę wszystkiego, co masz na zwykłych
+                rachunkach.</p>
+            <p>Papiery, które wciąż trzymasz, mają <a class="term" href="slownik.html#zysk-niezrealizowany">zysk niezrealizowany</a> - zysk „na
+                papierze”, od którego podatku jeszcze nie ma. Ta liczba pokazuje, jaki rachunek podatkowy jest w nich ukryty.</p>
+            <p class="read"><b>Jak czytać:</b> gdy ta liczba jest wyższa od podatku do zapłaty, różnica to podatek, który „czeka” w niesprzedanych
+                pozycjach. Gdy jest niższa, niesprzedane pozycje są łącznie na stracie, która po sprzedaży pomniejszyłaby tegoroczny dochód.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>W tym roku nie było żadnej sprzedaży. Masz 100 akcji Spółki A kupionych po
+                60&nbsp;zł, dziś wartych po 70&nbsp;zł. Podatek do zapłaty: 0&nbsp;zł. Gdyby sprzedać wszystko dziś: zysk 1&nbsp;000&nbsp;zł,
+                podatek 190&nbsp;zł.</p></div>
+            <details class="more"><summary>Dla dociekliwych: co wchodzi do tego szacunku</summary>
+                <ul>
+                    <li>Do tegorocznego wyniku ze sprzedaży program dodaje różnicę między dzisiejszą wartością a kosztem każdej otwartej partii na
+                        zwykłych rachunkach. Zyski i straty się znoszą. Koszt liczy się jak w PIT-38 (kurs NBP z zakupu), a dzisiejsza wartość - po
+                        ostatnim kursie waloru i bieżącym kursie waluty.</li>
+                    <li>Od wyniku odejmuje dostępne straty z lat ubiegłych i liczy 19%.</li>
+                    <li>Dolicza tegoroczną dopłatę od dywidend i wypłat krajowych bez pobranego podatku.</li>
+                    <li>Kryptowaluty liczy osobno: dzisiejsza wartość byłaby przychodem, a koszty zakupów są już w kosztach roku.</li>
+                    <li>Dolicza podatek od odsetek obligacji skarbowych, który płatnik pobrałby przy wykupie dziś - osobno dla każdej partii, po odjęciu
+                        opłaty za przedterminowy wykup, bez łączenia z wynikiem na akcjach.</li>
+                    <li>Pomija rachunki IKE, IKZE, PPK, PPE i OKI, pozycje bez notowania oraz obligacje skarbowe oznaczone jako „poza portfelem”.</li>
+                    <li>Nie odejmuje prowizji, które trzeba by zapłacić przy takiej sprzedaży.</li>
+                </ul>
+                <p>Gdy dla jakiejś waluty brakuje bieżącego kursu, pozycje w niej są pominięte, a raport dostaje uwagę „Brak bieżącego kursu…”.</p>
+            </details>
+        </div>
+        <p>Szacowany podatek do zapłaty za bieżący rok trafia też do pierwszych kroków dla bliskich w czerwonej teczce
+            (rozdział <a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a>).</p>
+    </section>
+
+    <section id="ike-ikze">
+        <h2>Konta bez podatku od zysków: IKE, IKZE, PPK i PPE</h2>
+        <p>Nie każdy rachunek inwestycyjny rozlicza się w PIT-38. O tym, jak program traktuje rachunek, decyduje jego rodzaj, wybierany przy
+            zakładaniu rachunku (rozdział <a href="konta.html">Konta i instytucje</a>).</p>
+
+        <div class="ind" id="konta-emerytalne">
+            <h3>Czym są te konta</h3>
+            <div class="tbl"><table>
+                <thead><tr><th>Rodzaj</th><th>Prostymi słowami</th><th>Jak liczy je program</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Zwykły</span></td><td>Zwyczajny rachunek maklerski.</td><td>Sprzedaże i dywidendy trafiają do PIT-38.</td></tr>
+                    <tr><td><a class="term" href="slownik.html#ike">IKE</a></td><td>Indywidualne Konto Emerytalne. Zyski są wolne od podatku Belki, jeśli wypłacisz pieniądze na warunkach ustawy - po 60. roku życia.</td><td>Poza PIT-38. Bez podatku także w stopach zwrotu po podatku.</td></tr>
+                    <tr><td><a class="term" href="slownik.html#ikze">IKZE</a></td><td>Indywidualne Konto Zabezpieczenia Emerytalnego. Wpłaty odliczasz od dochodu w rocznym PIT, a przy wypłacie płacisz 10% od całej wypłacanej kwoty.</td><td>Poza PIT-38. W stopach po podatku: ryczałt 10% od wartości i - po podaniu stawki PIT - ulga od wpłat.</td></tr>
+                    <tr><td><a class="term" href="slownik.html#ppk">PPK</a> i <a class="term" href="slownik.html#ppe">PPE</a></td><td>Programy oszczędzania na emeryturę prowadzone przez pracodawcę.</td><td>Poza PIT-38, bez podatku przy wypłacie na warunkach ustawy.</td></tr>
+                    <tr><td><a class="term" href="slownik.html#oki">OKI</a></td><td>Osobiste Konto Inwestycyjne (od 2027&nbsp;r.). Zyski bez PIT, w zamian roczny podatek od wartości aktywów.</td><td>Poza PIT-38; osobna zakładka <span class="ui">OKI</span>.</td></tr>
+                </tbody>
+            </table></div>
+            <p>Zysk albo stratę ze sprzedaży na takich rachunkach zobaczysz w karcie części C tylko jako wiersz informacyjny
+                <span class="ui">Wynik na rachunkach IKE/IKZE/PPK/PPE (nieopodatkowany na bieżąco)</span>.</p>
+            <div class="box warn"><p class="box-title">Uwaga</p><p>Program zakłada wypłatę na warunkach ustawy. Wcześniejszy zwrot z IKE albo IKZE
+                jest opodatkowany inaczej - tego program nie liczy.</p></div>
+        </div>
+
+        <div class="ind" id="limity-wplat">
+            <h3>Roczne limity wpłat</h3>
+            <p class="plain"><b>Prostymi słowami:</b> na IKE i IKZE wolno wpłacić w roku tylko określoną kwotę. Limit jest co roku inny.</p>
+            <p>Program zna limity z kolejnych lat i pokazuje, ile jeszcze możesz wpłacić w bieżącym roku - w kartach Symulatora podatkowego
+                (sekcja <a href="#symulator">Symulator podatkowy</a>). W Kalendarzu 31 grudnia ma wpis
+                „Ostatni dzień wpłat w limicie” dla posiadanych rachunków IKE i IKZE.</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Rok</th><th>IKE</th><th>IKZE</th><th>IKZE przy działalności gospodarczej</th></tr></thead>
+                <tbody>
+                    <tr><td>2023</td><td class="num">20&nbsp;805,00&nbsp;zł</td><td class="num">8&nbsp;322,00&nbsp;zł</td><td class="num">12&nbsp;483,00&nbsp;zł</td></tr>
+                    <tr><td>2024</td><td class="num">23&nbsp;472,00&nbsp;zł</td><td class="num">9&nbsp;388,80&nbsp;zł</td><td class="num">14&nbsp;083,20&nbsp;zł</td></tr>
+                    <tr><td>2025</td><td class="num">26&nbsp;019,00&nbsp;zł</td><td class="num">10&nbsp;407,60&nbsp;zł</td><td class="num">15&nbsp;611,40&nbsp;zł</td></tr>
+                    <tr><td>2026</td><td class="num">28&nbsp;260,00&nbsp;zł</td><td class="num">11&nbsp;304,00&nbsp;zł</td><td class="num">16&nbsp;956,00&nbsp;zł</td></tr>
+                </tbody>
+            </table></div>
+            <p>Dla roku, którego limitu program jeszcze nie zna, przyjmuje ostatni znany i dopisuje w karcie: „limit z poprzedniego roku - sprawdź
+                obwieszczenie”. Wpłaty program liczy z operacji <span class="ui">Wpłata</span> zapisanych w bieżącym roku na danym rachunku
+                oraz z operacji <span class="ui">Przelew / wymiana</span>, którymi pieniądze przyszły z rachunku innego rodzaju. Przeniesienie
+                pieniędzy między dwoma rachunkami IKE (albo dwoma IKZE) wpłatą nie jest.</p>
+        </div>
+
+        <div class="ind" id="ulga-ikze">
+            <h3>Ulga IKZE i stawka PIT w profilu</h3>
+            <p class="plain"><b>Prostymi słowami:</b> wpłata na IKZE zmniejsza Twój podatek dochodowy za dany rok. Żeby program to uwzględnił, musi
+                wiedzieć, jaka stawka PIT Cię obowiązuje.</p>
+            <p class="path"><b>Gdzie</b> menu <span class="ui">Dane → Ustawienia</span>, karta <span class="ui">Profil</span>, pole <span class="ui">Stawka PIT do ulgi IKZE</span></p>
+            <div class="tbl"><table>
+                <thead><tr><th>Wybór</th><th>Stawka przyjmowana przez program</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Nie uwzględniaj ulgi IKZE</span></td><td>Ulga nie jest liczona (ustawienie początkowe).</td></tr>
+                    <tr><td><span class="ui">Skala podatkowa - I próg (12%, do 2021 r. 17-18%)</span></td><td>12% od 2022&nbsp;r.; 17% za lata 2020-2021; 17,75% za 2019&nbsp;r.; 18% do 2018&nbsp;r.</td></tr>
+                    <tr><td><span class="ui">Skala podatkowa - II próg (32%)</span></td><td>32%</td></tr>
+                    <tr><td><span class="ui">Podatek liniowy (19%)</span></td><td>19%</td></tr>
+                </tbody>
+            </table></div>
+            <p>Jeśli w którymś roku obowiązywała Cię inna stawka (np. drugi próg skali), kliknij <span class="ui">Inna stawka w wybranym roku</span>,
+                wypełnij pola <span class="ui">Rok</span> i <span class="ui">Stawka w tym roku</span>. Całość zapisuje przycisk <span class="ui">Zapisz profil</span>.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>W ciągu roku wpłacasz na IKZE 10&nbsp;000&nbsp;zł. Przy stawce 12% podatek
+                dochodowy za ten rok będzie niższy o 1&nbsp;200&nbsp;zł, przy stawce 32% - o 3&nbsp;200&nbsp;zł.</p></div>
+            <p>Ustawienie nie zmienia raportu PIT-38 - IKZE w ogóle w nim nie ma. Działa na stopy zwrotu po podatku we Wskaźnikach: zwrot z ulgi
+                (wpłaty z roku razy stawka) program dolicza 30 kwietnia następnego roku. Ulga liczy się najwyżej od rocznego limitu wpłat; większa
+                „wpłata” to zwykle przeniesienie IKZE z innej instytucji i ulgi nie daje.</p>
+        </div>
+
+        <div class="ind" id="ryczalt-ikze">
+            <h3>Ryczałt 10% przy wypłacie z IKZE i stopy po podatku</h3>
+            <p>Przy wypłacie z IKZE podatek to 10% całej wypłacanej kwoty - nie tylko zysku. Program nie nalicza go w PIT-38, ale uwzględnia
+                w stopach zwrotu „po podatku” na stronie <span class="ui">Wskaźniki</span>: od wartości portfela odejmuje podatek, który trzeba by
+                zapłacić, gdyby dziś wszystko sprzedać i wypłacić.</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Rachunek</th><th>Podatek przyjmowany w stopach po podatku</th></tr></thead>
+                <tbody>
+                    <tr><td>Zwykły</td><td>19% od zysku (jak „gdyby sprzedać wszystko dziś”).</td></tr>
+                    <tr><td>IKZE</td><td>10% od całej wartości rachunku; do tego ulga od wpłat, jeśli w profilu jest podana stawka PIT.</td></tr>
+                    <tr><td>IKE, PPK, PPE</td><td>Bez podatku.</td></tr>
+                    <tr><td>OKI</td><td>Bez podatku od zysków; rocznego podatku OKI w tych stopach jeszcze nie ma.</td></tr>
+                </tbody>
+            </table></div>
+            <div class="box example"><p class="box-title">Przykład</p><p>Na IKZE masz papiery i gotówkę warte razem 50&nbsp;000&nbsp;zł. W stopach po
+                podatku program liczy ten rachunek jako 45&nbsp;000&nbsp;zł, bo 10% (5&nbsp;000&nbsp;zł) trzeba by oddać przy wypłacie.</p></div>
+            <p>Same stopy zwrotu - także kafelek z realną stopą po podatku - opisuje rozdział <a href="wskazniki.html">Wskaźniki: wyniki i ryzyko</a>.</p>
+        </div>
+    </section>
+
+    <section id="oki">
+        <h2>OKI: podatek od wartości aktywów</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Analiza → Podatki</span>, zakładka <span class="ui">OKI</span> (widoczna, gdy masz rachunek rodzaju OKI)</p>
+
+        <div class="ind" id="zasady-oki">
+            <h3>Zasady od 2027 r. prostym językiem</h3>
+            <p class="plain"><b>Prostymi słowami:</b> na OKI nie płacisz 19% od zysków. Zamiast tego raz w roku płacisz mały procent od tego, ile
+                średnio masz na koncie - ponad kwotę zwolnioną.</p>
+            <p><a class="term" href="slownik.html#oki">OKI</a> (Osobiste Konto Inwestycyjne, oficjalny serwis informacyjny <b>oki.gov.pl</b>) działa od 1.01.2027.
+                Jest to indywidualne konto dla osób pełnoletnich (18+), niezależne od IKE, IKZE, PPK i PPE. Zyski ze sprzedaży, dywidendy i odsetki z lokat na tym
+                rachunku są poza PIT-38 i poza 19% podatkiem Belki. Podatek liczy się od <b>średniej wartości aktywów</b> ze wszystkich Twoich OKI w danym roku
+                (inwestycyjnych i bankowych), po odjęciu zwolnienia. Instytucje przekazują informację <span class="ui">OKI-IN</span> do końca lutego (przy późniejszym
+                przesłaniu lub korekcie mają 14 dni na przekazanie jej także podatnikowi), a zeznanie <span class="ui">OKI-ZR</span> składasz w e-Urzędzie Skarbowym
+                od 15 marca do 31 maja następnego roku (brak zmian skutkuje automatyczną akceptacją 31 maja).</p>
+            <div class="box warn"><p class="box-title">Uwaga: podatek trzeba zapłacić także bez sprzedaży</p><p>Podatek OKI zależy od średniej wartości aktywów,
+                a nie od sprzedaży ani zysku — jeśli Twoje aktywa przekraczają zwolnienie (albo masz aktywa bez zwolnienia), musisz samodzielnie zapłacić podatek
+                do 31 maja nawet wtedy, gdy w danym roku niczego nie sprzedałeś albo portfel zanotował stratę. Program przypomina o tym terminie w
+                <span class="ui">Kalendarzu</span> oraz przez powiadomienia e-mail i Pushover (z wyprzedzeniem ustawionym w <a href="ustawienia.html#powiadomienia">Ustawieniach → Powiadomienia</a>).</p></div>
+            <p>Zwolnienie zależy od tego, w czym trzymasz pieniądze. Zgodnie z trzema oficjalnymi oznaczeniami na <b>oki.gov.pl</b> program dzieli aktywa na trzy grupy:</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Grupa</th><th>Co do niej należy</th><th>Zwolnienie</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Oszczędnościowe</span> („OKI do 25000”)</td><td>Bankowe rachunki i lokaty OKI w złotych (chronione przez BFG do 100&nbsp;tys. EUR), środki w rejestrze obligacji, skarbowe obligacje oszczędnościowe, bony skarbowe oraz fundusze o najniższym ryzyku (SRI&nbsp;1, ≥ 70% aktywów kwalifikowanych).</td><td>do 25&nbsp;000&nbsp;zł</td></tr>
+                    <tr><td><span class="ui">Krajowe</span> („OKI do 100000”)</td><td>Akcje i obligacje w złotych polskich spółek (z kapitałem zakładowym w PLN), kwalifikowane fundusze i ETF-y (≥ 70% aktywów kwalifikowanych), złotówki na rachunku maklerskim.</td><td>razem z pierwszą grupą do 100&nbsp;000&nbsp;zł</td></tr>
+                    <tr><td><span class="ui">Bez zwolnienia</span> („OKI bez zwolnienia”)</td><td>Waluty obce, papiery w walutach obcych, akcje spółek z kapitałem zakładowym w walucie obcej (także notowanych na GPW), pozostałe fundusze.</td><td>brak (podatek od pierwszej złotówki)</td></tr>
+                </tbody>
+            </table></div>
+            <p>Na OKI nie można przenieść dotychczasowych akcji, obligacji ani lokat ze zwykłego rachunku (trzeba je spieniężyć i wpłacić środki; wypłata transferowa
+                działa wyłącznie między kontami OKI). Katalog OKI nie obejmuje też instrumentów pochodnych (opcji, CFD, kontraktów terminowych) ani kryptowalut.
+                Od 1&nbsp;stycznia&nbsp;2030&nbsp;r. progi 25&nbsp;000&nbsp;zł i 100&nbsp;000&nbsp;zł podlegają corocznej waloryzacji o inflację.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Średnio w roku masz na OKI: 30&nbsp;000&nbsp;zł w grupie oszczędnościowej,
+                90&nbsp;000&nbsp;zł w krajowej i 50&nbsp;000&nbsp;zł bez zwolnienia - razem 170&nbsp;000&nbsp;zł. Zwolnienie: 25&nbsp;000&nbsp;zł
+                z pierwszej grupy i 75&nbsp;000&nbsp;zł z drugiej (do łącznego limitu 100&nbsp;000&nbsp;zł). Podstawa: 70&nbsp;000&nbsp;zł. Przy
+                stawce 0,85% podatek wynosi 595&nbsp;zł. Dla nadwyżki ponad limit podatek OKI jest tańszy niż 19% Belki, gdy roczna stopa zwrotu przekracza około 4,47%.</p></div>
+        </div>
+
+        <h3 id="kafelki-oki">Kafelki zakładki</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Kafelek</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr id="kafelek-oki-podatek"><td><span class="ui">Podatek OKI za [rok]</span></td><td>Wyliczony podatek. Dopisek <span class="ui">(szacunek)</span> oznacza rok niepełny - średnia jest policzona tylko z dni do dziś. Pod spodem termin: <span class="ui">do zapłaty do</span> z datą.</td></tr>
+                <tr id="kafelek-oki-srednia"><td><span class="ui">Średnia wartość aktywów</span></td><td>Suma średnich ze wszystkich rachunków OKI. Pod spodem zakres dni, z których ją policzono.</td></tr>
+                <tr id="kafelek-oki-zwolnienie"><td><span class="ui">Zwolnienie</span></td><td>Kwota odjęta od średniej: z grupy oszczędnościowej i krajowej razem.</td></tr>
+                <tr id="kafelek-oki-podstawa"><td><span class="ui">Podstawa i stawka</span></td><td>Średnia minus zwolnienie, w pełnych złotych. Pod spodem stawka (0,85% w 2027 r., od 2028 r. 19% stopy referencyjnej NBP z 31.10; dopisek <span class="ui">(szacunkowa)</span> przed ogłoszeniem) oraz orientacyjny próg rocznej stopy zwrotu nadwyżki, powyżej którego OKI wygrywa z 19% podatkiem Belki.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="tabela-oki">Tabela „Średnie wartości aktywów OKI”</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Rachunek</span></td><td>Nazwa rachunku OKI - odnośnik do jego strony.</td></tr>
+                <tr><td><span class="ui">Dni</span></td><td>Liczba dni roku, w których rachunek istniał i z których liczy się średnia.</td></tr>
+                <tr><td><span class="ui">Oszczędnościowe</span></td><td>Średnia wartość aktywów pierwszej grupy.</td></tr>
+                <tr><td><span class="ui">Krajowe</span></td><td>Średnia wartość aktywów drugiej grupy.</td></tr>
+                <tr><td><span class="ui">Bez zwolnienia</span></td><td>Średnia wartość pozostałych aktywów.</td></tr>
+                <tr><td><span class="ui">Razem</span></td><td>Suma trzech grup dla rachunku.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Po najechaniu myszą na nagłówek grupy zobaczysz, co do niej należy. W tabeli pojawiają się zarówno rachunki inwestycyjne rodzaju OKI,
+            jak i konta bankowe (z lokatami) oznaczone jako OKI w <a href="konta.html">Kontach i instytucjach</a> (z dopiskiem <span class="ui">bankowe</span>).
+            Pod tabelą rachunków znajduje się lista <span class="ui">Walory na rachunkach OKI — grupy zwolnienia</span>: możesz w niej (albo w oknie edycji waloru)
+            ręcznie ustawić oficjalną grupę OKI waloru (np. fundusz SRI&nbsp;1 jako <span class="ui">OKI do 25 000 zł</span> albo spółkę notowaną na GPW z kapitałem w walucie obcej jako <span class="ui">OKI bez zwolnienia</span>). Niżej — gdy jest o czym — pojawia się ramka z uwagami:</p>
+        <ul>
+            <li>wybrany rok jest sprzed 2027 - podatku wtedy nie ma, a wynik pokazuje, ile wyniósłby przy tych aktywach,</li>
+            <li>stawki na dany rok (albo zwaloryzowanych progów od 2030 r.) jeszcze nie ogłoszono - przyjęto ostatnie znane,</li>
+            <li>fundusz w złotych nie ma w programie składu według krajów ani ręcznej grupy OKI - jest policzony bez zwolnienia,</li>
+            <li>na rachunku OKI zapisano instrument spoza ustawowego katalogu (opcje, CFD, kontrakty terminowe, kryptowaluty),</li>
+            <li>bankowe konto OKI nie ma wpisanego stanu ani lokaty,</li>
+            <li>bankowe konto OKI w walucie obcej nie ma kursu tej waluty - nie weszło do średniej (program nie przelicza go wtedy „jeden do jednego”),</li>
+            <li>rok jeszcze trwa - podatek za cały rok zależy od wartości aktywów do końca grudnia.</li>
+        </ul>
+
+        <details class="more"><summary>Dla dociekliwych: jak program liczy średnią i stawkę</summary>
+            <ul>
+                <li>Dla każdego dnia, w którym rachunek istniał, program wycenia jego zawartość tak jak wartość portfela: papiery po kursie z tego dnia,
+                    waluty po kursie NBP z dnia wyceny.</li>
+                <li>Średnia rachunku to suma tych dziennych wycen (powiększona o wpłaty dnia do wysokości wypłat z tego samego dnia) podzielona przez
+                    liczbę dni. Dni liczą się od otwarcia rachunku - z pola <span class="ui">Data otwarcia</span> albo od pierwszej operacji - a dla
+                    rachunku w archiwum do ostatniej operacji albo ostatniego dnia z aktywami.</li>
+                <li>Zwolnienie: najpierw grupa oszczędnościowa do 25&nbsp;000&nbsp;zł, potem krajowa - tyle, ile zostało do 100&nbsp;000&nbsp;zł łącznie.</li>
+                <li>Podstawa i podatek są zaokrąglane do pełnych złotych.</li>
+                <li>Stawka na 2027&nbsp;r. to 0,85%. Na kolejne lata: 19% stopy referencyjnej NBP z 31 października poprzedniego roku, zaokrąglone
+                    w dół do 0,01 punktu procentowego, nie mniej niż 0,1%. Zanim stawka zostanie ogłoszona, program przyjmuje ostatnią znaną.</li>
+                <li>Termin: 31 maja następnego roku, przesunięty z soboty albo dnia wolnego na najbliższy dzień roboczy.</li>
+            </ul>
+        </details>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>To szacunek do porównania, liczony z historii operacji i notowań. Udział Polski
+            w składzie funduszu jest tylko przybliżeniem tego, co ustawa nazywa aktywami kwalifikowanymi. Wiążące są dane z informacji, którą
+            przekaże instytucja prowadząca OKI.</p></div>
+    </section>
+
+    <section id="spadek-usa">
+        <h2>Podatek od spadków w USA</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Analiza → Podatki</span>, zakładka <span class="ui">Spadek w USA</span> (widoczna, gdy masz walory spółek z USA)</p>
+        <figure><a href="../img/instrukcja/podatki-spadek.webp"><img src="../img/instrukcja/podatki-spadek.webp" width="1600" height="1000" loading="lazy" alt="Zakładka Spadek w USA: kafelki z kwotami wobec progu i tabela walorów w majątku spadkowym USA"></a><figcaption>Zakładka „Spadek w USA”.</figcaption></figure>
+
+        <div class="ind" id="o-co-chodzi-usa">
+            <h3>O co chodzi</h3>
+            <p class="plain"><b>Prostymi słowami:</b> akcje amerykańskich spółek są dla USA majątkiem „położonym w USA”. Gdy ich właściciel umrze,
+                USA mogą chcieć podatku od spadku - nawet jeśli nigdy tam nie był.</p>
+            <p><a class="term" href="slownik.html#podatek-od-spadkow-usa">Podatek od spadków w USA</a> dotyczy także osób, które nie są obywatelami
+                ani mieszkańcami USA. Dla nich kwota wolna to tylko 60&nbsp;000&nbsp;USD. Nadwyżkę opodatkowuje się rosnącą stawką od 18% do 40%.
+                Polska nie ma z USA umowy o podatku od spadków, która dawałaby wyższą kwotę wolną. Ten podatek jest niezależny od polskiego.</p>
+            <p>Ta zakładka nie dotyczy więc Twojego rocznego zeznania. Pokazuje, ile takich walorów masz dziś i czy Twoi bliscy mogliby kiedyś
+                trafić na ten problem.</p>
+        </div>
+
+        <h3 id="kafelki-usa">Kafelki</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Kafelek</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr id="kafelek-usa-razem"><td><span class="ui">Aktywa w USA razem</span></td><td>Wartość wszystkich walorów spółek z USA w dolarach. Pod spodem wartość w złotych i odległość od progu: <span class="ui">do progu …</span> albo <span class="ui">ponad próg o …</span>.</td></tr>
+                <tr id="kafelek-usa-brokerzy-usa"><td><span class="ui">U brokerów z USA</span></td><td>Część trzymana na rachunkach brokerów z USA (w programie: Schwab i Interactive Brokers). Ci brokerzy wydają papiery spadkobiercom dopiero po zaświadczeniu amerykańskiego urzędu skarbowego (IRS). Kwota na czerwono, gdy sama przekracza próg.</td></tr>
+                <tr id="kafelek-usa-brokerzy-poza"><td><span class="ui">U brokerów spoza USA</span></td><td>Reszta - na rachunkach polskich i europejskich brokerów, którzy prowadzą spadek według polskich dokumentów. Kwota na czerwono, gdy sama przekracza próg.</td></tr>
+                <tr id="kafelek-usa-podatek"><td><span class="ui">Szacowany podatek od spadku</span></td><td>Podatek policzony według przepisów od całości, w dolarach i w złotych. Pod spodem, czy zeznanie Form 706-NA byłoby wymagane (do 9 miesięcy od śmierci).</td></tr>
+            </tbody>
+        </table></div>
+        <p class="read"><b>Jak czytać:</b> próg 60&nbsp;000&nbsp;USD porównuje się z trzema kwotami osobno, ale podatek liczy się zawsze od sumy.
+            Przepisy USA nie rozróżniają brokerów - różni się tylko to, kto w praktyce pilnuje zaświadczenia.</p>
+        <div class="box example"><p class="box-title">Przykład</p><p>Masz akcje spółek z USA warte łącznie 100&nbsp;000&nbsp;USD. Próg jest
+            przekroczony o 40&nbsp;000&nbsp;USD. Szacowany podatek według skali to 10&nbsp;800&nbsp;USD. Przy 60&nbsp;000&nbsp;USD i mniej podatek
+            wynosi zero.</p></div>
+        <p>Gdy suma przekracza próg, nad tabelą pojawia się bursztynowa ramka z ostrzeżeniem. Program opisuje w niej, kto w praktyce pobiera ten
+            podatek, i wspomina, że fundusze ETF z siedzibą poza USA (np. w Irlandii) nie są majątkiem w USA, nawet gdy kupują te same akcje.</p>
+
+        <h3 id="tabela-usa">Tabela „Walory w majątku spadkowym USA”</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Walor</span></td><td>Symbol (odnośnik) i nazwa. Dopisek <span class="ui">kraj z ISIN - sprawdź, czy to nie ADR</span> oznacza, że walor nie ma wpisanego kraju i został uznany za amerykański po numerze ISIN.</td></tr>
+                <tr><td><span class="ui">Rachunki</span></td><td>Na których rachunkach trzymasz ten walor.</td></tr>
+                <tr><td><span class="ui">Wartość (USD)</span></td><td>Dzisiejsza wartość pozycji w dolarach, ze wszystkich rachunków razem.</td></tr>
+                <tr><td><span class="ui">W tym u brokerów z USA</span></td><td>Część tej wartości na rachunkach brokerów z USA; kreska, gdy nie ma.</td></tr>
+                <tr><td><span class="ui">Wartość (zł)</span></td><td>Ta sama wartość w złotych.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="ktore-walory-usa">Które walory się liczą</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Walor</th><th>Czy wchodzi do sumy</th></tr></thead>
+            <tbody>
+                <tr><td>Akcje, ETF-y i fundusze z krajem emitenta „US”</td><td>Tak - z każdego rachunku, także IKE i IKZE, także u polskiego brokera.</td></tr>
+                <tr><td>Akcje, ETF-y i fundusze bez wpisanego kraju, z numerem <a class="term" href="slownik.html#isin">ISIN</a> zaczynającym się od „US”</td><td>Tak, z dopiskiem do sprawdzenia.</td></tr>
+                <tr><td><a class="term" href="slownik.html#kwit-depozytowy">Kwity depozytowe</a> (ADR) spółek spoza USA: ISIN z „US”, ale inny kraj emitenta albo zagraniczna forma prawna w nazwie (np. plc, N.V., AG, S.A., Ltd); także walor bez ISIN-u z krajem „US” i taką formą prawną w nazwie</td><td>Nie - są wypisane pod tabelą jako <span class="ui">Poza sumą</span>, bo ich status jest niejednoznaczny.</td></tr>
+                <tr><td>ETF-y z siedzibą w Irlandii albo Luksemburgu, nawet na indeks amerykański</td><td>Nie.</td></tr>
+                <tr><td>Obligacje, obligacje skarbowe, kryptowaluty, gotówka</td><td>Nie.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="box tip"><p class="box-title">Wskazówka</p><p>Wynik zależy od kraju emitenta wpisanego przy walorze. Jeśli kwit depozytowy
+            zagranicznej spółki trafił do sumy jako amerykański, popraw kraj emitenta na stronie waloru
+            (rozdział <a href="rynek.html">Notowania i instrumenty</a>).</p></div>
+
+        <h3 id="menu-i-teczka-usa">Ostrzeżenie w menu i czerwona teczka</h3>
+        <p>Gdy aktywa w USA przekraczają próg, ikona przy pozycji <span class="ui">Podatki</span> w menu zmienia kolor z niebieskiego na bursztynowy.
+            Po najechaniu myszą dymek podaje kwotę i odsyła do zakładki <span class="ui">Spadek w USA</span>. Znacznik odświeża się po zmianie
+            portfela, a poza tym co kilka minut.</p>
+        <p>Ta sama informacja trafia do <a class="term" href="slownik.html#czerwona-teczka">czerwonej teczki</a> - zestawienia dla bliskich na wypadek
+            Twojej śmierci. Jeśli masz walory spółek z USA, w jej „pierwszych krokach” pojawiają się osobne punkty: dla rachunków u brokerów z USA
+            (zaświadczenie IRS, a przy majątku ponad próg zeznanie Form 706-NA), dla rachunków u brokerów polskich i europejskich oraz
+            zastrzeżenie o przepisach i praktyce. Teczkę opisuje rozdział <a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a>.</p>
+
+        <details class="more"><summary>Dla dociekliwych: jak powstaje szacunek</summary>
+            <ul>
+                <li>Wartość waloru notowanego w dolarach program bierze wprost. Walor w innej walucie przelicza z wartości w złotych tym samym kursem
+                    dolara, którym wycenia portfel. Bez kursu dolara kafelki pokazują „bez kursu USD/PLN”.</li>
+                <li>Podatek liczy się od całej sumy według amerykańskiej skali, a potem odejmuje się stałą kwotę 13&nbsp;000&nbsp;USD - dokładnie tyle
+                    wynosi podatek od pierwszych 60&nbsp;000&nbsp;USD. Stąd zero poniżej progu.</li>
+                <li>To szacunek bez odliczeń (długi, koszty pogrzebu) i według dzisiejszych kursów. W rzeczywistości liczy się wartość z dnia śmierci.</li>
+            </ul>
+        </details>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>To, że brokerzy polscy i europejscy zwykle nie żądają zaświadczenia IRS, jest praktyką,
+            a nie zwolnieniem z podatku - i może się zmienić. Zakładka niczego nie rozstrzyga. Przy kwocie łącznej ponad próg o tym, czy składać
+            zeznanie w USA, warto zdecydować z doradcą znającym amerykańskie prawo podatkowe.</p></div>
+    </section>
+
+    <section id="symulator">
+        <h2>Strona „Symulator podatkowy”</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Analiza → Symulator podatkowy</span> albo przycisk <span class="ui">Symulator podatkowy</span> na stronie <span class="ui">Podatki</span></p>
+        <p>Symulator odpowiada na pytanie „co by było, gdyby”: jak zmieniłby się tegoroczny podatek po sprzedaży wybranych pozycji albo po wpłacie
+            na konto emerytalne. Liczy to z Twoich otwartych pozycji, ich dzisiejszych kursów i tegorocznego raportu PIT-38.</p>
+        <div class="box warn"><p class="box-title">To symulacja, nie porada</p><p>Karty symulatora pokazują skutki podatkowe pewnych operacji.
+            Nie mówią, czy warto je wykonać. Nie biorą pod uwagę tego, czy papier jest dobrą inwestycją, ile wyniosą prawdziwe prowizje ani jak
+            zmieni się kurs. Pod kartami program sam przypomina: „Podpowiedzi nie są poradą inwestycyjną”. Na dole strony jest to samo
+            <span class="ui">Zastrzeżenie</span> co na stronie <span class="ui">Podatki</span>.</p></div>
+        <figure><a href="../img/instrukcja/symulator.webp"><img src="../img/instrukcja/symulator.webp" width="1600" height="1000" loading="lazy" alt="Strona Symulator podatkowy: cztery kafelki i lista kart ze wskazówkami"></a><figcaption>Strona „Symulator podatkowy”.</figcaption></figure>
+
+        <h3 id="symulator-ustawienia">Dwa ustawienia w nagłówku</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Do czego służy</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Prowizja brokera %</span></td><td>Szacowana prowizja od sprzedaży, od 0 do 5% wartości transakcji. Symulowana sprzedaż daje wtedy o tyle mniej pieniędzy, więc strata wychodzi większa, a zysk mniejszy. Początkowo 0.</td></tr>
+                <tr><td><span class="ui">Prowadzę działalność (limit IKZE)</span></td><td>Zaznacz, jeśli prowadzisz działalność gospodarczą - karta limitu IKZE użyje wtedy wyższego limitu wpłat.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Po zmianie któregokolwiek pola karty liczą się od nowa. Ustawienia dotyczą tylko tej strony i nie są zapamiętywane.</p>
+        <p>Symulator działa wyłącznie dla własnego portfela. Przy oglądaniu portfela udostępnionego przez kogoś zobaczysz napis
+            <span class="ui">Symulator działa tylko dla własnego portfela</span>.</p>
+
+        <h3 id="symulator-kafelki">Cztery kafelki</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Kafelek</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr id="kafelek-symulator-podatek"><td><span class="ui">Podatek [rok] (do dziś)</span></td><td>Podatek za bieżący rok z tego, co już się wydarzyło - ta sama liczba co na Pulpicie i w zakładce <span class="ui">PIT-38</span>.</td></tr>
+                <tr id="kafelek-symulator-dochod"><td><span class="ui">Dochód ze zbycia</span></td><td>Tegoroczny przychód minus koszty ze sprzedaży papierów. Z plusem - dochód, z minusem - strata.</td></tr>
+                <tr id="kafelek-symulator-niezrealizowany"><td><span class="ui">Niezrealizowany wynik (opodatkowane konta)</span></td><td>Zysk albo strata „na papierze” na pozycjach, które wciąż masz na zwykłych rachunkach - bez kryptowalut i obligacji skarbowych.</td></tr>
+                <tr id="kafelek-symulator-oszczednosc"><td><span class="ui">Potencjalna oszczędność</span></td><td>Suma kwot z kart o realizacji strat. Podpis: <span class="ui">z realizacji strat w tym roku</span>.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="symulator-karty">Jak czytać kartę</h3>
+        <p>Pod kafelkami jest lista kart, ułożona od spraw najpilniejszych. Każda karta ma tytuł i opis z kwotami, a część kart
+            także pole <span class="ui">wpływ na podatek</span> po prawej stronie, z kwotą poprzedzoną minusem (w karcie o podatku u źródła jest
+            to kwota nadwyżki, której nie da się odliczyć). Symbol waloru w tytule jest
+            odnośnikiem do jego strony. Karty dotyczące konkretnego waloru mają przyciski:</p>
+        <ul>
+            <li><span class="ui">Szczegóły</span> - otwiera stronę waloru,</li>
+            <li><span class="ui">Zarejestruj sprzedaż</span> - otwiera okno nowej operacji sprzedaży tego waloru. Program niczego nie sprzedaje
+                u brokera: służy tylko do zapisania sprzedaży, którą wykonujesz samodzielnie na swoim rachunku.</li>
+        </ul>
+        <p>Kwoty w opisach mają dopisek „ok.”, bo są przybliżone: symulator bierze ostatni znany kurs waloru i bieżący kurs waluty, a prawdziwa
+            sprzedaż rozliczy się po kursie transakcji i kursie NBP z właściwego dnia.</p>
+
+        <div class="ind" id="karta-realizacja-strat">
+            <h3>Karta „Zrealizuj stratę na …”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> masz w tym roku dochód do opodatkowania i jednocześnie pozycję, która jest na minusie. Karta
+                liczy, o ile spadłby podatek po sprzedaży tej pozycji.</p>
+            <p>Strata „na papierze” nie zmniejsza podatku. Zmniejsza go dopiero strata po sprzedaży - bo wtedy odejmuje się od tegorocznego dochodu.
+                Karta podaje: ile sztuk (licząc od najstarszych partii, na którym rachunku), jaka wyszłaby strata i o ile obniżyłaby podatek.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>W tym roku masz 5&nbsp;000&nbsp;zł dochodu ze sprzedaży. W portfelu jest
+                100 akcji Spółki B kupionych po 50&nbsp;zł, dziś wartych po 30&nbsp;zł. Karta pokaże: sprzedaż 100&nbsp;szt. da stratę ok.
+                2&nbsp;000&nbsp;zł i obniży podatek o ok. 380&nbsp;zł (19% z 2&nbsp;000&nbsp;zł).</p></div>
+            <p>Opis karty kończy się zdaniem, że papiery można od razu odkupić, bo w Polsce nie ma reguły „wash-sale” (w niektórych krajach strata
+                się nie liczy, gdy ten sam papier zostaje zaraz odkupiony). Dodaje też, żeby pamiętać o prowizjach i nowym koszcie nabycia. To ważne:
+                po odkupieniu taniej nowy koszt zakupu jest niższy, więc przy przyszłej sprzedaży dochód wyjdzie odpowiednio większy.</p>
+            <details class="more"><summary>Dla dociekliwych: jak powstaje ta karta</summary>
+                <ul>
+                    <li>Karty pojawiają się tylko wtedy, gdy tegoroczny dochód po odliczeniu strat z lat ubiegłych jest większy od zera.</li>
+                    <li>Dla każdej pozycji na zwykłym rachunku program symuluje sprzedaż kolejnych partii od najstarszej (FIFO) i wybiera taką liczbę
+                        sztuk, przy której łączna strata jest największa. Wskazania partii symulacja nie uwzględnia.</li>
+                    <li>Karty są ułożone od największej straty. Oszczędność liczy się najwyżej od dochodu, który został do „pokrycia” - gdy dochód jest
+                        już pokryty, kolejne karty się nie pojawiają.</li>
+                    <li>Pomijane są kryptowaluty (ich strata nie zmniejsza podatku od papierów), obligacje skarbowe, rachunki IKE, IKZE, PPK, PPE i OKI
+                        oraz walory bez kursu.</li>
+                    <li>Po ostatniej sesji, z której sprzedaż rozliczy się jeszcze w tym roku, karta dla danego waloru znika - taka sprzedaż trafiłaby
+                        już do następnego roku.</li>
+                </ul>
+            </details>
+        </div>
+
+        <div class="ind" id="karta-straty-bez-korzysci">
+            <h3>Karta „Niezrealizowane straty bez bieżącej korzyści”</h3>
+            <p>Pojawia się zamiast kart realizacji strat, gdy masz pozycje na minusie, ale w tym roku nie ma dochodu, który można by pomniejszyć.
+                Podaje łączną kwotę takich strat i przypomina, że strata po sprzedaży dałaby wtedy tylko prawo do odliczania w kolejnych pięciu
+                latach (sekcja <a href="#straty">Straty z lat ubiegłych</a>).</p>
+        </div>
+
+        <div class="ind" id="karta-realizacja-zyskow">
+            <h3>Karta „Podnieś koszt nabycia … bez podatku”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> sytuacja odwrotna - rok jest na stracie, a w portfelu jest pozycja na plusie. Zysk z jej
+                sprzedaży „zmieściłby się” w tegorocznej stracie i nie dałby podatku.</p>
+            <p>Karta podaje, ile sztuk można by sprzedać, żeby zysk nie przekroczył tegorocznej straty, i jaki przyszły podatek od tego zysku by
+                zniknął. Po odkupieniu papiery mają wyższy koszt zakupu, więc przy przyszłej sprzedaży dochód będzie mniejszy. Karta zaznacza też
+                drugą możliwość: zostawić stratę i odliczać ją przez pięć kolejnych lat.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Tegoroczna strata to 3&nbsp;000&nbsp;zł. W portfelu jest pozycja Spółki C
+                z zyskiem „na papierze” 5&nbsp;000&nbsp;zł. Karta wyliczy liczbę sztuk, których sprzedaż da ok. 3&nbsp;000&nbsp;zł zysku - akurat
+                tyle, ile wynosi strata - i pokaże wpływ na podatek ok. 570&nbsp;zł.</p></div>
+            <p>Liczbę sztuk program dobiera partia po partii, od najstarszej, bo starsze partie mają zwykle inny koszt niż nowsze.</p>
+        </div>
+
+        <div class="ind" id="karta-straty-z-lat">
+            <h3>Karta „Odliczenie strat z lat ubiegłych”</h3>
+            <p>Pojawia się, gdy w zakładce <span class="ui">Straty z lat ubiegłych</span> jest coś do odliczenia w tym roku. Gdy masz dochód, podaje
+                kwotę możliwego odliczenia i to, o ile obniży ono podatek. Gdy dochodu nie ma - informuje, ile strat czeka na wykorzystanie.
+                Program odlicza je w raporcie sam; karta tylko o tym przypomina.</p>
+        </div>
+
+        <div class="ind" id="karta-ostatnie-sesje">
+            <h3>Karta „Ostatnie sesje rozliczane w … r.”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> żeby sprzedaż liczyła się jeszcze w tym roku, trzeba ją zawrzeć kilka dni przed sylwestrem.</p>
+            <p>Przychód powstaje w dniu rozrachunku, a ten wypada dzień albo dwa po transakcji. Karta podaje ostatni dzień, w którym transakcja
+                na giełdzie w Warszawie i na giełdach w USA rozliczy się jeszcze w bieżącym roku, razem z cyklem (np. T+2). Widać ją od października
+                oraz zawsze wtedy, gdy na liście jest karta o realizacji strat albo zysków. W grudniu trafia na samą górę listy.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>W 2026&nbsp;r. karta podaje: GPW - 28.12.2026 (T+2), USA - 30.12.2026 (T+1).
+                Sprzedaż w Warszawie 29 albo 30 grudnia rozliczyłaby się już w styczniu i trafiła do zeznania za 2027&nbsp;r., bo 31 grudnia
+                nie liczy się do terminu rozrachunku.</p></div>
+        </div>
+
+        <div class="ind" id="karta-podatek-u-zrodla">
+            <h3>Karta „Zbyt wysoki podatek u źródła (…)”</h3>
+            <p>Osobna karta dla każdego kraju, z którego w tym roku przyszły dywidendy z podatkiem pobranym ponad to, co da się odliczyć w Polsce
+                (sekcja <a href="#limit-odliczenia">Limit odliczenia</a>). Wymienia spółki, podaje stawkę odliczaną w Polsce i kwotę nadwyżki, która
+                nie jest odliczalna. Przy USA dopisuje formularz W-8BEN składany u brokera, przy innych krajach - sprawdzenie możliwości zwrotu
+                w kraju, który pobrał podatek. Drobne przekroczenia wynikające z zaokrągleń brokera do centa nie tworzą karty.</p>
+        </div>
+
+        <div class="ind" id="karta-limity">
+            <h3>Karty „Limit wpłat IKE na … r.” i „Limit wpłat IKZE na … r.”</h3>
+            <p>Dla każdego czynnego rachunku IKE i IKZE, na którym limit nie jest jeszcze wykorzystany, karta podaje, ile można jeszcze wpłacić
+                w tym roku, i roczny limit. Przy IKZE dodaje, ile wyniósłby zwrot podatku przy stawce 12% i przy 32%. Przy IKE przypomina
+                o zwolnieniu zysków z podatku Belki przy wypłacie po 60. roku życia. Limity i sposób liczenia wpłat opisuje sekcja
+                <a href="#limity-wplat">Roczne limity wpłat</a>.</p>
+        </div>
+
+        <div class="ind" id="karta-brak">
+            <h3>Karta „Brak rekomendacji”</h3>
+            <p>Gdy żaden z powyższych warunków nie jest spełniony, zobaczysz jedną kartę z informacją, że na podstawie bieżących danych nie widać
+                operacji, które obniżyłyby tegoroczny podatek.</p>
+        </div>
+    </section>
+
+    <section id="terminy">
+        <h2>Terminy podatkowe</h2>
+        <p>Program pilnuje kilku dat związanych z podatkami i sam przesuwa je, gdy wypadają w dzień wolny.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Termin</th><th>Kiedy</th><th>Gdzie go widać</th></tr></thead>
+            <tbody>
+                <tr><td>Złożenie PIT-38 i zapłata podatku</td><td>30 kwietnia roku następującego po roku podatkowym</td><td><span class="ui">Kalendarz</span> - wpis „PIT-38 za … - termin złożenia i zapłaty”, który prowadzi do strony <span class="ui">Podatki</span></td></tr>
+                <tr><td>Zeznanie i zapłata podatku OKI</td><td>31 maja roku następującego po roku podatkowym</td><td>zakładka <span class="ui">OKI</span>, kafelek z podatkiem (<span class="ui">do zapłaty do</span>)</td></tr>
+                <tr><td>Ostatnia sesja rozliczana w danym roku</td><td>kilka dni przed końcem grudnia, zależnie od rynku</td><td><span class="ui">Symulator podatkowy</span>, karta <a href="#karta-ostatnie-sesje">Ostatnie sesje rozliczane w … r.</a></td></tr>
+                <tr><td>Ostatni dzień wpłat na IKE i IKZE w rocznym limicie</td><td>31 grudnia</td><td><span class="ui">Kalendarz</span> - wpis „Ostatni dzień wpłat w limicie za …”</td></tr>
+                <tr><td>Ostatnie zeznanie, w którym da się odliczyć stratę</td><td>zeznanie za piąty rok po roku straty</td><td>zakładka <span class="ui">Straty z lat ubiegłych</span>, dopisek przy roku</td></tr>
+            </tbody>
+        </table></div>
+
+        <div class="ind" id="przesuwanie-terminow">
+            <h3>Przesuwanie terminu z dnia wolnego</h3>
+            <p class="plain"><b>Prostymi słowami:</b> gdy ostatni dzień terminu wypada w sobotę, niedzielę albo święto, termin mija dopiero
+                w najbliższy dzień roboczy.</p>
+            <p>Program stosuje tę zasadę do terminu PIT-38 i podatku OKI. Zna polskie dni ustawowo wolne od pracy, w tym święta ruchome
+                (Wielkanoc, Boże Ciało) i Wigilię, wolną od 2025&nbsp;r.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>30.04.2028 to niedziela, a 1.05.2028 to święto. Termin zeznania za
+                2027&nbsp;r. program pokaże więc jako 2.05.2028.</p></div>
+        </div>
+
+        <p>Terminy z Kalendarza opisuje rozdział <a href="pulpit.html">Pulpit i kalendarz</a>. O zbliżającym się terminie rocznego zeznania
+            program może też przypomnieć e-mailem albo powiadomieniem na telefon - włącza się to w ustawieniach powiadomień
+            (rozdział <a href="ustawienia.html">Ustawienia</a>).</p>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Podatek od wynajmu mieszkania
+            (<a class="term" href="slownik.html#ryczalt-od-najmu">ryczałt od najmu</a>) ma własne terminy wpłat i nie jest częścią PIT-38.
+            Program liczy go przy nieruchomościach - opis w rozdziale <a href="nieruchomosci.html">Nieruchomości</a>.</p></div>
+    </section>
+
+    <section id="zalozenia">
+        <h2>Zasady przyjęte przez program</h2>
+        <p>Na dole stron <span class="ui">Podatki</span> i <span class="ui">Symulator podatkowy</span> jest bursztynowa ramka
+            <span class="ui">Zastrzeżenie</span>. Jej treść jest też w pliku PDF z rozliczeniem. Mówi to samo, co ramka na początku tego rozdziału:
+            wyliczenia są pomocnicze, nie są doradztwem podatkowym ani wiążącą interpretacją przepisów, wynik zależy od kompletności i poprawności
+            danych, przed złożeniem zeznania trzeba go porównać z dokumentami brokerów, a za treść zeznania odpowiada podatnik.</p>
+        <p>Pod zastrzeżeniem rozwija się lista <span class="ui">Zasady przyjęte w sprawach spornych i uproszczenia</span>. To miejsca, w których
+            przepisy albo praktyka urzędów i sądów nie są jednoznaczne, a program musiał coś przyjąć. Oto one prostym językiem:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Sprawa</th><th>Co przyjmuje program</th><th>Więcej</th></tr></thead>
+            <tbody>
+                <tr><td>Ile podatku zapłaconego za granicą od dywidend wolno odliczyć</td><td>Do stawki z umowy (jak liczą urzędy) albo do 19% (jak orzekają sądy administracyjne) - wybierasz samodzielnie.</td><td><a href="#limit-odliczenia">Limit odliczenia</a></td></tr>
+                <tr><td>Z którego dnia jest kurs i do którego roku należy sprzedaż</td><td>Decyduje dzień rozrachunku, w którym papiery zmieniają właściciela. Część brokerów i poradników liczy od dnia transakcji - różnica dotyczy sprzedaży z ostatnich dni grudnia.</td><td><a href="#rozrachunek">Dzień rozrachunku</a></td></tr>
+                <tr><td>Która partia została sprzedana</td><td>Gdy przy sprzedaży wskazano partię, program jej użyje zamiast najstarszej. Urząd może uznać papiery jednego rachunku za nierozróżnialne i wymagać FIFO.</td><td><a href="#kolejnosc-partii">FIFO albo wskazana partia</a></td></tr>
+                <tr><td>Gotówka zamiast akcji przy wydzieleniu albo za ułamek akcji</td><td>Liczona jak sprzedaż w części C, tak jak w PIT-8C brokera, a nie jak dywidenda.</td><td><a href="#wyplata-za-akcje">Wypłata gotówki za akcje</a></td></tr>
+                <tr><td>Straty z lat ubiegłych</td><td>Program przyjmuje jednorazowe odliczenie do 5&nbsp;mln&nbsp;zł, dopóki żadne zapisane odliczenie danej straty nie przekroczyło 50%. Zakłada przy tym, że ten wariant można wybrać także po latach odliczania po 50%.</td><td><a href="#straty">Straty z lat ubiegłych</a></td></tr>
+                <tr><td>Dywidendy polskich spółek i odsetki krajowe</td><td>Na koncie polskiego brokera program zakłada, że podatek pobrał płatnik - nawet gdy nie ma go w zaimportowanym pliku. Na koncie bez płatnika wypłata bez podatku dostaje 19% w zeznaniu.</td><td><a href="#dywidendy-polskie">Dywidendy spółek polskich</a></td></tr>
+                <tr><td>IKE, IKZE, PPK i PPE</td><td>Wypłata na warunkach ustawy, bez zwrotu przed terminem.</td><td><a href="#ike-ikze">Konta bez podatku od zysków</a></td></tr>
+                <tr><td>OKI</td><td>Zyski bez PIT. Podatek od wartości aktywów jest szacowany z historii operacji i notowań: waluty po kursie NBP z dnia wyceny; fundusz liczy się do zwolnienia, gdy co najmniej 70% jego składu to Polska; fundusz bez krajów w składzie - bez zwolnienia. Wiążące są dane instytucji prowadzącej OKI.</td><td><a href="#oki">OKI</a></td></tr>
+                <tr><td>Podatek od spadków w USA</td><td>Szacunek dla osoby bez obywatelstwa i rezydencji USA: kwota wolna 60&nbsp;000&nbsp;USD, amerykańska skala, bez odliczeń, według dzisiejszych kursów. Kwity depozytowe spółek spoza USA są poza sumą. Wiążące jest zeznanie Form 706-NA.</td><td><a href="#spadek-usa">Podatek od spadków w USA</a></td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="ograniczenia">Ograniczenia, o których warto pamiętać</h3>
+        <ul>
+            <li>Raport jest tak dobry, jak dane. Brakujący zakup, zła data albo pominięta dywidenda zmieniają wynik - dlatego kafelek
+                <span class="ui">Kompletność danych</span> i lista uwag są równie ważne jak kwota podatku.</li>
+            <li>Kraj spółki i giełdę program bierze z danych waloru. Od kraju zależy stawka z umowy i rozpiska PIT/ZG, od giełdy - dzień rozrachunku.</li>
+            <li>Gdy podatek od polskiej dywidendy pobrano tylko częściowo, program ostrzega, ale brakującej części nie dolicza.</li>
+            <li>Kalkulator i Symulator podatkowy dobierają partie tylko od najstarszej (FIFO).</li>
+            <li>Symulator i szacunek „gdyby sprzedać wszystko dziś” korzystają z ostatnich kursów, więc pokazują kwoty przybliżone.</li>
+            <li>Rocznego podatku OKI nie ma jeszcze w stopach zwrotu po podatku we Wskaźnikach.</li>
+            <li>Program nie wypełnia ani nie wysyła formularza do urzędu. Daje liczby i rozpiskę, które przepisujesz samodzielnie.</li>
+        </ul>
+    </section>
+
+    <section id="pytania">
+        <h2>Najczęstsze pytania</h2>
+
+        <h3 id="pytanie-zlozenie-zeznania">Czy FinTeczka złoży za mnie PIT-38?</h3>
+        <p>Nie. Program niczego nie wysyła do urzędu i nie wypełnia formularza. Przygotowuje liczby do poszczególnych części zeznania, rozpiskę
+            do załącznika PIT/ZG i pliki do pobrania (<span class="ui">PDF</span>, <span class="ui">Excel</span>, <span class="ui">Dla księgowego</span>).
+            Kwoty przepisujesz samodzielnie, po porównaniu z dokumentami od brokerów. Za treść zeznania odpowiadasz Ty.</p>
+
+        <h3 id="pytanie-roznica-z-pit-8c">Dlaczego wynik różni się od PIT-8C albo zestawienia brokera?</h3>
+        <p>Najczęstsze powody wynikające z tego, jak liczy program:</p>
+        <ul>
+            <li>sprzedaż z ostatnich dni grudnia - program przypisuje ją do roku rozrachunku, a broker mógł liczyć od dnia transakcji,</li>
+            <li>w programie brakuje części historii (kafelek <span class="ui">Kompletność danych</span> i uwaga „brak zakupu w historii”),</li>
+            <li>inna partia zakupu: FIFO albo wskazana partia (np. zamykana pozycja w XTB) - sprawdź znaczki <span class="ui">wskazana</span> w tabeli sprzedaży,</li>
+            <li>prowizje pominięte przy ręcznym wpisywaniu operacji,</li>
+            <li>zaokrąglenia - broker podaje zwykle pełne złote, a różnice poniżej złotówki nie są rozbieżnością.</li>
+        </ul>
+        <p>Do porównania służy karta <a href="#wg-kont">Podsumowanie wg kont</a>: pokazuje przychód, koszty i dywidendy każdego rachunku osobno.</p>
+
+        <h3 id="pytanie-niepelne">Co zrobić, gdy kafelek pokazuje „Niepełne”?</h3>
+        <p>Przeczytaj ramkę <span class="ui">Do weryfikacji przed złożeniem zeznania</span> - każda uwaga wskazuje walor i dzień operacji.
+            Najczęściej brakuje zakupu sprzedanych papierów: dodaj go ręcznie albo zaimportuj starszy plik od brokera. Po uzupełnieniu danych raport
+            przeliczy się sam. Dopóki dane są niepełne, kwoty podatku nie nadają się do przepisania.</p>
+
+        <h3 id="pytanie-grudzien">Dlaczego sprzedaż z końca grudnia jest w raporcie za następny rok?</h3>
+        <p>Bo program liczy rok według dnia rozrachunku, a ten wypada dzień albo dwa dni robocze po transakcji. Sprzedaż z ostatnich sesji roku
+            rozlicza się już w styczniu. W tabeli sprzedaży widać obie daty: dzień transakcji i - pogrubiony - dzień rozrachunku. Ostatni dzień,
+            w którym sprzedaż liczy się jeszcze w bieżącym roku, podaje karta <a href="#karta-ostatnie-sesje">Ostatnie sesje rozliczane w … r.</a>
+            w Symulatorze podatkowym.</p>
+
+        <h3 id="pytanie-podatek-z-usa">Od dywidendy z USA pobrano 30% podatku. Ile odliczę w Polsce?</h3>
+        <p>To zależy od limitu wybranego w zakładce <span class="ui">Stawki z umów</span>. Przy limicie <span class="ui">Do stawki z umowy</span> program
+            odliczy 15% kwoty brutto, a resztę pokaże w uwagach jako nadwyżkę nieodliczalną w Polsce. Przy limicie
+            <span class="ui">Do 19% (limit z ustawy)</span> odliczy 19% i poda osobno, o ile to więcej niż przy stawce z umowy. Uwaga w raporcie
+            i karta w Symulatorze wspominają przy USA o formularzu W-8BEN składanym u brokera. Szczegóły:
+            <a href="#limit-odliczenia">Limit odliczenia i jego przełącznik</a>.</p>
+
+        <h3 id="pytanie-ike">Mam IKE albo IKZE. Dlaczego nie widzę ich sprzedaży w PIT-38?</h3>
+        <p>Rachunki IKE, IKZE, PPK, PPE i OKI nie są rozliczane w PIT-38, więc ich sprzedaży i dywidend nie ma w tabelach. Łączny wynik ze
+            sprzedaży na takich rachunkach widać tylko w wierszu informacyjnym pod kartą części C. Jeśli rachunek emerytalny pojawia się w raporcie,
+            sprawdź jego rodzaj w oknie rachunku - zapewne jest ustawiony jako <span class="ui">Zwykły</span>.</p>
+
+        <h3 id="pytanie-brak-historii">Nie mam w programie całej historii. Jak policzyć podatek za jeden rok?</h3>
+        <p>Użyj zakładki <a href="#kalkulator">Kalkulator</a>. Wpisz albo wczytaj z pliku CSV sprzedaże z tego roku i wszystkie zakupy
+            sprzedanych papierów, dodaj dywidendy zagraniczne i kliknij <span class="ui">Oblicz podatek</span>. Te operacje nie zapisują się w portfelu.</p>
+
+        <h3 id="pytanie-bursztynowa-ikona">Dlaczego ikona przy „Podatkach” w menu jest bursztynowa?</h3>
+        <p>Walory spółek z USA w Twoim portfelu są łącznie warte więcej niż 60&nbsp;000&nbsp;USD - próg amerykańskiego podatku od spadków.
+            Nie ma to związku z rocznym zeznaniem. Szczegóły są w zakładce <span class="ui">Spadek w USA</span> i w sekcji
+            <a href="#spadek-usa">Podatek od spadków w USA</a>.</p>
+
+        <h3 id="pytanie-symulator-porada">Czy Symulator podatkowy mówi, co sprzedać?</h3>
+        <p>Nie. Pokazuje, jak wybrane operacje zmieniłyby tegoroczny podatek - nic więcej. Nie ocenia papierów, nie zna Twoich planów i liczy
+            na przybliżonych kursach. Decyzja o sprzedaży albo zakupie należy do Ciebie.</p>
+    </section>
+</main>
+<aside class="m-toc" aria-label="Na tej stronie"></aside>
+</div>
+<footer class="m-foot">
+    <p>FinTeczka nie jest doradztwem inwestycyjnym ani podatkowym - wyliczenia są pomocnicze, a za decyzje i treść zeznań odpowiada użytkownik.</p>
+    <p>Instrukcja, jej rysunki i zrzuty ekranu są chronione prawem autorskim. Wolno je czytać i podawać do nich odnośniki; kopiowanie i publikowanie w innym miejscu wymaga zgody - <a href="./#prawa">zasady korzystania</a>.</p>
+    <p>Ta strona nie używa ciasteczek, statystyk ani zewnętrznych skryptów. © 2026 FinTeczka</p>
+</footer>
+</body>
+</html>

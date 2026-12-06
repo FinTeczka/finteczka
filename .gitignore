@@ -1,0 +1,33 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.idea/
+*.swp
+TestResults/
+coverage*/
+
+## Dane aplikacji (SQLite, klucze ochrony danych)
+# Baza użytkownika (katalog danych aplikacji) - nie "data/", bo na systemach bez rozróżniania wielkości liter wykluczyłoby src/FinTeczka.Infrastructure/Data (czcionki, CPI GUS)
+/src/FinTeczka.Web/data/
+/plus/src/FinTeczka.Plus.Host/data/
+.devdata/
+*.db
+*.db-shm
+*.db-wal
+
+## Paczki i wyniki publikacji
+deploy/out/
+
+## Dawny instalator Syncfusion (1,2 GB, lokalne paczki NuGet do etapu 8 migracji na Radzen) - nieużywany; ignorowany, gdyby został na dysku
+syncfusionessentialblazor/
+
+## Przykładowe eksporty od brokerów (dane osobiste) - tylko lokalnie
+examples/
+# Domyślny katalog wyników tools/zaciemnij_xtb.py - raporty brokera, nawet zaciemnione, nie trafiają do repozytorium
+/zaciemnione/
+
+## Robocze worktree agentów Claude Code
+.claude/worktrees/

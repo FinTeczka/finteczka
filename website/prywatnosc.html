@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Polityka prywatności - FinTeczka</title>
+<meta name="description" content="Polityka prywatności finteczka.pl i programu FinTeczka: brak ciasteczek, śledzenia i formularzy, logi serwera WWW, kontakt przez GitHub Issues oraz lokalne dane na Twoim serwerze.">
+<link rel="canonical" href="https://finteczka.pl/prywatnosc.html">
+<link rel="license" href="instrukcja/#prawa">
+<meta name="color-scheme" content="dark light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/manual.css">
+<script src="js/doc.js" defer></script>
+</head>
+<body class="m-doc-page">
+<a class="skip" href="#tresc">Przejdź do treści</a>
+<header class="m-top">
+    <a class="m-brand" href="./" aria-label="FinTeczka - strona programu"><img src="img/logo.svg" width="30" height="30" alt=""><span>Fin<b>Teczka</b></span></a>
+    <span class="m-title">Prywatność</span>
+    <div class="m-tools">
+        <a class="m-btn" href="./">Strona programu</a>
+        <a class="m-btn" href="regulamin.html">Zasady i regulamin</a>
+        <a class="m-btn" href="instrukcja/">Instrukcja</a>
+    </div>
+</header>
+<div class="m-layout m-single">
+<main class="m-doc" id="tresc">
+    <p class="m-crumb">Dokumenty · Ochrona danych</p>
+    <h1>Polityka prywatności</h1>
+    <p class="lead">Jakie informacje techniczne pojawiają się przy odwiedzinach strony <code>finteczka.pl</code> i jak działa kontakt z projektem. Bez żargonu. Obowiązuje od 6&nbsp;grudnia&nbsp;2026.</p>
+
+    <div class="box tip">
+        <p class="box-title">W skrócie</p>
+        <p>Strona <code>finteczka.pl</code> <b>nie używa ciasteczek (cookies), statystyk, reklam, formularzy ani skryptów firm trzecich</b>. Nie prowadzimy rejestracji, sprzedaży ani własnej skrzynki kontaktowej. Sam program FinTeczka działa lokalnie na Twoim serwerze - twórca nie widzi Twoich finansów, transakcji ani haseł.</p>
+    </div>
+
+    <section id="strona">
+        <h2>1. Odwiedziny strony i instrukcji</h2>
+        <ul>
+            <li>Strona główna i instrukcja <b>nie zapisują ciasteczek</b>, nie uruchamiają analityki (np. Google Analytics), nie ładują zewnętrznych czcionek ani formularzy śledzących.</li>
+            <li>W instrukcji użytkownika wybór motywu (jasny/ciemny) zapisywany jest wyłącznie lokalnie w Twojej przeglądarce (<code>localStorage</code>) i nigdy nie opuszcza Twojego urządzenia.</li>
+            <li><b>Wersja demonstracyjna (<code>demo.finteczka.pl</code>):</b> to działający program FinTeczka z kontem pokazowym, a nie część tej strony. Używa wyłącznie ciasteczek niezbędnych do działania: zabezpieczenia formularza logowania (już na ekranie logowania), sesji po zalogowaniu oraz zapamiętanego motywu i szerokości strony. Nie ma w niej analityki ani skryptów firm trzecich. Program zlicza zbiorczo wejścia na ekran logowania i logowania na konto pokazowe - same liczby, bez adresów IP i bez danych odwiedzających. Konto pokazowe jest tylko do odczytu, więc niczego w nim nie zapiszesz.</li>
+            <li><b>Logi serwera WWW:</b> jak każda strona internetowa, serwer hostingu (OVH SAS, infrastruktura w Unii Europejskiej) zapisuje standardowe logi techniczne połączeń (adres IP, data i godzina, adres żądanej podstrony, oznaczenie przeglądarki). Służą one wyłącznie do zapewnienia działania i bezpieczeństwa serwera i są automatycznie usuwane zgodnie z rotacją logów dostawcy hostingu.</li>
+        </ul>
+    </section>
+
+    <section id="kontakt">
+        <h2>2. Zgłoszenia błędów i pytania (GitHub Issues)</h2>
+        <p>Zgłoszenia błędów, propozycje formatów importu i pytania o program przyjmowane są wyłącznie przez publiczne <a href="https://github.com/FinTeczka/finteczka/issues" target="_blank" rel="noopener">GitHub Issues</a>. Strona <code>finteczka.pl</code> nie zbiera adresów e&#8209;mail ani formularzy kontaktowych.</p>
+        <p>Kontami użytkowników i danymi zamieszczanymi w serwisie GitHub zarządza niezależnie <b>GitHub, Inc.</b> na podstawie własnych zasad (<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub Privacy Statement</a>).</p>
+        <div class="box warn">
+            <p class="box-title">Zgłoszenia na GitHubie są publiczne</p>
+            <p>Nigdy nie załączaj prawdziwych wyciągów bankowych ani maklerskich. Jeśli prosisz o obsługę nowego formatu pliku, zostaw w przykładzie wyłącznie nagłówki kolumn i 2–3 wiersze ze zmyślonymi kwotami - bez imienia, nazwiska, PESEL-u ani numeru rachunku.</p>
+        </div>
+    </section>
+
+    <section id="program">
+        <h2>3. Dane w samym programie FinTeczka</h2>
+        <p>FinTeczka jest programem uruchamianym samodzielnie na Twoim sprzęcie (Docker lub Linux/LXC). Wszystkie Twoje dane finansowe, konta, transakcje, wydatki i czerwona teczka pozostają wyłącznie u Ciebie - twórca nie ma do nich dostępu, nie przechowuje ich i nie jest ich administratorem. Program nie zawiera telemetrii i bez wpisanego klucza nie nawiązuje żadnych połączeń licencyjnych; kod źródłowy wersji Podstawowej (Core) jest publicznie dostępny na GitHubie na licencji GNU AGPL-3.0.</p>
+        <p>Jeżeli w Ustawieniach programu włączysz dobrowolnie usługi zewnętrzne z własnym kluczem (np. asystent AI, Pushover, Eulerpool, Interactive Brokers Flex, własny serwer poczty SMTP), połączenia te idą bezpośrednio z Twojego serwera do wybranego przez Ciebie dostawcy - na zasadach tego dostawcy. Zakres danych wysyłanych do modelu AI opisuje <a href="instrukcja/ustawienia.html#co-jest-wysylane">instrukcja użytkownika</a>.</p>
+    </section>
+
+    <section id="odbiorcy">
+        <h2>4. Infrastruktura i dostawcy</h2>
+        <p>Strona <code>finteczka.pl</code> nie sprzedaje żadnych danych, nie prowadzi profilowania ani nie wyświetla reklam. Zewnętrzni dostawcy techniczni to wyłącznie:</p>
+        <ul>
+            <li><b>OVH SAS</b> (Francja / Unia Europejska) - hosting statycznej strony <code>finteczka.pl</code> (standardowe logi techniczne serwera WWW),</li>
+            <li><b>GitHub, Inc.</b> - odrębny serwis, w którym udostępniane są kod źródłowy wersji Podstawowej, wydania programu oraz publiczne zgłoszenia (<a href="https://github.com/FinTeczka/finteczka/issues" target="_blank" rel="noopener">GitHub Issues</a>), jeżeli sam zdecydujesz się tam przejść.</li>
+        </ul>
+    </section>
+</main>
+<aside class="m-toc" aria-label="Na tej stronie">
+    <p class="g">Na tej stronie</p>
+    <a href="#strona">1. Odwiedziny strony</a>
+    <a href="#kontakt">2. Zgłoszenia (GitHub Issues)</a>
+    <a href="#program">3. Dane w programie</a>
+    <a href="#odbiorcy">4. Infrastruktura i dostawcy</a>
+</aside>
+</div>
+<footer class="m-foot">
+    <p><a href="./">Strona programu</a> · <a href="instrukcja/">Instrukcja użytkownika</a> · <a href="regulamin.html">Zasady i regulamin</a> · <a href="instrukcja/#prawa">Zasady korzystania</a></p>
+    <p>FinTeczka nie jest doradztwem inwestycyjnym ani podatkowym - wyliczenia są pomocnicze, a za decyzje i treść zeznań odpowiada użytkownik.</p>
+    <p>Niezależny, niekomercyjny projekt hobbystyczny. Ta strona nie używa ciasteczek, statystyk ani zewnętrznych skryptów. © 2026 FinTeczka</p>
+</footer>
+</body>
+</html>

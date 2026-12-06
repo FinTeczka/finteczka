@@ -1,0 +1,169 @@
+@* Szybka zmiana waloru na jego stronie, bez powrotu do listy „Instrumenty”: podpowiedzi z tego samego katalogu od pierwszej litery
+   (InstrumentQuickSearch), pierwsza podświetlona - Enter ją otwiera, strzałki zmieniają wybór, Esc czyści, kliknięcie otwiera walor. *@
+@inject InstrumentService Instruments
+@inject UserContext Ctx
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+@inject IAppClock Clock
+
+<div class="iswitch no-print">
+    <div class="ipicker-input">
+        <Icon Name="search" Size="16" />
+        <input @ref="input" class="input" placeholder="Przejdź do waloru…" value="@query" autocomplete="off" spellcheck="false"
+               role="combobox" aria-label="Przejdź do innego waloru" aria-autocomplete="list" aria-controls="iswitch-list"
+               aria-expanded="@(Open ? "true" : "false")"
+               @oninput="OnInputAsync" @onkeydown="OnKeyDownAsync" @onfocus="OnFocusAsync" @onblur="() => focused = false" />
+        @if (query.Length > 0)
+        {
+            <button type="button" class="icon-btn iswitch-clear" title="Wyczyść" @onmousedown:preventDefault="true" @onclick="Clear"><Icon Name="x" Size="15" /></button>
+        }
+    </div>
+    @if (Open)
+    {
+        @* Wciśnięcie myszy na liście nie zabiera fokusu z pola - inaczej lista zniknęłaby (onblur), zanim kliknięcie wybierze walor. *@
+        @if (results.Count > 0)
+        {
+            <div id="iswitch-list" @ref="list" class="ipicker-results" role="listbox" @onmousedown:preventDefault="true">
+                @for (var i = 0; i < results.Count; i++)
+                {
+                    var r = results[i];
+                    var index = i;
+                    <div class="ipicker-item @(index == highlighted ? "active" : "")" role="option" aria-selected="@(index == highlighted ? "true" : "false")"
+                         @onclick="() => GoAsync(r)">
+                        <InstrumentLabel Instrument="r" Link="false" ShowName="false" />
+                        <span class="picker-name" title="@r.Name">@r.Name</span>
+                        @if (r.Id == CurrentId)
+                        {
+                            <span class="chip">otwarty</span>
+                        }
+                        else if (r.LastPrice is { } price)
+                        {
+                            <span class="iswitch-quote">
+                                <span>@Fmt.Price(price) @r.Currency</span>
+                                @if (r.DayChangePercent is { } change)
+                                {
+                                    <span class="@Fmt.Sign(change)">@Fmt.Pct(change)</span>
+                                }
+                            </span>
+                        }
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="ipicker-empty muted small">Brak walorów na „@query.Trim()” w katalogu.</div>
+        }
+    }
+</div>
+
+@code {
+    /// <summary>Walor otwarty na stronie - na liście oznaczony „otwarty”, jego wybór tylko zamyka podpowiedzi.</summary>
+    [Parameter] public Guid CurrentId { get; set; }
+
+    /// <summary>Starszy katalog wczytuje się ponownie przy kolejnym użyciu pola - aktualne kursy i zmiany w podpowiedziach, nowe walory.</summary>
+    private static readonly TimeSpan CatalogLifetime = TimeSpan.FromMinutes(1);
+
+    private ElementReference input;
+    private ElementReference list;
+    private List<Instrument>? catalog;
+    private DateTime catalogLoadedUtc;
+    private IReadOnlyList<Instrument> results = [];
+    private string query = "";
+    private int highlighted = -1;
+    private bool focused;
+    private bool reveal;
+
+    private bool Open => focused && query.Trim().Length > 0;
+
+    private async Task OnFocusAsync()
+    {
+        focused = true;
+        await EnsureCatalogAsync();
+    }
+
+    /// <summary>
+    /// Katalog jak na liście „Instrumenty”, wczytany przy pierwszym użyciu pola - nie przy każdym otwarciu strony waloru - i ponownie, gdy jest
+    /// starszy niż <see cref="CatalogLifetime"/> (komponent żyje dalej po przejściu do innego waloru, a strona bywa otwarta długo).
+    /// </summary>
+    private async Task EnsureCatalogAsync()
+    {
+        if (catalog is null || Clock.UtcNow - catalogLoadedUtc >= CatalogLifetime)
+        {
+            catalog = (await Instruments.GetVisibleAsync(Ctx.UserId)).ToList();
+            catalogLoadedUtc = Clock.UtcNow;
+            Search();
+        }
+    }
+
+    private async Task OnInputAsync(Microsoft.AspNetCore.Components.ChangeEventArgs e)
+    {
+        query = e.Value?.ToString() ?? "";
+        focused = true;
+        await EnsureCatalogAsync();
+        Search();
+    }
+
+    private void Search()
+    {
+        results = catalog is null ? [] : InstrumentQuickSearch.Find(catalog, query);
+        highlighted = results.Count > 0 ? 0 : -1;
+    }
+
+    private async Task OnKeyDownAsync(KeyboardEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case "ArrowDown" when Open && results.Count > 0:
+                (highlighted, reveal) = (Math.Min(results.Count - 1, highlighted + 1), true);
+                break;
+            case "ArrowUp" when Open && results.Count > 0:
+                (highlighted, reveal) = (Math.Max(0, highlighted - 1), true);
+                break;
+            case "Enter" when Open && highlighted >= 0 && highlighted < results.Count:
+                await GoAsync(results[highlighted]);
+                break;
+            case "Escape":
+                Clear();
+                break;
+        }
+    }
+
+    private void Clear()
+    {
+        query = "";
+        results = [];
+        highlighted = -1;
+    }
+
+    private async Task GoAsync(Instrument instrument)
+    {
+        Clear();
+        focused = false;
+        try
+        {
+            // Pole traci fokus - na telefonie chowa się klawiatura, a lista nie wraca po kolejnym dotknięciu strony.
+            await JS.InvokeVoidAsync("finteczka.blur", input);
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException)
+        {
+        }
+
+        if (instrument.Id != CurrentId)
+        {
+            Nav.NavigateTo($"instruments/{instrument.Id}");
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (reveal)
+        {
+            reveal = false;
+            if (Open && results.Count > 0)
+            {
+                await JS.InvokeVoidAsync("finteczka.revealActive", list);
+            }
+        }
+    }
+}

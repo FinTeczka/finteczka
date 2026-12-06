@@ -1,0 +1,34 @@
+@implements IDisposable
+@inject AppEvents Events
+@inject BackgroundSignals Signals
+
+<button class="refresh-status" title="Odśwież notowania teraz" @onclick="Refresh">
+    <span class="@(Signals.IsQuoteRefreshRunning ? "spin" : "")"><Icon Name="refresh" Size="16" /></span>
+    <span class="refresh-label">@Label</span>
+</button>
+
+@code {
+    private Timer? timer;
+
+    private string Label => Signals.IsQuoteRefreshRunning ? "Odświeżanie…" : "Notowania " + Fmt.Ago(Events.LastMarketUpdateUtc);
+
+    protected override void OnInitialized()
+    {
+        Events.MarketDataUpdated += OnUpdated;
+        timer = new Timer(_ => InvokeAsync(StateHasChanged), null, TimeSpan.FromSeconds(20), TimeSpan.FromSeconds(20));
+    }
+
+    private void Refresh()
+    {
+        Signals.RequestManualQuoteRefresh();
+        Signals.IsQuoteRefreshRunning = true;
+    }
+
+    private void OnUpdated() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Events.MarketDataUpdated -= OnUpdated;
+        timer?.Dispose();
+    }
+}

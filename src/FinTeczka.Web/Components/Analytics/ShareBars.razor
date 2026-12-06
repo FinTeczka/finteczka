@@ -1,0 +1,25 @@
+@* Poziome paski udziałów: etykieta (walor - link do jego strony), wartość w PLN i udział w całości. *@
+@if (Items.Count == 0)
+{
+    <p class="muted small">Brak danych.</p>
+}
+@foreach (var item in Items)
+{
+    <div class="list-row">
+        <div class="grow">
+            <div class="flex gap-1"><SymbolLink Id="item.InstrumentId" Text="@item.Label" Class="grow" /><span class="muted">@Fmt.Money(item.ValuePln)</span><b>@ShareText(item.Share)</b></div>
+            <div class="progress mt-1"><span style="width:@Width(item.Share);background:@Color"></span></div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<ExposureSlice> Items { get; set; } = [];
+    [Parameter] public string Color { get; set; } = "var(--accent)";
+
+    private double Max => Items.Count == 0 ? 0 : Items.Max(i => i.Share);
+
+    private string Width(double share) => (Max > 0 ? share / Max * 100 : 0).ToString("0.#", CultureInfo.InvariantCulture) + "%";
+
+    private static string ShareText(double share) => (share * 100).ToString("0.0", Fmt.Pl) + "%";
+}

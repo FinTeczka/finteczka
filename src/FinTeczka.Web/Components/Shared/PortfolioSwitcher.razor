@@ -1,0 +1,30 @@
+@inject UserContext Ctx
+@inject ToastService Toast
+
+@if (Ctx.SharedWithMe.Count > 0)
+{
+    <div class="portfolio-switcher" title="Wybierz portfel do wyświetlenia">
+        <SelectField TValue="Guid" TItem="Option" DataSource="@Options" Value="@Ctx.OwnerId" Width="210px" PopupWidth="260px"
+                     ValueChanged="OnChanged" Text="Label" ValueField="Id" />
+    </div>
+}
+
+@code {
+    private sealed record Option(Guid Id, string Label);
+
+    private IEnumerable<Option> Options =>
+        new[] { new Option(Ctx.UserId, "Mój portfel") }
+            .Concat(Ctx.SharedWithMe.Select(s => new Option(s.OwnerUserId, $"{s.OwnerDisplayName} (podgląd)")));
+
+    private async Task OnChanged(Guid id)
+    {
+        try
+        {
+            await Ctx.SwitchOwnerAsync(id);
+        }
+        catch (AccessDeniedException ex)
+        {
+            Toast.Error(ex.Message);
+        }
+    }
+}

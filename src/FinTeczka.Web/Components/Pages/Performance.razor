@@ -1,0 +1,519 @@
+@page "/performance"
+@inherits FinTeczkaComponentBase
+@inject PerformanceService PerformanceService
+@inject AccessService Access
+@inject SettingsService Settings
+@inject IFeatureGate Licenses
+@using FinTeczka.Domain.Portfolio
+@inject IAppClock Clock
+
+<PageTitle>Wskaźniki · FinTeczka</PageTitle>
+
+<PageHeader Title="Wskaźniki zysków i strat" Subtitle="Stopy zwrotu, ryzyko, dochód pasywny, wkład pozycji, struktura z rebalansowaniem i porównanie z alternatywami" IconName="activity" HelpHref="wskazniki.html">
+    <Actions>
+        <MultiSelectField TValue="Guid" TItem="BrokerAccount" DataSource="@accounts" @bind-Value="SelectedAccounts" Placeholder="Wszystkie konta"
+                          CheckBoxMode="true" ShowSelectAll="true" Width="240px" Text="Name" ValueField="Id" Closed="ReloadAsync" />
+        <div class="tabs-bar mb-0">
+            @foreach (var p in Periods)
+            {
+                <button class="tab-btn btn-sm @(period == p ? "active" : "")" @onclick="() => SetPeriod(p)">@p</button>
+            }
+        </div>
+    </Actions>
+</PageHeader>
+
+@if (result is null)
+{
+    <div class="page-loading"><div class="loader"></div></div>
+}
+else if (result.Metrics.Series.Count < 2)
+{
+    <div class="card"><EmptyState IconName="activity" Title="Za mało danych" Text="Wskaźniki pojawią się po zaksięgowaniu operacji z co najmniej dwóch dni." /></div>
+}
+else
+{
+    <div class="tabs-bar">
+        @foreach (var (key, label) in Tabs)
+        {
+            <button class="tab-btn @(tab == key ? "active" : "")" @onclick="() => tab = key">@label</button>
+        }
+    </div>
+
+    switch (tab)
+    {
+        case "comparison":
+            <ComparisonTab Request="lastRequest!" />
+            break;
+        case "income":
+            <IncomeTab Request="lastRequest!" />
+            break;
+        case "attribution":
+            <AttributionTab Request="lastRequest!" />
+            break;
+        case "risk":
+            <RiskTab Request="lastRequest!" />
+            break;
+        case "exposure":
+            <ExposureTab Request="lastRequest!" />
+            break;
+        case "rebalance":
+            <RebalanceTab Request="lastRequest!" />
+            break;
+        case "withdrawal":
+            <WithdrawalTab Request="lastRequest!" />
+            break;
+    }
+}
+@if (result is not null && result.Metrics.Series.Count >= 2 && tab == "overview")
+{
+    var m = result.Metrics;
+    var real = result.Real;
+    // Okres krótszy niż rok: XIRR i inflacja za sam okres - stopa roczna byłaby ekstrapolacją (jak przy CAGR, który wtedy nie jest pokazywany).
+    var shortPeriod = Xirr.IsShortPeriod(m.Days);
+    Func<double?, double?> shown = annual => Xirr.ForPeriod(annual, m.Days);
+    @* Dwa rzędy w jednej siatce 4-kolumnowej: stopy zwrotu, a pod nimi wynik, inflacja, podatek i zwarta karta ryzyka (miary ryzyka
+       nie konkurują już ze stopami zwrotu jak równorzędne karty). *@
+    <h2 class="section-title">Stopy zwrotu</h2>
+    <div class="grid grid-4">
+        <KpiCard Hero="true" Label="@((!real.HasTax ? "Realny XIRR (po inflacji)" : real.HasIkze ? "Realny XIRR po podatku" : "Realny XIRR po podatku Belki") + (shortPeriod ? " - za okres" : ""))"
+                 Value="@Pct(shown(real.HasTax ? real.RealAfterTax : real.Real))" IconName="shield" Title="@RealXirrHint"
+                 HelpHref="wskazniki.html#realny-xirr" HelpText="Stopa zwrotu skorygowana o inflację GUS i podatek (realny przyrost siły nabywczej)">
+            <span class="muted" title="Podatek Belki tylko na rachunkach zwykłych; IKZE - 10% ryczałtu od całej wypłaty i ulga w PIT od wpłat (stawka z Ustawień); IKE, PPK i PPE - wypłata bez podatku; OKI - zyski bez PIT (od 2027 r. roczny podatek od wartości aktywów ponad zwolnienie - szacunek w Podatki → OKI, w tej stopie go nie ma).">
+                @if (real.HasTax)
+                {
+                    @($"realnie przed podatkiem {Pct(shown(real.Real))} · nominalnie po podatku {Pct(shown(real.AfterTax))}"
+                      + (real.HasIkze ? $" · IKZE z ryczałtem 10% przy wypłacie{(real.HasIkzeRelief ? " i ulgą w PIT" : "")}" : ""))
+                }
+                else if (!Licenses.IsPlusInstalled)
+                {
+                    @("po inflacji (CPI GUS) · przed podatkiem")
+                }
+                else
+                {
+                    @("po inflacji · rachunki IKE, PPK, PPE i OKI - bez podatku od zysków")
+                }
+            </span>
+        </KpiCard>
+        <KpiCard Label="@(shortPeriod ? "MWR / XIRR (za okres)" : "MWR / XIRR (roczna)")" Value="@Pct(shown(m.Mwr))" ValueClass="@Fmt.Sign(m.Mwr)" IconName="coins"
+                 HelpHref="wskazniki.html#mwr" HelpText="Stopa ważona kapitałem — uwzględnia dokładne daty i kwoty Twoich wpłat i wypłat">
+            <span class="muted">@(shortPeriod ? "nominalnie, przed podatkiem · okres krótszy niż rok - bez przeliczania na rok" : "nominalnie, przed podatkiem · uwzględnia momenty wpłat i wypłat")</span>
+        </KpiCard>
+        <KpiCard Label="Stopa zwrotu (TWR)" Value="@Fmt.Pct(m.Twr)" ValueClass="@Fmt.Sign(m.Twr)" IconName="trending-up"
+                 HelpHref="wskazniki.html#twr" HelpText="Stopa ważona czasem — mierzy wynik samego portfela niezależnie od dopłat, dobra do porównań z indeksami">
+            <span class="muted">@Fmt.Date(m.From) – @Fmt.Date(m.To) · bez wpływu wpłat i wypłat, do porównań z indeksami</span>
+        </KpiCard>
+        <KpiCard Label="Roczna stopa zwrotu (CAGR)" Value="@(m.TwrAnnualized is null ? "—" : Fmt.Pct(m.TwrAnnualized))" ValueClass="@Fmt.Sign(m.TwrAnnualized)" IconName="calendar"
+                 HelpHref="wskazniki.html#cagr" HelpText="Średnioroczna stopa zwrotu (TWR przeliczona na rok)">
+            <span class="muted">@(m.TwrAnnualized is null ? "dostępna dla okresów ≥ 1 roku" : "TWR w ujęciu rocznym")</span>
+        </KpiCard>
+    </div>
+    <h2 class="section-title">Wynik, inflacja, podatek i ryzyko</h2>
+    <div class="grid grid-4">
+        <KpiCard Label="Zysk w okresie" Value="@Fmt.SignedMoney(m.Gain)" ValueClass="@Fmt.Sign(m.Gain)" IconName="wallet"
+                 HelpHref="wskazniki.html#zysk-w-okresie" HelpText="Różnica wartości portfela po odjęciu wpłat netto w wybranym okresie">
+            <span class="muted">wpłaty netto @Fmt.Money(m.NetFlows)</span>
+        </KpiCard>
+        <KpiCard Label="@(shortPeriod ? "Inflacja (w okresie)" : "Inflacja (średnio rocznie)")" Value="@Pct(shortPeriod ? real.InflationTotal : real.InflationAnnualized)" IconName="percent"
+                 HelpHref="wskazniki.html#inflacja-srednio-rocznie" HelpText="Wzrost cen w Polsce według oficjalnych odczytów CPI GUS">
+            <span class="muted">@(shortPeriod ? "okres krótszy niż rok" : $"w okresie {Pct(real.InflationTotal)}")@(real.CpiUntil is { } cpi ? $" · CPI GUS do {cpi.Month:00}.{cpi.Year}" : " · brak danych CPI")</span>
+        </KpiCard>
+        <KpiCard Label="@(real.HasIkze ? "Podatek przy sprzedaży wszystkiego" : "Podatek Belki przy sprzedaży wszystkiego")" Value="@(real.HasTax ? Fmt.Money(real.TaxLiabilityEndPln) : "—")"
+                 IconName="receipt" HelpHref="wskazniki.html#podatek-przy-sprzedazy" HelpText="Szacunkowy 19% podatek od niezrealizowanych zysków na rachunkach opodatkowanych">
+            <span class="muted">
+                @if (!real.HasTax)
+                {
+                    @(Licenses.IsPlusInstalled ? "rachunki zwolnione z podatku" : "wymaga modułu rozliczeń PIT-38")
+                }
+                else
+                {
+                    @TaxDetails(real)
+                }
+            </span>
+        </KpiCard>
+        <div class="card risk-card">
+            <div class="kpi-icon"><Icon Name="activity" /></div>
+            <div class="kpi-label">Ryzyko</div>
+            <div class="stat-line">
+                <span>
+                    Obsunięcie
+                    @if (m.MaxDrawdownPeak is not null)
+                    {
+                        <small class="sub">@Fmt.Date(m.MaxDrawdownPeak) → @Fmt.Date(m.MaxDrawdownTrough)</small>
+                    }
+                </span>
+                <span class="neg">@Fmt.Pct(m.MaxDrawdown)</span>
+            </div>
+            <div class="stat-line">
+                <span>Zmienność roczna</span>
+                <span>@(m.VolatilityAnnualized is null ? "—" : Fmt.Pct(m.VolatilityAnnualized).TrimStart('+'))</span>
+            </div>
+            <div class="stat-line" title="@(m.Sharpe is null && m.Days < 365 ? "Dostępny dla okresów ≥ 1 roku" : "Stopa wolna od ryzyka z ustawień")">
+                <span>Sharpe</span>
+                <span>@(m.Sharpe is null ? "—" : m.Sharpe.Value.ToString("N2", Fmt.Pl))</span>
+            </div>
+            <div class="stat-line">
+                <span>Najlepszy dzień<small class="sub">@Fmt.Date(m.BestDayDate)</small></span>
+                <span class="pos">@Fmt.Pct(m.BestDay)</span>
+            </div>
+            <div class="stat-line">
+                <span>Najgorszy dzień<small class="sub">@Fmt.Date(m.WorstDayDate)</small></span>
+                <span class="neg">@Fmt.Pct(m.WorstDay)</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mt-2">
+        <div class="card-header"><h3>Skumulowana stopa zwrotu vs indeksy</h3><span class="card-sub">indeksy w walucie notowań, bez dywidend</span></div>
+        <ChartZoomArea Context="zoom" Key="@AnalyticsTabBase.ZoomKeyOf(lastRequest)">
+        @{
+            // Zamiast legendy: każda linia ma na końcu (widocznego zakresu) kropkę z nazwą i stopą zwrotu - nie trzeba szukać koloru w legendzie.
+            var portfolio = zoom.Slice(ReturnSeries, p => p.Date, p => p.Value);
+            var benchmarks = BenchmarkSeries.Select((b, i) => (b.Name, Color: Ctx.Colors.At(i + 1), Points: zoom.Slice(b.Points, p => p.Date, p => p.Value))).ToList();
+            var ends = new List<ChartMark>();
+            if (portfolio.Count > 1)
+            {
+                ends.Add(new ChartMark(portfolio[^1].Date, portfolio[^1].Value, $"Portfel {SignedPct(portfolio[^1].Value)}", Ctx.Colors.Accent, Pulse: true));
+            }
+
+            ends.AddRange(benchmarks.Where(b => b.Points.Count > 1).Select(b => new ChartMark(b.Points[^1].Date, b.Points[^1].Value, $"{b.Name} {SignedPct(b.Points[^1].Value)}", b.Color)));
+        }
+        <RadzenChart Style="height:360px;--fm-dash:5 3">
+            <RadzenChartTooltipOptions Shared="true" />
+            <RadzenLegend Visible="false" />
+            <RadzenCategoryAxis Formatter="@ChartLabels.Date("MMM yy")" TickDistance="@ChartLabels.DateTickDistance">
+                <RadzenAxisCrosshair Visible="true" />
+            </RadzenCategoryAxis>
+            <RadzenValueAxis Formatter="@ChartLabels.Percent" TickDistance="@ChartLabels.ValueTickDistance" StrokeWidth="0">
+                <RadzenGridLines Visible="true" />
+            </RadzenValueAxis>
+            @foreach (var b in benchmarks)
+            {
+                var color = b.Color;
+                var name = b.Name;
+                <RadzenLineSeries Data="@b.Points" CategoryProperty="Date" ValueProperty="Value" Title="@name" Stroke="@color" StrokeWidth="1.4" LineType="LineType.Dashed">
+                    <TooltipTemplate Context="point"><ChartTip Color="@color" Label="@name" Value="@ChartLabels.PercentText(point.Value)" /></TooltipTemplate>
+                </RadzenLineSeries>
+            }
+            @* Portfel na wierzchu - z podpisami końców wszystkich linii (jedna nakładka rozsuwa podpisy, które by na siebie zachodziły). *@
+            <RadzenLineSeries Data="@portfolio" CategoryProperty="Date" ValueProperty="Value" Title="Portfel (TWR)" Stroke="@Ctx.Colors.Accent" StrokeWidth="2.6">
+                <TooltipTemplate Context="point"><ChartTip Color="@Ctx.Colors.Accent" Label="Portfel (TWR)" Value="@ChartLabels.PercentText(point.Value)" /></TooltipTemplate>
+                <ChildContent><ChartMarks Items="@ends" /></ChildContent>
+            </RadzenLineSeries>
+        </RadzenChart>
+        </ChartZoomArea>
+    </div>
+
+    <div class="card mt-2">
+        <div class="card-header">
+            <h3>Inflacja a stopa zwrotu</h3>
+            <div class="tabs-bar mb-0">
+                @foreach (var v in RealViews)
+                {
+                    <button class="tab-btn btn-sm @(realView == v.View ? "active" : "")" @onclick="() => SetRealViewAsync(v.View)">@v.Label</button>
+                }
+            </div>
+        </div>
+        <p class="muted small">@RealViewHint</p>
+        @if (realPoints.Count == 0)
+        {
+            <EmptyState IconName="percent" Title="Za krótki okres" Text="@(realView == RealReturnView.Cumulative ? "Widok narastający pokazuje stopy od roku po początku okresu - wybierz dłuższy okres." : "Brak danych do porównania.")" />
+        }
+        else
+        {
+            <RadzenChart Style="height:320px">
+                <RadzenChartTooltipOptions Shared="true" />
+                <RadzenLegend Position="LegendPosition.Top" />
+                <RadzenColumnOptions CategoryGap="0.3" />
+                <RadzenCategoryAxis LabelAutoRotation="0" />
+                <RadzenValueAxis Formatter="@ChartLabels.Percent" TickDistance="@ChartLabels.ValueTickDistance" StrokeWidth="0">
+                    <RadzenGridLines Visible="true" />
+                </RadzenValueAxis>
+                @foreach (var (name, property, color, value) in RealSeries)
+                {
+                    @* Lata - słupki z przezroczystością palety, miesiące i widok narastający - linie. *@
+                    if (realView == RealReturnView.Years)
+                    {
+                        <RadzenColumnSeries Data="@RealChart.Where(r => value(r) is not null)" CategoryProperty="Label" ValueProperty="@property" Title="@name" Fill="@ChartColors.Fade(color, Ctx.Colors.Fill)">
+                            <TooltipTemplate Context="bar"><ChartTip Color="@color" Label="@name" Value="@ChartLabels.PercentText(value(bar))" /></TooltipTemplate>
+                        </RadzenColumnSeries>
+                    }
+                    else
+                    {
+                        <RadzenLineSeries Data="@RealChart.Where(r => value(r) is not null)" CategoryProperty="Label" ValueProperty="@property" Title="@name" Stroke="@color" StrokeWidth="2">
+                            <TooltipTemplate Context="bar"><ChartTip Color="@color" Label="@name" Value="@ChartLabels.PercentText(value(bar))" /></TooltipTemplate>
+                        </RadzenLineSeries>
+                    }
+                }
+            </RadzenChart>
+        }
+    </div>
+
+    <div class="grid grid-2 mt-2">
+        <div class="card">
+            <div class="card-header"><h3>Obsunięcie od szczytu</h3></div>
+            <ChartZoomArea Context="zoom" Key="@AnalyticsTabBase.ZoomKeyOf(lastRequest)">
+            <RadzenChart Style="height:260px">
+                <RadzenLegend Visible="false" />
+                <RadzenCategoryAxis Formatter="@ChartLabels.Date("MMM yy")" TickDistance="@ChartLabels.DateTickDistance" />
+                <RadzenValueAxis Max="0" Formatter="@ChartLabels.Percent" TickDistance="@ChartLabels.ValueTickDistance" StrokeWidth="0">
+                    <RadzenGridLines Visible="true" />
+                </RadzenValueAxis>
+                <RadzenAreaSeries Data="@zoom.Slice(DrawdownSeries, p => p.Date, p => p.Value)" CategoryProperty="Date" ValueProperty="Value" Title="Obsunięcie" Fill="@ChartColors.Fade(Ctx.Colors.Neg, 0.35)" Stroke="@Ctx.Colors.Neg" StrokeWidth="1.2">
+                    <TooltipTemplate Context="point">@point.Date.ToString("MMM yy", Fmt.Pl): <b>@ChartLabels.PercentText(point.Value)</b></TooltipTemplate>
+                </RadzenAreaSeries>
+            </RadzenChart>
+            </ChartZoomArea>
+        </div>
+        <div class="card">
+            <div class="card-header"><h3>Stopy roczne</h3><span class="card-sub">TWR w roku kalendarzowym (pierwszy i bieżący - część roku)</span></div>
+            @* Słupki w kolorze zysku albo straty; etykiety nad słupkami w kolorze tekstu - przy wielu latach nachodziłyby na siebie, wtedy wartość
+               w podpowiedzi. *@
+            <RadzenChart Style="height:260px">
+                <RadzenLegend Visible="false" />
+                <RadzenColumnOptions Radius="6" CategoryGap="0.5" />
+                <RadzenCategoryAxis LabelAutoRotation="0" />
+                <RadzenValueAxis Formatter="@ChartLabels.Percent" TickDistance="@ChartLabels.ValueTickDistance" StrokeWidth="0">
+                    <RadzenGridLines Visible="true" />
+                </RadzenValueAxis>
+                <RadzenColumnSeries Data="@YearlySeries" CategoryProperty="Label" ValueProperty="Value" Title="Stopa roczna"
+                                    Fills="@YearlySeries.Select(y => ChartColors.Fade(y.Color, Ctx.Colors.Fill))">
+                    <ChildContent>
+                        <RadzenSeriesDataLabels Visible="@(YearlySeries.Count <= 12)" Position="DataLabelPosition.Top" Appearance="DataLabelAppearance.Plain"
+                                                Formatter="@(v => Fmt.Num(Convert.ToDecimal(v, CultureInfo.InvariantCulture), 1))" />
+                    </ChildContent>
+                    <TooltipTemplate Context="bar">@bar.Label: <b>@ChartLabels.PercentText(bar.Value)</b></TooltipTemplate>
+                </RadzenColumnSeries>
+            </RadzenChart>
+        </div>
+    </div>
+
+    <div class="card mt-2">
+        <div class="card-header">
+            <h3>Stopy miesięczne</h3>
+            <span class="card-sub">TWR: zmiana wartości portfela w PLN z dnia na dzień, bez wpływu wpłat i wypłat - nominalnie, przed podatkiem</span>
+        </div>
+        <div class="table-wrap">
+            <table class="simple heatmap">
+                <thead><tr><th>Rok</th>@foreach (var mn in MonthNames) { <th class="num">@mn</th> }<th class="num">Rok</th></tr></thead>
+                <tbody>
+                    @foreach (var year in result.Monthly.Select(x => x.Year).Distinct().OrderByDescending(y => y))
+                    {
+                        <tr>
+                            <td><b>@year</b></td>
+                            @for (var month = 1; month <= 12; month++)
+                            {
+                                var r = result.Monthly.FirstOrDefault(x => x.Year == year && x.Month == month);
+                                <td class="num" style="@HeatStyle(r?.Return)">@(r is null ? "" : Fmt.Num((decimal)(r.Return * 100), 1))</td>
+                            }
+                            @{ var y = result.Yearly.FirstOrDefault(x => x.Year == year); }
+                            <td class="num" style="@HeatStyle(y?.Return, YearFullColor)"><b>@(y is null ? "" : Fmt.Num((decimal)(y.Return * 100), 1))</b></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@code {
+    private readonly SeriesMemo memo = new(); // dane serii wykresów liczone raz dla danych źródłowych
+    private PerformanceResult? result;
+    private List<BrokerAccount> accounts = [];
+    private List<Guid> selectedAccounts = [];
+
+    /// <summary>Po odznaczeniu wszystkich kont (albo wyczyszczeniu listy) lista oddaje null - to znaczy „wszystkie konta”.</summary>
+    private List<Guid> SelectedAccounts
+    {
+        get => selectedAccounts;
+        set => selectedAccounts = value ?? [];
+    }
+    private string period = "MAX";
+    private bool periodLoaded;
+    private static readonly string[] Periods = ["YTD", "1R", "3L", "5L", "MAX"];
+
+    /// <summary>Jak liczony jest realny XIRR - podpowiedź na karcie (wynik ujemny przy obligacjach antyinflacyjnych bywa poprawny).</summary>
+    private const string RealXirrHint =
+        "Roczna stopa zwrotu z Twoich wpłat i wypłat (XIRR), przeliczonych na dzisiejsze złote wskaźnikiem cen GUS. Po podatku - od wartości portfela "
+        + "odjęty podatek, który trzeba by zapłacić, gdyby dziś sprzedać wszystko (Belka 19% od zysku na rachunkach zwykłych, 10% ryczałtu od wypłaty "
+        + "z IKZE). Podatek liczy się od zysku nominalnego, także od części, która tylko wyrównuje inflację - dlatego przy wysokiej inflacji nawet "
+        + "obligacje indeksowane inflacją mogą dać realnie wynik ujemny po podatku (np. 8% przy inflacji 7%: po podatku 6,48%, realnie ok. -0,5%). "
+        + "W okresie krótszym niż rok kafelek pokazuje stopę za ten okres, bez przeliczania na rok.";
+
+    private string tab = "overview";
+    private static readonly (string Key, string Label)[] Tabs =
+    [
+        ("overview", "Przegląd"), ("comparison", "Porównanie"), ("income", "Dochód pasywny"),
+        ("attribution", "Wkład pozycji"), ("risk", "Ryzyko"), ("exposure", "Struktura"), ("rebalance", "Rebalansowanie"), ("withdrawal", "Zasada 3%"),
+    ];
+    private static readonly string[] MonthNames = ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"];
+
+    private RealReturnView realView = RealReturnView.Years;
+    private IReadOnlyList<RealReturnPoint> realPoints = [];
+    private static readonly (RealReturnView View, string Label)[] RealViews =
+        [(RealReturnView.Years, "Lata"), (RealReturnView.Months, "Miesiące"), (RealReturnView.Cumulative, "Narastająco")];
+
+    private sealed record RealBar(string Label, double? Inflation, double? Return, double? AfterTax);
+
+    private List<RealBar> RealChart => realPoints.Select(p => new RealBar(p.Label, Percent(p.Inflation), Percent(p.Return), Percent(p.ReturnAfterTax))).ToList();
+
+    private static double? Percent(double? value) => value is { } v ? Math.Round(v * 100, 2) : null;
+
+    /// <summary>Serie wykresu „Inflacja a stopa zwrotu”: nazwa, właściwość wartości, kolor i jej odczyt (wiersze bez wartości pomijane).</summary>
+    private (string Name, string Property, string Color, Func<RealBar, double?> Value)[] RealSeries =>
+        Licenses.IsPlusInstalled
+            ? [
+                ("Inflacja", nameof(RealBar.Inflation), Ctx.Colors.Neg, r => r.Inflation),
+                ("XIRR", nameof(RealBar.Return), Ctx.Colors.Accent, r => r.Return),
+                ("XIRR po podatku", nameof(RealBar.AfterTax), Ctx.Colors.Pos, r => r.AfterTax),
+            ]
+            : [
+                ("Inflacja", nameof(RealBar.Inflation), Ctx.Colors.Neg, r => r.Inflation),
+                ("XIRR", nameof(RealBar.Return), Ctx.Colors.Accent, r => r.Return),
+            ];
+
+
+    private string RealViewHint => !Licenses.IsPlusInstalled
+        ? realView switch
+        {
+            RealReturnView.Months => "Stopa w miesiącu ważona kapitałem (jak XIRR, bez przeliczania na rok) i inflacja miesiąc do miesiąca (CPI GUS).",
+            RealReturnView.Cumulative => "XIRR i średnia roczna inflacja od początku okresu - stan na koniec każdego miesiąca (od roku po początku). Linia XIRR nad linią inflacji = realny zysk przed podatkiem.",
+            _ => "Stopa w roku kalendarzowym ważona kapitałem (jak XIRR) i inflacja grudzień do grudnia (pierwszy i bieżący rok - część roku).",
+        }
+        : realView switch
+        {
+            RealReturnView.Months => "Stopa w miesiącu ważona kapitałem (jak XIRR, bez przeliczania na rok) i inflacja miesiąc do miesiąca. "
+                                     + "Po podatku: wartość pomniejszona o podatek Belki, gdyby na koniec miesiąca sprzedać wszystko na rachunkach zwykłych, "
+                                     + "i o 10% ryczałtu od wypłaty z IKZE; zwrot z ulgi IKZE - 30 kwietnia następnego roku.",
+            RealReturnView.Cumulative => "XIRR i średnia roczna inflacja od początku okresu - stan na koniec każdego miesiąca (od roku po początku). "
+                                         + "Linia XIRR po podatku nad linią inflacji = realny zysk po podatku.",
+            _ => "Stopa w roku kalendarzowym ważona kapitałem (jak XIRR) i inflacja grudzień do grudnia (pierwszy i bieżący rok - część roku). "
+                 + "Po podatku: wartość pomniejszona o podatek Belki, gdyby na koniec roku sprzedać wszystko na rachunkach zwykłych, "
+                 + "i o 10% ryczałtu od wypłaty z IKZE; zwrot z ulgi IKZE - 30 kwietnia następnego roku.",
+        };
+
+    /// <summary>Opis podatku na koniec okresu: PIT-38 zapłacony w okresie, należny na początku i część z IKZE.</summary>
+    private static string TaxDetails(RealReturnMetrics real) => string.Join(" · ", new[]
+    {
+        real.HasTaxableAccounts ? $"zapłacony w okresie {Fmt.Money(real.TaxPaidPln)}" : null,
+        real.TaxLiabilityStartPln > 0 ? $"należny na początku okresu {Fmt.Money(real.TaxLiabilityStartPln)}" : null,
+        real.HasIkze ? $"w tym IKZE (10% przy wypłacie) {Fmt.Money(real.IkzeTaxEndPln)}" : null,
+        real.HasIkzeRelief ? $"ulga IKZE: zwrot w okresie {Fmt.Money(real.IkzeReliefPln)}, do zwrotu {Fmt.Money(real.IkzeReliefDueEndPln)}"
+            : real.HasIkze ? "ulga IKZE pominięta - stawka PIT w Ustawieniach" : null,
+        real.HasIkzeRelief && real.IkzeYearsOverLimit.Count > 0
+            ? $"wpłaty na IKZE ponad roczny limit ({string.Join(", ", real.IkzeYearsOverLimit)}) bez ulgi - to zwykle przeniesienie IKZE" : null,
+    }.OfType<string>());
+
+    private sealed record P(DateTime Date, double Value);
+    private sealed record Bench(string Name, List<P> Points);
+    private sealed record YearBar(string Label, double Value, string Color);
+
+    private List<P> ReturnSeries => memo.Get(result, nameof(ReturnSeries),
+        () => result!.Metrics.Series.Select(s => new P(s.Date.ToDateTime(TimeOnly.MinValue), Math.Round((s.TwrIndex - 1) * 100, 2))).ToList());
+    private List<P> DrawdownSeries => memo.Get(result, nameof(DrawdownSeries),
+        () => result!.Metrics.Series.Select(s => new P(s.Date.ToDateTime(TimeOnly.MinValue), Math.Round(s.Drawdown * 100, 2))).ToList());
+    private List<Bench> BenchmarkSeries => memo.Get(result, nameof(BenchmarkSeries), () => result!.Benchmarks.Select(b => new Bench(b.Name,
+        b.Points.Select(p => new P(p.Date.ToDateTime(TimeOnly.MinValue), Math.Round((p.Index - 1) * 100, 2))).ToList())).ToList());
+    private List<YearBar> YearlySeries => result!.Yearly.Select(y => new YearBar(y.Year.ToString(CultureInfo.InvariantCulture), Math.Round(y.Return * 100, 2), y.Return >= 0 ? Ctx.Colors.Pos : Ctx.Colors.Neg)).ToList();
+
+    private static string Pct(double? value) => value is null ? "—" : Fmt.Pct(value);
+
+    /// <summary>Stopa zwrotu w podpisie końca linii: ze znakiem i jednym miejscem po przecinku.</summary>
+    private static string SignedPct(double value) => (value > 0 ? "+" : string.Empty) + value.ToString("N1", Fmt.Pl) + "%";
+
+    /// <summary>Stopa, od której kolor komórki jest najmocniejszy: miesiąc ±8%, rok ±30% (inaczej prawie każdy rok miałby pełny kolor).</summary>
+    private const double MonthFullColor = 0.08;
+    private const double YearFullColor = 0.30;
+
+    private string HeatStyle(double? r, double fullColor = MonthFullColor)
+    {
+        if (r is null)
+        {
+            return "";
+        }
+
+        var intensity = Math.Min(1, Math.Abs(r.Value) / fullColor);
+        // Najwyżej 45% krycia: przy mocniejszym tło (jasna zieleń / róż w ciemnym motywie) zlewało się z tekstem komórki.
+        return $"background:{ChartColors.Fade(r >= 0 ? Ctx.Colors.Pos : Ctx.Colors.Neg, 0.10 + intensity * 0.35)}";
+    }
+
+    /// <summary>
+    /// Numer ostatniego przeliczenia - starsze (np. czekające na kursy NBP) nie nadpisuje wyników nowszego okresu, kont ani widoku
+    /// wykresu inflacji.
+    /// </summary>
+    private int generation;
+
+    protected override async Task LoadAsync()
+    {
+        var current = ++generation;
+        if (!periodLoaded)
+        {
+            // Ostatnio wybrany okres - zapamiętany dla użytkownika (na wspólnym koncie demonstracyjnym tylko do końca wizyty).
+            var saved = await Settings.GetPerformancePeriodAsync(Ctx.UserId);
+            (period, periodLoaded) = (saved is not null && Periods.Contains(saved) ? saved : period, true);
+        }
+
+        accounts = (await Access.GetVisibleAccountsAsync(Ctx.UserId, Ctx.OwnerId)).ToList();
+        // Po przełączeniu podglądanego portfela zaznaczone konta poprzedniego właściciela dałyby pusty zakres („Za mało danych”).
+        selectedAccounts = selectedAccounts.Where(id => accounts.Any(a => a.Id == id)).ToList();
+        var today = Clock.Today;
+        DateOnly? from = period switch
+        {
+            "YTD" => new DateOnly(today.Year, 1, 1),
+            "1R" => today.AddYears(-1),
+            "3L" => today.AddYears(-3),
+            "5L" => today.AddYears(-5),
+            _ => null,
+        };
+        var request = new PerformanceRequest
+        {
+            ViewerId = Ctx.UserId,
+            OwnerId = Ctx.OwnerId,
+            AccountIds = selectedAccounts.Count > 0 ? selectedAccounts : null,
+            From = from,
+        };
+        var calculated = await PerformanceService.CalculateAsync(request);
+        IReadOnlyList<RealReturnPoint> points = [];
+        RealReturnView? view = null;
+        while (view != realView) // widok wykresu inflacji zmieniony w trakcie liczenia - punkty dla aktualnego
+        {
+            view = realView;
+            points = await PerformanceService.GetRealReturnSeriesAsync(request, view.Value);
+            if (current != generation)
+            {
+                return;
+            }
+        }
+
+        (result, lastRequest, realPoints) = (calculated, request, points);
+    }
+
+    private PerformanceRequest? lastRequest;
+
+    private async Task SetRealViewAsync(RealReturnView view)
+    {
+        realView = view;
+        if (lastRequest is { } request)
+        {
+            IReadOnlyList<RealReturnPoint> points = [];
+            // Wynik tylko dla wciąż bieżącego żądania i widoku - kolejne kliknięcie albo przeliczenie strony wygrywa.
+            if (await RunAsync(async () => points = await PerformanceService.GetRealReturnSeriesAsync(request, view))
+                && ReferenceEquals(request, lastRequest) && view == realView)
+            {
+                realPoints = points;
+            }
+        }
+    }
+
+    private async Task SetPeriod(string p)
+    {
+        period = p;
+        if (!Ctx.IsDemo)
+        {
+            await RunAsync(() => Settings.SetPerformancePeriodAsync(Ctx.UserId, p));
+        }
+
+        await LoadSafeAsync();
+    }
+
+    private Task ReloadAsync() => LoadSafeAsync();
+}

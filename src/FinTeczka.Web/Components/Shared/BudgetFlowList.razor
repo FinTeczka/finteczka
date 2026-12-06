@@ -1,0 +1,41 @@
+@* „Skąd i dokąd” na wąskim ekranie: te same przepływy co wykres Sankeya, ale jako lista z góry na dół - skąd przyszły pieniądze, budżet,
+   dokąd poszły (grupy, pod nimi kategorie) i co zostało. Kolumny wykresu z podpisami nie mieszczą się w szerokości telefonu; pasek pod
+   wierszem to udział w budżecie okresu, więc paski wpływów i wydatków da się porównać ze sobą. CSS pokazuje listę zamiast wykresu
+   w wąskiej karcie (app.css, `.flows`). *@
+@using FinTeczka.Domain.Budget
+
+<div class="flow-list">
+    <div class="flow-head"><span>Skąd</span><b>@Fmt.Money(Chart.Total, decimals: 0)</b></div>
+    @foreach (var flow in Chart.Inflows)
+    {
+        @Row(flow.Source, flow.SourceLabel, flow.Value, false)
+    }
+    <div class="flow-mid"><Icon Name="chevron-down" Size="16" /><span>Budżet</span><Icon Name="chevron-down" Size="16" /></div>
+    <div class="flow-head"><span>Dokąd</span><b>@Fmt.Money(Chart.Total, decimals: 0)</b></div>
+    @foreach (var flow in Chart.Outflows)
+    {
+        @Row(flow.Target, flow.TargetLabel, flow.Value, false)
+        @foreach (var part in Chart.Parts(flow.Target))
+        {
+            @Row(part.Target, part.TargetLabel, part.Value, true)
+        }
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public BudgetFlowChart Chart { get; set; } = default!;
+    /// <summary>Kolor węzła (identyfikator → kolor) - ten sam co na wykresie.</summary>
+    [Parameter, EditorRequired] public IReadOnlyDictionary<string, string> Colors { get; set; } = default!;
+
+    private RenderFragment Row(string id, string label, decimal value, bool part) =>
+        @<div class="flow-row @(part ? "part" : null)" style="--w:@Share(value).ToString("0.#", CultureInfo.InvariantCulture)%;--c:@Colors.GetValueOrDefault(id, "currentColor")">
+            <span class="name">@label</span>
+            <span class="amt">@Fmt.Money(value, decimals: 0)</span>
+            <span class="pct">@Percent(value)</span>
+            <span class="bar"></span>
+        </div>;
+
+    private decimal Share(decimal value) => Chart.Total <= 0 ? 0 : Math.Clamp(value / Chart.Total * 100m, 0, 100);
+
+    private string Percent(decimal value) => Share(value) is var share && share > 0 && share < 1 ? "<1%" : $"{Fmt.Num(share, 0)}%";
+}

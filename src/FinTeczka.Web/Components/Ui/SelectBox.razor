@@ -1,0 +1,58 @@
+@typeparam TItem where TItem : class
+@implements IDisposable
+
+@* Pole wyboru zaznaczenia (GridSelection): wiersza (Row) albo - w nagłówku - wszystkich podanych wierszy (Rows). Odświeża się samo
+   po każdej zmianie zaznaczenia, więc „zaznacz wszystkie” nie wymaga renderu tabeli. *@
+<span class="select-cell" title="@Title">
+    <CheckField Checked="@IsChecked" CheckedChanged="OnChanged" Disabled="@(Row is null && Rows.Count == 0)" aria-label="@Label" />
+</span>
+
+@code {
+    private GridSelection<TItem>? subscribed;
+
+    [Parameter, EditorRequired] public GridSelection<TItem> Selection { get; set; } = default!;
+    /// <summary>Wiersz pola; null - pole nagłówka dla wszystkich <see cref="Rows"/>.</summary>
+    [Parameter] public TItem? Row { get; set; }
+    [Parameter] public IReadOnlyList<TItem> Rows { get; set; } = [];
+
+    private bool IsChecked => Row is not null ? Selection.Contains(Row) : Rows.Count > 0 && Rows.All(Selection.Contains);
+
+    private string Label => Row is not null ? "Zaznacz wiersz" : "Zaznacz wszystkie widoczne";
+
+    private string? Title => Row is not null ? null
+        : IsChecked ? "Odznacz wszystkie" : $"Zaznacz wszystkie widoczne po filtrach ({Rows.Count})";
+
+    protected override void OnParametersSet()
+    {
+        if (!ReferenceEquals(subscribed, Selection))
+        {
+            Unsubscribe();
+            subscribed = Selection;
+            subscribed.Changed += OnSelectionChanged;
+        }
+    }
+
+    private void OnSelectionChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private void OnChanged(bool selected)
+    {
+        if (Row is not null)
+        {
+            Selection.Set(Row, selected);
+        }
+        else
+        {
+            Selection.SetAll(Rows, selected);
+        }
+    }
+
+    private void Unsubscribe()
+    {
+        if (subscribed is not null)
+        {
+            subscribed.Changed -= OnSelectionChanged;
+        }
+    }
+
+    public void Dispose() => Unsubscribe();
+}

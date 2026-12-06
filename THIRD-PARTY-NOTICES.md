@@ -1,9 +1,9 @@
 # Składniki osób trzecich · Third-party notices
 
-FinTeczka korzysta ze składników osób trzecich wymienionych niżej - każdy na swojej licencji (licencja samej FinTeczki: [`LICENSE.md`](LICENSE.md)).
+FinTeczka korzysta ze składników osób trzecich wymienionych niżej - każdy na swojej licencji (licencja kodu źródłowego Core: [`LICENSE`](LICENSE) — GNU AGPL-3.0; licencja oficjalnych wydań skompilowanych: [`LICENSE.md`](LICENSE.md)).
 Plik trafia do paczki wdrożeniowej (`deploy/publish-linux.sh`) i do obrazu Docker obok programu. Wykaz obejmuje to, co jest rozpowszechniane
 z programem: paczki NuGet potrzebne do działania (wersje: [`Directory.Packages.props`](Directory.Packages.props) i plik
-`FinTeczka.Web.deps.json` w paczce), środowisko .NET w paczce samodzielnej, czcionki i dane mapy. Paczek tylko do testów (xUnit, PdfPig,
+`FinTeczka.Web.deps.json` / `FinTeczka.Plus.Host.deps.json` w paczce), środowisko .NET w paczce samodzielnej, czcionki i dane mapy. Paczek tylko do testów (xUnit, PdfPig,
 NSubstitute…) w paczce nie ma. Nowa paczka bez wpisu tutaj zatrzymuje test `Every_runtime_package_is_in_third_party_notices`
 (`tests/FinTeczka.Web.Tests/ThirdPartyNoticesTests.cs`).
 

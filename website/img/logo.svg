@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- Mapa portfela na całą ikonę: kwadrat wypełniają kafelki jak na mapie portfela albo pulpicie, a podświetlone układają się w „F”
+       (trzon, górne ramię, środkowe ramię, stopa). Siatka: komórka 10, odstęp 2, litera od (15, 9); kafelki tła wychodzą poza krawędź,
+       żeby ikona maskowalna (znak pomniejszony do bezpiecznego środka) też była nimi wypełniona.
+       Tło - kobalt motywu, litera w złamanej bieli i błękitach akcentu, stopa w czerwieni „Teczki” (jak w nazwie). Po zmianie odtworzyć ikony PNG (128, 192, 512 i maskowalną) i podbić CACHE w sw.js. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A6CC0"/><stop offset="1" stop-color="#132A52"/></linearGradient>
+    <clipPath id="tile"><rect width="64" height="64" rx="15"/></clipPath>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#bg)"/>
+  <g id="mark">
+    <g fill="#FFF" clip-path="url(#tile)">
+      <rect x="-9" y="-9" width="22" height="28" rx="3" fill-opacity=".07"/>
+      <rect x="-9" y="21" width="22" height="22" rx="3" fill-opacity=".1"/>
+      <rect x="-9" y="45" width="22" height="28" rx="3" fill-opacity=".06"/>
+      <rect x="15" y="-9" width="22" height="16" rx="3" fill-opacity=".09"/>
+      <rect x="39" y="-9" width="34" height="16" rx="3" fill-opacity=".06"/>
+      <rect x="51" y="9" width="22" height="22" rx="3" fill-opacity=".1"/>
+      <rect x="51" y="33" width="22" height="10" rx="3" fill-opacity=".07"/>
+      <rect x="51" y="45" width="22" height="28" rx="3" fill-opacity=".1"/>
+      <rect x="15" y="57" width="22" height="16" rx="3" fill-opacity=".08"/>
+      <rect x="39" y="57" width="10" height="16" rx="3" fill-opacity=".06"/>
+      <rect x="27" y="21" width="10" height="10" rx="3" fill-opacity=".16"/>
+      <rect x="39" y="21" width="10" height="10" rx="3" fill-opacity=".1"/>
+      <rect x="39" y="33" width="10" height="10" rx="3" fill-opacity=".12"/>
+      <rect x="27" y="45" width="22" height="10" rx="3" fill-opacity=".09"/>
+    </g>
+    <rect x="15" y="9" width="10" height="22" rx="3" fill="#FAF9F6"/>
+    <rect x="27" y="9" width="22" height="10" rx="3" fill="#BFDBFE"/>
+    <rect x="15" y="33" width="22" height="10" rx="3" fill="#93C5FD"/>
+    <rect x="15" y="45" width="10" height="10" rx="3" fill="#FF9E9B"/>
+  </g>
+</svg>

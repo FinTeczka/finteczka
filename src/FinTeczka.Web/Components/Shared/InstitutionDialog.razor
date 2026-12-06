@@ -1,0 +1,96 @@
+@inject InstitutionService Institutions
+@inject ToastService Toast
+@inject UserContext Ctx
+
+@* Instytucja z listy „Konta i instytucje” (B6): nazwa, rodzaj, kontakt i informacje dla bliskich - wpisane raz dla wszystkich jej kont. *@
+<AppDialog @bind-Visible="visible" Width="560px" IsModal="true" ShowCloseIcon="true">
+    <Header>@(editedId is null ? "Nowa instytucja" : $"Instytucja - {name}")</Header>
+    <Content>
+        @if (error is not null)
+        {
+            <div class="alert alert-error"><Icon Name="alert" Size="18" /><span>@error</span></div>
+        }
+        <div class="form-grid">
+            <div class="field"><TextField @bind-Value="name" Label="Nazwa, np. mBank, XTB, Binance" maxlength="@InstitutionService.MaxNameLength" /></div>
+            <div class="field">
+                <label class="small muted">Rodzaj</label>
+                <select class="input input-sm" value="@((int)kind)" @onchange="OnKindChanged">
+                    @foreach (var option in Enum.GetValues<InstitutionKind>())
+                    {
+                        <option value="@((int)option)">@option.DisplayName()</option>
+                    }
+                </select>
+            </div>
+            <div class="field full"><TextField @bind-Value="contact" Label="Kontakt - infolinia, opiekun, oddział" /></div>
+            <div class="field full"><TextField @bind-Value="website" Label="Strona www (do pobrania ikony), np. ing.pl" /></div>
+            <div class="field full"><TextField @bind-Value="note" Multiline="true" Label="Dla bliskich - dyspozycja na wypadek śmierci, gdzie są umowy i dostęp" FloatAuto="true" /></div>
+        </div>
+        <p class="muted small mt-1">Kontakt i informacje dla bliskich trafiają do czerwonej teczki - raz dla wszystkich kont, rachunków i kredytów tej instytucji.</p>
+    </Content>
+    <FooterTemplate>
+        @if (editedId is not null && CanDelete)
+        {
+            <button class="btn btn-ghost" disabled="@saving" @onclick="DeleteAsync"><Icon Name="trash" Size="15" /> Usuń</button>
+        }
+        <button class="btn" @onclick="() => visible = false">Anuluj</button>
+        <button class="btn btn-primary" disabled="@saving" @onclick="SaveAsync">Zapisz</button>
+    </FooterTemplate>
+</AppDialog>
+
+@code {
+    [Parameter] public EventCallback OnSaved { get; set; }
+
+    private bool visible, saving;
+    private string? error, name, contact, website, note;
+    private InstitutionKind kind;
+    private Guid? editedId;
+    /// <summary>Usunąć można instytucję bez kont i kredytów (karta pusta).</summary>
+    private bool CanDelete { get; set; }
+
+    public void Open(Institution? institution, bool canDelete = false)
+    {
+        (editedId, name, kind, contact, website, note, error, CanDelete) =
+            (institution?.Id, institution?.Name, institution?.Kind ?? InstitutionKind.Bank, institution?.Contact, institution?.Website, institution?.Note, null, canDelete);
+        visible = true;
+        StateHasChanged();
+    }
+
+    private void OnKindChanged(Microsoft.AspNetCore.Components.ChangeEventArgs e) =>
+        kind = int.TryParse(e.Value as string, out var value) ? (InstitutionKind)value : InstitutionKind.Other;
+
+    private Task SaveAsync() => RunAsync(async () =>
+    {
+        await Institutions.SaveAsync(Ctx.UserId, editedId, new InstitutionInput(name ?? "", kind, contact, website, note));
+        Toast.Success(editedId is null ? "Dodano instytucję." : "Zapisano instytucję.");
+    });
+
+    private Task DeleteAsync() => RunAsync(async () =>
+    {
+        await Institutions.DeleteAsync(Ctx.UserId, editedId!.Value);
+        Toast.Success("Usunięto instytucję.");
+    });
+
+    private async Task RunAsync(Func<Task> action)
+    {
+        if (saving)
+        {
+            return;
+        }
+
+        (saving, error) = (true, null);
+        try
+        {
+            await action();
+            visible = false;
+            await OnSaved.InvokeAsync();
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+}

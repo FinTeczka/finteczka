@@ -1,0 +1,131 @@
+@inject OwnPriceService OwnPrices
+@inject ToastService Toast
+@inject UserContext Ctx
+@inject IAppClock Clock
+@using FinTeczka.Domain.Market
+
+@* Ręczna edycja kursów (Opis.txt pkt 83): kurs na dowolny dzień - w historii waloru (administrator, autor walora prywatnego) albo tylko u siebie. *@
+<AppDialog @bind-Visible="visible" Width="560px" IsModal="true" ShowCloseIcon="true">
+    <Header>Kurs ręcznie - @Symbol</Header>
+    <Content>
+        @if (error is not null)
+        {
+            <div class="alert alert-error"><Icon Name="alert" Size="18" /><span>@error</span></div>
+        }
+        @if (view is not null)
+        {
+            <p class="muted small">
+                @if (view.EditsHistory)
+                {
+                    @(IsPrivate ? "Kurs trafi do historii Twojego prywatnego waloru (zmienia ją nowy kurs z tego samego dnia)."
+                        : "Kurs trafi do historii waloru w bazie głównej - zobaczą go wszyscy użytkownicy. Dzień z kursem z pliku albo ze źródła notowań zostanie nadpisany.")
+                }
+                else
+                {
+                    @("Kurs zobaczysz tylko Ty: w wycenie, na wykresach i we wskaźnikach. Historia waloru w bazie głównej zostaje bez zmian, a własny kurs z dnia notowania ma pierwszeństwo przed notowaniem.")
+                }
+            </p>
+            <div class="form-grid mt-1">
+                <div class="field">
+                    <DateField TValue="DateOnly" @bind-Value="date" Format="dd.MM.yyyy" Max="@Clock.Today.ToDateTime(TimeOnly.MinValue)" Label="Dzień" />
+                </div>
+                <div class="field">
+                    <NumberField TValue="decimal?" @bind-Value="close" Min="0" Format="N4" Decimals="6" Label="@($"Kurs zamknięcia ({view.Currency})")" />
+                </div>
+            </div>
+            @if (!view.EditsHistory && view.OwnPrices.Count > 0)
+            {
+                <h4 class="mt-2">Twoje kursy (@view.OwnPrices.Count)</h4>
+                <div class="table-wrap">
+                    <table class="simple fixed-cols" style="width:420px">
+                        <colgroup><col style="width:150px" /><col style="width:200px" /><col style="width:70px" /></colgroup>
+                        <thead><tr><th>Dzień</th><th class="num">Kurs (@view.Currency)</th><th></th></tr></thead>
+                        <tbody>
+                            @foreach (var price in view.OwnPrices.OrderByDescending(p => p.Date).Take(shown))
+                            {
+                                <tr>
+                                    <td><button class="link-btn" title="Zmień ten kurs" @onclick="() => Pick(price)">@Fmt.Date(price.Date)</button></td>
+                                    <td class="num">@Fmt.Price(price.Close)</td>
+                                    <td class="right"><button class="icon-btn" title="Usuń - wróci notowanie" @onclick="() => DeleteAsync(price.Date)"><Icon Name="trash" Size="15" /></button></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                @if (view.OwnPrices.Count > shown)
+                {
+                    <button class="btn btn-sm btn-ghost mt-1" @onclick="() => shown += 50">Pokaż starsze</button>
+                }
+            }
+        }
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => visible = false">Zamknij</button>
+        <button class="btn btn-primary" disabled="@(saving || close is not > 0)" @onclick="SaveAsync">Zapisz kurs</button>
+    </FooterTemplate>
+</AppDialog>
+
+@code {
+    [Parameter, EditorRequired] public Guid InstrumentId { get; set; }
+    [Parameter] public string Symbol { get; set; } = "";
+    /// <summary>Walor prywatny użytkownika - inny opis zapisu do historii.</summary>
+    [Parameter] public bool IsPrivate { get; set; }
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private bool visible, saving;
+    private string? error;
+    private OwnPriceView? view;
+    private DateOnly date;
+    private decimal? close;
+    private int shown = 50;
+
+    public async Task OpenAsync()
+    {
+        (error, date, close, shown) = (null, Clock.Today, null, 50);
+        view = await OwnPrices.GetAsync(Ctx.UserId, InstrumentId);
+        visible = true;
+        StateHasChanged();
+    }
+
+    private void Pick(OwnPrice price) => (date, close) = (price.Date, price.Close);
+
+    private async Task SaveAsync()
+    {
+        if (saving || close is not { } value)
+        {
+            return;
+        }
+
+        saving = true;
+        try
+        {
+            await OwnPrices.SaveAsync(Ctx.UserId, InstrumentId, date, value);
+            Toast.Success($"Zapisano kurs {Symbol} z {Fmt.Date(date)}.");
+            view = await OwnPrices.GetAsync(Ctx.UserId, InstrumentId);
+            (error, close) = (null, null);
+            await OnChanged.InvokeAsync();
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private async Task DeleteAsync(DateOnly day)
+    {
+        try
+        {
+            await OwnPrices.DeleteAsync(Ctx.UserId, InstrumentId, day);
+            view = await OwnPrices.GetAsync(Ctx.UserId, InstrumentId);
+            await OnChanged.InvokeAsync();
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+        {
+            error = ex.Message;
+        }
+    }
+}

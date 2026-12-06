@@ -1,0 +1,254 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject UserContext Ctx
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+
+@if (!authChecked)
+{
+    <div class="page-loading"><div class="loader"></div></div>
+}
+else if (!authenticated)
+{
+    @Body
+}
+else if (!Ctx.IsInitialized)
+{
+    <div class="page-loading"><div class="loader"></div></div>
+}
+else
+{
+    <div class="app-shell @(collapsed ? "collapsed" : "") @(mobileOpen ? "mobile-open" : "")" style="@Ctx.Colors.CssVariables">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <a href="" class="brand-link" @onclick="CloseMobile">
+                    <img src="img/logo.svg" alt="" width="32" height="32" />
+                    <span class="brand-text">Fin<b>Teczka</b></span>
+                </a>
+                <button class="icon-btn collapse-btn" title="Zwiń menu" @onclick="ToggleCollapse"><Icon Name="menu" /></button>
+            </div>
+            <NavMenu OnNavigate="CloseMobile" />
+            <div class="sidebar-footer">
+                <div class="user-chip" title="@Ctx.UserName">
+                    <span class="avatar">@Initials</span>
+                    <span class="user-name">@Ctx.DisplayName</span>
+                </div>
+            </div>
+        </aside>
+        <div class="sidebar-backdrop" @onclick="CloseMobile"></div>
+
+        <div class="main">
+            <header class="topbar">
+                <button class="icon-btn mobile-only" title="Menu" @onclick="OpenMobile"><Icon Name="menu" /></button>
+                <MarketTicker />
+                <div class="topbar-actions">
+                    <PortfolioSwitcher />
+                    <RefreshStatus />
+                    @* Szerokość strony - tylko na ekranach, na których treść ma marginesy po bokach (szerszych niż jej 1600 px z menu). *@
+                    <button class="icon-btn width-toggle" @onclick="ToggleWidthAsync"
+                            title="@(Ctx.WideLayout ? "Szerokość strony: pełna - kliknij, by wrócić do standardowej" : "Szerokość strony: standardowa - kliknij, by wykorzystać cały ekran")">
+                        <span class="when-standard"><Icon Name="width-full" /></span><span class="when-wide"><Icon Name="width-standard" /></span>
+                    </button>
+                    <a class="icon-btn" href="instrukcja/index.html" target="_blank" rel="noopener" title="Instrukcja użytkownika (lokalna)"><Icon Name="help" /></a>
+                    <button class="icon-btn" title="Motyw: @ThemeLabel" @onclick="CycleTheme"><Icon Name="@ThemeIcon" /></button>
+                    <form method="post" action="account/logout" class="inline-form">
+                        <AntiforgeryToken />
+                        <button type="submit" class="icon-btn" title="Wyloguj"><Icon Name="logout" /></button>
+                    </form>
+                </div>
+            </header>
+
+            @if (Ctx.IsDemo)
+            {
+                <div class="readonly-banner">
+                    <Icon Name="eye" Size="18" />
+                    <span>Konto demonstracyjne z fikcyjnymi danymi - możesz wszystko obejrzeć; przyciski zmian są widoczne, ale wyłączone.</span>
+                </div>
+            }
+            else if (Ctx.IsReadOnly)
+            {
+                <div class="readonly-banner">
+                    <Icon Name="eye" Size="18" />
+                    <span>Podgląd portfela użytkownika <b>@Ctx.OwnerName</b> - tryb tylko do odczytu.</span>
+                    <button class="link-btn" @onclick="BackToMine">Wróć do mojego portfela</button>
+                </div>
+            }
+
+            @if (KeysBanner is { } banner)
+            {
+                <div class="readonly-banner keys-banner">
+                    <Icon Name="lock" Size="18" />
+                    @switch (banner)
+                    {
+                        case KeyBannerKind.NeedsRecovery:
+                            <span>Twoje zaszyfrowane dane są zamknięte - hasło ustawił administrator.</span>
+                            <a class="link-btn" href="szyfrowanie/odblokuj">Otwórz je kodem odzyskiwania</a>
+                            break;
+                        case KeyBannerKind.Unavailable:
+                            <span>Twoje zaszyfrowane dane są chwilowo zamknięte: sejf kluczy serwera czeka na otwarcie przez administratora (Ustawienia).
+                                Po otwarciu sejfu zaloguj się ponownie.</span>
+                            break;
+                        case KeyBannerKind.Locked:
+                            <span>Klucze Twoich danych są zamknięte - zaloguj się ponownie.</span>
+                            break;
+                        default:
+                            <span>Zapisz kod odzyskiwania swoich danych - bez niego po resecie hasła danych nie da się otworzyć.</span>
+                            <a class="link-btn" href="szyfrowanie/kod">Pokaż kod</a>
+                            break;
+                    }
+                </div>
+            }
+
+            <main class="content">
+                @if (!layoutReady)
+                {
+                    <div class="page-loading"><div class="loader"></div></div>
+                }
+                else
+                {
+                    <ErrorBoundary @ref="errorBoundary">
+                        <ChildContent>@Body</ChildContent>
+                        <ErrorContent Context="ex">
+                            <div class="card error-card">
+                                <h3>Coś poszło nie tak</h3>
+                                <p class="muted">@ex.Message</p>
+                                <button class="btn" @onclick="Recover">Spróbuj ponownie</button>
+                            </div>
+                        </ErrorContent>
+                    </ErrorBoundary>
+                }
+            </main>
+        </div>
+    </div>
+}
+
+<ToastHost />
+<ManualHelpHost />
+@* Warstwy komponentów Radzen (okna z kodu, podpowiedzi, menu kontekstowe) - kolory serii wykresów z palety aplikacji (ChartColors). *@
+<div style="@Ctx.Colors.CssVariables"><RadzenComponents /></div>
+
+@code {
+    private ErrorBoundary? errorBoundary;
+    private bool collapsed;
+    private bool mobileOpen;
+
+    private string Initials => string.Concat(Ctx.DisplayName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
+    private string ThemeIcon => Ctx.Theme switch { "light" => "sun", "dark" => "moon", _ => "monitor" };
+    private string ThemeLabel => Ctx.Theme switch { "light" => "jasny", "dark" => "ciemny", _ => "systemowy" };
+
+    [Inject] private UserService Users { get; set; } = default!;
+    [Inject] private FinTeczka.Application.Security.UserKeyService Keys { get; set; } = default!;
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    private bool authChecked;
+    private bool authenticated;
+    private bool themeDetected;
+    private bool layoutReady;
+    private string? keyClaim;
+
+    private enum KeyBannerKind { PendingCode, NeedsRecovery, Unavailable, Locked }
+
+    /// <summary>Stan kluczy danych do banera: zamknięte (kod odzyskiwania, zamknięty sejf, nowe logowanie) albo kod odzyskiwania czekający na zapisanie.</summary>
+    private KeyBannerKind? KeysBanner =>
+        !Ctx.IsInitialized || Ctx.IsDemo ? null
+        : Keys.IsEnabled(Ctx.UserId) && !Keys.IsUnlocked(Ctx.UserId) ? keyClaim switch
+        {
+            AuthConstants.KeysNeedRecovery => KeyBannerKind.NeedsRecovery,
+            AuthConstants.KeysUnavailable => KeyBannerKind.Unavailable,
+            _ => KeyBannerKind.Locked,
+        }
+        : Keys.HasPendingRecoveryCode(Ctx.UserId) && !Nav.Uri.Contains("/szyfrowanie/", StringComparison.Ordinal) ? KeyBannerKind.PendingCode
+        : null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Ctx.Changed += OnContextChanged;
+        Ctx.ThemeChanged += OnContextChanged;
+        Nav.LocationChanged += OnLocationChanged;
+        var state = AuthState is null ? null : await AuthState;
+        authenticated = state?.User.Identity?.IsAuthenticated == true;
+        authChecked = true;
+        keyClaim = state?.User.FindFirst(AuthConstants.KeySessionClaim)?.Value;
+        if (authenticated)
+        {
+            await Ctx.InitializeAsync();
+        }
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => errorBoundary?.Recover();
+
+    private string? renderedUri;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Najpierw pokazujemy ramkę aplikacji (pasek boczny i górny) i sprawdzamy motyw przeglądarki, dopiero potem montujemy @Body:
+        // synchroniczne zapytania SQLite strony nie wstrzymują pierwszego rysowania układu, a wykresy od razu dostają właściwe kolory.
+        if (authenticated && Ctx.IsInitialized && !layoutReady)
+        {
+            if (!themeDetected)
+            {
+                themeDetected = true;
+                await DetectThemeAsync();
+            }
+
+            layoutReady = true;
+            StateHasChanged();
+            return;
+        }
+
+        // Strona pod nowym adresem jest wyrenderowana (układ renderuje się przy każdej zmianie adresu) - gaśnie pasek przejścia (app.js).
+        if (layoutReady && Nav.Uri != renderedUri)
+        {
+            renderedUri = Nav.Uri;
+            try
+            {
+                await JS.InvokeVoidAsync("finteczka.navigated", renderedUri);
+            }
+            catch (JSDisconnectedException)
+            {
+            }
+        }
+    }
+
+    private async Task DetectThemeAsync()
+    {
+        try
+        {
+            // Motyw „auto” przy ciemnym systemie - tylko ponowny render z ciemnymi wykresami, bez przeładowania danych strony.
+            Ctx.SetTheme(null, await JS.InvokeAsync<bool>("finteczka.isDark"));
+            Ctx.SetWideLayout(await JS.InvokeAsync<bool>("finteczka.isWide"));
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+    }
+
+    private void OnContextChanged() => InvokeAsync(StateHasChanged);
+
+    private void ToggleCollapse() => collapsed = !collapsed;
+    private void OpenMobile() => mobileOpen = true;
+    private void CloseMobile() => mobileOpen = false;
+    private void Recover() => errorBoundary?.Recover();
+
+    private async Task BackToMine() => await Ctx.SwitchOwnerAsync(Ctx.UserId);
+
+    private async Task CycleTheme()
+    {
+        var next = Ctx.Theme switch { "auto" => "light", "light" => "dark", _ => "auto" };
+        await Users.SetThemeAsync(Ctx.UserId, next);
+        await JS.InvokeVoidAsync("finteczka.setTheme", next);
+        Ctx.SetTheme(next, await JS.InvokeAsync<bool>("finteczka.isDark"));
+    }
+
+    private async Task ToggleWidthAsync()
+    {
+        await JS.InvokeVoidAsync("finteczka.setWidth", !Ctx.WideLayout);
+        Ctx.SetWideLayout(!Ctx.WideLayout);
+    }
+
+    public void Dispose()
+    {
+        Ctx.Changed -= OnContextChanged;
+        Ctx.ThemeChanged -= OnContextChanged;
+        Nav.LocationChanged -= OnLocationChanged;
+    }
+}

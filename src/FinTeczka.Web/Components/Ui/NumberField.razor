@@ -1,0 +1,69 @@
+@typeparam TValue
+@* Pole liczbowe z etykietą nad polem (zamiennik SfNumericTextBox): format .NET (n2, #,0.00…) w kulturze pl-PL, Decimals zaokrągla wpisaną
+   wartość (jak w SfNumericTextBox), strzałki domyślnie widoczne (ShowSpinButton). *@
+<div class="fm-field @(FloatAuto ? "fm-float-auto" : null) @(Enabled ? null : "fm-disabled") @CssClass" style="@(Width is null ? null : $"width:{Width}")">
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <label class="fm-field-label" id="@($"{id}-label")" for="@($"{id}-input")">@Label</label>
+    }
+    <div class="fm-field-box fm-number @(ShowSpinButton ? "fm-spin" : null) @(Value is null ? "fm-empty" : null)">
+        <RadzenNumeric TValue="TValue" id="@id" Value="@Value" ValueChanged="OnChangedAsync" Format="@Format" Min="@ToDecimal(Min)" Max="@ToDecimal(Max)"
+                       Step="@Step" ShowUpDown="false" Disabled="@(!Enabled)" ReadOnly="@Readonly" Placeholder="@Placeholder" @attributes="Attributes" />
+        @if (ShowSpinButton)
+        {
+            <span class="fm-spin-buttons">
+                <button type="button" class="fm-spin-button" tabindex="-1" title="Mniej" aria-label="Mniej" disabled="@(!Enabled || Readonly)" @onclick="() => StepAsync(-1)"><Icon Name="chevron-down" Size="14" /></button>
+                <button type="button" class="fm-spin-button fm-up" tabindex="-1" title="Więcej" aria-label="Więcej" disabled="@(!Enabled || Readonly)" @onclick="() => StepAsync(1)"><Icon Name="chevron-down" Size="14" /></button>
+            </span>
+        }
+    </div>
+</div>
+
+@code {
+    private readonly string id = $"num-{Guid.NewGuid():N}";
+
+    [Parameter] public TValue? Value { get; set; }
+    [Parameter] public EventCallback<TValue?> ValueChanged { get; set; }
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public bool FloatAuto { get; set; }
+    [Parameter] public string? Placeholder { get; set; }
+    /// <summary>Format wyświetlania (.NET, kultura pl-PL), np. „n2”, „#,0.00”, „0”.</summary>
+    [Parameter] public string? Format { get; set; }
+    /// <summary>Liczba miejsc po przecinku, do której zaokrąglana jest wpisana wartość; null - bez zaokrąglania.</summary>
+    [Parameter] public int? Decimals { get; set; }
+    [Parameter] public object? Min { get; set; }
+    [Parameter] public object? Max { get; set; }
+    [Parameter] public string Step { get; set; } = "1";
+    [Parameter] public bool ShowSpinButton { get; set; } = true;
+    [Parameter] public bool Enabled { get; set; } = true;
+    [Parameter] public bool Readonly { get; set; }
+    [Parameter] public string? Width { get; set; }
+    [Parameter] public string? CssClass { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private static decimal? ToDecimal(object? value) => value is null ? null : Convert.ToDecimal(value, CultureInfo.InvariantCulture);
+
+    /// <summary>Strzałka: wartość o krok w górę albo w dół, w granicach Min-Max (puste pole - od zera).</summary>
+    private async Task StepAsync(int direction)
+    {
+        // Krok jak w atrybucie HTML („0.5”); zapis nieczytelny (np. „0.5m” z literału C#) - krok 1 zamiast błędu strony.
+        var step = decimal.TryParse(Step, NumberStyles.Number, CultureInfo.InvariantCulture, out var parsed) && parsed > 0 ? parsed : 1m;
+        var next = (Value is null ? 0m : Convert.ToDecimal(Value, CultureInfo.InvariantCulture)) + direction * step;
+        next = Math.Min(Math.Max(next, ToDecimal(Min) ?? decimal.MinValue), ToDecimal(Max) ?? decimal.MaxValue);
+        var type = Nullable.GetUnderlyingType(typeof(TValue)) ?? typeof(TValue);
+        await OnChangedAsync((TValue)Convert.ChangeType(next, type, CultureInfo.InvariantCulture));
+    }
+
+    private async Task OnChangedAsync(TValue? value)
+    {
+        Value = Round(value);
+        await ValueChanged.InvokeAsync(Value);
+    }
+
+    private TValue? Round(TValue? value) => Decimals is not { } decimals ? value : value switch
+    {
+        decimal d => (TValue)(object)Math.Round(d, decimals, MidpointRounding.AwayFromZero),
+        double d => (TValue)(object)Math.Round(d, decimals, MidpointRounding.AwayFromZero),
+        _ => value,
+    };
+}

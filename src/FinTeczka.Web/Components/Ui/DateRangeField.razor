@@ -1,0 +1,33 @@
+@* Zakres dat (zamiennik SfDateRangePicker): dwa miesiące w kalendarzu, wpisywanie „dd.MM.yyyy - dd.MM.yyyy”, czyszczenie; zmiana zgłaszana
+   jako początek i koniec (null - bez ograniczenia), jak args.StartDate/EndDate w Syncfusion. *@
+<div class="fm-field fm-range @(Enabled ? null : "fm-disabled") @CssClass" style="@(Width is null ? null : $"width:{Width}")">
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <label class="fm-field-label" id="@($"{id}-label")" for="@id">@Label</label>
+    }
+    <div class="fm-field-box @(Start is null && End is null ? "fm-empty" : null)">
+        <RadzenDateRangePicker Name="@id" Value="@(new DateRange(Start, End))" ValueChanged="OnChangedAsync" DateFormat="@Format" AllowClear="true"
+                               Disabled="@(!Enabled)" Placeholder="@Placeholder" />
+    </div>
+</div>
+
+@code {
+    private readonly string id = $"rng-{Guid.NewGuid():N}";
+
+    [Parameter] public DateTime? Start { get; set; }
+    [Parameter] public DateTime? End { get; set; }
+    /// <summary>Nowy zakres (początek, koniec); null - bez ograniczenia z tej strony.</summary>
+    [Parameter] public EventCallback<DateRangeValue> Changed { get; set; }
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string? Placeholder { get; set; }
+    [Parameter] public string Format { get; set; } = "dd.MM.yyyy";
+    [Parameter] public bool Enabled { get; set; } = true;
+    [Parameter] public string? Width { get; set; }
+    [Parameter] public string? CssClass { get; set; }
+
+    private async Task OnChangedAsync(DateRange? range)
+    {
+        (Start, End) = (range?.Start, range?.End);
+        await Changed.InvokeAsync(new DateRangeValue(Start, End));
+    }
+}

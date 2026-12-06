@@ -1,0 +1,761 @@
+@inherits FinTeczkaComponentBase
+@inject UtilityService Media
+@inject PvPaybackService Pv
+@using FinTeczka.Domain.Budget
+@using FinTeczka.Domain.Utilities
+@inject IAppClock Clock
+
+@* Zużycie mediów nieruchomości (dawna strona Media): liczniki prądu, gazu, wody i ciepła - zużycie w latach, kwartałach i miesiącach. *@
+<div class="panel-toolbar">
+    <div class="tabs-bar sub-tabs">
+        @foreach (var t in Tabs)
+        {
+            <button class="tab-btn @(tab == t ? "active" : "")" @onclick="() => SelectTabAsync(t)">@t</button>
+        }
+    </div>
+    <div class="flex gap-1">
+        <a class="btn btn-sm" href="@($"export/media.xlsx?estate={EstateId}")" target="_blank" download><Icon Name="download" Size="16" /> Eksport do Excela</a>
+        <EditLock><button class="btn btn-sm btn-primary" @onclick="() => OpenReadings(null)" disabled="@(meters.Count == 0)"><Icon Name="plus" Size="16" /> Dodaj odczyt</button></EditLock>
+    </div>
+</div>
+
+@if (Loading && meters.Count == 0)
+{
+    <div class="page-loading"><div class="loader"></div></div>
+}
+else if (tab == "Zużycie")
+{
+    @if (meters.Count == 0)
+    {
+        <div class="card"><EmptyState IconName="zap" Title="Brak liczników" Text="Dodaj liczniki w zakładce Liczniki albo zaimportuj arkusz z odczytami w zakładce Import." /></div>
+    }
+    else
+    {
+        var series = UtilityConsumption.MediumSeries(meters, readings, medium, period);
+        var periods = Periods(series);
+        var unit = meters.FirstOrDefault(m => m.Medium == medium)?.Unit ?? medium.DefaultUnit();
+        <div class="card">
+            <div class="grid-toolbar">
+                <button class="btn btn-sm @(period == BudgetPeriod.Year ? "btn-primary" : "")" @onclick="() => SetPeriodAsync(BudgetPeriod.Year)">Lata</button>
+                <button class="btn btn-sm @(period == BudgetPeriod.Quarter ? "btn-primary" : "")" @onclick="() => SetPeriodAsync(BudgetPeriod.Quarter)">Kwartały</button>
+                <button class="btn btn-sm @(period == BudgetPeriod.Month ? "btn-primary" : "")" @onclick="() => SetPeriodAsync(BudgetPeriod.Month)">Miesiące</button>
+                @foreach (var m in meters.Select(m => m.Medium).Distinct().OrderBy(m => m))
+                {
+                    var current = m;
+                    <button class="btn btn-sm @(medium == current ? "btn-primary" : "")" @onclick="() => medium = current">@current.DisplayName()</button>
+                }
+            </div>
+            @if (periods.Count == 0)
+            {
+                <EmptyState IconName="zap" Title="Za mało odczytów" Text="Zużycie liczy się z co najmniej dwóch odczytów licznika." />
+            }
+            else
+            {
+                <RadzenChart Style="height:320px">
+                    <RadzenChartTooltipOptions Shared="true" />
+                    <RadzenLegend Position="LegendPosition.Top" />
+                    <RadzenColumnOptions CategoryGap="0.35" />
+                    <RadzenCategoryAxis LabelAutoRotation="0" />
+                    <RadzenValueAxis Formatter="@ChartLabels.Amount" TickDistance="@ChartLabels.ValueTickDistance" StrokeWidth="0">
+                        <RadzenGridLines Visible="true" />
+                        <RadzenAxisTitle Text="@unit" />
+                    </RadzenValueAxis>
+                    @for (var i = 0; i < series.Count; i++)
+                    {
+                        var line = series[i];
+                        var points = periods.Select(p => new ChartPoint(p.Label, line.Values.GetValueOrDefault(p).Amount)).ToList();
+                        var color = line.IsPart || line.Kind != UtilitySeriesKind.Total ? Ctx.Colors.At(i) : Ctx.Colors.Accent;
+                        if (line.IsPart)
+                        {
+                            <RadzenStackedColumnSeries Data="@points" CategoryProperty="Label" ValueProperty="Value" Title="@line.Name" Fill="@color" Stroke="@color">
+                                <TooltipTemplate Context="point"><ChartTip Color="@color" Label="@line.Name" Value="@Usage(point.Value, unit)" /></TooltipTemplate>
+                            </RadzenStackedColumnSeries>
+                        }
+                        else
+                        {
+                            <RadzenLineSeries Data="@points" CategoryProperty="Label" ValueProperty="Value" Title="@line.Name" Stroke="@color"
+                                              StrokeWidth="@(line.Kind == UtilitySeriesKind.Total ? 2.5 : 2)">
+                                <ChildContent><RadzenMarkers MarkerType="MarkerType.Circle" Size="6" Fill="@color" Stroke="@color" /></ChildContent>
+                                <TooltipTemplate Context="point"><ChartTip Color="@color" Label="@line.Name" Value="@Usage(point.Value, unit)" /></TooltipTemplate>
+                            </RadzenLineSeries>
+                        }
+                    }
+                </RadzenChart>
+
+                <div class="table-wrap mt-2">
+                    <table class="simple fixed-cols" style="width:@(130 + series.Count * 150)px">
+                        <colgroup>
+                            <col style="width:130px" />
+                            @foreach (var _ in series) { <col style="width:150px" /> }
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th>Okres</th>
+                                @foreach (var line in series)
+                                {
+                                    <th class="num" title="@line.Formula">@line.Name<div class="muted small">@unit@(line.Kind == UtilitySeriesKind.Export ? " · oddana do sieci" : line.Kind == UtilitySeriesKind.Production ? " · produkcja z falownika" : line.Kind == UtilitySeriesKind.Storage ? " · rozładowanie magazynu" : line.Formula is { } f ? $" · {f}" : "")</div></th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{ var compared = CompareSeries(series); }
+                            @foreach (var p in periods.AsEnumerable().Reverse())
+                            {
+                                var days = Days(p);
+                                var (trendCss, trendTitle) = Trend(compared, p);
+                                <tr class="@trendCss" title="@trendTitle">
+                                    <td class="nowrap">@p.Label@(p.End >= Today ? " (trwa)" : "")</td>
+                                    @foreach (var line in series)
+                                    {
+                                        <td class="num">
+                                            @if (line.Values.TryGetValue(p, out var value))
+                                            {
+                                                var text = (value.Estimated ? "≈ " : "") + value.Amount.ToString("N1", Fmt.Pl);
+                                                @if (line.Kind == UtilitySeriesKind.Total) { <b>@text</b> } else { @text }
+                                                <div class="muted small">@(days > 0 ? (value.Amount / days).ToString("N2", Fmt.Pl) : "—") / dzień</div>
+                                            }
+                                            else
+                                            {
+                                                <span class="muted">—</span>
+                                            }
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <p class="muted small">Wiersz zielony - mniejsze zużycie dzienne niż w poprzednim okresie, czerwony - większe (porównanie średniej na dzień@(compared is { Kind: UtilitySeriesKind.Total } ? " z kolumny „razem”" : ""),
+                    więc okresy o różnej liczbie dni i okres trwający porównują się uczciwie).
+                    ≈ - szacunek: odczyty rzadsze niż okres, zużycie rozłożone proporcjonalnie do dni między odczytami. Pod każdą wartością - średnio na dzień okresu.
+                    Słupki części (liczniki zużycia albo licznik główny bez podliczników i podliczniki) składają się na „razem”; energia oddana do sieci jest osobno.
+                    Zużycie nałożone na wydatki zobaczysz w Wydatki → Analiza.</p>
+            }
+        </div>
+
+        @if (medium == UtilityMedium.Electricity && pvBalance.Count > 0)
+        {
+            var pvRows = period switch { BudgetPeriod.Month => pvBalance.TakeLast(24).ToList(), BudgetPeriod.Quarter => pvBalance.TakeLast(12).ToList(), _ => pvBalance.ToList() };
+            var zones = pvRows.SelectMany(r => r.Zones.Select(z => (z.Zone, z.Ratio))).Distinct().ToList();
+            // Net-billing: energia oddana jest sprzedawana, a nie odbierana z opustem - bilans to pobrana minus oddana, bez współczynnika
+            // i bez „do odebrania” (rozliczenie w złotych jest w zakładce Zwrot PV). Opusty albo instalacja jeszcze nieopisana - jak dotąd.
+            var netBilling = pvSettlement == PvSettlement.NetBilling;
+            Func<PvZoneBalance, decimal> zoneBalance = z => netBilling ? z.Consumed - z.Exported : z.Balance;
+            Func<PvBalanceRow, decimal> rowBalance = r => netBilling ? r.Consumed - r.Exported : r.Balance;
+            <div class="card mt-2">
+                <div class="card-header">
+                    <h3><Icon Name="sun" Size="18" /> Bilans fotowoltaiki</h3>
+                    @if (netBilling)
+                    {
+                        <span class="card-sub">net-billing: pobrana minus oddana - energia oddana jest sprzedawana, rozliczenie w złotych w zakładce Zwrot PV</span>
+                    }
+                    else
+                    {
+                        <span class="card-sub">system opustów: pobrana minus oddana × współczynnik (@string.Join(", ", zones.Select(z => $"{z.Zone}: {z.Ratio.ToString("0.##", Fmt.Pl)}")))</span>
+                    }
+                </div>
+                @{
+                    var consumed = pvRows.Select(r => new ChartPoint(r.Period.Label, r.Consumed)).ToList();
+                    var credit = pvRows.Select(r => new ChartPoint(r.Period.Label, netBilling ? r.Exported : r.Credit)).ToList();
+                    var balance = pvRows.Select(r => new ChartPoint(r.Period.Label, rowBalance(r))).ToList();
+                    var creditTitle = netBilling ? "Oddana do sieci" : "Do odebrania (oddana × opust)";
+                    var creditLabel = netBilling ? "Oddana do sieci" : "Do odebrania";
+                }
+                <RadzenChart Style="height:300px">
+                    <RadzenChartTooltipOptions Shared="true" />
+                    <RadzenLegend Position="LegendPosition.Top" />
+                    <RadzenColumnOptions CategoryGap="0.3" Margin="0" />
+                    <RadzenCategoryAxis LabelAutoRotation="0" />
+                    <RadzenValueAxis Formatter="@ChartLabels.Amount" TickDistance="@ChartLabels.ValueTickDistance" StrokeWidth="0">
+                        <RadzenGridLines Visible="true" />
+                        <RadzenAxisTitle Text="kWh" />
+                    </RadzenValueAxis>
+                    <RadzenColumnSeries Data="@consumed" CategoryProperty="Label" ValueProperty="Value" Title="Pobrana z sieci" Fill="@ChartColors.Fade(Ctx.Colors.Neg, 0.75)" Stroke="@ChartColors.Fade(Ctx.Colors.Neg, 0.75)">
+                        <TooltipTemplate Context="point"><ChartTip Color="@Ctx.Colors.Neg" Label="Pobrana z sieci" Value="@Usage(point.Value, "kWh")" /></TooltipTemplate>
+                    </RadzenColumnSeries>
+                    <RadzenColumnSeries Data="@credit" CategoryProperty="Label" ValueProperty="Value" Title="@creditTitle" Fill="@ChartColors.Fade(Ctx.Colors.Pos, 0.75)" Stroke="@ChartColors.Fade(Ctx.Colors.Pos, 0.75)">
+                        <TooltipTemplate Context="point"><ChartTip Color="@Ctx.Colors.Pos" Label="@creditLabel" Value="@Usage(point.Value, "kWh")" /></TooltipTemplate>
+                    </RadzenColumnSeries>
+                    <RadzenLineSeries Data="@balance" CategoryProperty="Label" ValueProperty="Value" Title="Bilans" Stroke="@Ctx.Colors.Accent" StrokeWidth="2.5">
+                        <ChildContent><RadzenMarkers MarkerType="MarkerType.Circle" Size="7" Fill="@Ctx.Colors.Accent" Stroke="@Ctx.Colors.Accent" /></ChildContent>
+                        <TooltipTemplate Context="point"><ChartTip Color="@Ctx.Colors.Accent" Label="Bilans" Value="@Usage(point.Value, "kWh")" /></TooltipTemplate>
+                    </RadzenLineSeries>
+                </RadzenChart>
+                <div class="table-wrap mt-1">
+                    <table class="simple fixed-cols" style="min-width:@(130 + zones.Count * 140 + (netBilling ? 3 : 4) * 130)px">
+                        <colgroup>
+                            <col style="width:130px" />
+                            @foreach (var _ in zones) { <col style="width:140px" /> }
+                            <col style="width:130px" /><col style="width:130px" /><col style="width:130px" />
+                            @if (!netBilling) { <col style="width:130px" /> }
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th>Okres</th>
+                                @foreach (var z in zones) { <th class="num">@z.Zone<div class="muted small">bilans kWh</div></th> }
+                                <th class="num">Pobrana</th><th class="num">Oddana</th>@if (!netBilling) { <th class="num">Do odebrania</th> }<th class="num">Bilans razem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var r in pvRows.AsEnumerable().Reverse())
+                            {
+                                var mark = r.Estimated ? "≈ " : "";
+                                <tr>
+                                    <td class="nowrap">@r.Period.Label@(r.Period.End >= Today ? " (trwa)" : "")</td>
+                                    @foreach (var z in zones)
+                                    {
+                                        var zone = r.Zones.FirstOrDefault(x => x.Zone == z.Zone);
+                                        <td class="num @(zone is not null && zoneBalance(zone) < 0 ? "pos" : "")">@(zone is null ? "—" : mark + zoneBalance(zone).ToString("N1", Fmt.Pl))</td>
+                                    }
+                                    <td class="num">@(mark + r.Consumed.ToString("N1", Fmt.Pl))</td>
+                                    <td class="num">@(mark + r.Exported.ToString("N1", Fmt.Pl))</td>
+                                    @if (!netBilling) { <td class="num">@(mark + r.Credit.ToString("N1", Fmt.Pl))</td> }
+                                    <td class="num"><b class="@(rowBalance(r) < 0 ? "pos" : "")">@(mark + rowBalance(r).ToString("N1", Fmt.Pl))</b>@if (rowBalance(r) < 0) { <div class="small muted">nadwyżka</div> }</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                @if (netBilling)
+                {
+                    <p class="muted small">Bilans dodatni - więcej energii pobrano z sieci, niż do niej oddano; ujemny - oddano więcej, niż pobrano. W net-billingu energia oddana
+                        nie wraca do odebrania: jest sprzedawana po cenie rynkowej, a pieniądze pomniejszają rachunek - wartość w złotych i okres zwrotu pokazuje zakładka Zwrot PV.
+                        System rozliczeń instalacji zmienisz tam, w karcie instalacji.</p>
+                }
+                else
+                {
+                    <p class="muted small">Bilans dodatni - energia do zapłaty ponad to, co odbierasz z oddanej; ujemny - nadwyżka do odebrania później (w systemie opustów przez 12 miesięcy).
+                        Rozliczenie z dostawcą obejmuje okres rozliczeniowy, więc w miesiącach i kwartałach to wartości orientacyjne. Współczynnik i licznik, z którym rozlicza się
+                        energia oddana, ustawisz w zakładce Liczniki.</p>
+                }
+            </div>
+        }
+    }
+}
+else if (tab == "Odczyty")
+{
+    <div class="card">
+        @if (readings.Count == 0)
+        {
+            <EmptyState IconName="list" Title="Brak odczytów" Text="Dodaj odczyt przyciskiem u góry albo zaimportuj arkusz w zakładce Import." />
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="simple fixed-cols" style="width:@(115 + meters.Count * 140 + 90)px">
+                    <colgroup>
+                        <col style="width:115px" />
+                        @foreach (var _ in meters) { <col style="width:140px" /> }
+                        <col style="width:90px" />
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            @foreach (var m in meters) { <th class="num">@m.Name<div class="muted small">@m.Unit</div></th> }
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var date in readings.Select(r => r.Date).Distinct().OrderDescending())
+                        {
+                            var day = date;
+                            <tr>
+                                <td class="nowrap">@Fmt.Date(day)</td>
+                                @foreach (var m in meters)
+                                {
+                                    var reading = readings.FirstOrDefault(r => r.MeterId == m.Id && r.Date == day);
+                                    <td class="num">
+                                        @if (reading is not null)
+                                        {
+                                            <span title="@reading.Note">@reading.Value.ToString("0.###", Fmt.Pl)</span>
+                                            @if (reading.NewMeterValue is { } start)
+                                            {
+                                                <div class="small warn-text" title="Wymiana licznika - zużycie dalej od stanu nowego licznika">nowy: @start.ToString("0.###", Fmt.Pl)</div>
+                                            }
+                                        }
+                                    </td>
+                                }
+                                <td class="nowrap right">
+                                    <EditLock>
+                                        <button class="icon-btn" title="Popraw odczyty z tego dnia" @onclick="() => OpenReadings(day)"><Icon Name="edit" Size="16" /></button>
+                                        <button class="icon-btn" title="Usuń odczyty z tego dnia" @onclick="() => DeleteDayAsync(day)"><Icon Name="trash" Size="16" /></button>
+                                    </EditLock>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+}
+else if (tab == "Zwrot PV")
+{
+    <PvPaybackPanel EstateId="EstateId" />
+}
+else if (tab == "Liczniki")
+{
+    <div class="card flush">
+        <div class="card-header">
+            <h3><Icon Name="zap" Size="18" /> Liczniki</h3>
+            <EditLock><button class="btn btn-sm btn-primary" @onclick="() => OpenMeter(null)"><Icon Name="plus" Size="15" /> Dodaj licznik</button></EditLock>
+        </div>
+        @if (meters.Count == 0)
+        {
+            <EmptyState IconName="zap" Title="Brak liczników" Text="Np. „Prąd dzień” i „Prąd noc” (taryfa dwustrefowa), „Gaz”, „Woda”, „Prąd oddany” (fotowoltaika)." />
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="simple fixed-cols" style="min-width:872px">
+                    <colgroup><col style="width:92px" /><col style="width:220px" /><col style="width:110px" /><col style="width:90px" /><col style="width:150px" /><col style="width:90px" /><col style="width:190px" /></colgroup>
+                    <thead><tr><th></th><th>Licznik</th><th>Medium</th><th>Jednostka</th><th>Rola</th><th class="num">Odczytów</th><th>Okres</th></tr></thead>
+                    <tbody>
+                        @foreach (var m in meters)
+                        {
+                            var meter = m;
+                            var own = readings.Where(r => r.MeterId == meter.Id).ToList();
+                            <tr>
+                                <td class="nowrap">
+                                    <EditLock>
+                                        <button class="icon-btn" title="Edytuj" @onclick="() => OpenMeter(meter)"><Icon Name="edit" Size="16" /></button>
+                                        <button class="icon-btn" title="Usuń licznik z odczytami" @onclick="() => DeleteMeterAsync(meter)"><Icon Name="trash" Size="16" /></button>
+                                    </EditLock>
+                                </td>
+                                <td><div class="clamp2">@meter.Name</div></td>
+                                <td>@meter.Medium.DisplayName()</td>
+                                <td>@meter.Unit</td>
+                                <td class="small">@meter.Role.DisplayName()@if (meter.Role == UtilityMeterRole.Export)
+                                    {
+                                        <div class="muted">@(meters.FirstOrDefault(c => c.Id == meter.BalanceMeterId)?.Name is { } pair ? $"z: {pair}" : "bez pary") · opust @((meter.NetMeteringRatio ?? UtilityConsumption.DefaultNetMeteringRatio).ToString("0.##", Fmt.Pl))</div>
+                                    }</td>
+                                <td class="num">@own.Count</td>
+                                <td class="small">@(own.Count == 0 ? "—" : $"{Fmt.Date(own.Min(r => r.Date))} – {Fmt.Date(own.Max(r => r.Date))}")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <p class="muted small" style="padding: 0 16px 12px">Zużycie medium to suma liczników z rolą „zużycie” (np. prąd dzień + noc). Energia oddana do sieci i podliczniki są liczone osobno.</p>
+        }
+    </div>
+}
+else
+{
+    <div class="card">
+        <div class="card-header"><h3><Icon Name="upload" Size="18" /> Import odczytów z arkusza</h3></div>
+        <EditLock>
+            <label class="dropzone">
+                <Icon Name="upload" Size="32" />
+                <div><b>Wybierz plik</b> lub przeciągnij go tutaj</div>
+                <div class="muted small">.xlsx, .xls · kolumna „Data” i kolumny liczników (np. Gaz, Prąd dzień, Prąd noc, Woda) · do @(UtilityService.MaxFileBytes / 1024 / 1024) MB</div>
+                <InputFile OnChange="LoadFileAsync" accept=".xlsx,.xls" />
+            </label>
+        </EditLock>
+        @if (importBusy) { <div class="mt-2"><span class="spin"><Icon Name="refresh" /></span> Odczytuję plik…</div> }
+        @if (importPreview is { } preview)
+        {
+            <div class="table-wrap mt-2">
+                <table class="simple fixed-cols" style="min-width:1000px">
+                    <colgroup><col style="width:180px" /><col style="width:90px" /><col style="width:140px" /><col style="width:90px" /><col style="width:80px" /><col style="width:190px" /><col style="width:130px" /><col style="width:100px" /></colgroup>
+                    <thead><tr><th>Licznik z pliku</th><th>Medium</th><th>Rola</th><th class="num">Odczytów</th><th class="num">Wymian</th><th>Okres</th><th>W FinTeczce</th><th class="num">Nowych</th></tr></thead>
+                    <tbody>
+                        @foreach (var m in preview.Meters)
+                        {
+                            <tr>
+                                <td><div class="clamp2">@m.Meter.Name</div></td>
+                                <td>@m.Meter.Medium.DisplayName()</td>
+                                <td class="small">@m.Meter.Role.DisplayName()</td>
+                                <td class="num">@m.Meter.Readings.Count</td>
+                                <td class="num">@m.Replacements</td>
+                                <td class="small nowrap">@(m.From is { } from ? $"{Fmt.Date(from)} – {Fmt.Date(m.To!.Value)}" : "—")</td>
+                                <td class="small">@(m.ExistingMeterId is null ? "nowy licznik" : "istniejący")</td>
+                                <td class="num">@m.NewReadings</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @foreach (var w in preview.Warnings)
+            {
+                <div class="alert alert-warn mt-1"><Icon Name="alert" Size="16" /><span>@w</span></div>
+            }
+            <EditLock>
+                <button class="btn btn-primary mt-2" @onclick="ImportAsync" disabled="@importBusy"><Icon Name="upload" Size="16" /> Importuj @preview.Meters.Sum(m => m.NewReadings) odczytów</button>
+            </EditLock>
+        }
+        @if (importResult is { } done)
+        {
+            <div class="alert alert-info mt-2"><Icon Name="check" Size="18" />
+                <span>Zaimportowano @done.ReadingsAdded odczytów@(done.MetersCreated > 0 ? $", nowe liczniki: {done.MetersCreated}" : "")@(done.ReadingsSkipped > 0 ? $", pominięto {done.ReadingsSkipped} z dni już zapisanych" : "").</span>
+            </div>
+        }
+        <p class="muted small mt-2">W każdym arkuszu szukam wiersza nagłówków z kolumną „Data”; kolumny o powtórzonej nazwie (np. wyliczone średnie) i „razem” są pomijane.
+            Arkusz z wierszami „Razem” (stan na koniec roku i zużycie roczne) wyznacza wymiany liczników: gdy stan spadł, nowy licznik startuje od stanu minus
+            zużycie roczne. Częstsze odczyty z pozostałych arkuszy uzupełniają lata bez wymiany. Odczyty z dni już zapisanych są pomijane - import można powtórzyć.</p>
+    </div>
+}
+
+<AppDialog @bind-Visible="readingsDialog" Width="620px" IsModal="true" ShowCloseIcon="true">
+    <Header>@(editedDate is null ? "Nowy odczyt" : $"Odczyty z {Fmt.Date(editedDate.Value)}")</Header>
+    <Content>
+        <div class="field" style="max-width:220px">
+            <DateField TValue="DateOnly" @bind-Value="readingDate" Format="dd.MM.yyyy" Label="Data odczytu" />
+        </div>
+        <div class="table-wrap mt-1">
+            <table class="simple fixed-cols readings-form" style="min-width:540px">
+                <colgroup><col style="width:190px" /><col style="width:140px" /><col style="width:70px" /><col style="width:140px" /></colgroup>
+                <thead><tr><th>Licznik</th><th>Stan</th><th>Wymiana</th><th>Stan nowego</th></tr></thead>
+                <tbody>
+                    @foreach (var m in meters)
+                    {
+                        @* Szkice powstają przy otwarciu okna, a treść okna jest w DOM także przy zamkniętym (licznik dodany później nie ma jeszcze szkicu). *@
+                        if (!drafts.TryGetValue(m.Id, out var draft))
+                        {
+                            continue;
+                        }
+
+                        <tr>
+                            <td><div class="clamp2">@m.Name</div><div class="muted small">@m.Unit@(LastReading(m) is { } last ? $" · poprz. {last.StartValue.ToString("0.###", Fmt.Pl)}" : "")</div></td>
+                            <td><input class="input input-sm" type="number" step="any" min="0" @bind="draft.Value" /></td>
+                            <td class="center"><input type="checkbox" checked="@draft.Replaced" @onchange="e => draft.Replaced = e.Value is true" title="Licznik wymieniony w tym dniu" /></td>
+                            <td>@if (draft.Replaced) { <input class="input input-sm" type="number" step="any" min="0" placeholder="stan nowego" @bind="draft.NewValue" /> }</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="muted small mt-1">Puste pole - bez odczytu tego licznika. Przy wymianie licznika wpisz ostatni stan starego licznika i stan nowego; zużycie dalej liczy się od nowego.</p>
+        @if (meters.Any(m => m.Role is UtilityMeterRole.Production or UtilityMeterRole.StorageDischarge))
+        {
+            <p class="muted small">Produkcja z fotowoltaiki i rozładowanie magazynu - stan narastająco: poprzedni stan („poprz.”) + energia od poprzedniego odczytu (np. za rok).</p>
+        }
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => readingsDialog = false">Anuluj</button>
+        <button class="btn btn-primary" @onclick="SaveReadingsAsync">Zapisz</button>
+    </FooterTemplate>
+</AppDialog>
+
+<AppDialog @bind-Visible="meterDialog" Width="460px" IsModal="true" ShowCloseIcon="true">
+    <Header>@(editedMeter is null ? "Nowy licznik" : "Licznik")</Header>
+    <Content>
+        <div class="form-grid">
+            <div class="field full"><TextField @bind-Value="meterName" Label="Nazwa (np. Prąd dzień)" /></div>
+            <div class="field">
+                <label class="small muted">Medium</label>
+                <select class="input input-sm" value="@meterMedium" @onchange="OnMediumChanged">
+                    @foreach (var m in Enum.GetValues<UtilityMedium>()) { <option value="@m">@m.DisplayName()</option> }
+                </select>
+            </div>
+            <div class="field"><TextField @bind-Value="meterUnit" Label="Jednostka" /></div>
+            <div class="field full">
+                <label class="small muted">Rola</label>
+                <select class="input input-sm" value="@meterRole" @onchange="e => meterRole = Enum.Parse<UtilityMeterRole>(e.Value as string ?? nameof(UtilityMeterRole.Consumption))">
+                    <option value="@UtilityMeterRole.Consumption">Zużycie (liczy się do sumy medium)</option>
+                    <option value="@UtilityMeterRole.Export">Energia oddana do sieci (np. fotowoltaika)</option>
+                    <option value="@UtilityMeterRole.SubMeter">Podlicznik (część licznika głównego, np. ogród)</option>
+                    <option value="@UtilityMeterRole.Production">Produkcja z fotowoltaiki (stan narastająco z falownika)</option>
+                    <option value="@UtilityMeterRole.StorageDischarge">Rozładowanie magazynu energii (stan narastająco z falownika)</option>
+                </select>
+            </div>
+            @if (meterRole == UtilityMeterRole.StorageDischarge)
+            {
+                <div class="field full muted small">
+                    Energia oddana z magazynu do domu od jego uruchomienia - stan narastająco z falownika albo aplikacji magazynu. Pierwszy odczyt: 0 w dniu
+                    uruchomienia magazynu. Bez tego licznika zakładka Zwrot PV szacuje pracę magazynu z jego pojemności.
+                </div>
+            }
+            @if (meterRole == UtilityMeterRole.Production)
+            {
+                <div class="field full muted small">
+                    Stan narastająco - suma produkcji od uruchomienia, jak licznik w falowniku, nie produkcja za rok (np. koniec 2020&nbsp;r.: 4&nbsp;500,
+                    koniec 2021&nbsp;r.: 4&nbsp;500&nbsp;+&nbsp;4&nbsp;400&nbsp;=&nbsp;8&nbsp;900). Pierwszy odczyt: 0 w dniu uruchomienia - od niego liczy się produkcja.
+                </div>
+            }
+            @if (meterRole == UtilityMeterRole.Export)
+            {
+                <div class="field">
+                    <label class="small muted">Rozliczana z licznikiem</label>
+                    <select class="input input-sm" value="@(meterBalanceId?.ToString() ?? "")" @onchange="e => meterBalanceId = Guid.TryParse(e.Value as string, out var id) ? id : null">
+                        <option value="">— bez bilansu —</option>
+                        @foreach (var m in meters.Where(m => m.Role == UtilityMeterRole.Consumption && m.Medium == meterMedium && m.Id != editedMeter?.Id))
+                        {
+                            <option value="@m.Id">@m.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="field">
+                    <label class="small muted">Współczynnik opustu</label>
+                    <input class="input input-sm" type="number" step="0.05" min="0.05" max="1" placeholder="0,8" @bind="meterRatio" />
+                    <div class="muted small">0,8 do 10 kW, 0,7 powyżej</div>
+                </div>
+            }
+        </div>
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => meterDialog = false">Anuluj</button>
+        <button class="btn btn-primary" @onclick="SaveMeterAsync">Zapisz</button>
+    </FooterTemplate>
+</AppDialog>
+<ConfirmDialog @ref="confirm" />
+
+@code {
+    /// <summary>Nieruchomość, której liczniki pokazuje panel (nowe liczniki i import trafiają do niej).</summary>
+    [Parameter, EditorRequired] public Guid EstateId { get; set; }
+
+    protected override object? RouteKey => EstateId;
+
+    private static readonly string[] Tabs = ["Zużycie", "Odczyty", "Liczniki", "Zwrot PV", "Import"];
+    private string tab = Tabs[0];
+    private List<UtilityMeter> meters = [];
+    private List<UtilityReading> readings = [];
+    private IReadOnlyList<PvBalanceRow> pvBalance = [];
+    /// <summary>System rozliczeń instalacji (z ustawień zwrotu PV) - od niego zależy, jak czytać bilans fotowoltaiki; null - instalacja nieopisana.</summary>
+    private PvSettlement? pvSettlement;
+    private BudgetPeriod period = BudgetPeriod.Year;
+    private UtilityMedium medium;
+    private ConfirmDialog? confirm;
+
+    // Odczyty
+    private sealed class Draft
+    {
+        public decimal? Value { get; set; }
+        public bool Replaced { get; set; }
+        public decimal? NewValue { get; set; }
+    }
+
+    private bool readingsDialog;
+    private DateOnly? editedDate;
+    private DateOnly readingDate; // ustawiany przy otwarciu okna (dziś albo poprawiany dzień)
+    private Dictionary<Guid, Draft> drafts = [];
+
+    // Licznik
+    private bool meterDialog;
+    private UtilityMeter? editedMeter;
+    private string? meterName, meterUnit;
+    private UtilityMedium meterMedium;
+    private UtilityMeterRole meterRole;
+    private Guid? meterBalanceId;
+    private decimal? meterRatio;
+
+    // Import
+    private byte[]? importContent;
+    private string? importName;
+    private UtilityImportPreview? importPreview;
+    private UtilityImportResult? importResult;
+    private bool importBusy;
+
+    public sealed record ChartPoint(string Label, decimal Value);
+
+    /// <summary>Zużycie w dymku wykresu: „1 234 kWh”.</summary>
+    private static string Usage(decimal value, string unit) => $"{value.ToString("N0", Fmt.Pl)} {unit}";
+
+    private DateOnly Today => Clock.Today;
+
+    /// <summary>Dni okresu do średniej dziennej - w okresie trwającym do dziś.</summary>
+    private int Days(PeriodKey p) => Math.Min(p.End.DayNumber, Today.DayNumber) - p.Start.DayNumber + 1;
+
+    /// <summary>Seria do porównania okresów: „razem”, a bez niej jedyna część (np. gaz z jednym licznikiem).</summary>
+    private static UtilitySeries? CompareSeries(IReadOnlyList<UtilitySeries> series) =>
+        series.FirstOrDefault(s => s.Kind == UtilitySeriesKind.Total) ?? series.FirstOrDefault(s => s.IsPart);
+
+    /// <summary>Kolor wiersza: zużycie dzienne mniejsze niż w poprzednim okresie - zielony, większe - czerwony; z opisem zmiany w podpowiedzi.</summary>
+    private (string Css, string? Title) Trend(UtilitySeries? compared, PeriodKey p)
+    {
+        if (compared is null || !compared.Values.TryGetValue(p, out var current) || !compared.Values.TryGetValue(p.Previous, out var previous)
+            || Days(p) <= 0 || Days(p.Previous) <= 0)
+        {
+            return ("", null);
+        }
+
+        var (now, before) = (current.Amount / Days(p), previous.Amount / Days(p.Previous));
+        if (now == before || before <= 0)
+        {
+            return ("", null);
+        }
+
+        var unit = meters.FirstOrDefault(m => m.Medium == medium)?.Unit ?? medium.DefaultUnit();
+        var title = $"Dziennie {now.ToString("N2", Fmt.Pl)} {unit} wobec {before.ToString("N2", Fmt.Pl)} {unit} w okresie {p.Previous.Label} "
+                    + $"({(now > before ? "+" : "−")}{Math.Abs(now / before - 1).ToString("P0", Fmt.Pl)})";
+        return (now < before ? "row-down" : "row-up", title);
+    }
+
+    protected override bool ReloadOnMarketData => false;
+
+    /// <summary>
+    /// Zmiana zakładki. Wejście na „Zużycie” odświeża system rozliczeń instalacji - mógł zostać zapisany przed chwilą w zakładce „Zwrot PV”
+    /// tego samego panelu, a karta „Bilans fotowoltaiki” liczyłaby dalej według poprzedniego (do przeładowania strony).
+    /// </summary>
+    private async Task SelectTabAsync(string selected)
+    {
+        tab = selected;
+        if (selected == Tabs[0] && pvBalance.Count > 0)
+        {
+            await RunAsync(async () => pvSettlement = await Pv.GetSettlementAsync(Ctx.UserId, EstateId));
+        }
+    }
+
+    protected override async Task LoadAsync()
+    {
+        meters = (await Media.GetMetersAsync(Ctx.UserId, EstateId)).ToList();
+        readings = (await Media.GetReadingsAsync(Ctx.UserId, EstateId)).ToList();
+        pvBalance = await Media.GetPvBalanceAsync(Ctx.UserId, period, EstateId);
+        pvSettlement = pvBalance.Count > 0 ? await Pv.GetSettlementAsync(Ctx.UserId, EstateId) : null;
+        if (meters.Count > 0 && meters.All(m => m.Medium != medium))
+        {
+            medium = meters[0].Medium;
+        }
+    }
+
+    private async Task SetPeriodAsync(BudgetPeriod value)
+    {
+        period = value;
+        await LoadSafeAsync();
+    }
+
+    /// <summary>Okresy z zużyciem medium: wszystkie lata, ostatnie 12 kwartałów albo 24 miesiące.</summary>
+    private List<PeriodKey> Periods(IEnumerable<UtilitySeries> series)
+    {
+        var all = series.SelectMany(s => s.Values.Keys).Distinct().Order().ToList();
+        return period switch { BudgetPeriod.Month => all.TakeLast(24).ToList(), BudgetPeriod.Quarter => all.TakeLast(12).ToList(), _ => all };
+    }
+
+    private UtilityReading? LastReading(UtilityMeter meter) =>
+        readings.Where(r => r.MeterId == meter.Id && r.Date < readingDate && r.Date != editedDate).MaxBy(r => r.Date);
+
+    // ---------------------------------------------------------------- odczyty
+
+    private void OpenReadings(DateOnly? date)
+    {
+        editedDate = date;
+        readingDate = date ?? Today;
+        drafts = meters.ToDictionary(m => m.Id, m =>
+        {
+            var existing = date is { } day ? readings.FirstOrDefault(r => r.MeterId == m.Id && r.Date == day) : null;
+            return new Draft { Value = existing?.Value, Replaced = existing?.NewMeterValue is not null, NewValue = existing?.NewMeterValue };
+        });
+        readingsDialog = true;
+    }
+
+    private async Task SaveReadingsAsync()
+    {
+        var inputs = meters.Where(m => drafts[m.Id].Value is not null)
+            .Select(m => new UtilityReadingInput(m.Id, readingDate, drafts[m.Id].Value!.Value, drafts[m.Id].Replaced ? drafts[m.Id].NewValue ?? 0m : null,
+                readings.FirstOrDefault(r => r.MeterId == m.Id && r.Date == (editedDate ?? readingDate))?.Note))
+            .ToList();
+        // Poprawa dnia: odczyty liczników z tego okna wyczyszczone albo przeniesione na inną datę znikają z dnia pierwotnego - razem z zapisem
+        // (błąd niczego nie kasuje); odczyty liczników innych nieruchomości z tego dnia zostają.
+        if ((inputs.Count > 0 || editedDate is not null)
+            && await RunAsync(() => Media.SaveReadingsAsync(Ctx.UserId, inputs,
+                editedDate is { } day ? new ReplacedReadingsDay(day, meters.Select(m => m.Id).ToList()) : null), "Zapisano odczyty."))
+        {
+            readingsDialog = false;
+            await LoadSafeAsync();
+        }
+    }
+
+    private async Task DeleteDayAsync(DateOnly day)
+    {
+        var dayReadings = readings.Where(r => r.Date == day).ToList();
+        if (await confirm!.AskAsync("Usunąć odczyty?", $"Odczyty z {Fmt.Date(day)} ({dayReadings.Count}) zostaną usunięte.", "Usuń")
+            && await RunAsync(async () =>
+            {
+                foreach (var r in dayReadings)
+                {
+                    await Media.DeleteReadingAsync(Ctx.UserId, r.Id);
+                }
+            }, "Usunięto odczyty."))
+        {
+            await LoadSafeAsync();
+        }
+    }
+
+    // ---------------------------------------------------------------- liczniki
+
+    private void OpenMeter(UtilityMeter? meter)
+    {
+        editedMeter = meter;
+        (meterName, meterMedium, meterUnit, meterRole) = meter is null
+            ? (null, UtilityMedium.Electricity, UtilityMedium.Electricity.DefaultUnit(), UtilityMeterRole.Consumption)
+            : (meter.Name, meter.Medium, meter.Unit, meter.Role);
+        (meterBalanceId, meterRatio) = (meter?.BalanceMeterId, meter?.NetMeteringRatio);
+        meterDialog = true;
+    }
+
+    private void OnMediumChanged(Microsoft.AspNetCore.Components.ChangeEventArgs e)
+    {
+        var previousDefault = meterMedium.DefaultUnit();
+        meterMedium = Enum.Parse<UtilityMedium>(e.Value as string ?? nameof(UtilityMedium.Other));
+        if (string.IsNullOrWhiteSpace(meterUnit) || meterUnit == previousDefault)
+        {
+            meterUnit = meterMedium.DefaultUnit();
+        }
+    }
+
+    private async Task SaveMeterAsync()
+    {
+        if (await RunAsync(() => Media.SaveMeterAsync(Ctx.UserId, editedMeter?.Id, new UtilityMeterInput(meterName ?? "", meterMedium, meterUnit, meterRole, meterBalanceId, meterRatio, EstateId)),
+                "Zapisano licznik."))
+        {
+            meterDialog = false;
+            await LoadSafeAsync();
+        }
+    }
+
+    private async Task DeleteMeterAsync(UtilityMeter meter)
+    {
+        var count = readings.Count(r => r.MeterId == meter.Id);
+        if (await confirm!.AskAsync("Usunąć licznik?", $"„{meter.Name}” zostanie usunięty razem z {count} odczytami.", "Usuń")
+            && await RunAsync(() => Media.DeleteMeterAsync(Ctx.UserId, meter.Id), "Usunięto licznik."))
+        {
+            await LoadSafeAsync();
+        }
+    }
+
+    // ---------------------------------------------------------------- import
+
+    private async Task LoadFileAsync(InputFileChangeEventArgs e)
+    {
+        (importPreview, importResult, importBusy) = (null, null, true);
+        if (e.File.Size > UtilityService.MaxFileBytes)
+        {
+            Toast.Error($"Plik jest za duży (limit {UtilityService.MaxFileBytes / 1024 / 1024} MB).");
+            importBusy = false;
+            return;
+        }
+
+        var content = new byte[e.File.Size];
+        await using (var stream = e.File.OpenReadStream(UtilityService.MaxFileBytes))
+        {
+            await stream.ReadExactlyAsync(content);
+        }
+
+        (importContent, importName) = (content, e.File.Name);
+        UtilityImportPreview? preview = null;
+        if (await RunAsync(async () => preview = await Media.PreviewImportAsync(Ctx.UserId, content, e.File.Name, EstateId)))
+        {
+            importPreview = preview;
+        }
+
+        importBusy = false;
+    }
+
+    private async Task ImportAsync()
+    {
+        if (importContent is null || importBusy)
+        {
+            return;
+        }
+
+        importBusy = true;
+        UtilityImportResult? result = null;
+        if (await RunAsync(async () => result = await Media.ImportAsync(Ctx.UserId, importContent, importName!, EstateId)))
+        {
+            (importResult, importPreview, importContent) = (result, null, null);
+            await LoadSafeAsync();
+        }
+
+        importBusy = false;
+    }
+}

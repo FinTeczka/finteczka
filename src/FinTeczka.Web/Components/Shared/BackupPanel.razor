@@ -1,0 +1,328 @@
+@* Kopia zapasowa całej instalacji: utworzenie (administrator), przywrócenie (administrator albo pusta instalacja) i kopie zabezpieczające.
+   Bez SfTextBox i powiadomień - komponent działa też na stronie przywracania bez logowania (układ ekranu logowania). *@
+@implements IDisposable
+@inject BackupService Backups
+@inject BackupTransfers Transfers
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+
+@if (!FirstRun)
+{
+    <section class="backup-section">
+        <h4>Utwórz kopię</h4>
+        <p class="muted small">Komplet danych wszystkich użytkowników - konta, transakcje, wydatki, media, czerwona teczka, ustawienia, notowania - w plikach XML,
+            spakowany i zaszyfrowany hasłem. Hasło nie jest nigdzie zapisywane i nie da się go odzyskać: przechowuj je poza serwerem
+            (menedżer haseł, wydruk w papierowej czerwonej teczce). Kopię trzymaj poza serwerem aplikacji.</p>
+        <div class="backup-fields">
+            <label>Hasło do kopii (min. @BackupService.MinPasswordLength znaków)
+                <input class="input" type="password" autocomplete="new-password" @bind="createPassword" @bind:event="oninput" />
+            </label>
+            <label>Powtórz hasło
+                <input class="input" type="password" autocomplete="new-password" @bind="createConfirm" @bind:event="oninput" />
+            </label>
+        </div>
+        @if (createPassword.Length > 0 && createPassword.Length < BackupService.MinPasswordLength)
+        {
+            <div class="hint">Jeszcze @(BackupService.MinPasswordLength - createPassword.Length) zn.</div>
+        }
+        else if (createConfirm.Length > 0 && createConfirm != createPassword)
+        {
+            <div class="hint">Hasła nie są takie same.</div>
+        }
+        <button class="btn btn-primary mt-1" disabled="@(busy || createPassword.Length < BackupService.MinPasswordLength || createConfirm != createPassword)"
+                @onclick="CreateAsync">
+            @if (step == Step.Creating) { <span class="spin"><Icon Name="refresh" Size="16" /></span> }
+            <Icon Name="download" Size="16" /> Utwórz i pobierz kopię
+        </button>
+        @if (created is not null)
+        {
+            <div class="alert alert-info mt-1">
+                <div>
+                    Pobieranie kopii <b>@created.FileName</b> rozpoczęte - @Summary(created.Manifest).
+                    @foreach (var warning in created.Warnings)
+                    {
+                        <div class="mt-1">@warning</div>
+                    }
+                </div>
+            </div>
+        }
+    </section>
+}
+
+<section class="backup-section">
+    <h4>Przywróć z kopii</h4>
+    <p class="muted small">
+        @if (FirstRun)
+        {
+            @:Wczytaj plik kopii (@BackupService.FileExtension) i podaj jej hasło - aplikacja odtworzy wszystkie dane oraz konta użytkowników z dotychczasowymi hasłami.
+        }
+        else
+        {
+            @:Zastępuje <b>wszystkie obecne dane</b> danymi z kopii. Wcześniej aplikacja zapisze na serwerze kopię zabezpieczającą obecnego stanu, zaszyfrowaną tym samym hasłem.
+        }
+    </p>
+    <label class="btn @(busy ? "disabled" : "")">
+        <Icon Name="upload" Size="16" /> @(uploadedPath is null ? "Wybierz plik kopii" : "Wybierz inny plik")
+        <InputFile OnChange="UploadAsync" accept="@BackupService.FileExtension" style="display:none" disabled="@busy" />
+    </label>
+    @if (step == Step.Uploading)
+    {
+        <span class="muted small"><span class="spin"><Icon Name="refresh" Size="14" /></span> Wczytywanie pliku…</span>
+    }
+    else if (uploadedName is not null)
+    {
+        <span class="small">@uploadedName</span>
+    }
+
+    @if (uploadedPath is not null && restored is null)
+    {
+        <div class="backup-fields mt-1">
+            <label>Hasło do kopii
+                <input class="input" type="password" autocomplete="off" @bind="restorePassword" @bind:event="oninput" />
+            </label>
+        </div>
+        <button class="btn mt-1" disabled="@(busy || restorePassword.Length == 0)" @onclick="InspectAsync">
+            @if (step == Step.Inspecting) { <span class="spin"><Icon Name="refresh" Size="16" /></span> }
+            Sprawdź kopię
+        </button>
+    }
+
+    @if (inspection is not null && restored is null)
+    {
+        var m = inspection.Manifest;
+        <div class="backup-summary mt-1">
+            <div class="stat-line"><span>Utworzona</span><span>@Fmt.DateTimeShort(DateTime.SpecifyKind(m.CreatedAtUtc, DateTimeKind.Utc).ToLocalTime())@(m.CreatedBy.Length > 0 ? $" przez {m.CreatedBy}" : "")</span></div>
+            <div class="stat-line"><span>Wersja aplikacji</span><span>@m.AppVersion</span></div>
+            <div class="stat-line"><span>Użytkownicy</span><span class="wrap">@(m.UserNames.Count == 0 ? "—" : string.Join(", ", m.UserNames))</span></div>
+            <div class="stat-line"><span>Zawartość</span><span class="wrap">@Summary(m)</span></div>
+        </div>
+        @if (!inspection.Compatible)
+        {
+            <div class="alert alert-error mt-1">@inspection.Problem</div>
+        }
+        else
+        {
+            @if (!FirstRun)
+            {
+                <label class="check mt-1"><input type="checkbox" @bind="confirmReplace" /> Rozumiem, że wszystkie obecne dane zostaną zastąpione danymi z tej kopii.</label>
+            }
+            <button class="btn btn-danger-fill mt-1" disabled="@(busy || (!FirstRun && !confirmReplace))" @onclick="RestoreAsync">
+                @if (step == Step.Restoring) { <span class="spin"><Icon Name="refresh" Size="16" /></span> }
+                Przywróć dane z kopii
+            </button>
+        }
+    }
+
+    @if (restored is not null)
+    {
+        <div class="alert alert-info mt-1">
+            <div>
+                Przywrócono kopię z @Fmt.DateTimeShort(DateTime.SpecifyKind(restored.Manifest.CreatedAtUtc, DateTimeKind.Utc).ToLocalTime()).
+                @if (restored.SafetyCopy is not null)
+                {
+                    <div class="mt-1">Poprzedni stan zapisano na serwerze jako <b>@restored.SafetyCopy</b> (to samo hasło).</div>
+                }
+                <div class="mt-1">Zaloguj się ponownie - loginy i hasła są takie jak w kopii.</div>
+            </div>
+        </div>
+        <button class="btn btn-primary mt-1" @onclick="GoToLogin">Przejdź do logowania</button>
+    }
+</section>
+
+@if (!FirstRun && safetyCopies.Count > 0)
+{
+    <section class="backup-section">
+        <h4>Kopie zabezpieczające na serwerze</h4>
+        <p class="muted small">Stan sprzed ostatnich przywróceń (@BackupService.SafetyCopiesKept najnowsze), zaszyfrowany hasłem przywracanej wtedy kopii.</p>
+        @foreach (var file in safetyCopies)
+        {
+            <div class="stat-line">
+                <span class="small wrap">@file.FileName</span>
+                <span class="flex gap-1">
+                    <span class="muted small">@FormatSize(file.Size)</span>
+                    <button class="btn btn-sm" disabled="@busy" @onclick="() => DownloadSafetyCopyAsync(file.FileName)">Pobierz</button>
+                </span>
+            </div>
+        }
+    </section>
+}
+
+@if (error is not null)
+{
+    <div class="alert alert-error mt-1">@error</div>
+}
+
+@code {
+    private const long MaxUploadBytes = 2L * 1024 * 1024 * 1024;
+
+    private enum Step { Idle, Creating, Uploading, Inspecting, Restoring }
+
+    /// <summary>Administrator; null - przywracanie bez logowania w pustej instalacji.</summary>
+    [Parameter] public Guid? ActorId { get; set; }
+
+    /// <summary>Strona przywracania w pustej instalacji - bez tworzenia kopii i bez potwierdzania zastąpienia.</summary>
+    [Parameter] public bool FirstRun { get; set; }
+
+    [Parameter] public EventCallback OnRestored { get; set; }
+
+    private Step step;
+    private bool busy => step != Step.Idle;
+    private string createPassword = string.Empty;
+    private string createConfirm = string.Empty;
+    private BackupCreated? created;
+    private string? uploadedPath;
+    private string? uploadedName;
+    private string restorePassword = string.Empty;
+    private BackupInspection? inspection;
+    private bool confirmReplace;
+    private BackupRestored? restored;
+    private IReadOnlyList<BackupArchiveFile> safetyCopies = [];
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!FirstRun && ActorId is { } actor)
+        {
+            await RunAsync(Step.Idle, async () => safetyCopies = await Backups.GetSafetyCopiesAsync(actor));
+        }
+    }
+
+    private Task CreateAsync() => RunAsync(Step.Creating, async () =>
+    {
+        created = null;
+        string path;
+        BackupCreated result;
+        await using (var stream = Transfers.CreateTemporary(out path))
+        {
+            try
+            {
+                result = await Backups.CreateAsync(ActorId!.Value, createPassword, createConfirm, stream);
+            }
+            catch
+            {
+                await stream.DisposeAsync();
+                BackupTransfers.TryDelete(path);
+                throw;
+            }
+        }
+
+        var ticket = Transfers.Register(path, ActorId!.Value, result.FileName, deleteAfterDownload: true);
+        await JS.InvokeVoidAsync("finteczka.navigate", $"export/kopia/{ticket}");
+        created = result;
+        createPassword = createConfirm = string.Empty;
+    });
+
+    private Task UploadAsync(InputFileChangeEventArgs e) => RunAsync(Step.Uploading, async () =>
+    {
+        ClearUpload();
+        string path;
+        await using (var target = Transfers.CreateTemporary(out path))
+        {
+            uploadedPath = path;
+            await using var source = e.File.OpenReadStream(MaxUploadBytes);
+            await source.CopyToAsync(target);
+        }
+
+        uploadedName = $"{e.File.Name} ({FormatSize(e.File.Size)})";
+    });
+
+    private Task InspectAsync() => RunAsync(Step.Inspecting, async () =>
+    {
+        inspection = null;
+        confirmReplace = false;
+        await using var stream = File.OpenRead(uploadedPath!);
+        inspection = await Backups.InspectAsync(ActorId, stream, restorePassword);
+    });
+
+    private Task RestoreAsync() => RunAsync(Step.Restoring, async () =>
+    {
+        await using (var stream = File.OpenRead(uploadedPath!))
+        {
+            restored = await Backups.RestoreAsync(ActorId, stream, restorePassword);
+        }
+
+        restorePassword = string.Empty;
+        ClearUpload(keepResult: true);
+        await OnRestored.InvokeAsync();
+        if (!FirstRun && ActorId is { } actor)
+        {
+            try
+            {
+                safetyCopies = await Backups.GetSafetyCopiesAsync(actor);
+            }
+            catch (AccessDeniedException)
+            {
+                safetyCopies = []; // w przywróconej kopii to konto nie jest administratorem - lista po ponownym zalogowaniu
+            }
+        }
+    });
+
+    private Task DownloadSafetyCopyAsync(string fileName) => RunAsync(Step.Idle, async () =>
+    {
+        var path = await Backups.GetSafetyCopyPathAsync(ActorId!.Value, fileName);
+        var ticket = Transfers.Register(path, ActorId!.Value, fileName, deleteAfterDownload: false);
+        await JS.InvokeVoidAsync("finteczka.navigate", $"export/kopia/{ticket}");
+    });
+
+    // Po przywróceniu sesja mogła wygasnąć (inny znacznik bezpieczeństwa w kopii) - pełne przeładowanie sprawdza ją od nowa.
+    private void GoToLogin() => Nav.NavigateTo(FirstRun ? "login" : "", forceLoad: true);
+
+    private async Task RunAsync(Step running, Func<Task> action)
+    {
+        error = null;
+        step = running;
+        try
+        {
+            await action();
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+        {
+            error = ex.Message;
+        }
+        catch (IOException ex)
+        {
+            error = "Nie udało się wczytać ani zapisać pliku kopii: " + ex.Message;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException || ex.InnerException is TimeoutException)
+        {
+            error = "Wystąpił nieoczekiwany błąd: " + ex.Message;
+        }
+        finally
+        {
+            step = Step.Idle;
+        }
+    }
+
+    private void ClearUpload(bool keepResult = false)
+    {
+        BackupTransfers.TryDelete(uploadedPath);
+        uploadedPath = null;
+        uploadedName = null;
+        inspection = null;
+        confirmReplace = false;
+        if (!keepResult)
+        {
+            restored = null;
+        }
+    }
+
+    private static string Summary(BackupManifest manifest)
+    {
+        int Count(string name) => manifest.Counts.FirstOrDefault(c => c.Name == name)?.Count ?? 0;
+        var parts = new List<string>
+        {
+            $"{Count("broker-accounts")} kont maklerskich",
+            $"{Count("transactions")} transakcji",
+            $"{Count("bank-transactions")} operacji bankowych",
+            $"{Count("utility-readings")} odczytów liczników",
+            $"{Count("red-folder")} wpisów czerwonej teczki",
+            $"{Count("prices")} notowań",
+        };
+        return string.Join(", ", parts);
+    }
+
+    private static string FormatSize(long bytes) =>
+        bytes >= 1024 * 1024 ? $"{bytes / 1024d / 1024d:0.0} MB" : $"{Math.Max(1, bytes / 1024)} kB";
+
+    public void Dispose() => BackupTransfers.TryDelete(uploadedPath);
+}

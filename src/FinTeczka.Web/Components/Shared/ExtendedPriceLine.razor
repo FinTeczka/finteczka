@@ -1,0 +1,27 @@
+@using FinTeczka.Domain.Instruments
+
+@* Notowanie przed sesją / po sesji (giełdy USA) - osobna informacja przy cenie z sesji regularnej, poza wyceną portfela. *@
+@if (Instrument.HasCurrentExtendedPrice)
+{
+    var afterHours = Instrument.ExtendedSession == ExtendedSession.AfterHours;
+    var time = Instrument.ExtendedPriceTimeUtc!.Value.ToLocalTime().ToString("HH:mm", Fmt.Pl);
+    <div class="ext-price @(Compact ? "compact" : "")"
+         title="@($"{(afterHours ? "Po sesji" : "Przed sesją")} (USA), notowanie z {time} - informacyjnie: wycena portfela, wykresy i wskaźniki liczą się z ceny sesji regularnej.")">
+        <span class="chip chip-xs">@(Compact ? (afterHours ? "po" : "przed") : afterHours ? "Po sesji" : "Przed sesją")</span>
+        <span class="ext-value">@Fmt.Price(Instrument.ExtendedPrice)@(Compact ? "" : $" {Instrument.Currency}")</span>
+        @if (Instrument.ExtendedChangePercent is { } change)
+        {
+            <span class="@Fmt.Sign(change)">@Fmt.Pct(change)</span>
+        }
+        @if (!Compact)
+        {
+            <span class="muted">@time</span>
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public Instrument Instrument { get; set; } = default!;
+    /// <summary>W wąskich kolumnach i kafelkach: krótka etykieta, bez waluty, godzina tylko w podpowiedzi.</summary>
+    [Parameter] public bool Compact { get; set; }
+}

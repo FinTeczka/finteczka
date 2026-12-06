@@ -1,0 +1,1080 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notowania i instrumenty - Instrukcja FinTeczki</title>
+<meta name="description" content="Notowania, katalog instrumentów, strona waloru z wykresami, wynikami i dywidendami, ceną docelową, analizą AI i alertem cenowym oraz ręczne kursy w FinTeczce.">
+<link rel="canonical" href="https://finteczka.pl/instrukcja/rynek.html">
+<link rel="license" href="./#prawa">
+<meta name="color-scheme" content="dark light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="icon" href="../img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/manual.css">
+<script src="../js/manual.js" defer></script>
+</head>
+<body data-chapter="rynek">
+<a class="skip" href="#tresc">Przejdź do treści</a>
+<header class="m-top">
+    <a class="m-brand" href="../" aria-label="FinTeczka - strona programu"><img src="../img/logo.svg" width="30" height="30" alt=""><span>Fin<b>Teczka</b></span></a>
+    <a class="m-title" href="./">Instrukcja</a>
+    <div class="m-tools"><a class="m-btn" href="../">Strona programu</a></div>
+</header>
+<div class="m-layout">
+<nav class="m-side" aria-label="Rozdziały"><a href="./">Początek</a><div class="g">Na start</div><a href="pierwsze-kroki.html">Pierwsze kroki</a><a href="bezpieczenstwo.html">Logowanie i ochrona danych</a><div class="g">Przegląd</div><a href="pulpit.html">Pulpit i kalendarz</a><a href="konta.html">Konta i instytucje</a><a href="majatek-i-cele.html">Majątek i cele</a><div class="g">Inwestycje</div><a href="portfel.html">Portfel i transakcje</a><a href="obligacje.html">Obligacje skarbowe</a><div class="g">Rynek</div><a href="rynek.html" aria-current="page">Notowania i instrumenty</a><div class="g">Analiza</div><a href="wskazniki.html">Wskaźniki: wyniki i ryzyko</a><a href="wskazniki-struktura.html">Wskaźniki: struktura i dochód</a><a href="podatki.html">Podatki i symulator podatkowy</a><div class="g">Dom i budżet</div><a href="wydatki.html">Wydatki</a><a href="nieruchomosci.html">Nieruchomości</a><a href="media.html">Media i fotowoltaika</a><div class="g">Dla bliskich</div><a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a><div class="g">Dane</div><a href="import.html">Import, eksport i raporty</a><a href="ustawienia.html">Ustawienia</a><a href="administracja.html">Instalacja i administracja</a><div class="g">Na koniec</div><a href="slownik.html">Słownik pojęć</a></nav>
+<main class="m-doc" id="tresc">
+    <p class="m-crumb">Instrukcja · Rynek</p>
+    <h1>Notowania i instrumenty</h1>
+    <p class="lead">Ta część programu pokazuje, ile kosztują papiery wartościowe i jak zmieniała się ich cena. Znajdziesz tu tablicę z indeksami i walutami, katalog wszystkich instrumentów oraz stronę pojedynczego waloru z wykresami, terminami wyników, szacunkiem ceny docelowej, analizą AI i alertem cenowym. Tutaj też wpiszesz kurs ręcznie, gdy program nie dostanie go z sieci.</p>
+
+    <section id="pojecia">
+        <h2>Najpierw kilka pojęć</h2>
+        <p>Jeśli znasz giełdę, przejdź od razu do <a href="#notowania">strony „Notowania”</a>. Jeśli nie - poniżej jest wszystko, czego potrzebujesz, żeby rozumieć liczby w tej części programu. W całej instrukcji słowo <a class="term" href="slownik.html#walor">walor</a> (albo „instrument”) znaczy po prostu „coś, co ma cenę na rynku”: <a class="term" href="slownik.html#akcja">akcję</a> spółki, fundusz <a class="term" href="slownik.html#etf">ETF</a>, <a class="term" href="slownik.html#obligacja">obligację</a>, walutę, kryptowalutę albo indeks.</p>
+
+        <div class="ind" id="gielda-i-sesja">
+            <h3>Giełda i sesja</h3>
+            <p class="plain"><b>Prostymi słowami:</b> <a class="term" href="slownik.html#gielda">giełda</a> to targ, na którym kupuje się i sprzedaje papiery wartościowe, a <a class="term" href="slownik.html#sesja">sesja</a> to godziny, w których ten targ jest otwarty.</p>
+            <p>Każda giełda ma własne godziny. Giełda w Warszawie (GPW) handluje w dni robocze w ciągu dnia, giełdy w USA - po południu i wieczorem polskiego czasu. Poza sesją cena akcji stoi w miejscu, bo nikt nie zawiera transakcji. Wyjątkiem są kryptowaluty: nimi handluje się całą dobę, także w weekendy.</p>
+            <p>W USA część transakcji odbywa się też tuż przed otwarciem i tuż po zamknięciu giełdy. Program pokazuje taką cenę osobno, z dopiskiem <span class="ui">Przed sesją</span> albo <span class="ui">Po sesji</span> - o tym niżej, przy <a href="#poza-sesja">notowaniach poza sesją</a>.</p>
+        </div>
+
+        <div class="ind" id="kurs-i-zamkniecie">
+            <h3>Kurs i kurs zamknięcia</h3>
+            <p class="plain"><b>Prostymi słowami:</b> <a class="term" href="slownik.html#kurs">kurs</a> to cena jednej sztuki waloru w danej chwili. <a class="term" href="slownik.html#kurs-zamkniecia">Kurs zamknięcia</a> to ostatnia cena z danego dnia - ta, z którą giełda skończyła sesję.</p>
+            <p>W ciągu sesji kurs zmienia się z każdą transakcją. Na koniec dnia zostaje jedna liczba - zamknięcie - i to ona trafia do historii. Kiedy program rysuje wykres z ostatniego roku albo liczy, ile był wart Twój portfel pół roku temu, bierze właśnie kursy zamknięcia z kolejnych dni. Zbiór takich cen z wielu dni to <a class="term" href="slownik.html#notowania">notowania</a>.</p>
+            <p class="read"><b>Jak czytać:</b> kurs indeksu podaje się w punktach (w programie skrót <span class="ui">pkt</span>), kurs pozostałych walorów - w walucie, w której są notowane.</p>
+        </div>
+
+        <div class="ind" id="zmiana-dzienna">
+            <h3>Zmiana dzienna</h3>
+            <p class="plain"><b>Prostymi słowami:</b> o ile procent dzisiejszy kurs różni się od wczorajszego zamknięcia.</p>
+            <p><a class="term" href="slownik.html#zmiana-dzienna">Zmiana dzienna</a> to najczęstsza liczba przy każdym kursie w programie: w pasku u góry, na kafelkach, w katalogu i na stronie waloru. Zielona z plusem oznacza, że walor podrożał od poprzedniego zamknięcia, czerwona z minusem - że potaniał.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Wczoraj akcja Spółki A zakończyła dzień na 100&nbsp;zł. Dziś kosztuje 103&nbsp;zł. Zmiana dzienna to +3&nbsp;zł, czyli +3%. Gdyby dziś kosztowała 98&nbsp;zł, zmiana wyniosłaby -2%.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak liczy to program</summary><p>Od bieżącego kursu program odejmuje zamknięcie poprzedniej sesji i dzieli wynik przez to zamknięcie. Gdy nie zna poprzedniego zamknięcia, zmiany nie pokazuje (kreska). W weekend i w święta widzisz zmianę z ostatniej sesji, bo nowego kursu jeszcze nie ma.</p></details>
+        </div>
+
+        <div class="ind" id="indeks-gieldowy">
+            <h3>Indeks giełdowy</h3>
+            <p class="plain"><b>Prostymi słowami:</b> <a class="term" href="slownik.html#indeks">indeks</a> to jedna liczba, która mówi, jak radzi sobie cała grupa spółek naraz - trochę jak średnia ocen całej klasy.</p>
+            <p>Indeksu nie da się kupić wprost - to wskaźnik, nie papier wartościowy. Służy do porównań: jeśli indeks dużych polskich spółek urósł w tym roku o 10%, a Twój portfel o 4%, wiesz, że rynek radził sobie lepiej. Przy pierwszym uruchomieniu program zakłada listę indeksów, walut i surowców do obserwowania:</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Nazwa w programie</th><th>Co to jest</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">WIG20</span></td><td>20 największych spółek z giełdy w Warszawie</td></tr>
+                    <tr><td><span class="ui">WIG</span></td><td>szeroki indeks giełdy w Warszawie</td></tr>
+                    <tr><td><span class="ui">mWIG40</span></td><td>40 średnich spółek z giełdy w Warszawie</td></tr>
+                    <tr><td><span class="ui">sWIG80</span></td><td>80 mniejszych spółek z giełdy w Warszawie</td></tr>
+                    <tr><td><span class="ui">WIG20TR ETF</span></td><td>fundusz ETF, który naśladuje indeks WIG20 z doliczonymi dywidendami; program używa go jako punktu odniesienia dla polskiego rynku, bo ma pełną historię notowań</td></tr>
+                    <tr><td><span class="ui">S&amp;P 500</span></td><td>500 dużych spółek z USA</td></tr>
+                    <tr><td><span class="ui">NASDAQ</span></td><td>indeks NASDAQ Composite - spółki z amerykańskiej giełdy NASDAQ</td></tr>
+                    <tr><td><span class="ui">DJIA</span></td><td>Dow Jones Industrial Average - 30 dużych spółek z USA</td></tr>
+                    <tr><td><span class="ui">DAX</span></td><td>największe spółki z Niemiec</td></tr>
+                    <tr><td><span class="ui">STOXX50</span></td><td>EURO STOXX 50 - 50 dużych spółek ze strefy euro</td></tr>
+                    <tr><td><span class="ui">FTSE</span></td><td>FTSE 100 - 100 dużych spółek z giełdy w Londynie</td></tr>
+                    <tr><td><span class="ui">NIKKEI</span></td><td>Nikkei 225 - 225 spółek z giełdy w Tokio</td></tr>
+                    <tr><td><span class="ui">USD/PLN</span>, <span class="ui">EUR/PLN</span>, <span class="ui">GBP/PLN</span>, <span class="ui">CHF/PLN</span></td><td>ile złotych kosztuje dolar, euro, funt i frank</td></tr>
+                    <tr><td><span class="ui">ZŁOTO</span></td><td>cena złota (z kontraktu terminowego, w dolarach)</td></tr>
+                    <tr><td><span class="ui">BTC</span></td><td>cena bitcoina w dolarach</td></tr>
+                </tbody>
+            </table></div>
+            <p>To lista startowa. Każdy użytkownik ma własną <a class="term" href="slownik.html#lista-obserwowanych">listę obserwowanych</a> i może ją dowolnie zmieniać - patrz <a href="#obserwowane">Obserwowane</a>.</p>
+        </div>
+
+        <div class="ind" id="symbol-isin-waluta">
+            <h3>Symbol, ISIN i waluta notowań</h3>
+            <p class="plain"><b>Prostymi słowami:</b> <a class="term" href="slownik.html#symbol">symbol</a> (po angielsku „ticker”) to krótki skrót waloru na giełdzie, a <a class="term" href="slownik.html#isin">ISIN</a> to jego numer ewidencyjny - coś jak PESEL papieru wartościowego.</p>
+            <p>Symbol jest wygodny, ale niejednoznaczny: ta sama spółka może mieć inne skróty na różnych giełdach, a ten sam skrót może oznaczać różne spółki w różnych krajach. ISIN jest jeden na cały świat. Ma zawsze 12 znaków: dwie litery kraju, dziewięć liter albo cyfr i cyfrę kontrolną. Program używa go, żeby rozpoznać walor w plikach od brokera, znaleźć skład funduszu i pobrać dane spółki.</p>
+            <p>Waluta notowań to waluta, w której giełda podaje cenę. Akcje z Warszawy są w złotych, z USA w dolarach, z Frankfurtu w euro. Wartość Twojej pozycji program i tak przelicza na złote - o przeliczaniu walut przeczytasz w rozdziale <a href="portfel.html">Portfel i transakcje</a>.</p>
+            <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Ten sam fundusz ETF bywa notowany na kilku giełdach w różnych walutach. W programie to osobne walory - każdy z własnym symbolem notowań i własną walutą. Jeśli masz papier kupiony na jednej giełdzie, a wolisz oglądać kursy z innej, służy do tego <a href="#moja-wersja">własna wersja waloru</a>.</p></div>
+        </div>
+
+        <div class="ind" id="swieca">
+            <h3>Świeca</h3>
+            <p class="plain"><b>Prostymi słowami:</b> <a class="term" href="slownik.html#swieca">świeca</a> to rysunek, który w jednym słupku pokazuje cztery ceny z jednego okresu: pierwszą, ostatnią, najwyższą i najniższą.</p>
+            <p>Zwykła linia na wykresie łączy same kursy zamknięcia. Świeca mówi więcej. Gruba część (korpus) rozciąga się między ceną otwarcia - pierwszą w okresie - a ceną zamknięcia. Cienkie kreski nad i pod korpusem sięgają do najwyższej i najniższej ceny, jaką ktoś w tym czasie zapłacił.</p>
+            <figure><svg viewBox="0 0 720 260" role="img" aria-label="Dwie świece: zielona rosnąca i czerwona spadkowa, z podpisanymi cenami otwarcia, zamknięcia, maksimum i minimum">
+                <line x1="200" y1="40" x2="200" y2="220" stroke="var(--green)" stroke-width="3"/>
+                <rect x="176" y="90" width="48" height="80" fill="var(--green)"/>
+                <line x1="232" y1="40" x2="262" y2="40" stroke="var(--line-2)" stroke-width="1"/>
+                <text x="270" y="45" font-size="15" fill="currentColor">maksimum</text>
+                <line x1="232" y1="90" x2="262" y2="90" stroke="var(--line-2)" stroke-width="1"/>
+                <text x="270" y="95" font-size="15" fill="currentColor">zamknięcie</text>
+                <line x1="232" y1="170" x2="262" y2="170" stroke="var(--line-2)" stroke-width="1"/>
+                <text x="270" y="175" font-size="15" fill="currentColor">otwarcie</text>
+                <line x1="232" y1="220" x2="262" y2="220" stroke="var(--line-2)" stroke-width="1"/>
+                <text x="270" y="225" font-size="15" fill="currentColor">minimum</text>
+                <text x="200" y="250" font-size="15" fill="currentColor" text-anchor="middle">cena wzrosła</text>
+                <line x1="500" y1="40" x2="500" y2="220" stroke="var(--red)" stroke-width="3"/>
+                <rect x="476" y="90" width="48" height="80" fill="var(--red)"/>
+                <line x1="532" y1="40" x2="562" y2="40" stroke="var(--line-2)" stroke-width="1"/>
+                <text x="570" y="45" font-size="15" fill="currentColor">maksimum</text>
+                <line x1="532" y1="90" x2="562" y2="90" stroke="var(--line-2)" stroke-width="1"/>
+                <text x="570" y="95" font-size="15" fill="currentColor">otwarcie</text>
+                <line x1="532" y1="170" x2="562" y2="170" stroke="var(--line-2)" stroke-width="1"/>
+                <text x="570" y="175" font-size="15" fill="currentColor">zamknięcie</text>
+                <line x1="532" y1="220" x2="562" y2="220" stroke="var(--line-2)" stroke-width="1"/>
+                <text x="570" y="225" font-size="15" fill="currentColor">minimum</text>
+                <text x="500" y="250" font-size="15" fill="currentColor" text-anchor="middle">cena spadła</text>
+            </svg><figcaption>Zielona świeca: zamknięcie wyżej niż otwarcie. Czerwona: zamknięcie niżej niż otwarcie.</figcaption></figure>
+            <p class="read"><b>Jak czytać:</b> długi korpus to duża zmiana ceny w okresie, krótki - mała. Długie kreski oznaczają, że cena po drodze mocno się wahała, choć skończyła niedaleko początku.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Akcja zaczęła dzień na 100&nbsp;zł, w ciągu dnia spadła do 97&nbsp;zł, potem wzrosła do 106&nbsp;zł, a skończyła na 104&nbsp;zł. Świeca jest zielona, korpus sięga od 100 do 104&nbsp;zł, dolna kreska do 97&nbsp;zł, górna do 106&nbsp;zł.</p></div>
+        </div>
+
+        <div class="ind" id="zysk-na-akcje">
+            <h3>Zysk na akcję i prognoza analityków</h3>
+            <p class="plain"><b>Prostymi słowami:</b> <a class="term" href="slownik.html#zysk-na-akcje">zysk na akcję</a> to zysk całej spółki podzielony przez liczbę jej akcji. Mówi, ile zarobku przypada na jedną akcję.</p>
+            <p>W programie spotkasz też angielski skrót EPS (od „earnings per share”) - to dokładnie to samo. Spółki giełdowe ogłaszają wyniki co kwartał. Zanim to zrobią, analitycy z banków i biur maklerskich publikują swoje przewidywania. Średnia z takich przewidywań to <a class="term" href="slownik.html#konsensus-analitykow">konsensus</a> - w programie po prostu „prognoza”.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Spółka zarobiła w roku 10 milionów złotych i ma milion akcji. Zysk na akcję to 10&nbsp;zł. Jeśli analitycy spodziewają się w przyszłym roku 12 milionów zysku, prognoza zysku na akcję wynosi 12&nbsp;zł.</p></div>
+            <p>Prognoza to opinia, nie obietnica. Spółka może zarobić więcej albo mniej, a sami analitycy często zmieniają przewidywania.</p>
+        </div>
+
+        <div class="ind" id="dywidenda">
+            <h3>Dywidenda i jej dni</h3>
+            <p class="plain"><b>Prostymi słowami:</b> <a class="term" href="slownik.html#dywidenda">dywidenda</a> to część zysku, którą spółka wypłaca w gotówce właścicielom akcji - tyle a tyle na każdą akcję.</p>
+            <p>Przy dywidendzie liczą się dwa dni:</p>
+            <ul>
+                <li><b><a class="term" href="slownik.html#dzien-bez-prawa-do-dywidendy">Dzień bez prawa do dywidendy</a></b> - pierwszy dzień, w którym kupujący akcje już nie dostanie najbliższej dywidendy. Żeby ją otrzymać, trzeba mieć akcje najpóźniej dzień wcześniej. Tego dnia kurs zwykle spada mniej więcej o kwotę dywidendy, bo nowy nabywca już jej nie dostanie.</li>
+                <li><b>Dzień wypłaty</b> - dzień, w którym pieniądze trafiają na rachunki. Bywa kilka dni albo kilka tygodni później.</li>
+            </ul>
+            <div class="box example"><p class="box-title">Przykład</p><p>Spółka wypłaca 2&nbsp;zł na akcję. Dzień bez prawa do dywidendy to 10 czerwca, dzień wypłaty - 25 czerwca. Masz 100 akcji kupionych w maju: 25 czerwca dostaniesz 200&nbsp;zł (przed podatkiem). Przy zakupie akcji dopiero 10 czerwca ta dywidenda już Ci nie przysługuje.</p></div>
+            <p>Jak program księguje wypłacone dywidendy i podatek od nich, opisują rozdziały <a href="portfel.html">Portfel i transakcje</a> oraz <a href="podatki.html">Podatki i symulator podatkowy</a>.</p>
+        </div>
+
+        <div class="ind" id="cel-analitykow">
+            <h3>Cel analityków</h3>
+            <p class="plain"><b>Prostymi słowami:</b> <a class="term" href="slownik.html#cel-analitykow">cel analityków</a> to cena, jaką - zdaniem analityków - akcja może osiągnąć za około 12 miesięcy.</p>
+            <p>Każdy analityk podaje własną liczbę; program pokazuje ich średnią jako <span class="ui">Średni cel analityków</span> na karcie <a href="#cena-docelowa">ceny docelowej</a>. To cudza opinia, często sprzed kilku miesięcy, i nie ma żadnej gwarancji, że kurs tam dojdzie.</p>
+        </div>
+    </section>
+
+    <section id="notowania">
+        <h2>Strona „Notowania”</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Rynek → Notowania</span></p>
+        <p>To tablica z kafelkami - po jednym na każdy walor z Twojej listy obserwowanych. Jednym spojrzeniem widzisz, co dziś dzieje się na rynkach: indeksy, kursy walut, ceny surowców i kryptowalut, a także spółki i fundusze dodane przez Ciebie. Pod tytułem strony program pisze, co ile minut odświeża kursy.</p>
+        <figure><a href="../img/instrukcja/notowania.webp"><img src="../img/instrukcja/notowania.webp" width="1600" height="1000" loading="lazy" alt="Strona Notowania: kafelki indeksów giełdowych i walut z kursem, zmianą i małym wykresem"></a><figcaption>Strona „Notowania”.</figcaption></figure>
+
+        <h3 id="notowania-grupy">Grupy kafelków</h3>
+        <p>Kafelki są ułożone w cztery grupy, zawsze w tej kolejności. Grupa, w której nic nie obserwujesz, się nie pojawia.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Grupa</th><th>Co w niej jest</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Indeksy giełdowe</span></td><td>indeksy, np. WIG20 albo S&amp;P 500</td></tr>
+                <tr><td><span class="ui">Waluty</span></td><td>kursy walut, np. USD/PLN - ile złotych kosztuje jeden dolar</td></tr>
+                <tr><td><span class="ui">Surowce i kryptowaluty</span></td><td>np. złoto i bitcoin</td></tr>
+                <tr><td><span class="ui">Spółki i fundusze</span></td><td>wszystko inne, co obserwujesz: akcje, ETF-y, obligacje, fundusze</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="notowania-kafelek">Co pokazuje kafelek</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Element</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td>Symbol i nazwa</td><td>Skrót waloru i jego pełna nazwa.</td></tr>
+                <tr><td>Przycisk z krzyżykiem</td><td><span class="ui">Usuń z obserwowanych</span> - zdejmuje kafelek z tablicy. Sam walor zostaje w katalogu.</td></tr>
+                <tr><td>Duża liczba</td><td>Ostatni kurs. Obok waluta, a przy indeksie skrót <span class="ui">pkt</span> (punkty).</td></tr>
+                <tr><td>Wiersz <span class="ui">przed</span> albo <span class="ui">po</span></td><td>Tylko przy akcjach i ETF-ach z USA, w godzinach handlu przed otwarciem albo po zamknięciu giełdy: cena z tego handlu i jej zmiana. Szczegóły: <a href="#poza-sesja">notowania poza sesją</a>.</td></tr>
+                <tr><td>Kolorowa plakietka z procentem</td><td>Zmiana dzienna w procentach. Obok ta sama zmiana jako liczba (w walucie albo w punktach).</td></tr>
+                <tr><td>Mały wykres z podpisem <span class="ui">ostatni miesiąc</span></td><td>Przebieg kursu z ostatniego miesiąca i zmiana za ten miesiąc w procentach. Wykres jest zielony, gdy kurs przez miesiąc wzrósł, i czerwony, gdy spadł - niezależnie od tego, jaki był dzisiejszy dzień.</td></tr>
+                <tr><td>Data i godzina na dole</td><td>Kiedy giełda podała ten kurs. Napis <span class="ui">brak notowań</span> oznacza, że program jeszcze nie dostał żadnego kursu.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Kliknięcie kafelka otwiera <a href="#strona-waloru">stronę waloru</a>.</p>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Mały wykres potrzebuje co najmniej pięciu dni notowań. Gdy jest ich mniej, zamiast wykresu zobaczysz napis <span class="ui">Za mało historii notowań do wykresu</span> z datą, od której program zbiera kursy. Przy indeksach z giełdy w Warszawie napis jest dłuższy: źródło notowań nie udostępnia ich historii, więc wykres buduje się stopniowo z kolejnych dni. Pełną historię może wczytać z pliku administrator - na stronie indeksu.</p></div>
+
+        <div class="ind" id="puls-rynku-sentyment">
+            <h3>Karta „Sentyment rynku (Fear &amp; Greed)”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> termometr nastrojów inwestorów — czy na rynkach rządzi dziś panika (strach), czy euforia (chciwość).</p>
+            <p>Karta pojawia się u góry strony <span class="ui">Notowania</span>, gdy administrator wpisał darmowy klucz Eulerpool w <a href="ustawienia.html#eulerpool">Ustawieniach → Źródła danych</a>. Pokazuje bieżący odczyt w skali od 0 do 100, barwny pasek położenia oraz wykres zmian z ostatnich 90 dni.</p>
+            <p class="read"><b>Jak czytać:</b> wartości poniżej 25 oznaczają <b>skrajny strach</b>, 25–44 — <b>strach</b>, 45–55 — <b>neutralnie</b>, 56–75 — <b>chciwość</b>, a powyżej 75 — <b>skrajną chciwość</b>. Wskaźnik odświeża się automatycznie co 4 godziny (oraz po kliknięciu ikony odświeżania w rogu karty).</p>
+        </div>
+
+        <div class="ind" id="kalendarz-makro">
+            <h3>Karta „Kalendarz makroekonomiczny”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> lista najbliższych ważnych publikacji gospodarczych, które potrafią ruszyć rynkami.</p>
+            <p>Karta obok sentymentu pokazuje nadchodzące odczyty inflacji (CPI), wzrostu PKB, danych z rynku pracy oraz decyzji banków centralnych o stopach procentowych (z serwisu Eulerpool). Pole <span class="ui">Filtruj…</span> w nagłówku pozwala szybko zawęzić listę, np. do „CPI”, „Fed” albo „ECB”.</p>
+            <p class="read"><b>Jak czytać:</b> daty są ułożone chronologicznie od najbliższych. Lista odświeża się automatycznie co 4 godziny wraz z kartą sentymentu rynku.</p>
+        </div>
+
+        <h3 id="obserwowane">Obserwowane: dodawanie i usuwanie</h3>
+        <p>Lista obserwowanych jest Twoja - inni użytkownicy tej samej instalacji mają własne. Od niej zależy, co widzisz na tej stronie, w pasku kursów u góry i w wydarzeniach na Pulpicie. Nowe konto dostaje na start listę przygotowaną przez administratora (domyślnie indeksy, waluty, złoto i bitcoin z <a href="#indeks-gieldowy">tabeli wyżej</a>).</p>
+        <ol class="steps">
+            <li>Kliknij pole <span class="ui">Dodaj do obserwowanych…</span> u góry strony.</li>
+            <li>Wpisz symbol albo początek nazwy, np. nazwę spółki. Program najpierw pokaże walory, które już zna, a po chwili dopisze wyniki z wyszukiwarki źródła notowań.</li>
+            <li>Kliknij właściwy wiersz. Pojawi się komunikat <span class="ui">Dodano do obserwowanych.</span>, a na tablicy nowy kafelek.</li>
+        </ol>
+        <p>Obserwować można też z innych miejsc: gwiazdką w katalogu <span class="ui">Instrumenty</span> i przyciskiem <span class="ui">Obserwuj</span> na stronie waloru. Obserwowanie niczego nie kupuje - to tylko zakładka.</p>
+
+        <h3 id="odswiezanie">Odświeżanie kursów</h3>
+        <p>Program sam pobiera kursy zaraz po uruchomieniu, a potem co kilkanaście minut - domyślnie co 15. Odstęp ustawia administrator (od 1 minuty do doby); może też wyłączyć samoczynne odświeżanie. Aktualną wartość widzisz pod tytułem strony.</p>
+        <p>Przycisk <span class="ui">Odśwież teraz</span> prosi o kursy od razu. Zobaczysz komunikat <span class="ui">Pobieranie notowań w toku - widok odświeży się automatycznie.</span> - nie musisz przeładowywać strony, kafelki same pokażą nowe liczby. Ręczne odświeżenie działa także wtedy, gdy samoczynne jest wyłączone.</p>
+        <p>Odświeżane są tylko walory, które są komuś potrzebne: obserwowane przez któregokolwiek użytkownika, obecne w czyichś operacjach oraz kursy walut potrzebne do przeliczeń. Walor, który tylko leży w katalogu, nie dostaje nowych kursów, dopóki ktoś go nie zacznie obserwować albo nie kupi.</p>
+
+        <h3 id="pasek-kursow">Pasek kursów u góry programu</h3>
+        <p>Na każdej stronie programu, w górnym pasku, przesuwa się wstęga z Twoimi obserwowanymi walorami: symbol, kurs i zmiana dzienna. Pokazuje tylko te walory, które mają już kurs. Gdy najedziesz na nią myszą, zatrzymuje się; kliknięcie pozycji otwiera stronę waloru. Jeśli w ustawieniach systemu masz włączone ograniczenie animacji, wstęga stoi w miejscu.</p>
+        <p>Po prawej stronie paska jest przycisk z napisem w rodzaju <span class="ui">Notowania 5 min temu</span>. Mówi, kiedy program ostatnio pobrał kursy, a kliknięty - pobiera je od razu (tak samo jak <span class="ui">Odśwież teraz</span>). W trakcie pobierania pokazuje <span class="ui">Odświeżanie…</span>. Pozostałe elementy górnego paska opisuje rozdział <a href="pierwsze-kroki.html">Pierwsze kroki</a>.</p>
+    </section>
+
+    <section id="instrumenty">
+        <h2>Strona „Instrumenty” - katalog</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Rynek → Instrumenty</span></p>
+        <p>Katalog to spis wszystkich walorów, które zna Twoja instalacja programu: tych, które masz, które obserwujesz, i tych, które kiedykolwiek ktoś dodał. Z katalogu przejdziesz na stronę każdego waloru, dodasz nowy i poprawisz jego dane.</p>
+        <figure><a href="../img/instrukcja/instrumenty.webp"><img src="../img/instrukcja/instrumenty.webp" width="1600" height="1000" loading="lazy" alt="Strona Instrumenty: przełączniki rodzajów z liczbami i tabela walorów z kursem i zmianą"></a><figcaption>Katalog na stronie „Instrumenty”.</figcaption></figure>
+
+        <h3 id="baza-glowna">Baza główna, walory prywatne i „moja wersja”</h3>
+        <p>Żeby rozumieć, co wolno zmieniać, trzeba znać trzy pojęcia:</p>
+        <ul>
+            <li><b>Baza główna</b> - wspólny spis walorów dla wszystkich użytkowników instalacji. Trafia do niej każdy walor dodany z wyszukiwarki. Dopisać walor może każdy, ale poprawiać i usuwać wpisy w bazie głównej może tylko <a class="term" href="slownik.html#administrator">administrator</a> - bo zmiana działa u wszystkich.</li>
+            <li><b>Walor prywatny</b> - walor dodany ręcznie (przyciskiem <span class="ui">Ręcznie</span>) przez zwykłego użytkownika. Widzi go tylko autor i tylko autor może go zmieniać. W tabeli ma plakietkę <span class="ui">prywatny</span>. Administrator widzi też cudze walory prywatne i może przenieść je do bazy głównej.</li>
+            <li><b>Moja wersja</b> - Twoje własne poprawki do waloru z bazy głównej, np. inna nazwa albo kursy z innej giełdy. Widzisz je tylko Ty, baza główna zostaje nietknięta. Taki walor ma plakietkę <span class="ui">moja wersja</span>. Opis: <a href="#moja-wersja">Własna wersja waloru</a>.</li>
+        </ul>
+
+        <h3 id="katalog-filtry">Szukanie i filtry nad tabelą</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Element</th><th>Do czego służy</th></tr></thead>
+            <tbody>
+                <tr><td>Pole <span class="ui">Filtruj…</span></td><td>Zawęża tabelę do walorów, które mają wpisany tekst w symbolu, nazwie albo numerze ISIN.</td></tr>
+                <tr><td>Przełączniki rodzajów, np. <span class="ui">Akcje (12)</span>, <span class="ui">ETF (5)</span></td><td>Każdy przycisk to jeden rodzaj waloru z liczbą pozycji w katalogu. Kliknij, żeby zobaczyć tylko ten rodzaj; możesz zaznaczyć kilka naraz (np. Akcje i ETF). Przycisk <span class="ui">Wszystkie</span> zdejmuje wybór. Program zapamiętuje Twój wybór i przy następnej wizycie katalog otworzy się tak samo.</td></tr>
+                <tr><td><span class="ui">Nieposiadane obligacje (…)</span></td><td>Serie <a class="term" href="slownik.html#obligacje-skarbowe">obligacji skarbowych</a>, których nie masz w portfelu, są domyślnie ukryte - co miesiąc przybywa nowych i zaśmiecałyby tabelę. Ten przycisk je pokazuje (liczba w nawiasie mówi, ile ich jest). Wybór też jest zapamiętany.</td></tr>
+                <tr><td><span class="ui">Wygasłe opcje (…)</span></td><td>Widoczny, gdy w katalogu są <a class="term" href="slownik.html#opcja">opcje</a> po terminie. Są domyślnie ukryte, bo nie mają już notowań; przycisk je pokazuje. Strona opcji pod nazwą podaje walor bazowy, cenę wykonania, termin (z liczbą dni do niego albo znakiem „wygasła”) i liczbę akcji na kontrakt.</td></tr>
+                <tr><td>Licznik po prawej</td><td>Ile instrumentów widać po zastosowaniu filtrów.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Rodzaje, które rozróżnia program: <span class="ui">Akcje</span>, <span class="ui">ETF</span>, <span class="ui">Obligacje</span> (notowane na giełdzie, np. na rynku <a class="term" href="slownik.html#catalyst">Catalyst</a>), <span class="ui">Obligacje skarbowe</span> (detaliczne, kupowane od państwa), <span class="ui">Indeks</span>, <span class="ui">Fundusz</span>, <span class="ui">Kryptowaluta</span>, <span class="ui">Waluta</span>, <span class="ui">Surowiec</span>, <span class="ui">Kontrakt CFD</span>, <span class="ui">Kontrakt terminowy</span> i <span class="ui">Inne</span>. Przełączniki pojawiają się tylko dla rodzajów, które są w katalogu.</p>
+        <p>Tabela ma też zwykłe filtry w nagłówkach kolumn, sortowanie, wybór liczby wierszy i zapamiętany wygląd - działają jak w każdej tabeli programu (rozdział <a href="pierwsze-kroki.html">Pierwsze kroki</a>).</p>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Na <a class="term" href="slownik.html#konto-demonstracyjne">koncie demonstracyjnym</a> katalog można tylko oglądać: przyciski zmian są wyłączone, a wybrane filtry trzymają się do końca wizyty.</p></div>
+
+        <h3 id="katalog-kolumny">Kolumny tabeli</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Instrument</span></td><td>Logo, symbol (kliknięcie otwiera stronę waloru) i nazwa. Mogą tu być plakietki: <span class="ui">prywatny</span> (walor dodany ręcznie przez Ciebie; administrator widzi przy cudzych także nazwę autora), <span class="ui">moja wersja</span> (masz własne poprawki) oraz - tylko u administratora - <span class="ui">ręczny · do sprawdzenia</span>.</td></tr>
+                <tr><td><span class="ui">Rodzaj</span></td><td>Rodzaj waloru: Akcje, ETF, Obligacje skarbowe i tak dalej.</td></tr>
+                <tr><td><span class="ui">Giełda / waluta</span></td><td>W pierwszym wierszu skrót giełdy (kreska, gdy nieznana). W drugim waluta notowań, a po kropce - kraj emitenta, jeśli jest wpisany.</td></tr>
+                <tr><td><span class="ui">Kurs / zmiana</span></td><td>Ostatni kurs i pod nim zmiana dzienna w procentach. Przy obligacjach skarbowych liczby znaczą coś innego - patrz niżej.</td></tr>
+                <tr><td><span class="ui">Wyniki</span></td><td>Dzień, w którym spółka ma ogłosić najbliższe wyniki finansowe, a pod nim prognoza zysku na akcję. Gwiazdka przy dacie znaczy, że termin jest szacunkiem źródła notowań, a nie datą potwierdzoną przez spółkę. Po najechaniu myszą zobaczysz pełny opis, w tym widełki prognozy i najbliższy dzień bez prawa do dywidendy. Kolumna jest wypełniona tylko dla akcji i ETF-ów, które ktoś ma albo obserwuje.</td></tr>
+                <tr><td>Ostatnia kolumna (przyciski)</td><td>Gwiazdka <span class="ui">Obserwuj</span> / <span class="ui">Usuń z obserwowanych</span> i przyciski zmian - opisane niżej.</td></tr>
+            </tbody>
+        </table></div>
+
+        <div class="ind" id="kurs-obligacji-skarbowych">
+            <h3>Kurs i zmiana obligacji skarbowych</h3>
+            <p class="plain"><b>Prostymi słowami:</b> obligacji skarbowych nikt nie wycenia na giełdzie, więc program sam liczy, ile dziś warta jest jedna sztuka: 100&nbsp;zł plus odsetki, które narosły do dziś.</p>
+            <p>Zasady naliczania odsetek każdej serii są zapisane w jej <a class="term" href="slownik.html#list-emisyjny">liście emisyjnym</a>. W kolumnie <span class="ui">Kurs / zmiana</span> przy obligacji skarbowej widzisz więc wartość jednej obligacji, a „zmiana” to odsetki, które przybyły od wczoraj.</p>
+            <ul>
+                <li>Seria, którą masz: wartość jest średnią dla Twoich partii (każda liczona od swojego dnia zakupu).</li>
+                <li>Seria, której nie masz: wartość obligacji kupionej w pierwszym dniu sprzedaży tej serii.</li>
+                <li>W dniu wypłaty odsetek wartość obligacji spada o wypłaconą kwotę, ale program nie pokazuje tego jako spadku kursu.</li>
+                <li>Pusta komórka znaczy, że program nie ma parametrów serii i nie potrafi jej wycenić.</li>
+            </ul>
+            <div class="box example"><p class="box-title">Przykład</p><p>Masz obligację kupioną pół roku temu za 100&nbsp;zł, oprocentowaną 6% rocznie. Dziś w katalogu zobaczysz kurs około 103&nbsp;zł (100&nbsp;zł i odsetki za pół roku) oraz zmianę rzędu +0,02% - tyle odsetek przybywa jednego dnia.</p></div>
+            <p>Wszystko o wycenie obligacji znajdziesz w rozdziale <a href="obligacje.html">Obligacje skarbowe</a>.</p>
+        </div>
+
+        <h3 id="dodawanie-waloru">Dodawanie waloru</h3>
+        <p>Najprościej dodać walor z wyszukiwarki - wtedy nazwa, giełda, waluta, kursy i logo uzupełnią się same.</p>
+        <ol class="steps">
+            <li>Kliknij pole <span class="ui">Szukaj i dodaj (np. Orlen, AAPL, VWCE)…</span> u góry strony.</li>
+            <li>Wpisz symbol, nazwę albo numer ISIN. Walory, które katalog już zna, pojawiają się od razu. Po chwili program dopisuje wyniki z wyszukiwarki źródła notowań - mają plakietkę <span class="ui">dodaj</span> z nazwą giełdy.</li>
+            <li>Kliknij właściwy wiersz. Zwróć uwagę na giełdę: ta sama spółka z różnych giełd to osobne pozycje, w różnych walutach.</li>
+            <li>Jeśli walor był nowy, zobaczysz komunikat <span class="ui">Dodano … do katalogu - notowania i logo pobierają się automatycznie.</span>, a program otworzy stronę tego waloru.</li>
+        </ol>
+        <p>Tak samo działa pole <span class="ui">Instrument</span> w oknie dodawania operacji i pole <span class="ui">Dodaj do obserwowanych…</span> na stronie Notowania - walor wybrany tam po raz pierwszy też trafia do katalogu.</p>
+        <p>Gdy waloru nie ma w wyszukiwarce (np. nienotowany fundusz albo papier o nietypowym symbolu), kliknij <span class="ui">Ręcznie</span> i wypełnij <a href="#okno-waloru">okno instrumentu</a>. U zwykłego użytkownika taki walor będzie prywatny, u administratora trafi do bazy głównej.</p>
+
+        <h3 id="katalog-przyciski">Przyciski w wierszu</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Przycisk (podpowiedź po najechaniu)</th><th>Kto go widzi</th><th>Co robi</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Obserwuj</span> / <span class="ui">Usuń z obserwowanych</span> (gwiazdka)</td><td>każdy</td><td>Dodaje walor do Twojej listy obserwowanych albo go z niej zdejmuje.</td></tr>
+                <tr><td><span class="ui">Moje dane waloru - zmiany widzisz tylko Ty</span></td><td>zwykły użytkownik, przy walorze z bazy głównej (poza obligacjami skarbowymi)</td><td>Otwiera okno własnej wersji waloru.</td></tr>
+                <tr><td><span class="ui">Edytuj</span></td><td>autor waloru prywatnego</td><td>Otwiera okno z danymi waloru.</td></tr>
+                <tr><td><span class="ui">Edytuj w bazie głównej (zmiana dla wszystkich)</span></td><td>administrator</td><td>Zmienia dane waloru u wszystkich użytkowników.</td></tr>
+                <tr><td><span class="ui">Usuń</span></td><td>administrator albo autor waloru prywatnego; tylko gdy waloru nie ma w żadnej operacji</td><td>Po potwierdzeniu usuwa walor z katalogu razem z historią notowań. Waloru, który występuje w czyichkolwiek operacjach, usunąć się nie da - przycisk się wtedy nie pojawia.</td></tr>
+                <tr><td><span class="ui">Przenieś do bazy głównej - zobaczą go wszyscy</span></td><td>administrator, przy walorze prywatnym</td><td>Po potwierdzeniu walor staje się wspólny; odtąd zmienia go tylko administrator.</td></tr>
+                <tr><td><span class="ui">Scal z innym walorem (duplikat)</span></td><td>administrator (poza obligacjami skarbowymi)</td><td>Otwiera okno scalania - patrz niżej.</td></tr>
+                <tr><td><span class="ui">Sprawdzony - dane są poprawne</span></td><td>administrator, przy wpisie z plakietką <span class="ui">ręczny · do sprawdzenia</span></td><td>Zdejmuje plakietkę bez zmiany danych. Wpisy z tą plakietką pokazuje przycisk <span class="ui">Ręczne do sprawdzenia (…)</span> nad tabelą.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="scalanie-duplikatow">Scalanie duplikatów (administrator)</h3>
+        <p>Zdarza się, że ten sam papier jest w katalogu dwa razy - na przykład raz dodany ręcznie, a raz z wyszukiwarki. Administrator może połączyć takie wpisy w jeden.</p>
+        <ol class="steps">
+            <li>Przy duplikacie kliknij <span class="ui">Scal z innym walorem (duplikat)</span>. Otworzy się okno <span class="ui">Scal duplikat</span>.</li>
+            <li>W polu <span class="ui">Walor docelowy (zostaje w katalogu)</span> wybierz wpis, który ma zostać. Na liście są tylko walory w tej samej walucie.</li>
+            <li>Kliknij <span class="ui">Scal</span>.</li>
+        </ol>
+        <p>Na walor docelowy przechodzą operacje wszystkich użytkowników, obserwowanie i te dni historii notowań, których docelowy nie miał. Jego puste pola (ISIN, kraj, sektor, strona, giełda, symbol notowań) uzupełniają się z duplikatu. Duplikat znika z katalogu. Po scaleniu program podaje, ile operacji i dni notowań przeniósł.</p>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Scalenia nie da się cofnąć. Program nie scali walorów w różnych walutach, bo ceny w operacjach są zapisane w walucie waloru i zmieniłyby wartość. Obligacji skarbowych się nie scala. Waloru nie można też scalić do prywatnego waloru innej osoby - najpierw trzeba przenieść go do bazy głównej.</p></div>
+
+        <h3 id="logotypy">Logotypy</h3>
+        <p>Przy każdym symbolu program pokazuje małą ikonę. Szuka jej sam: najpierw logo spółki w serwisach z logotypami giełdowymi, potem ikonę ze strony internetowej wpisanej przy walorze. Gdy niczego nie znajdzie, rysuje kolorowy znaczek z inicjałami i co jakiś czas próbuje ponownie.</p>
+        <p>Jeśli logo jest złe albo go brak, wpisz adres strony spółki w polu <span class="ui">Strona www (do pobrania ikony)</span> w oknie instrumentu albo kliknij <span class="ui">Pobierz logo ponownie</span> w karcie <span class="ui">Informacje</span> na dole strony waloru. W tej samej karcie wiersz <span class="ui">Logo</span> mówi, skąd pochodzi obecna ikona.</p>
+    </section>
+
+    <section id="okno-waloru">
+        <h2>Okno instrumentu: dane waloru</h2>
+        <p class="path"><b>Gdzie</b> <span class="ui">Rynek → Instrumenty</span>, przycisk <span class="ui">Ręcznie</span> albo ikona ołówka w wierszu; na stronie waloru przycisk <span class="ui">Dane</span> albo <span class="ui">Moje dane</span></p>
+        <p>To samo okno służy do trzech rzeczy i zależnie od tego ma inny tytuł:</p>
+        <ul>
+            <li><span class="ui">Nowy instrument</span> - ręczne dodanie waloru, którego nie ma w wyszukiwarce;</li>
+            <li><span class="ui">Edycja instrumentu</span> - zmiana waloru w bazie głównej (administrator) albo własnego waloru prywatnego;</li>
+            <li><span class="ui">Moje dane waloru</span> - Twoja własna wersja waloru z bazy głównej.</li>
+        </ul>
+
+        <h3 id="okno-waloru-pola">Pola okna</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Symbol</span></td><td>Krótki skrót, pod którym walor będzie widoczny w programie. Pole wymagane; program zapisuje je wielkimi literami.</td></tr>
+                <tr><td><span class="ui">Nazwa</span></td><td>Pełna nazwa spółki albo funduszu. Puste pole - nazwą zostanie symbol.</td></tr>
+                <tr><td><span class="ui">Rodzaj</span></td><td>Rodzaj z listy: Akcje, ETF, Obligacje, Obligacje skarbowe, Indeks, Fundusz, Kryptowaluta, Waluta, Surowiec, Kontrakt CFD, Kontrakt terminowy, Inne. Od rodzaju zależy m.in., czy walor ma kartę ceny docelowej (tylko akcje) i do której klasy trafia w zestawieniach struktury portfela.</td></tr>
+                <tr><td><span class="ui">Waluta notowań</span></td><td>Waluta, w której podawany jest kurs. W tej walucie zapisane są też ceny w Twoich operacjach na tym walorze.</td></tr>
+                <tr><td><span class="ui">Symbol notowań Yahoo (np. PKN.WA)</span></td><td>Symbol, pod którym walor występuje w serwisie Yahoo Finance - głównym źródle kursów programu. Zwykle to skrót z giełdy z kropką i przyrostkiem giełdy. Puste pole oznacza walor <b>wyceniany ręcznie</b>: program nie pobiera dla niego kursów, wpisujesz je ręcznie (<a href="#kurs-recznie">Kurs ręcznie</a>).</td></tr>
+                <tr><td><span class="ui">Wartość nominalna jednej obligacji</span></td><td>Tylko przy rodzaju <span class="ui">Obligacje</span>. Np. 100 albo 1000&nbsp;zł. Wyjaśnienie niżej.</td></tr>
+                <tr><td><span class="ui">Giełda (np. WSE, NMS, GER)</span></td><td>Skrót giełdy, na której walor jest notowany. Pole opisowe - widać je w katalogu i w nagłówku strony waloru.</td></tr>
+                <tr><td><span class="ui">ISIN</span></td><td>12-znakowy numer papieru. Program sprawdza jego poprawność. Po ISIN-ie rozpoznawane są walory w plikach od brokerów, pobierane składy funduszy i dane spółek spoza USA do ceny docelowej. W bazie głównej zmienia go tylko administrator; we własnej wersji i w walorze prywatnym - każdy.</td></tr>
+                <tr><td><span class="ui">Kraj emitenta (ISO, np. PL, US, IE)</span></td><td>Dwuliterowy kod kraju, w którym spółka albo fundusz ma siedzibę. Ważny dla rozliczenia podatku (PIT-38 z załącznikiem PIT/ZG) i dywidend, a także dla podziału portfela na kraje. Gdy przy dodawaniu albo edycji waloru zostawisz to pole puste, a wpisany jest ISIN, program przyjmie kraj z dwóch pierwszych liter ISIN-u (wyjątkiem są kwity depozytowe z giełdy w Londynie, gdzie te litery oznaczają inny kraj niż kraj spółki).</td></tr>
+                <tr><td><span class="ui">Sektor</span></td><td>Branża spółki, np. „Finanse”. Dla posiadanych i obserwowanych akcji z pustym polem program sam uzupełnia sektor ze źródła notowań; wpisanego ręcznie nie nadpisuje.</td></tr>
+                <tr><td><span class="ui">Strona www (do pobrania ikony)</span></td><td>Adres strony spółki. Program weźmie z niej ikonę, jeśli nie znajdzie lepszego logo.</td></tr>
+                <tr><td><span class="ui">Formuła zapasowa do arkusza Google (opcjonalnie)</span></td><td>Dotyczy zapasowego źródła kursów w arkuszu Google, które może skonfigurować administrator. Pod polem program pisze, jaki symbol dobrałby sam (<span class="ui">Automatycznie: …</span>). Jeśli dobrał źle albo wcale, wpisz symbol Google w postaci GIEŁDA:SYMBOL albo całą formułę zaczynającą się od znaku „=”, która zwraca cenę w walucie waloru. Po zmianie administrator musi ponownie skopiować listę do arkusza. Opis arkusza: <a href="ustawienia.html">Ustawienia</a>.</td></tr>
+                <tr><td><span class="ui">Domyślnie na liście obserwowanych nowych użytkowników</span></td><td>Tylko administrator, przy walorze z bazy głównej. Zaznaczony walor trafi na startową listę obserwowanych każdego nowego konta. Nie zmienia list istniejących użytkowników.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Po kliknięciu <span class="ui">Zapisz</span> zobaczysz komunikat <span class="ui">Zapisano …</span> z symbolem. Błędy (np. brak symbolu, nieprawidłowy ISIN albo <span class="ui">Instrument o tym symbolu notowań już istnieje.</span>) pojawiają się na czerwono u góry okna.</p>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Zmiana symbolu notowań w bazie głównej albo w walorze prywatnym kasuje zapisaną historię notowań tego waloru - także wczytaną z pliku. Program ostrzega o tym w oknie i pobiera historię od nowa dla nowego symbolu.</p></div>
+
+        <div class="ind" id="wartosc-nominalna-obligacji">
+            <h3>Wartość nominalna obligacji giełdowej</h3>
+            <p class="plain"><b>Prostymi słowami:</b> <a class="term" href="slownik.html#wartosc-nominalna">wartość nominalna</a> to kwota, którą emitent odda za jedną obligację w dniu wykupu - zwykle 100 albo 1000&nbsp;zł.</p>
+            <p>Obligacje notowane na giełdzie (rynek Catalyst) mają kurs podawany nie w złotych, tylko w procentach wartości nominalnej. Żeby program mógł pokazać cenę jednej sztuki, musi znać nominał. Dlatego obligacja giełdowa dostaje kursy tylko wtedy, gdy ma wypełnione to pole oraz symbol notowań.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Kurs w notowaniach to 101,25, a nominał wynosi 1000&nbsp;zł. Cena jednej obligacji to 101,25% z 1000&nbsp;zł, czyli 1012,50&nbsp;zł.</p></div>
+            <p>To tak zwana cena czysta - bez odsetek narosłych od ostatniej wypłaty. Program nie zna harmonogramu odsetek obligacji giełdowych (zna tylko detaliczne obligacje skarbowe), więc ich nie dolicza. Nominał jest daną bazy głównej: ustawia go administrator, a we własnej wersji waloru zobaczysz w tym miejscu tylko informację. Gdy administrator poprawi nominał, program przeliczy zapisane kursy tej obligacji na nowy nominał. Kursy takich obligacji przychodzą z własnych źródeł notowań administratora - patrz <a href="administracja.html">Instalacja i administracja</a>.</p>
+        </div>
+
+        <div class="ind" id="moja-wersja">
+            <h3>Własna wersja waloru („Moje dane”)</h3>
+            <p class="plain"><b>Prostymi słowami:</b> możesz poprawić u siebie dane waloru z bazy głównej - nazwę, sektor, kraj, a nawet to, z której giełdy mają pochodzić kursy - i nikt inny tego nie zobaczy.</p>
+            <p>Otwierasz ją przyciskiem z ołówkiem w katalogu albo przyciskiem <span class="ui">Moje dane</span> na stronie waloru. Okno ma te same pola co wyżej. Pola, których nie zmienisz, dalej idą za bazą główną: jeśli administrator poprawi tam np. sektor, Ty też zobaczysz poprawkę.</p>
+            <p>Najważniejsze zastosowanie to <b>inne źródło kursów</b>. Zależnie od tego, co wpiszesz w polu symbolu notowań, program zrobi jedną z dwóch rzeczy:</p>
+            <ul>
+                <li><b>Inny symbol, który zna Yahoo Finance</b> (np. ten sam papier notowany na innej giełdzie): Twoje pozycje będą wyceniane kursami tamtego symbolu, przeliczonymi na walutę Twojego waloru. Operacje, koszty zakupu i podatki zostają bez zmian - zmienia się tylko to, skąd bierze się kurs.</li>
+                <li><b>Symbol, którego Yahoo nie zna, albo inna waluta</b>: program zakłada Twoją prywatną kopię waloru z własnymi notowaniami (np. z formuły zapasowej albo wpisywanymi ręcznie).</li>
+            </ul>
+            <p>Walor z własną wersją ma w katalogu plakietkę <span class="ui">moja wersja</span>, a na swojej stronie - <span class="ui">Twoja wersja waloru</span>. Gdy kursy idą z innego symbolu, podpowiedź plakietki mówi, z którego i na jaką walutę są przeliczane.</p>
+            <p>Żeby wrócić do danych wspólnych, kliknij na stronie waloru <span class="ui">Przywróć z bazy głównej</span> i potwierdź. Twoje zmiany znikną, a nazwa, opis i kursy będą znów takie jak u wszystkich.</p>
+            <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Obligacje skarbowe nie mają własnych wersji - ich wartość wynika z listu emisyjnego. Własny walor prywatny zmieniasz wprost (przycisk <span class="ui">Dane</span>), bez tworzenia wersji. Osoba, której udostępniasz portfel, ogląda walory tak, jak Ty je widzisz - z Twoją wersją.</p></div>
+            <details class="more"><summary>Dla dociekliwych: jak przeliczane są kursy z innej giełdy</summary>
+                <p>Bieżący kurs z drugiego symbolu program przelicza aktualnymi kursami walut. Historię - dzień po dniu, średnim kursem NBP z dnia notowania (albo ostatnim wcześniejszym). Dni, dla których nie ma kursu waluty, są pomijane. Jeśli chwilowo brakuje kursu waluty, walor nie ma ceny bieżącej, a pozycja jest wyceniana po cenie z ostatniej transakcji.</p>
+            </details>
+        </div>
+    </section>
+
+    <section id="strona-waloru">
+        <h2>Strona waloru</h2>
+        <p class="path"><b>Gdzie</b> kliknij symbol waloru w dowolnym miejscu programu - w katalogu, w portfelu, na kafelku Notowań albo w pasku kursów</p>
+        <p>Każdy walor ma własną stronę. Od góry znajdziesz na niej: nagłówek z przyciskami, cztery kafelki z najważniejszymi liczbami, wykres notowań, kartę <span class="ui">Wyniki i dywidendy</span>, kartę <span class="ui">Cena docelowa na 12 miesięcy</span>, kartę <span class="ui">Analiza AI</span>, Twoje pozycje i operacje w tym walorze oraz kartę <span class="ui">Informacje</span>. Nie każdy walor ma wszystkie karty - na przykład cena docelowa jest tylko przy akcjach.</p>
+        <figure><a href="../img/instrukcja/walor.webp"><img src="../img/instrukcja/walor.webp" width="1600" height="1000" loading="lazy" alt="Strona waloru: nagłówek z przyciskami, cztery kafelki i wykres świecowy notowań"></a><figcaption>Strona waloru z wykresem notowań.</figcaption></figure>
+
+        <h3 id="walor-naglowek">Nagłówek</h3>
+        <p>Obok logo i nazwy jest wiersz z danymi: symbol, rodzaj, giełda i ISIN (jeśli są wpisane), a przy obligacji giełdowej także nominał. Plakietka <span class="ui">prywatny</span> oznacza walor, który widzi tylko jego autor, a <span class="ui">Twoja wersja waloru</span> - że masz do niego <a href="#moja-wersja">własne poprawki</a>.</p>
+
+        <div class="ind" id="szybka-zmiana-waloru">
+            <h3>Szybka zmiana waloru</h3>
+            <p class="plain"><b>Prostymi słowami:</b> pole <span class="ui">Przejdź do waloru…</span> w prawym górnym rogu pozwala przeskoczyć na stronę innego waloru bez wracania do katalogu.</p>
+            <p>Zacznij pisać symbol albo nazwę - podpowiedzi pojawiają się już od pierwszej litery. Najwyżej są walory, których symbol zaczyna się od wpisanego tekstu, potem te, których nazwa się od niego zaczyna, a na końcu te, które zawierają go gdziekolwiek (od trzech znaków także w numerze ISIN). Nie musisz pisać polskich znaków: wpisane „spolka” znajdzie „Spółkę A”.</p>
+            <p>Każda podpowiedź pokazuje kurs i zmianę dzienną. Pierwsza jest podświetlona: <kbd>Enter</kbd> ją otwiera, strzałki zmieniają wybór, <kbd>Esc</kbd> czyści pole. Walor, na którego stronie jesteś, ma plakietkę <span class="ui">otwarty</span>. Po przejściu wybrany okres wykresu i jego typ (świece albo linia) zostają takie same, więc wygodnie porównasz kilka walorów po kolei. Szukanie obejmuje tylko katalog - nowy walor dodasz na stronie <span class="ui">Instrumenty</span>.</p>
+        </div>
+
+        <h3 id="walor-przyciski">Przyciski w nagłówku</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Przycisk</th><th>Co robi</th><th>Kiedy go widać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Obserwuj</span> / <span class="ui">Obserwowany</span></td><td>Dodaje walor do listy obserwowanych albo go z niej zdejmuje.</td><td>zawsze</td></tr>
+                <tr><td><span class="ui">Alert</span></td><td>Otwiera okno <a href="#alert-cenowy">alertów cenowych</a>.</td><td>przy własnym portfelu; nie przy obligacjach skarbowych</td></tr>
+                <tr><td><span class="ui">Moje dane</span></td><td>Otwiera <a href="#moja-wersja">własną wersję waloru</a>.</td><td>zwykły użytkownik, walor z bazy głównej</td></tr>
+                <tr><td><span class="ui">Przywróć z bazy głównej</span></td><td>Usuwa Twoją wersję waloru.</td><td>gdy masz własną wersję</td></tr>
+                <tr><td><span class="ui">Dane</span></td><td>Otwiera <a href="#okno-waloru">okno instrumentu</a> ze zmianą dla wszystkich.</td><td>administrator albo autor waloru prywatnego</td></tr>
+                <tr><td><span class="ui">Historia z CSV</span></td><td>Wczytuje historię notowań z pliku - patrz <a href="#historia-z-pliku">niżej</a>.</td><td>administrator albo autor waloru prywatnego; nie przy obligacjach skarbowych</td></tr>
+                <tr><td><span class="ui">Kurs ręcznie</span></td><td>Otwiera okno <a href="#kurs-recznie">ręcznego kursu</a>.</td><td>przy własnym portfelu; nie przy obligacjach skarbowych</td></tr>
+                <tr><td><span class="ui">Sprzedaj</span>, <span class="ui">Kup</span></td><td>Otwierają okno nowej operacji z wybranym już walorem (rozdział <a href="portfel.html">Portfel i transakcje</a>).</td><td>przy walorach, które można mieć na rachunku - nie przy indeksach, walutach i kontraktach</td></tr>
+            </tbody>
+        </table></div>
+        <p>Gdy oglądasz portfel udostępniony przez kogoś innego albo korzystasz z konta demonstracyjnego, przyciski zmian są niedostępne.</p>
+
+        <h3 id="walor-kafelki">Cztery kafelki pod nagłówkiem</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Kafelek</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Kurs</span></td><td>Ostatni kurs z walutą, a pod nim zmiana dzienna z dopiskiem „dziś”. Gdy kurs nie pochodzi z głównego źródła, w nazwie kafelka jest nawias ze źródłem, np. <span class="ui">Kurs (własny kurs)</span> albo nazwa źródła zapasowego. W godzinach handlu pozasesyjnego w USA dochodzi wiersz <span class="ui">Przed sesją</span> albo <span class="ui">Po sesji</span>.</td></tr>
+                <tr><td><span class="ui">Zakres dzienny</span></td><td>Najniższa i najwyższa cena z bieżącej (ostatniej) sesji, a pod spodem zamknięcie z poprzedniej sesji.</td></tr>
+                <tr><td><span class="ui">Zmiana w okresie</span></td><td>O ile procent kurs zmienił się w zakresie widocznym na wykresie historii - od pierwszego do ostatniego widocznego dnia. Liczba idzie za przyciskami okresów i za przybliżeniem wykresu; pod nią jest data początku z dopiskiem „zakres wykresu”. To zmiana samego kursu - bez dywidend i bez przeliczania walut.</td></tr>
+                <tr><td><span class="ui">Twoja pozycja</span></td><td>Ile jest warte w złotych to, co masz w tym walorze na wszystkich kontach razem. Pod spodem liczba sztuk oraz zysk albo strata „na papierze” - w złotych i w procentach. Przy walorze w obcej walucie program rozbija jeszcze wynik na dwie części: <span class="ui">z kursu waloru</span> i <span class="ui">z waluty</span>. Kreska oznacza, że nie masz tego waloru.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Przy obligacji skarbowej pierwsze trzy kafelki są inne: <span class="ui">Wartość 1 obligacji</span> (nominał 100&nbsp;zł z narosłymi odsetkami), <span class="ui">Wartość nominalna</span> (liczba Twoich obligacji razy 100&nbsp;zł) i <span class="ui">Narosłe odsetki</span> (o ile Twoje obligacje są dziś warte więcej niż nominał - przed podatkiem od zysków kapitałowych).</p>
+
+        <div class="ind" id="poza-sesja">
+            <h3>Notowania przed sesją i po sesji</h3>
+            <p class="plain"><b>Prostymi słowami:</b> akcjami i ETF-ami z USA handluje się także kilka godzin przed otwarciem giełdy i kilka godzin po jej zamknięciu. Program pokazuje cenę z tego handlu obok zwykłego kursu, ale niczego z niej nie liczy.</p>
+            <p>Wiersz <span class="ui">Przed sesją</span> albo <span class="ui">Po sesji</span> zawiera cenę, jej zmianę względem ostatniego kursu ze zwykłej sesji i godzinę notowania. Na kafelkach Notowań ma skróconą postać: <span class="ui">przed</span> albo <span class="ui">po</span>. Pojawia się tylko wtedy, gdy cena pozasesyjna jest świeższa niż kurs ze zwykłej sesji - w trakcie zwykłej sesji znika.</p>
+            <p class="read"><b>Jak czytać:</b> to wskazówka, w którą stronę kurs może ruszyć po otwarciu giełdy. Wycena portfela, wykresy historii i wskaźniki liczą się zawsze z ceny ze zwykłej sesji, bo poza nią obroty są małe.</p>
+            <details class="more"><summary>Dla dociekliwych: kiedy program pyta o te ceny</summary><p>Tylko dla akcji i ETF-ów notowanych w dolarach na giełdach w USA, w dni robocze, w godzinach 4:00-9:30 (przed sesją) i 16:00-20:00 (po sesji) czasu nowojorskiego - czyli w Polsce zwykle 10:00-15:30 i 22:00-2:00. Pytanie idzie razem ze zwykłym odświeżaniem kursów.</p></details>
+        </div>
+
+        <h3 id="walor-pozycje-operacje">Twoje pozycje i operacje w tym walorze</h3>
+        <p>Pod kartami analitycznymi są dwie tabele. Karta <span class="ui">Pozycje na kontach</span> pojawia się, gdy masz ten walor: pokazuje osobny wiersz dla każdego rachunku, na którym leży. Karta <span class="ui">Operacje</span> to lista wszystkich Twoich operacji na tym walorze - kupna, sprzedaże, dywidendy i pozostałe - po 10 na stronę. Obie tabele mają te same kolumny i możliwości co na stronach Portfel i Transakcje; opisuje je rozdział <a href="portfel.html">Portfel i transakcje</a>.</p>
+
+        <h3 id="walor-informacje">Karta „Informacje”</h3>
+        <p>Na samym dole strony zebrane są dane opisowe waloru: <span class="ui">Waluta</span>, <span class="ui">Kraj emitenta</span>, <span class="ui">Sektor</span>, <span class="ui">Strona www</span>, <span class="ui">Logo</span> (skąd pochodzi ikona) i <span class="ui">Ostatnie notowanie</span> (data i godzina ostatniego kursu). Przycisk <span class="ui">Pobierz logo ponownie</span> każe programowi jeszcze raz poszukać ikony.</p>
+
+        <div class="ind" id="historia-z-pliku">
+            <h3>Historia notowań z pliku („Historia z CSV”)</h3>
+            <p class="plain"><b>Prostymi słowami:</b> jeśli źródło notowań nie ma historii jakiegoś waloru (tak jest np. z indeksami giełdy w Warszawie), administrator może wczytać ją z pliku pobranego z serwisu z notowaniami.</p>
+            <p>Plik to tabela <a class="term" href="slownik.html#csv">CSV</a> z nagłówkiem i kolumnami: data, otwarcie, najwyższy, najniższy, zamknięcie, wolumen - w takim układzie, w jakim dane historyczne udostępnia serwis Stooq. Wymagane są data i zamknięcie. Historia waloru z bazy głównej jest wspólna dla wszystkich, dlatego wczytuje ją administrator; przy walorze prywatnym może to zrobić także jego autor.</p>
+            <p>Zanim program zapisze plik, sprawdza, czy na pewno dotyczy tego waloru:</p>
+            <ul>
+                <li>porównuje zamknięcia z pliku z kursami, które już ma, i z bieżącym kursem - jeśli różnią się typowo o więcej niż jedną czwartą, plik odrzuca z komunikatem, o ile i w którym dniu;</li>
+                <li>gdy nie ma z czym porównać, zestawia plik z cenami Twoich transakcji kupna i sprzedaży tego waloru;</li>
+                <li>gdy i tego brak albo wynik budzi wątpliwość, otwiera okno <span class="ui">Historia notowań z pliku - sprawdź</span>. Zobaczysz w nim liczbę notowań i zakres dat, <span class="ui">Pierwsze zamknięcie</span>, <span class="ui">Ostatnie zamknięcie</span> i powód wątpliwości. Przycisk <span class="ui">Wczytaj</span> działa dopiero po zaznaczeniu pola potwierdzającego, że plik dotyczy właśnie tego waloru.</li>
+            </ul>
+            <p>Po wczytaniu program podaje liczbę notowań i zakres dat. Kolejne dni dopisuje już zwykłe odświeżanie kursów.</p>
+        </div>
+
+        <div class="ind" id="parametry-etf">
+            <h3>Karta „Parametry ETF”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> najważniejsze parametry techniczne funduszu ETF w jednym miejscu — opłaty, wielkość funduszu, emitent i indeks.</p>
+            <p>Karta pojawia się na stronie funduszu lub <a class="term" href="slownik.html#etf">ETF-u</a> z wpisanym numerem <a class="term" href="slownik.html#isin">ISIN</a>. Po skonfigurowaniu darmowego klucza Eulerpool w <a href="ustawienia.html#eulerpool">Ustawieniach → Źródła danych</a> pokazuje:</p>
+            <ul>
+                <li><b>Koszt roczny (<a class="term" href="slownik.html#ter">TER</a>)</b> — roczna opłata za zarządzanie funduszem w procentach; ten sam koszt zasila kafelek ważonego TER w zakładce <a href="wskazniki-struktura.html#wazony-koszt-etf">Wskaźniki → Struktura</a>.</li>
+                <li><b>Aktywa (AUM)</b> — łączna wartość pieniędzy zarządzanych przez fundusz (większe fundusze mają zwykle wyższą płynność i mniejsze ryzyko zamknięcia).</li>
+                <li><b>Emitent, domicyl, stopa dywidendy, data uruchomienia i śledzony indeks</b> — oraz ostrzeżenie, jeśli fundusz jest lewarowany albo odwrotny (short).</li>
+            </ul>
+            <p class="read"><b>Jak czytać:</b> parametry pobierają się automatycznie razem ze składem funduszu (raz w tygodniu) albo od razu po kliknięciu przycisku <span class="ui">Odśwież</span> w nagłówku karty.</p>
+        </div>
+    </section>
+
+    <section id="wykres">
+        <h2>Wykres notowań</h2>
+        <p class="path"><b>Gdzie</b> strona waloru, karta <span class="ui">Notowania</span></p>
+        <p>Wykres pokazuje, jak zmieniał się kurs waloru. W nagłówku karty program pisze, skąd są dane: <span class="ui">Źródło: Yahoo Finance (…)</span> z symbolem notowań, <span class="ui">Instrument wyceniany ręcznie</span> (walor bez symbolu notowań) albo - przy obligacji skarbowej - <span class="ui">Wartość wyliczana z listu emisyjnego</span>.</p>
+
+        <h3 id="wykres-okresy">Przyciski okresów i własny zakres</h3>
+        <p>Nad wykresem jest rząd przycisków. Po wejściu na stronę zaznaczony jest <span class="ui">1R</span>.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Przycisk</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">1D</span></td><td>Ostatnią sesję, kurs co 5 minut - patrz <a href="#wykres-1d-1t">niżej</a>.</td></tr>
+                <tr><td><span class="ui">1T</span></td><td>Pięć ostatnich sesji, kurs co 30 minut.</td></tr>
+                <tr><td><span class="ui">1M</span>, <span class="ui">3M</span>, <span class="ui">6M</span></td><td>Ostatni miesiąc, trzy miesiące, pół roku - z kursów dziennych.</td></tr>
+                <tr><td><span class="ui">1R</span>, <span class="ui">3L</span>, <span class="ui">5L</span></td><td>Ostatni rok, trzy lata, pięć lat.</td></tr>
+                <tr><td><span class="ui">Max</span></td><td>Całą historię zapisaną w programie.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Obok przycisków jest pole <span class="ui">Zakres dat</span> - wybierasz w nim z kalendarza dowolny początek i koniec. Zakres zmienisz też na pasku pod wykresem: to miniatura całej historii z zaznaczonym oknem. Przeciągnij okno albo jego brzegi, a wykres pokaże wybrany wycinek. Przy własnym zakresie żaden przycisk okresu nie jest zaznaczony.</p>
+        <p>Wykres można przybliżać jak mapę: kółko myszy przybliża i oddala, przeciągnięcie przesuwa w czasie, dwa palce przybliżają na telefonie, a dwuklik wraca do okresu z przycisku. Najmniejsze okno to 10 dni. Skala cen po prawej stronie zawsze dopasowuje się do widocznego wycinka. Ogólne zasady przybliżania wykresów opisuje rozdział <a href="pierwsze-kroki.html">Pierwsze kroki</a>.</p>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Program pobiera historię z ostatnich 10 lat, a jeśli Twoja pierwsza operacja na walorze jest starsza - odpowiednio dalej wstecz. Zaraz po dodaniu nowego waloru wykres może być pusty: zobaczysz <span class="ui">Brak historii notowań</span> albo <span class="ui">Za mało historii notowań</span>. Historia pobierze się sama przy najbliższym odświeżeniu kursów.</p></div>
+
+        <h3 id="swiece-linia">Świece albo linia</h3>
+        <p>Przełącznik <span class="ui">Świece</span> / <span class="ui">Linia</span> w nagłówku karty zmienia sposób rysowania. Program pamięta Twój wybór dla wszystkich walorów i okresów.</p>
+        <ul>
+            <li><span class="ui">Linia</span> łączy kursy zamknięcia z kolejnych dni. Najlepsza, gdy chcesz zobaczyć ogólny kierunek.</li>
+            <li><span class="ui">Świece</span> pokazują dla każdego okresu otwarcie, zamknięcie oraz najwyższą i najniższą cenę (<a href="#swieca">jak czytać świecę</a>). Zielona świeca to wzrost, czerwona - spadek.</li>
+        </ul>
+        <p>Gdy najedziesz myszą na wykres, dymek pokaże dane dnia pod kursorem: przy linii datę i kurs zamknięcia, przy świecach - otwarcie, zamknięcie, maksimum i minimum. Kropka z liczbą na prawym końcu i pozioma linia przez wykres oznaczają ostatni kurs widocznego zakresu.</p>
+        <p>Przycisk <span class="ui">Świece</span> bywa wyszarzony. Dzieje się tak, gdy źródło podaje dla waloru same kursy zamknięcia (bez otwarcia, maksimum i minimum) - wtedy dostępna jest tylko linia.</p>
+
+        <div class="ind" id="grupowanie-swiec">
+            <h3>Świece tygodniowe, miesięczne i dłuższe</h3>
+            <p class="plain"><b>Prostymi słowami:</b> przy długim okresie jedna świeca nie oznacza już dnia, tylko tydzień, miesiąc, kwartał albo rok - inaczej tysiące świec zlałyby się w nieczytelny pasek.</p>
+            <p>Program sam dobiera długość świecy do tego, ile widać na wykresie, i pisze o tym przy przełączniku, np. <span class="ui">świece tygodniowe</span>. Do nieco ponad roku widzisz świece dzienne. Po przybliżeniu do krótszego okresu dzienne wracają.</p>
+            <p class="read"><b>Jak czytać:</b> świeca tygodniowa ma otwarcie z pierwszego dnia tygodnia, zamknięcie z ostatniego, a kreski sięgają do najwyższej i najniższej ceny z całego tygodnia. Dymek podaje okres świecy, np. „tydzień 16.11 - 20.11.2026”, „listopad 2026” albo „IV kwartał 2026”.</p>
+            <details class="more"><summary>Dla dociekliwych: jak program dobiera okres świecy</summary><p>Na wykresie jest najwyżej 280 świec. Do 280 dni notowań w widocznym zakresie świece są dzienne, do około 1&nbsp;400 dni (pięć i pół roku) - tygodniowe, do około 5&nbsp;900 dni - miesięczne, dalej kwartalne i roczne. Tydzień liczy się od poniedziałku. Dzień, dla którego źródło podało samo zamknięcie, wchodzi do świecy okresu tą jedną ceną. Linia zamknięć jest podobnie upraszczana: ma najwyżej 360 punktów, ale szczyty i dołki zostają na swoich miejscach.</p></details>
+        </div>
+
+        <div class="ind" id="operacje-na-wykresie">
+            <h3>Twoje operacje na wykresie</h3>
+            <p class="plain"><b>Prostymi słowami:</b> małe chorągiewki z literą pokazują dni Twoich zakupów, sprzedaży i dywidend.</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Litera</th><th>Co oznacza</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">K</span> (zielona)</td><td>Kupno, a także inne operacje, po których przybyło Ci tego waloru: przyjęcie papierów z innego rachunku, akcje otrzymane z wydzielenia spółki albo z zamiany akcji przy połączeniu spółek.</td></tr>
+                    <tr><td><span class="ui">S</span> (czerwona)</td><td>Sprzedaż, a także wydanie papierów na inny rachunek, wykup i oddanie akcji przy zamianie.</td></tr>
+                    <tr><td><span class="ui">D</span> (niebieska)</td><td>Dywidenda.</td></tr>
+                </tbody>
+            </table></div>
+            <p>Po najechaniu na chorągiewkę zobaczysz szczegóły: liczbę sztuk, cenę i rachunek, a przy dywidendzie kwotę i pobrany podatek. Kilka operacji z jednego dnia ma wspólną chorągiewkę. Operacja z dnia bez sesji (np. z weekendu) jest przypięta do ostatniej wcześniejszej sesji. Przy świecach tygodniowych i dłuższych chorągiewka stoi nad świecą okresu, w którym wypadła operacja.</p>
+            <p>W nagłówku karty są przełączniki <span class="ui">Kupno (…)</span>, <span class="ui">Sprzedaż (…)</span> i <span class="ui">Dywidendy (…)</span> z liczbą chorągiewek. Kliknij, żeby ukryć albo pokazać dany rodzaj. Chorągiewki są tylko na wykresie historii - na „1D” i „1T” ich nie ma.</p>
+        </div>
+
+        <div class="ind" id="analitycy-na-wykresie">
+            <h3>Przewidywania analityków na wykresie</h3>
+            <p class="plain"><b>Prostymi słowami:</b> opcjonalna nakładka pokazująca, jakiej ceny akcji analitycy spodziewają się za około 12 miesięcy - dziś i w przeszłości - oraz ile to procent ponad bieżący kurs albo pod nim (potencjał).</p>
+            <p>Dla akcji, dla których dostępne są ceny docelowe analityków, w nagłówku karty wykresu pojawia się przycisk <span class="ui">Analitycy</span> (domyślnie wyłączony). Po jego włączeniu wykres dorysowuje:</p>
+            <ul>
+                <li><b>konsensus w czasie</b> - kropkowaną linię średniej ceny docelowej, a gdy źródło je podaje, także cieńsze linie najniższej i najwyższej ceny docelowej. Linie są schodkami: wartość z dnia zmiany konsensusu obowiązuje do następnej zmiany. Widać, jak zmieniały się oczekiwania analityków i czy kurs je doganiał;</li>
+                <li><b>znacznik dzisiejszych cen docelowych</b> przy prawej krawędzi wykresu: pionową kreskę od najniższej do najwyższej ceny docelowej, a na niej kropki <span class="ui">Maks</span>, <span class="ui">Śr.</span> i <span class="ui">Min</span> z potencjałem względem bieżącego kursu (np. <code>Śr. +12,3%</code>). Pozioma przerywana linia na wysokości ostatniego kursu przechodzi przez znacznik, więc od razu widać, które ceny docelowe są nad kursem, a które pod nim. Oś czasu wydłuża się tylko o wąski pasek na znacznik, a nie o 12 miesięcy. Oś cen poszerza się dla cen docelowych najwyżej o połowę wysokości kursu w każdą stronę, żeby wykres kursu się nie spłaszczał - cena docelowa dalej od kursu ma kropkę przy krawędzi wykresu i strzałkę w podpisie (np. <code>Maks +263,1% ↑</code>), a linie konsensusu poza osią są ucięte;</li>
+                <li><b>panel „Potencjał”</b> pod wykresem (gdy jest historia konsensusu) - potencjał w procentach dzień po dniu: średnia cena docelowa obowiązująca danego dnia wobec kursu z tego dnia. Wysoki potencjał oznacza, że analitycy byli dużo powyżej rynku; spadający - że kurs ich doganiał albo obniżali ceny docelowe;</li>
+                <li><b>legendę pod wykresem</b> z dokładnymi kwotami, liczbą analityków (gdy źródło ją podaje) oraz nazwą źródła danych.</li>
+            </ul>
+            <p>Znacznik jest widoczny, gdy wykres sięga do dziś; po przesunięciu albo przybliżeniu okna w przeszłość zostaje sam konsensus w czasie. Gdy administrator wpisał bezpłatny klucz serwisu Eulerpool w <a href="ustawienia.html#eulerpool">Ustawieniach</a>, ceny docelowe i ich historia pochodzą z Eulerpool (odświeżane raz dziennie). Bez klucza albo dla spółek, których Eulerpool nie zna, są ceny docelowe z Yahoo Finance. Eulerpool podaje tylko kilka ostatnich zmian konsensusu, a Yahoo żadnej, dlatego program sam zapisuje historię: przy każdym odświeżeniu dopisuje ceny docelowe, które się zmieniły, i nie kasuje punktów, których źródło już nie podaje. Konsensus w czasie wydłuża się więc z każdą zmianą; przy cenach z Yahoo pojawia się po pierwszej zmianie od włączenia tej funkcji. Nakładka działa na wykresie historii (nie ma jej na „1D” i „1T”).</p>
+            <div class="box warn"><p class="box-title">Uwaga</p><p>Przewidywania analityków to materiał orientacyjny, nie rekomendacja inwestycyjna. Cele cenowe często zmieniają się po publikacji wyników i nie gwarantują przyszłego kursu.</p></div>
+        </div>
+
+        <div class="ind" id="wykres-1d-1t">
+            <h3>Wykresy „1D” i „1T” - kurs w ciągu dnia</h3>
+            <p class="plain"><b>Prostymi słowami:</b> <span class="ui">1D</span> pokazuje, co działo się z kursem podczas ostatniej sesji, a <span class="ui">1T</span> - podczas pięciu ostatnich sesji.</p>
+            <p>Zwykły wykres ma jeden punkt na dzień. Te dwa są dokładniejsze: „1D” ma punkt co 5 minut, „1T” - co 30 minut. Na osi „1T” kolejne sesje stoją jedna za drugą, bez pustych nocy i weekendów. Nad wykresem jest podsumowanie:</p>
+            <ul>
+                <li>dzień sesji i godzina ostatniego notowania, np. „Sesja 6 listopada, 16:55” (w „1T” - pierwszy dzień i moment ostatniego notowania);</li>
+                <li>ostatni kurs pogrubioną czcionką;</li>
+                <li>zmiana w procentach: w „1D” od zamknięcia poprzedniej sesji, w „1T” od kursu sprzed tygodnia, czyli zamknięcia sesji poprzedzającej pierwszą na wykresie;</li>
+                <li>przy walorach z USA plakietka <span class="ui">przed sesją</span> albo <span class="ui">po sesji</span>, gdy ostatnie notowanie pochodzi z handlu pozasesyjnego.</li>
+            </ul>
+            <p>Przerywana pozioma linia to punkt odniesienia: <span class="ui">Poprzednie zamknięcie</span> w „1D” i <span class="ui">Kurs tydzień temu</span> w „1T”. Kurs nad linią znaczy, że walor jest na plusie względem tego poziomu. Na wykresie liniowym linia sesji jest zielona, gdy zmiana z podsumowania jest dodatnia, i czerwona, gdy ujemna. Handel przed sesją i po sesji (tylko USA, tylko „1D”) jest rysowany na szaro; legenda pod wykresem podpisuje części <span class="ui">Przed sesją</span>, <span class="ui">Sesja</span> i <span class="ui">Po sesji</span>.</p>
+            <p>Dopóki masz otwarty „1D” albo „1T”, wykres odświeża się sam co minutę. Podpis pod nim mówi, skąd są dane i co ile się zmieniają.</p>
+            <p><b>Przybliżanie do godzin.</b> Kółkiem myszy (albo dwoma palcami) zawęzisz widok do kilku godzin - najwyżej do jednej godziny w „1D” i sześciu godzin w „1T”. Przeciągnięcie przesuwa widok. Nad wykresem pojawia się wtedy plakietka z widocznym zakresem godzin i przycisk <span class="ui">Cały dzień</span> albo <span class="ui">Cały tydzień</span>, który wraca do całości (to samo robi dwuklik). Podsumowanie nad wykresem zawsze dotyczy całego okresu, nie przybliżonego wycinka. Przybliżenie utrzymuje się przy odświeżaniu, a znika po zmianie okresu albo waloru.</p>
+            <div class="box warn"><p class="box-title">Uwaga</p><p>To nie są kursy „na żywo”. Część giełd udostępnia notowania z opóźnieniem - giełda w Warszawie o 15 minut. Gdy zamiast wykresu zobaczysz <span class="ui">Brak notowań z ciągu dnia</span>, źródło nie podaje dla tego waloru kursów z dnia albo chwilowo nie odpowiada: spróbuj za chwilę albo wybierz dłuższy okres. Walory wyceniane ręcznie nie mają wykresów „1D” i „1T”.</p></div>
+        </div>
+
+        <h3 id="wykres-obligacji">Wykres obligacji skarbowej</h3>
+        <p>Obligacje skarbowe nie mają notowań, więc zamiast kursu wykres pokazuje ich wartość wyliczoną z listu emisyjnego i ze wskaźników inflacji GUS. Część po dzisiejszym dniu to prognoza. Dwa przyciski zmieniają widok: <span class="ui">Moje obligacje</span> (łączna wartość Twoich partii tej serii) i <span class="ui">1 obligacja (100 zł)</span> (jak rośnie wartość jednej sztuki - kupionej w dniu Twojego pierwszego zakupu, a gdy serii nie masz, na początku jej sprzedaży). Przełącznika świec, chorągiewek i wykresów „1D” / „1T” tu nie ma. Szczegóły w rozdziale <a href="obligacje.html">Obligacje skarbowe</a>.</p>
+    </section>
+
+    <section id="wyniki-i-dywidendy">
+        <h2>Karta „Wyniki i dywidendy”</h2>
+        <p class="path"><b>Gdzie</b> strona waloru, pod wykresem (akcje i ETF-y, które mają symbol notowań)</p>
+        <p>Karta zbiera dwa rodzaje terminów, na które patrzą posiadacze akcji: kiedy spółka ogłosi wyniki finansowe i kiedy wypłaci dywidendę. Pojęcia są wyjaśnione wyżej: <a href="#zysk-na-akcje">zysk na akcję i prognoza</a> oraz <a href="#dywidenda">dywidenda i jej dni</a>. Karta pojawia się tylko wtedy, gdy źródło ma dla waloru choć jedną z tych informacji. W jej nagłówku jest dzień i godzina, z której pochodzą dane.</p>
+
+        <h3 id="wyniki-kolumna">Lewa strona: wyniki spółki</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Wiersz</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Najbliższe wyniki</span></td><td>Dzień, w którym spółka ma opublikować kolejny raport, z dopiskiem, za ile to dni („dziś”, „jutro”, „za 12 dni”). Dopisek <span class="ui">termin szacowany</span> znaczy, że to przewidywanie źródła, a nie data potwierdzona przez spółkę.</td></tr>
+                <tr><td><span class="ui">Prognoza zysku na akcję</span></td><td>Średnia przewidywań analityków na ten raport, a w nawiasie najniższe i najwyższe przewidywanie („od … do …”). Liczba jest w walucie, w której spółka prowadzi sprawozdania.</td></tr>
+                <tr><td><span class="ui">Prognoza przychodów</span></td><td>Ile - zdaniem analityków - spółka sprzeda w okresie raportu, w milionach (mln) albo miliardach (mld).</td></tr>
+            </tbody>
+        </table></div>
+        <p>Gdy termin nie jest znany, w tym miejscu jest napis <span class="ui">Źródło nie podaje terminu najbliższych wyników.</span></p>
+
+        <h3 id="dywidendy-kolumna">Prawa strona: dywidendy</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Wiersz</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Bez prawa do dywidendy od</span></td><td>Najbliższy dzień bez prawa do dywidendy, z dopiskiem, za ile dni. Żeby dostać dywidendę, akcje trzeba mieć najpóźniej dzień wcześniej. Gdy ten dzień już minął, wiersz nazywa się <span class="ui">Ostatnio bez prawa do dywidendy od</span>.</td></tr>
+                <tr><td><span class="ui">Wypłata dywidendy</span></td><td>Dzień, w którym spółka przelewa pieniądze.</td></tr>
+                <tr><td><span class="ui">Ostatnia dywidenda na akcję</span></td><td>Kwota ostatniej wypłaconej albo ogłoszonej dywidendy na jedną akcję, w walucie notowań.</td></tr>
+                <tr><td><span class="ui">Dywidenda roczna na akcję</span></td><td>Ile dywidend przypada na jedną akcję w ciągu roku. W nawiasie ta sama kwota jako procent bieżącego kursu - to <a class="term" href="slownik.html#stopa-dywidendy">stopa dywidendy</a>.</td></tr>
+                <tr><td><span class="ui">Ostatnie dni bez prawa do dywidendy</span></td><td>Do sześciu ostatnich wypłat: dzień i kwota na akcję.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Jeśli spółka nie płaciła dywidendy, zobaczysz <span class="ui">Brak dywidend w ostatnich dwóch latach.</span></p>
+        <div class="box example"><p class="box-title">Przykład</p><p>Akcja kosztuje 200&nbsp;zł, a dywidenda roczna na akcję to 10&nbsp;zł. W karcie zobaczysz „10,0000 PLN (5,00% kursu)”. Znaczy to, że przy dzisiejszej cenie i takich samych wypłatach roczna dywidenda odpowiada 5% tego, co kosztuje akcja - przed podatkiem.</p></div>
+
+        <details class="more"><summary>Dla dociekliwych: skąd są dane i jak liczy się dywidenda roczna</summary>
+            <p>Terminy, prognozy i historia dywidend pochodzą z Yahoo Finance. Gdy Yahoo nie odpowiada, nie zna spółki albo nie ma jej najbliższych wyników (częste przy spółkach z giełdy w Warszawie), program pyta serwis Eulerpool - o ile administrator podał jego klucz - i uzupełnia tylko to, czego brakuje.</p>
+            <p>Dane są wspólne dla całej instalacji. Program odświeża je raz na dobę dla akcji i ETF-ów, które ktoś ma albo obserwuje, a dodatkowo przy otwarciu strony waloru, jeśli są starsze niż około 20 godzin. Pobranie trwa kilka sekund, więc karta najpierw pokazuje poprzedni stan, a po chwili nowy.</p>
+            <p>Dywidenda roczna to stawka roczna podana przez źródło; gdy źródło jej nie podaje, program sumuje wypłaty z ostatnich 12 miesięcy według dni bez prawa do dywidendy.</p>
+        </details>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>To dane orientacyjne. Daty bywają szacunkowe albo spóźnione, a spółka może zmienić termin raportu, wysokość dywidendy albo w ogóle jej nie wypłacić. Wiążące są wyłącznie komunikaty samej spółki.</p></div>
+        <p>Te same dane zasilają inne miejsca programu: kolumnę <span class="ui">Wyniki</span> w katalogu, wydarzenia na Pulpicie i w Kalendarzu (<a href="pulpit.html">Pulpit i kalendarz</a>) oraz kalendarz dywidend z prognozą na 12 miesięcy (<a href="wskazniki-struktura.html">Wskaźniki: struktura i dochód</a>).</p>
+    </section>
+
+    <section id="cena-docelowa">
+        <h2>Cena docelowa na 12 miesięcy</h2>
+        <p class="path"><b>Gdzie</b> strona waloru, karta <span class="ui">Cena docelowa na 12 miesięcy</span> (tylko akcje)</p>
+        <p><a class="term" href="slownik.html#cena-docelowa">Cena docelowa</a> to szacunek, ile mogłaby kosztować akcja za rok, <b>gdyby</b> spółka zarobiła tyle, ile przewidują analitycy, a rynek wyceniał ją tak, jak zwykle robił to w przeszłości. Program wylicza go prostą, mechaniczną metodą z publicznych danych.</p>
+        <div class="box warn"><p class="box-title">Uwaga: to szacunek, nie rekomendacja</p><p>Cena docelowa nie jest poradą „kup” ani „sprzedaj” i nie jest obietnicą, że kurs do niej dojdzie. To wynik rachunku na cudzych prognozach i na historii, która nie musi się powtórzyć. Prognozy się mylą, spółki zaskakują, a rynek potrafi latami wyceniać spółkę inaczej niż dawniej. Traktuj tę kartę jako materiał do własnego myślenia - program sam pisze pod nią, że to materiał pomocniczy.</p></div>
+        <!-- ZRZUT: /instruments/{id} dla akcji z pobranymi danymi; karta „Cena docelowa na 12 miesięcy” z kafelkami Konserwatywna, Optymistyczna, Cena ostrzegawcza, Średni cel analityków i tabelą metod -->
+
+        <h3 id="cena-docelowa-idea">Pomysł w trzech krokach</h3>
+        <p>Cała metoda opiera się na jednym mnożeniu: <b>cena = mnożnik × prognoza na jedną akcję</b>. Żeby je zrozumieć, potrzebne są dwa wskaźniki.</p>
+
+        <div class="ind" id="cena-do-zysku">
+            <h3>P/E, czyli cena do zysku</h3>
+            <p class="plain"><b>Prostymi słowami:</b> <a class="term" href="slownik.html#cena-do-zysku">P/E</a> mówi, ile złotych trzeba zapłacić za akcję na każdą złotówkę rocznego zysku spółki przypadającą na tę akcję.</p>
+            <p>Skrót pochodzi od angielskiego „price to earnings”. Liczy się go, dzieląc kurs przez zysk na akcję.</p>
+            <p class="read"><b>Jak czytać:</b> wysokie P/E znaczy, że kupujący płacą dużo za dzisiejsze zyski - zwykle dlatego, że liczą na ich szybki wzrost. Niskie P/E znaczy, że płacą mało - bo spółka rośnie wolno albo rynek się jej obawia. Każda spółka i branża ma własny „zwykły” poziom, dlatego program porównuje spółkę z jej własną historią, a nie z innymi.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Akcja kosztuje 100&nbsp;zł, a zysk na akcję to 5&nbsp;zł. P/E wynosi 20: za każdą złotówkę rocznego zysku płaci się 20&nbsp;zł.</p></div>
+        </div>
+
+        <div class="ind" id="cena-do-sprzedazy">
+            <h3>P/S, czyli cena do sprzedaży</h3>
+            <p class="plain"><b>Prostymi słowami:</b> <a class="term" href="slownik.html#cena-do-sprzedazy">P/S</a> mówi, ile złotych płaci się za akcję na każdą złotówkę rocznej sprzedaży (przychodów) spółki przypadającą na tę akcję.</p>
+            <p>Skrót od „price to sales”. Przydaje się, gdy zysk jest chwilowo mały albo ujemny i P/E przestaje cokolwiek mówić - sprzedaż waha się mniej niż zysk.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Akcja kosztuje 100&nbsp;zł, a sprzedaż na akcję to 50&nbsp;zł rocznie. P/S wynosi 2.</p></div>
+        </div>
+
+        <p>W nazwach pól zobaczysz dopisek <span class="ui">1-Year Forward</span>. Znaczy on, że wskaźnik jest liczony względem wyników z <b>kolejnych</b> 12 miesięcy, a nie minionych. A teraz trzy kroki:</p>
+        <ol class="steps">
+            <li><b>Prognoza.</b> Program bierze przewidywania analityków: ile spółka zarobi i ile sprzeda na jedną akcję w ciągu najbliższych 12 miesięcy.</li>
+            <li><b>Zwykły mnożnik.</b> Sprawdza w historii z ostatnich 10 lat, jakie P/E i P/S spółka zazwyczaj miała: typowe, wysokie („dobre czasy”) i niskie.</li>
+            <li><b>Mnożenie.</b> Mnoży prognozę przez mnożnik - osobno dla P/E i dla P/S - i bierze średnią z obu wyników.</li>
+        </ol>
+        <div class="box example"><p class="box-title">Przykład na okrągłych liczbach</p>
+            <p>Analitycy przewidują 10&nbsp;zł zysku i 50&nbsp;zł sprzedaży na akcję. W historii spółki typowe P/E to 15, wysokie 20, niskie 10; typowe P/S to 2,8, wysokie 4. Akcja kosztuje dziś 125&nbsp;zł.</p>
+            <ul>
+                <li>Z P/E: ostrożnie 15 × 10 = 150&nbsp;zł, optymistycznie 20 × 10 = 200&nbsp;zł.</li>
+                <li>Z P/S: ostrożnie 2,8 × 50 = 140&nbsp;zł, optymistycznie 4 × 50 = 200&nbsp;zł.</li>
+                <li>Cena docelowa konserwatywna: średnia ze 150 i 140, czyli 145&nbsp;zł. To 16% powyżej dzisiejszego kursu.</li>
+                <li>Cena docelowa optymistyczna: średnia z 200 i 200, czyli 200&nbsp;zł - 60% powyżej kursu.</li>
+                <li>Cena ostrzegawcza: niskie P/E × prognoza zysku = 10 × 10 = 100&nbsp;zł - 20% poniżej kursu.</li>
+            </ul>
+        </div>
+
+        <h3 id="cena-docelowa-kafelki">Liczby u góry karty</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Konserwatywna</span></td><td>Cena docelowa przy typowym mnożniku z historii. Pod spodem <b>potencjał</b>: o ile procent ta cena jest wyższa (zielony plus) albo niższa (czerwony minus) od dzisiejszego kursu.</td></tr>
+                <tr><td><span class="ui">Optymistyczna</span></td><td>Cena docelowa przy wysokim mnożniku - takim, jaki spółka osiągała w dobrych czasach. Z potencjałem.</td></tr>
+                <tr><td><span class="ui">Cena ostrzegawcza</span></td><td>Niskie P/E z historii pomnożone przez prognozę zysku. To poziom, poniżej którego spółka byłaby wyceniana wyjątkowo nisko na tle własnej przeszłości. Z potencjałem (zwykle ujemnym).</td></tr>
+                <tr><td><span class="ui">Średni cel analityków</span></td><td>Średnia z cen docelowych publikowanych przez analityków - <b>zupełnie inna metoda</b> niż rachunek programu, podana dla porównania. Pod spodem bywa nazwa źródła i dzień, z którego pochodzi. Kreska z dopiskiem <span class="ui">niedostępny w darmowym kluczu</span>, <span class="ui">brak danych</span> albo <span class="ui">po ponownym pobraniu danych</span> oznacza, że źródło tej liczby nie dało.</td></tr>
+                <tr><td><span class="ui">Kurs</span></td><td>Dzisiejszy kurs, do którego porównywane są wszystkie ceny, z godziną notowania.</td></tr>
+            </tbody>
+        </table></div>
+        <p class="read"><b>Jak czytać potencjał:</b> +16% przy cenie konserwatywnej znaczy tylko tyle, że <i>przy przyjętych założeniach</i> wyliczona cena jest o 16% wyższa od dzisiejszej. Ujemny potencjał znaczy, że kurs już jest powyżej wyliczonej ceny. Żadna z tych liczb nie mówi, co kurs zrobi.</p>
+
+        <div class="ind" id="wycena-dzis">
+            <h3>Wiersz „Wycena dziś”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> pokazuje, czy na tle własnej historii spółka jest dziś wyceniana drogo, czy tanio.</p>
+            <p>Program dzieli dzisiejszy kurs przez prognozę na 12 miesięcy i sprawdza, w ilu dniach z badanego okresu mnożnik był niższy.</p>
+            <p class="read"><b>Jak czytać:</b> „P/E 30,0 - wyżej niż w 90% sesji z 10 lat” znaczy, że tylko w co dziesiątym dniu ostatnich 10 lat spółka była wyceniana drożej względem przewidywanych zysków. „Niżej niż w 80% sesji” - że zwykle była droższa niż dziś.</p>
+        </div>
+
+        <h3 id="cena-docelowa-tabela">Tabela metod</h3>
+        <p>Tabela rozpisuje wynik na składniki. Ma kolumny <span class="ui">Metoda</span>, <span class="ui">Konserwatywna</span>, <span class="ui">Optymistyczna</span>, <span class="ui">Potencjał (kons.)</span> i <span class="ui">Potencjał (optym.)</span> oraz trzy wiersze:</p>
+        <ul>
+            <li><span class="ui">Z P/E</span> - mnożnik P/E razy prognoza zysku na akcję;</li>
+            <li><span class="ui">Z P/S</span> - mnożnik P/S razy prognoza sprzedaży na akcję;</li>
+            <li><span class="ui">Cena docelowa</span> - średnia z obu metod. Gdy jedna metoda nie daje wyniku, zostaje sama druga.</li>
+        </ul>
+        <p>Jeśli wyniki obu metod bardzo się różnią, to sygnał, że założenia są niepewne - np. zysk spółki jest w nietypowym momencie.</p>
+
+        <h3 id="cena-docelowa-dane">Tabela „Dane wejściowe”</h3>
+        <p>To siedem liczb, z których powstaje cały wynik. Przy każdej jest krótki opis, skąd się wzięła. Każdą możesz zastąpić własną (patrz <a href="#zalozenia">Założenia</a>) - wtedy opis brzmi <span class="ui">Twoje założenie</span>, a w nawiasie zostaje wartość wyliczona.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Wiersz</th><th>Co to jest</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Prognoza zysku na akcję (EPS) na 12 mies.</span></td><td>Przewidywany zysk na akcję w najbliższych 12 miesiącach. Opis podaje prognozy analityków na kolejne lata obrotowe spółki i liczbę analityków, z których pochodzą.</td></tr>
+                <tr><td><span class="ui">Prognoza sprzedaży na akcję na 12 mies.</span></td><td>Przewidywane przychody z 12 miesięcy podzielone przez liczbę akcji spółki.</td></tr>
+                <tr><td><span class="ui">P/E 1-Year Forward (linia trendu)</span> albo <span class="ui">Mediana P/E 1-Year Forward</span></td><td>Typowe P/E spółki - mnożnik ceny konserwatywnej. Opis podaje liczbę sesji i okres, z którego je wyliczono, a przy trendzie także to, o ile mnożnik średnio zmieniał się na rok.</td></tr>
+                <tr><td><span class="ui">Wysokie P/E (dobre czasy)</span></td><td>Poziom, który spółka przekraczała tylko w najlepszej dziesiątej części dni - mnożnik ceny optymistycznej.</td></tr>
+                <tr><td><span class="ui">Niskie P/E (cena ostrzegawcza)</span></td><td>Poziom, poniżej którego spółka była tylko w najgorszej dziesiątej części dni - mnożnik ceny ostrzegawczej.</td></tr>
+                <tr><td><span class="ui">P/S 1-Year Forward (linia trendu)</span> albo <span class="ui">Mediana P/S 1-Year Forward</span></td><td>Typowe P/S spółki.</td></tr>
+                <tr><td><span class="ui">Wysokie P/S (dobre czasy)</span></td><td>Wysokie P/S z historii.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Kreska z opisem <span class="ui">brak - wpisz w Założeniach</span> znaczy, że program nie miał z czego wyliczyć tej liczby. Pod tabelą mogą się wtedy pojawić wyjaśnienia, np. <span class="ui">Prognoza zysku nie jest dodatnia - cena docelowa tylko z metody P/S.</span> albo informacja, że przychody są podawane w innej walucie niż kurs i metoda P/S została pominięta.</p>
+
+        <div class="ind" id="siatki-wrazliwosci">
+            <h3>Siatki wrażliwości</h3>
+            <p class="plain"><b>Prostymi słowami:</b> tabelki „co by było, gdyby” - jak zmieni się cena docelowa, jeśli mnożnik albo prognoza okażą się trochę inne.</p>
+            <p>Kliknij <span class="ui">Siatki wrażliwości</span> pod danymi wejściowymi. Rozwiną się dwie tabele: dla P/E i dla P/S. W wierszach mnożnik przesuwa się w dół i w górę (P/E o 1 i 2, P/S o 0,25 i 0,5), w kolumnach prognoza zmienia się o -10%, -5%, 0%, +5% i +10%. Środkowa komórka to wynik z tabeli metod.</p>
+            <p class="read"><b>Jak czytać:</b> zielone komórki to ceny powyżej dzisiejszego kursu, czerwone - poniżej. Jeśli wystarczy małe przesunięcie, żeby cała tabela zmieniła kolor, wynik jest mało pewny.</p>
+        </div>
+
+        <div class="ind" id="zalozenia">
+            <h3>Okno „Założenia” - własne liczby</h3>
+            <p class="plain"><b>Prostymi słowami:</b> jeśli nie zgadzasz się z wyliczonymi liczbami albo program ich nie ma, wpisz własne - cena docelowa przeliczy się od razu.</p>
+            <p>Przycisk <span class="ui">Założenia</span> w nagłówku karty otwiera okno z dwoma wyborami i siedmioma polami.</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Element</th><th>Co ustawia</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="ui">Mnożniki historyczne</span>: <span class="ui">Kanał trendu</span> / <span class="ui">Mediana</span></td><td>Sposób odczytania „typowego” mnożnika z historii. <b>Mediana</b> to wartość środkowa: w połowie dni mnożnik był niższy, w połowie wyższy. <b>Kanał trendu</b> (domyślny) bierze pod uwagę, że spółka z biegiem lat bywa wyceniana coraz drożej albo coraz taniej - prowadzi przez historię linię prostą i odczytuje jej poziom na dziś.</td></tr>
+                    <tr><td><span class="ui">Okres historii</span>: <span class="ui">10 lat</span> / <span class="ui">5 lat</span></td><td>Z ilu lat brać historyczne mnożniki. Krótszy okres lepiej oddaje spółkę, która bardzo się zmieniła.</td></tr>
+                    <tr><td>Siedem pól liczbowych</td><td>Te same pozycje co w tabeli „Dane wejściowe”. Pod każdym polem jest podpowiedź <span class="ui">automatycznie: …</span> z wartością wyliczoną dla wybranego sposobu i okresu. Puste pole oznacza „użyj wartości automatycznej”.</td></tr>
+                </tbody>
+            </table></div>
+            <p><span class="ui">Zapisz</span> zapamiętuje założenia, <span class="ui">Przywróć automatyczne</span> kasuje wszystkie naraz. Założenia są tylko Twoje - inni użytkownicy ich nie widzą i mają własne. Mnożnik musi być większy od zera (najwyżej 1000). Prognoza zysku może być ujemna - wtedy cena liczy się tylko z P/S.</p>
+            <div class="box tip"><p class="box-title">Wskazówka</p><p>Założenia przydają się też dla spółek, dla których program nie ma źródła prognoz: wystarczy wpisać prognozy i mnożniki z raportu biura maklerskiego, a karta przeliczy cenę z bieżącego kursu.</p></div>
+        </div>
+
+        <h3 id="cena-docelowa-zrodla">Skąd są dane i dla jakich spółek karta działa</h3>
+        <p>Karta jest tylko przy walorach rodzaju <span class="ui">Akcje</span>. Wyniki kwartalne i prognozy analityków program pobiera z jednego z dwóch serwisów, do których klucz podaje administrator instalacji:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Spółka</th><th>Źródło</th><th>Co jest potrzebne</th></tr></thead>
+            <tbody>
+                <tr><td>z giełdy w USA (notowana w dolarach)</td><td>Alpha Vantage; gdy administrator nie podał jego klucza - Eulerpool</td><td>klucz administratora; darmowy klucz Alpha Vantage ma limit 25 zapytań na dobę dla całej instalacji</td></tr>
+                <tr><td>z innych giełd, np. z Warszawy</td><td>Eulerpool</td><td>klucz administratora i <b>numer ISIN</b> wpisany przy walorze</td></tr>
+                <tr><td>bez źródła (brak klucza albo ISIN-u)</td><td>brak</td><td>liczby wpisujesz ręcznie w Założeniach</td></tr>
+            </tbody>
+        </table></div>
+        <p>Kurs i historia kursów pochodzą z notowań programu. W nagłówku karty widzisz źródło, dzień pobrania i kwartał ostatniego raportu spółki.</p>
+        <ul>
+            <li>Dane spółki są wspólne dla wszystkich użytkowników. Pobierają się same przy pierwszym otwarciu karty, a potem najwyżej raz na miesiąc - prognozy zmieniają się powoli, a zapytania są limitowane.</li>
+            <li>Przycisk <span class="ui">Pobierz dane</span> pojawia się, gdy danych nie ma albo są starsze niż doba. Jego podpowiedź mówi, ile zapytań z limitu zużyje.</li>
+            <li>Gdy dzienny limit jest wyczerpany, karta informuje, że dane pobiorą się jutro przy otwarciu strony.</li>
+            <li>Na koncie demonstracyjnym danych nie da się pobrać - widać te, które są już zapisane.</li>
+            <li>Jeśli we <a href="#moja-wersja">własnej wersji waloru</a> kursy idą z tego samego papieru notowanego w USA, a sam walor nie ma źródła prognoz, program bierze wyniki i prognozy tamtego papieru.</li>
+        </ul>
+        <p>Karta sama podpowiada, czego brakuje, np. <span class="ui">Prognozy akcji spoza USA pobiera się z Eulerpool po ISIN - uzupełnij ISIN w karcie instrumentu (Instrumenty → edycja).</span> Klucze wpisuje administrator w Ustawieniach - patrz <a href="ustawienia.html">Ustawienia</a>.</p>
+
+        <h3 id="cena-docelowa-ostrzezenia">Ostrzeżenia na karcie</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Komunikat</th><th>Co znaczy</th></tr></thead>
+            <tbody>
+                <tr><td>Prognozowany zysk jest wyraźnie niższy niż typowy w ostatnich latach - spółka odbudowuje zysk</td><td>Zysk spółki mocno spadł i dopiero wraca. W takich latach P/E wychodzi sztucznie wysokie (kurs dzielony przez mały zysk), więc cena z metody P/E jest mało wiarygodna. Program radzi patrzeć na P/S albo wpisać własne założenia.</td></tr>
+                <tr><td>Nie udało się pobrać podziałów akcji (splitów)</td><td><a class="term" href="slownik.html#split">Split</a> to podział jednej akcji na kilka tańszych. Bez informacji o nim dawne kursy i zyski na akcję nie pasują do dzisiejszych, więc historyczne P/E i P/S mogą być zniekształcone. Program spróbuje ponownie przy następnym otwarciu karty.</td></tr>
+                <tr><td>Źródło nie ma danych tej spółki</td><td>Serwis nie zna spółki albo nie ma jej wyników. Program sprawdzi ponownie po tygodniu; do tego czasu możesz wpisać liczby w Założeniach.</td></tr>
+                <tr><td>Dostawca nie ma wszystkich danych spółki - brakujące liczby wpisz w Założeniach.</td><td>Dane są, ale niepełne - np. brakuje prognozy albo historia jest za krótka.</td></tr>
+            </tbody>
+        </table></div>
+
+        <details class="more"><summary>Dla dociekliwych: jak dokładnie liczy to program</summary>
+            <p><b>Prognoza na 12 miesięcy.</b> Program układa na osi czasu kwartały, które spółka już zaraportowała, a po nich prognozy: najbliższe kwartały z prognoz kwartalnych, a resztę roku obrotowego z prognozy rocznej (pomniejszonej o to, co już znane). Resztę roku dzieli na kwartały w takich proporcjach, jakie miały te same kwartały rok wcześniej - żeby spółka z jednym mocnym kwartałem nie wyszła za dobrze albo za słabo. Z tej osi odczytuje zysk i przychód przypadające na 12 miesięcy od dziś. Jeśli prognozy pokrywają mniej niż 90% tego okresu, prognozy nie podaje.</p>
+            <p><b>Sprzedaż na akcję.</b> Prognozowany przychód dzieli przez liczbę akcji z uwzględnieniem akcji, które mogą jeszcze powstać (tzw. liczba rozwodniona). Gdy spółka raportuje w innej walucie, niż jest notowana, metoda P/S jest pomijana.</p>
+            <p><b>Historyczne mnożniki.</b> Dla każdej sesji z ostatnich 10 (albo 5) lat program dzieli kurs z tego dnia przez zysk na akcję z 12 miesięcy <i>następujących</i> po tym dniu. Bierze wyniki, które spółka faktycznie potem ogłosiła, a dla okresów jeszcze nieogłoszonych - dzisiejsze prognozy. To przybliżenie: darmowe źródła nie przechowują dawnych prognoz, więc program używa tego, co rzeczywiście się wydarzyło. Dawne kursy są przeliczane na dzisiejszą liczbę akcji (splity). Potrzeba co najmniej 120 sesji z mnożnikiem, czyli około pół roku.</p>
+            <p><b>Dni pomijane.</b> Sesje, w których prognoza zysku była ujemna albo niższa niż jedna czwarta typowej z okresu, nie wchodzą do rachunku - kurs podzielony przez zysk bliski zera daje P/E rzędu setek, które nic nie mówi o zwykłej wycenie. Opis przy mnożniku podaje, ile sesji pominięto.</p>
+            <p><b>Mediana.</b> Typowy mnożnik to mediana, wysoki - poziom przekraczany w 10% sesji (90. percentyl), niski - poziom, poniżej którego było 10% sesji (10. percentyl).</p>
+            <p><b>Kanał trendu.</b> Program dopasowuje do historii mnożnika linię prostą i odczytuje jej wartość na dziś - to mnożnik typowy. Wysoki i niski to ta wartość powiększona o odchylenia od linii, jakie przekraczano w 10% sesji w górę i w dół. Gdy linia trendu schodzi do zera albo niżej, program wraca do mediany.</p>
+            <p><b>Wynik.</b> Cena z każdej metody to mnożnik razy prognoza. Cena docelowa to zwykła średnia z metody P/E i P/S, a gdy jednej brak - sama druga. Cena ostrzegawcza to niski mnożnik P/E razy prognoza zysku. Potencjał to cena podzielona przez kurs, minus jeden. Ostrzeżenie o odbudowie zysku pojawia się, gdy prognoza jest niższa niż trzy czwarte typowej z okresu.</p>
+        </details>
+    </section>
+
+    <section id="fundamenty-spolki">
+        <h2>Jakość, fundamenty i rynek (Eulerpool)</h2>
+        <p class="path"><b>Gdzie</b> strona akcji, karta <span class="ui">Jakość, fundamenty i rynek (Eulerpool)</span> (wymaga darmowego klucza Eulerpool i numeru ISIN waloru)</p>
+        <p class="plain"><b>Prostymi słowami:</b> pełna karta fundamentalna spółki — ocena jakości biznesu, wycena, do 10 lat wyników finansowych, zaskoczenia kwartalne, ruchy analityków, transakcje zarządu i główni akcjonariusze.</p>
+        <p>Karta pojawia się na stronie każdej akcji, gdy administrator wpisał darmowy klucz Eulerpool w <a href="ustawienia.html#eulerpool">Ustawieniach → Źródła danych</a> (spółka potrzebuje numeru <a class="term" href="slownik.html#isin">ISIN</a>). Dane są pamiętane przez 7 dni i automatycznie dołączane do zestawu wysyłanego do <a href="#analiza-ai">Analizy AI</a>.</p>
+
+        <div class="ind" id="jakosc-aaqs">
+            <h3>Kafelek „Jakość AAQS”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> punktowa ocena jakości biznesu spółki w skali od 0 do 10 punktów.</p>
+            <p><a class="term" href="slownik.html#aaqs">AAQS</a> (AlleAktien Quality Score) sprawdza dziesięć twardych kryteriów: 10-letni i 3-letni wzrost przychodów oraz zysku operacyjnego (EBIT), ciągłość zysków w ostatnich 10 latach, największy spadek EBIT, stosunek długu netto do EBIT, zwrot z kapitału własnego (ROE), zwrot z zaangażowanego kapitału (ROCE) oraz oczekiwaną stopę zwrotu. Szczegółową tabelę kryteriów widać w zakładce <span class="ui">Jakość i wycena</span>.</p>
+            <p class="read"><b>Jak czytać:</b> <b>8–10 pkt</b> to spółki o wysokiej i stabilnej jakości biznesu, <b>5–7 pkt</b> — jakość przeciętna, <b>0–4 pkt</b> — biznes cykliczny, młody lub pod presją zadłużenia. Wynik AAQS ocenia przeszłą jakość firmy, nie mówi sam w sobie, czy cena akcji jest dziś niska.</p>
+        </div>
+
+        <div class="ind" id="rating-fundamentalny">
+            <h3>Kafelek „Rating fundamentalny”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> szkolna ocena kondycji i wyceny spółki (od A+ do F) rozbita na sześć składowych.</p>
+            <p>Ocena łączy sześć podocen w skali od 1 (słabo) do 5 (mocno): wskaźnik <a class="term" href="slownik.html#cena-do-zysku">P/E</a>, cena do wartości księgowej (P/B), relacja długu do kapitału własnego, rentowność aktywów (ROA), rentowność kapitału własnego (ROE) oraz wycena zdyskontowanych przepływów pieniężnych (DCF). Pod oceną główną widać najważniejsze podoceny, a w tabeli obok także marże TTM (ostatnie 12 miesięcy), płynność bieżącą i szybką oraz gotówkę i wolne przepływy pieniężne (FCF) na akcję.</p>
+            <p class="read"><b>Jak czytać:</b> litery <b>A</b> i <b>B</b> oznaczają mocny profil fundamentalny; <b>C</b> to średnia; <b>D–F</b> sygnalizują słabszą rentowność, wyższe zadłużenie albo wysoką wycenę w stosunku do zysków.</p>
+        </div>
+
+        <div class="ind" id="fair-value">
+            <h3>Kafelek „Fair Value (dochód)”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> orientacyjna wartość godziwa jednej akcji wyliczona na podstawie historycznej wyceny zysków spółki.</p>
+            <p>Kafelek pokazuje wartość godziwą dochodową z Eulerpool oraz procentową różnicę względem bieżącego kursu akcji (zielony plus oznacza, że kurs jest poniżej szacowanej wartości godziwej; czerwony minus — powyżej). W tabeli <span class="ui">Wskaźniki TTM i wycena</span> poniżej widać dodatkowo wartość godziwą przychodową.</p>
+            <p class="read"><b>Jak czytać:</b> traktuj tę liczbę jako punkt odniesienia, a nie gotowy sygnał zakupu — model opiera się na danych historycznych i nie uwzględnia nagłych zmian w branży ani przyszłych zdarzeń jednorazowych.</p>
+        </div>
+
+        <div class="ind" id="wskazniki-wyceny">
+            <h3>Kafelek „Wskaźniki P/E · P/S”</h3>
+            <p class="plain"><b>Prostymi słowami:</b> szybkie sprawdzenie, ile złotych lub dolarów rynek płaci dziś za każdą jednostkę zysku i sprzedaży spółki.</p>
+            <p>Pierwsza liczba to <a class="term" href="slownik.html#cena-do-zysku">P/E</a> (cena do zysku), druga — <a class="term" href="slownik.html#cena-do-sprzedazy">P/S</a> (cena do sprzedaży). Pod spodem widać stopę dywidendy oraz najniższy i najwyższy kurs z ostatnich 52 tygodni (52T), dzięki czemu od razu ocenisz, czy akcja jest blisko rocznego dołka, czy szczytu.</p>
+            <p class="read"><b>Jak czytać:</b> mnożniki warto porównywać ze spółkami z tej samej branży oraz z własną historią spółki — spółki szybko rosnące mają zwykle wyższe P/E i P/S niż firmy dojrzałe i dywidendowe.</p>
+        </div>
+
+        <h3 id="fundamenty-zakladki">Zakładki karty: finanse, EPS, rekomendacje, insiderzy i akcjonariat</h3>
+        <p>Zakładki pojawiają się automatycznie, jeśli Eulerpool udostępnia dany zestaw danych dla wybranej spółki:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Zakładka</th><th>Co zawiera</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Jakość i wycena</span></td><td>Cztery kafelki opisane wyżej oraz tabele kryteriów AAQS, marż TTM (brutto, EBIT, EBITDA, netto), płynności, gotówki i FCF na akcję, kapitalizacji, zatrudnienia i daty IPO.</td></tr>
+                <tr><td><span class="ui">Finanse (do 10 lat)</span></td><td>Wykres słupkowy i tabela rocznych sprawozdań: przychody, EBIT, zysk netto, EPS, wolne przepływy pieniężne (FCF), gotówka, kapitał własny i dług całkowity.</td></tr>
+                <tr><td><span class="ui">Zaskoczenia EPS</span></td><td>Historia kwartalnych publikacji zysku na akcję (<a class="term" href="slownik.html#zysk-na-akcje">EPS</a>): prognoza analityków, wynik rzeczywisty, różnica i procent zaskoczenia (na zielono pobicia oczekiwań, na czerwono rozczarowania).</td></tr>
+                <tr><td><span class="ui">Rekomendacje</span></td><td>Ostatnie decyzje domów maklerskich i banków inwestycyjnych (podniesienie, utrzymanie, obniżenie oceny) wraz z poprzednią i nową oceną.</td></tr>
+                <tr><td><span class="ui">Insiderzy</span></td><td>Zgłoszone transakcje osób zarządzających i członków rad nadzorczych. Przełącznik <span class="ui">Tylko transakcje rynkowe (cena &gt; 0)</span> odfiltrowuje przyznania akcji pracowniczych i pokazuje wyłącznie zakupy oraz sprzedaże za pieniądze.</td></tr>
+                <tr><td><span class="ui">Akcjonariat</span></td><td>Najwięksi zgłoszeni akcjonariusze (m.in. fundusze i instytucje), ich udział procentowy, liczba akcji i data zgłoszenia.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="fundamenty-odswiezanie">Odświeżanie danych i dostępność dla rynków</h3>
+        <ul>
+            <li><b>Automatycznie co 7 dni.</b> Raz dziennie w tle program sprawdza posiadane spółki i odświeża te, dla których brakuje danych albo których dane są starsze niż 7 dni (do 15 spółek na przebieg, żeby oszczędzać limit klucza). Dodatkowo otwarcie strony spółki z wygasłym cache (starszym niż 7 dni) samo dociąga świeże dane w tle.</li>
+            <li><b>Ręcznie w każdej chwili.</b> Przycisk <span class="ui">Odśwież</span> (lub <span class="ui">Pobierz dane</span>) w nagłówku karty pobiera świeży zestaw natychmiast.</li>
+            <li><b>Rynki USA i GPW.</b> Ocena AAQS, rating fundamentalny, wskaźniki TTM, wieloletnie sprawozdania finansowe oraz zaskoczenia EPS działają zarówno dla spółek amerykańskich, jak i polskich z GPW (o ile spółka ma wpisany numer ISIN). Rekomendacje instytucji, transakcje insiderów i szczegółowy akcjonariat są najpełniejsze dla spółek z USA.</li>
+        </ul>
+    </section>
+
+    <section id="analiza-ai">
+        <h2>Analiza AI</h2>
+        <p class="path"><b>Gdzie</b> strona waloru, karta <span class="ui">Analiza AI</span> (wszystkie walory poza obligacjami skarbowymi)</p>
+        <p>Ta karta wysyła dane o walorze do wybranego modelu sztucznej inteligencji (AI) i pokazuje jego odpowiedź w uporządkowanej postaci. Model dostaje liczby z programu - kursy, wskaźniki, wycenę - oraz gotowe polecenie, np. „przeprowadź analizę techniczną”, i pisze komentarz po polsku.</p>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Analiza AI to nie porada inwestycyjna. Model może się mylić, potrafi pisać przekonująco o rzeczach nieprawdziwych i nie zna bieżących wiadomości o spółce. Program wprost poleca mu, żeby nie mówił „kup” ani „sprzedaj”, tylko przedstawił argumenty - decyzja zawsze należy do Ciebie.</p></div>
+
+        <h3 id="ai-klucz">Własny klucz API</h3>
+        <p>FinTeczka nie ma wbudowanego modelu AI. Korzysta z usługi zewnętrznego dostawcy, a do tego potrzebny jest <a class="term" href="slownik.html#klucz-api">klucz API</a> - długi ciąg znaków, który dostawca wydaje po założeniu u niego konta i po którym rozlicza zapytania. Program obsługuje czterech dostawców: <span class="ui">Claude (Anthropic)</span>, <span class="ui">OpenAI</span>, <span class="ui">Gemini (Google)</span> oraz <span class="ui">Inny zgodny z OpenAI</span> - dowolny serwer mówiący tym samym „językiem”, także model uruchomiony na komputerze w sieci domowej.</p>
+        <ul>
+            <li>Każdy użytkownik wpisuje własny klucz, osobno dla każdego dostawcy. Klucz jest zaszyfrowany razem z Twoimi danymi i nie widzą go inni użytkownicy.</li>
+            <li>Koszt każdego zapytania pokrywasz Ty, na swoim koncie u dostawcy. Program niczego nie dolicza.</li>
+            <li>Dopóki klucza nie ma, karta pokazuje wskazówkę z odnośnikiem do <span class="ui">Ustawień → Asystent AI</span>. Wybór dostawcy, modelu i klucza opisuje rozdział <a href="ustawienia.html">Ustawienia</a>.</li>
+            <li>Na koncie demonstracyjnym analiza AI jest wyłączona.</li>
+        </ul>
+        <p>Gdy wszystko jest ustawione, w nagłówku karty widać nazwę dostawcy i modelu.</p>
+
+        <h3 id="ai-scenariusze">Gotowe scenariusze</h3>
+        <p>Zamiast pisać polecenie, wybierasz jeden z siedmiu kafelków:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kafelek</th><th>O co program prosi model</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Analiza techniczna</span></td><td>Ocena samego przebiegu kursu: kierunek w krótkim, średnim i długim okresie, średnie kroczące, wskaźniki tempa i zmienności oraz poziomy, przy których kurs w przeszłości zawracał (wsparcia i opory).</td></tr>
+                <tr><td><span class="ui">Wycena i fundamenty</span></td><td>Czy spółka jest wyceniana drogo, czy tanio na tle własnej historii; prognozy zysku i sprzedaży, cena docelowa z karty wyżej, ostatnie wyniki kwartalne. Gdy takich danych brak (np. ETF), model ma to wyraźnie zaznaczyć.</td></tr>
+                <tr><td><span class="ui">Scenariusze i ryzyka</span></td><td>Trzy możliwe przebiegi na 6-12 miesięcy - dobry („byczy”), przeciętny („bazowy”) i zły („niedźwiedzi”) - z orientacyjnym zakresem kursu, subiektywnym prawdopodobieństwem, listą ryzyk i sygnałów ostrzegawczych.</td></tr>
+                <tr><td><span class="ui">Ocena całościowa</span></td><td>Krótkie podsumowanie łączące przebieg kursu, wycenę i ryzyko: mocne i słabe strony, dla jakiego inwestora walor może pasować, co sprawdzić przed decyzją.</td></tr>
+                <tr><td><span class="ui">Moja pozycja</span></td><td>Ocena Twojej pozycji: wynik względem średniej ceny zakupu, udział w portfelu, znaczenie rodzaju konta dla podatku i możliwe podejścia z argumentami za i przeciw - bez rekomendacji. Wymaga dołączenia pozycji.</td></tr>
+                <tr><td><span class="ui">Wyjaśnij prosto</span></td><td>Czym jest ten walor, skąd biorą się jego zyski i ryzyka i co pokazują ostatnie notowania - prostym językiem, z objaśnieniem każdego wskaźnika. Dobry początek, gdy waloru nie znasz.</td></tr>
+                <tr><td><span class="ui">Własne pytanie</span></td><td>Pojawia się pole <span class="ui">Twoje pytanie o ten walor</span> (do 2000 znaków). Model odpowiada, korzystając z tych samych danych.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="ai-krok-po-kroku">Analiza krok po kroku</h3>
+        <ol class="steps">
+            <li>Otwórz stronę waloru i przewiń do karty <span class="ui">Analiza AI</span>.</li>
+            <li>Kliknij kafelek scenariusza. Przy „Własnym pytaniu” wpisz pytanie.</li>
+            <li>Zdecyduj, czy zaznaczyć <span class="ui">Dołącz moją pozycję</span> (patrz niżej).</li>
+            <li>Jeśli chcesz najpierw zobaczyć, co zostanie wysłane, kliknij <span class="ui">Pokaż wysyłane dane</span>.</li>
+            <li>Kliknij <span class="ui">Analizuj</span>. Obok pojawi się licznik <span class="ui">Model analizuje…</span> z sekundami i przycisk <span class="ui">Przerwij</span>. Na odpowiedź trzeba chwilę poczekać - jak długo, zależy od modelu.</li>
+        </ol>
+        <p>Możesz w tym czasie przejść na inną stronę - zapytanie się nie przerwie, a odpowiedź zapisze się w historii analiz tego waloru. Dostawca i tak je rozliczy.</p>
+
+        <div class="ind" id="ai-wysylane-dane">
+            <h3>Co jest wysyłane do dostawcy</h3>
+            <p class="plain"><b>Prostymi słowami:</b> dane rynkowe o walorze - i nic o Tobie, chyba że zaznaczysz dołączenie pozycji.</p>
+            <p>Przycisk <span class="ui">Pokaż wysyłane dane</span> otwiera okno <span class="ui">Dane wysyłane do AI</span> z dokładnie tym zestawem, który trafi do modelu. Zawsze są w nim:</p>
+            <ul>
+                <li>opis waloru: symbol, nazwa, rodzaj, waluta, ISIN, giełda, kraj, sektor, strona www;</li>
+                <li>ostatnie notowanie: kurs, godzina, poprzednie zamknięcie, zmiana dzienna, najwyższa i najniższa cena dnia, <a class="term" href="slownik.html#wolumen">wolumen</a> (liczba sztuk, które zmieniły właściciela), ewentualnie kurs poza sesją;</li>
+                <li>zmiany kursu z różnych okresów - od tygodnia do 10 lat;</li>
+                <li>wskaźniki techniczne, które program sam wylicza z notowań (średnie kroczące, RSI, MACD, wstęgi Bollingera, ATR, zmienność roczna, największy spadek z ostatniego roku, najwyższy i najniższy kurs z 52 tygodni);</li>
+                <li>tabele kursów: 60 ostatnich sesji, 53 tygodnie i 120 miesięcy;</li>
+                <li>dla spółek z pobranymi danymi - liczby z karty <a href="#cena-docelowa">ceny docelowej</a>, prognozy analityków i wyniki z ośmiu ostatnich kwartałów;</li>
+                <li>jeśli pobrano dane fundamentalne z Eulerpool (karta <a href="#fundamenty-spolki">Jakość, fundamenty i rynek</a>) - także wynik AAQS, rating, Fair Value, wieloletnie przychody/EBIT/zysk/FCF, zaskoczenia EPS, ostatnie rekomendacje oraz aktywność insiderów.</li>
+            </ul>
+            <p><b>Twoja pozycja</b> trafia do zestawu tylko po zaznaczeniu <span class="ui">Dołącz moją pozycję</span>. Obejmuje liczbę sztuk, średnią cenę zakupu, wartość i koszt w złotych, wynik, udział w portfelu, datę pierwszego zakupu i rodzaj konta (np. zwykły rachunek albo IKE). Nie ma w niej nazw ani numerów kont, Twojego imienia, loginu ani innych walorów z portfela. Scenariusz „Moja pozycja” zaznacza to pole sam i bez niego nie ruszy.</p>
+            <p>Dane trafiają do dostawcy, którego wybierasz, i podlegają jego zasadom - warto je znać, zanim zaczniesz. Przy własnym serwerze AI dane trafiają tylko do niego.</p>
+            <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Gdy oglądasz portfel udostępniony przez kogoś innego, „Dołącz moją pozycję” i tak dołącza pozycję z <b>Twojego</b> portfela, nigdy z cudzego. Cudze dane nie trafią do dostawcy AI z Twoim kluczem.</p></div>
+        </div>
+
+        <h3 id="ai-odpowiedz">Jak czytać odpowiedź</h3>
+        <p>Program prosi model o odpowiedź w ustalonym układzie i sam ją formatuje. Nad odpowiedzią jest wiersz z nazwą scenariusza, datą, dostawcą, modelem, liczbą <b>tokenów</b> (to jednostki tekstu, za które dostawca nalicza opłatę - pierwsza liczba to wysłane dane, druga odpowiedź) i czasem trwania. Dopisek <span class="ui">z pozycją</span> przypomina, że dołączono Twoją pozycję.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Część odpowiedzi</th><th>Co zawiera</th></tr></thead>
+            <tbody>
+                <tr><td>Podsumowanie z plakietką <span class="ui">wydźwięk</span></td><td>Dwa do czterech zdań z najważniejszymi wnioskami i ogólna ocena obrazu: pozytywny, neutralny, negatywny albo mieszany. To ocena modelu, nie sygnał do działania.</td></tr>
+                <tr><td>Sekcje z nagłówkami</td><td>Właściwa analiza: akapity i wypunktowania.</td></tr>
+                <tr><td><span class="ui">Sygnały</span></td><td>Tabela z kolumnami <span class="ui">Wskaźnik</span>, <span class="ui">Wartość</span>, <span class="ui">Wydźwięk</span> i <span class="ui">Komentarz</span> - pojedyncze fakty z danych i to, jak model je odczytuje.</td></tr>
+                <tr><td><span class="ui">Poziomy cenowe</span></td><td>Tabela cen, które model uznał za ważne, od najwyższej: <span class="ui">Wsparcie</span> (poziom, przy którym spadki w przeszłości się zatrzymywały), <span class="ui">Opór</span> (poziom, przy którym zatrzymywały się wzrosty), <span class="ui">Cel</span> i <span class="ui">Unieważnienie</span> (cena, po której przekroczeniu opisany scenariusz przestaje obowiązywać).</td></tr>
+                <tr><td><span class="ui">Scenariusze</span></td><td>Możliwe przebiegi z opisem i szacowanym prawdopodobieństwem.</td></tr>
+                <tr><td><span class="ui">Ryzyka</span> i <span class="ui">Do obserwacji</span></td><td>Lista zagrożeń i rzeczy, które warto śledzić dalej.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Części, które nie pasują do scenariusza, są pomijane. Jeśli model nie trzyma się układu (zdarza się to słabszym modelom), program pokaże jego odpowiedź jako zwykły tekst z dopiskiem <span class="ui">Model nie dotrzymał ustalonego formatu</span>.</p>
+
+        <h3 id="ai-historia">Historia analiz</h3>
+        <p>Na dole karty jest lista <span class="ui">Historia analiz</span>: data, scenariusz (i początek pytania) oraz model. Kliknięcie wiersza pokazuje zapisaną odpowiedź - bez wysyłania czegokolwiek i bez kosztów. Program trzyma 30 ostatnich analiz każdego waloru; starsze znikają same. Ikona kosza przy otwartej analizie usuwa ją z historii, krzyżyk tylko ją zwija. Pytania i odpowiedzi są zaszyfrowane jak reszta Twoich danych.</p>
+
+        <h3 id="ai-dokladnosc">Dokładność i ograniczenia</h3>
+        <ul>
+            <li><b>Dokładność analizy.</b> Przy dostawcy Claude w Ustawieniach jest wybór: <span class="ui">Dokładna</span> (domyślna - model „myśli” dłużej i zużywa więcej tokenów) albo <span class="ui">Szybka (mniej tokenów)</span> - krótsza i tańsza. U pozostałych dostawców tego wyboru nie ma.</li>
+            <li><b>Brak bieżących wiadomości.</b> Model widzi tylko liczby z programu i to, czego nauczył się wcześniej. Nie wie o wczorajszym komunikacie spółki.</li>
+            <li><b>Dane tylko z programu.</b> Jeśli walor nie ma historii notowań, model nie dostanie wskaźników technicznych; jeśli spółka nie ma pobranych prognoz, nie dostanie wyceny. W zestawie jest wtedy uwaga o brakach.</li>
+            <li><b>Różne odpowiedzi.</b> To samo pytanie zadane dwa razy może dać inną odpowiedź, a różne modele - inne wnioski.</li>
+            <li><b>Błędy dostawcy.</b> Gdy dostawca odrzuci zapytanie (zły klucz, limit zapytań, brak środków na koncie), karta pokaże jego komunikat na czerwono. Program zapisuje tylko udane odpowiedzi.</li>
+        </ul>
+    </section>
+
+    <section id="alert-cenowy">
+        <h2>Alert cenowy</h2>
+        <p class="path"><b>Gdzie</b> strona waloru, przycisk <span class="ui">Alert</span></p>
+        <p><a class="term" href="slownik.html#alert-cenowy">Alert cenowy</a> to prośba do programu: „daj mi znać, gdy kurs tego waloru dojdzie do podanego poziomu albo mocno się zmieni”. Powiadomienie przychodzi e-mailem albo na telefon przez aplikację Pushover - zależnie od tego, co masz włączone w Ustawieniach. Nie wymaga to zalogowania: program sprawdza kursy sam, w tle.</p>
+        <p>Przycisk jest przy każdym walorze poza obligacjami skarbowymi (nie mają notowań). Alerty ustawia się tylko we własnym portfelu - przy oglądaniu cudzego, udostępnionego, przycisku nie ma.</p>
+
+        <h3 id="alert-okno">Okno „Alerty cenowe”</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Element</th><th>Co pokazuje / co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td>Tabela istniejących alertów</td><td>Alerty tego waloru. Kolumna <span class="ui">Warunek</span> opisuje próg, np. „kurs ≥ 120,00 PLN” albo „zmiana dzienna ≥ 5%”. Kolumna <span class="ui">Stan</span>: <span class="ui">czeka</span> (alert jest aktywny) albo <span class="ui">zadziałał</span> (powiadomienie już wysłano). Przyciski: <span class="ui">Włącz ponownie</span> (tylko przy alercie, który zadziałał) i <span class="ui">Usuń alert</span>.</td></tr>
+                <tr><td><span class="ui">Powiadom, gdy</span></td><td>Rodzaj alertu: <span class="ui">kurs wzrośnie do</span>, <span class="ui">kurs spadnie do</span> albo <span class="ui">zmiana dzienna wyniesie co najmniej</span>.</td></tr>
+                <tr><td><span class="ui">Kurs (…)</span> albo <span class="ui">Zmiana (%)</span></td><td>Próg: cena w walucie waloru albo liczba procentów.</td></tr>
+                <tr><td>Wiersz pod polami</td><td><span class="ui">Kurs teraz</span> - bieżący kurs i dzisiejsza zmiana, żeby łatwiej dobrać próg.</td></tr>
+                <tr><td><span class="ui">Dodaj alert</span></td><td>Zapisuje alert. Okno zostaje otwarte, więc można od razu dodać kolejny.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="alert-rodzaje">Trzy rodzaje alertów</h3>
+        <ul>
+            <li><b>Kurs wzrośnie do</b> - powiadomienie, gdy kurs osiągnie podaną cenę albo ją przekroczy. Próg musi być wyższy od dzisiejszego kursu.</li>
+            <li><b>Kurs spadnie do</b> - powiadomienie, gdy kurs spadnie do podanej ceny albo niżej. Próg musi być niższy od dzisiejszego kursu.</li>
+            <li><b>Zmiana dzienna wyniesie co najmniej</b> - powiadomienie, gdy <a href="#zmiana-dzienna">zmiana dzienna</a> przekroczy podany procent <b>w górę albo w dół</b>. Próg 5% zadziała zarówno przy +5%, jak i przy -5%. Dozwolone wartości: od 0,1% do 100%.</li>
+        </ul>
+        <p>Alert progu kursu działa <b>raz</b>: po wysłaniu powiadomienia przechodzi w stan „zadziałał” i czeka, aż włączysz go ponownie. Alert zmiany dziennej działa <b>najwyżej raz dziennie</b> i następnego dnia sam czeka znowu.</p>
+        <div class="box example"><p class="box-title">Przykład</p><p>Akcja kosztuje 100&nbsp;zł. Ustawiasz „kurs spadnie do” 90&nbsp;zł oraz „zmiana dzienna wyniesie co najmniej” 4%. Jeśli pewnego dnia kurs spadnie do 95&nbsp;zł (-5%), przyjdzie powiadomienie o zmianie dziennej. Gdy później zejdzie do 90&nbsp;zł, przyjdzie drugie - o progu - i ten alert się wyłączy.</p></div>
+
+        <h3 id="alert-ustawianie">Ustawienie alertu krok po kroku</h3>
+        <ol class="steps">
+            <li>Otwórz stronę waloru i kliknij <span class="ui">Alert</span>.</li>
+            <li>Wybierz rodzaj w polu <span class="ui">Powiadom, gdy</span>.</li>
+            <li>Wpisz próg i kliknij <span class="ui">Dodaj alert</span>. Pojawi się komunikat <span class="ui">Dodano alert cenowy.</span>, a alert trafi do tabeli ze stanem „czeka”.</li>
+        </ol>
+        <p>Program odmówi, gdy próg jest już spełniony (np. „kurs wzrośnie do” poniżej dzisiejszej ceny) - zwykle to pomyłka w kwocie albo w kierunku. Nie przyjmie też dwóch identycznych alertów. Łącznie można mieć 100 alertów na wszystkich walorach.</p>
+
+        <h3 id="alert-powiadomienie">Jak przychodzi powiadomienie</h3>
+        <p>Wiadomość ma tytuł „FinTeczka - alert cenowy” i treść w rodzaju „SPA: kurs 120,50 PLN - na progu 120,00 albo wyżej”. Przy alercie zmiany dziennej podaje kurs, zmianę i próg. Jeśli w tym samym momencie zadziała kilka alertów, przychodzą w jednej wiadomości.</p>
+        <div class="box warn"><p class="box-title">Uwaga</p><p>Żeby alert dotarł, w <span class="ui">Ustawieniach → Powiadomienia</span> musi być włączony przynajmniej jeden kanał (e-mail albo Pushover) i rodzaj powiadomień „alerty cenowe”. Jeśli tak nie jest, okno alertów o tym ostrzega: alert się zapisze, ale powiadomienie nie dotrze. Konfigurację opisuje rozdział <a href="ustawienia.html">Ustawienia</a>.</p></div>
+        <details class="more"><summary>Dla dociekliwych: jak szybko działa alert</summary><p>Program odświeża kursy co kilkanaście minut (domyślnie co 15), a alerty sprawdza co 5 minut na ostatnim znanym kursie. Powiadomienie może więc przyjść kilkanaście minut po tym, jak kurs faktycznie dotknął progu - a jeśli kurs dotknął go tylko na chwilę między dwoma odświeżeniami i wrócił, alert nie zadziała. Alert zmiany dziennej bierze pod uwagę tylko dzisiejsze notowanie, więc wczorajsza duża zmiana nie wróci rano jako powiadomienie. Gdy wysyłka się nie uda, alert zostaje w stanie „czeka” i program spróbuje ponownie.</p></details>
+    </section>
+
+    <section id="kurs-recznie">
+        <h2>„Kurs ręcznie” - własny kurs waloru</h2>
+        <p class="path"><b>Gdzie</b> strona waloru, przycisk <span class="ui">Kurs ręcznie</span></p>
+        <p>Program pobiera kursy sam, ale nie zawsze może. Przycisk <span class="ui">Kurs ręcznie</span> pozwala wpisać kurs zamknięcia na dowolny dzień - dzisiejszy albo miniony. Przydaje się w trzech sytuacjach:</p>
+        <ul>
+            <li>walor nie ma żadnego źródła notowań - np. fundusz nienotowany na giełdzie albo walor dodany ręcznie bez symbolu notowań;</li>
+            <li>źródło podało błędny kurs i wykres albo wycena wyglądają dziwnie;</li>
+            <li>w historii brakuje jakiegoś dnia.</li>
+        </ul>
+
+        <h3 id="kurs-recznie-okno">Okno „Kurs ręcznie”</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Element</th><th>Co pokazuje / co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td>Opis u góry</td><td>Mówi, dokąd trafi kurs: tylko do Twojego widoku czy do wspólnej historii waloru (patrz niżej).</td></tr>
+                <tr><td><span class="ui">Dzień</span></td><td>Dzień, którego dotyczy kurs. Najpóźniej dzisiejszy - kursu „na jutro” wpisać się nie da.</td></tr>
+                <tr><td><span class="ui">Kurs zamknięcia (…)</span></td><td>Cena jednej sztuki w walucie waloru (waluta jest w nazwie pola). Musi być większa od zera.</td></tr>
+                <tr><td><span class="ui">Twoje kursy (…)</span></td><td>Lista kursów wpisanych wcześniej, od najnowszego: dzień i kurs. Kliknięcie daty wczytuje kurs do pól, żeby go poprawić. Ikona kosza (<span class="ui">Usuń - wróci notowanie</span>) kasuje własny kurs. <span class="ui">Pokaż starsze</span> rozwija kolejne pozycje.</td></tr>
+                <tr><td><span class="ui">Zapisz kurs</span></td><td>Zapisuje kurs i zostawia okno otwarte, więc można wpisać kolejny dzień.</td></tr>
+            </tbody>
+        </table></div>
+
+        <div class="ind" id="kurs-recznie-kto-widzi">
+            <h3>Kto widzi wpisany kurs</h3>
+            <p class="plain"><b>Prostymi słowami:</b> zwykle tylko Ty. Wyjątkiem jest administrator i autor waloru prywatnego - oni zmieniają historię samego waloru.</p>
+            <div class="tbl"><table>
+                <thead><tr><th>Kto wpisuje</th><th>Dokąd trafia kurs</th></tr></thead>
+                <tbody>
+                    <tr><td>Zwykły użytkownik, walor z bazy głównej</td><td>Do Twoich <b>własnych kursów</b>. Widzisz go tylko Ty: w wycenie portfela, na wykresach i we wskaźnikach. Wspólna historia waloru się nie zmienia. Gdy na ten sam dzień istnieje notowanie ze źródła, Twój kurs ma pierwszeństwo.</td></tr>
+                    <tr><td>Autor waloru prywatnego</td><td>Do historii tego waloru (i tak widzi go tylko autor). Nowy kurs z tego samego dnia zastępuje poprzedni.</td></tr>
+                    <tr><td>Administrator, walor z bazy głównej</td><td>Do wspólnej historii waloru - zobaczą go wszyscy użytkownicy. Kurs z pliku albo ze źródła notowań z tego dnia zostaje nadpisany.</td></tr>
+                </tbody>
+            </table></div>
+            <p class="read"><b>Jak to widać:</b> gdy Twój własny kurs jest z dnia ostatniego notowania albo nowszy, staje się kursem bieżącym, a kafelek na stronie waloru nazywa się <span class="ui">Kurs (własny kurs)</span>. Na wykresie świecowym taki dzień ma płaską świecę - otwarcie, zamknięcie, maksimum i minimum są tą samą liczbą.</p>
+            <div class="box example"><p class="box-title">Przykład</p><p>Masz jednostki funduszu, którego nie ma w żadnym źródle notowań. Raz w miesiącu sprawdzasz wycenę jednostki na stronie funduszu i wpisujesz ją przez <span class="ui">Kurs ręcznie</span>. Program wycenia pozycję po ostatnim wpisanym kursie, a z kolejnych wpisów powstaje wykres.</p></div>
+        </div>
+
+        <div class="box note"><p class="box-title">Warto wiedzieć</p>
+            <ul>
+                <li>Własne kursy są zaszyfrowane razem z Twoimi danymi. Osoba, której udostępniasz portfel, oraz zadania działające w tle (np. alerty cenowe) widzą zwykłe notowania, bez Twoich własnych kursów.</li>
+                <li>Usunięcie własnego kursu przywraca notowanie ze źródła. Kursu zapisanego w historii waloru (administrator, autor waloru prywatnego) się nie usuwa - poprawia się go, wpisując nowy na ten sam dzień.</li>
+                <li>U administratora kurs z ostatnich dni może zostać nadpisany przy kolejnym odświeżeniu, jeśli źródło notowań poda dla tego dnia własną cenę.</li>
+                <li>Dla jednego waloru program przechowuje do 5000 własnych kursów; przy większej liczbie najstarsze odpadają.</li>
+                <li>Przy obligacji giełdowej z wartością nominalną wpisuje się cenę jednej sztuki w złotych, nie kurs w procentach.</li>
+            </ul>
+        </div>
+    </section>
+
+    <section id="kursy-na-dzis">
+        <h2>Strona „Kursy na dziś”</h2>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Rynek → Kursy na dziś</span></p>
+        <p>Ta strona robi to samo co „Kurs ręcznie”, ale dla wszystkich posiadanych walorów naraz. Zamiast otwierać strony walorów po kolei, dostajesz jedną tabelę i w każdym wierszu pole na kurs z wybranego dnia. Przydaje się, gdy kursy nie przychodzą ze źródła notowań - na przykład źródło przestało odpowiadać albo masz kilka walorów wycenianych ręcznie.</p>
+
+        <h3 id="kursy-na-dzis-tabela">Tabela kursów</h3>
+        <p>Nad tabelą są dwa pola: <span class="ui">Dzień kursu</span> (domyślnie dzisiejszy; można wybrać wcześniejszy, ale nie przyszły) i <span class="ui">Filtr (symbol albo nazwa)</span>.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje / co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Walor</span></td><td>Symbol - kliknięcie otwiera stronę waloru.</td></tr>
+                <tr><td><span class="ui">Nazwa</span></td><td>Pełna nazwa waloru.</td></tr>
+                <tr><td><span class="ui">Ilość</span></td><td>Ile sztuk masz łącznie na wszystkich rachunkach.</td></tr>
+                <tr><td><span class="ui">Ostatni kurs</span></td><td>Kurs, którym program wycenia dziś pozycję, z walutą.</td></tr>
+                <tr><td><span class="ui">Z dnia</span></td><td>Dzień, z którego pochodzi ostatni kurs. Data na czerwono znaczy, że kurs jest starszy niż wybrany dzień - ten wiersz szczególnie prosi się o uzupełnienie.</td></tr>
+                <tr><td><span class="ui">Kurs na …</span> (z datą wybranego dnia)</td><td>Pole do wpisania kursu, w walucie waloru. Jeśli na ten dzień jest już Twój własny kurs, pole go pokazuje. Puste pole oznacza „bez zmian”.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Na liście są walory, które masz w portfelu - bez obligacji skarbowych (ich wartość liczy program) i bez walut. Gdy nie masz żadnej pozycji, zamiast tabeli zobaczysz napis <span class="ui">Nie masz otwartych pozycji</span>.</p>
+        <ol class="steps">
+            <li>Wybierz <span class="ui">Dzień kursu</span>.</li>
+            <li>Wpisz kursy w kolumnie <span class="ui">Kurs na …</span> - tylko tam, gdzie chcesz coś zmienić.</li>
+            <li>Kliknij <span class="ui">Zapisz kursy (…)</span> w prawym górnym rogu. Liczba w nawiasie mówi, ile kursów zostanie zapisanych. Po zapisie zobaczysz komunikat <span class="ui">Zapisano kursy: …</span></li>
+        </ol>
+        <p>Kursy zapisują się dokładnie tak jak przez „Kurs ręcznie”: u zwykłego użytkownika jako własne kursy, widoczne tylko dla niego, a u administratora przy walorach z bazy głównej - we wspólnej historii. Kurs z innego dnia albo usunięcie własnego kursu załatwisz na stronie waloru.</p>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p><p>Kursy wpisuje się zawsze do własnego portfela. Gdy oglądasz portfel udostępniony przez inną osobę, ta strona i tak pokazuje Twoje pozycje, a nie jej - program przypomina o tym informacją u góry strony.</p></div>
+
+        <h3 id="kursy-z-pliku">Kursy z pliku</h3>
+        <p>Karta <span class="ui">Kursy z pliku</span> u góry strony wczytuje wiele kursów naraz z pliku <a class="term" href="slownik.html#csv">CSV</a> albo arkusza <a class="term" href="slownik.html#xlsx">XLSX</a>. To wygodne, gdy kursy z kilku dni masz już w arkuszu.</p>
+        <p>Plik ma mieć cztery kolumny: <b>dzień</b>, <b>symbol albo ISIN</b>, <b>kurs</b> i - nieobowiązkowo - <b>waluta</b>. Może mieć wiersz nagłówka (np. „Data;Symbol;Kurs;Waluta”) albo same dane w tej kolejności.</p>
+        <ol class="steps">
+            <li>Kliknij pole wyboru pliku w karcie <span class="ui">Kursy z pliku</span> i wskaż plik (do 5&nbsp;MB).</li>
+            <li>Program pokaże <b>podgląd</b> - jeszcze niczego nie zapisuje. Tabela ma kolumny <span class="ui">Wiersz</span>, <span class="ui">Dzień</span>, <span class="ui">Walor w pliku</span>, <span class="ui">Kurs</span>, <span class="ui">Waluta</span> i <span class="ui">Walor w programie / uwagi</span>.</li>
+            <li>Sprawdź ostatnią kolumnę. Symbol waloru znaczy, że wiersz został rozpoznany. Czerwony tekst opisuje kłopot, np. brak takiego waloru w katalogu, kilka pasujących walorów, inną walutę niż waluta waloru albo dzień z przyszłości.</li>
+            <li>Kliknij <span class="ui">Zapisz kursy z pliku (…)</span>. Wiersze z uwagami zostaną pominięte - program podaje ich liczbę. <span class="ui">Anuluj</span> zamyka podgląd bez zapisu.</li>
+        </ol>
+        <details class="more"><summary>Dla dociekliwych: jak program dopasowuje wiersze pliku do walorów</summary>
+            <p>Tekst wyglądający jak ISIN jest szukany po numerze ISIN. Pozostałe - najpierw po symbolu notowań (z przyrostkiem giełdy), potem po symbolu waloru. Gdy pasuje kilka walorów, program wybiera ten w walucie podanej w pliku, a jeśli nadal jest ich kilka - ten, który występuje w Twoich operacjach. Jeśli i to nie rozstrzyga, prosi o ISIN albo symbol notowań z walutą. Kursów nie przelicza między walutami: wiersz z inną walutą niż waluta waloru trzeba poprawić. Z pliku można zapisać kursy także dla walorów, których nie masz w portfelu, ale nie dla obligacji skarbowych. Gdy ten sam walor i dzień występują w pliku kilka razy, liczy się ostatni wiersz. Plik może mieć najwyżej 20&nbsp;000 wierszy; w pliku CSV kolumny może rozdzielać średnik, tabulator albo przecinek.</p>
+        </details>
+    </section>
+
+    <section id="zrodla">
+        <h2>Skąd biorą się notowania i jakie mają ograniczenia</h2>
+        <p>FinTeczka nie jest podłączona do giełdy. Kursy pobiera z publicznych serwisów internetowych, do których sięga serwer programu. Warto wiedzieć, co z tego wynika - zwłaszcza zanim porównasz liczby z programu z tym, co pokazuje broker.</p>
+
+        <h3 id="zrodla-kolejnosc">Źródła po kolei</h3>
+        <div class="tbl"><table>
+            <thead><tr><th><a class="term" href="slownik.html#zrodlo-danych">Źródło</a></th><th>Co daje</th><th>Kto je ustawia</th></tr></thead>
+            <tbody>
+                <tr><td>Yahoo Finance</td><td>Główne źródło: bieżące kursy, historia dzienna, kursy z ciągu dnia do wykresów „1D” i „1T”, wyszukiwarka walorów, terminy wyników, dywidendy i przewidywania analityków na wykresie.</td><td>działa od razu, bez klucza</td></tr>
+                <tr><td>Własne źródła notowań</td><td>Pliki z kursami wielu walorów naraz (np. udostępniane przez dom maklerski albo giełdę), które program odczytuje spod adresu podanego przez administratora. Mogą mieć pierwszeństwo przed Yahoo albo służyć jako zapas. Z nich pochodzą m.in. kursy obligacji giełdowych.</td><td>administrator</td></tr>
+                <tr><td>Eulerpool</td><td>Zapas: kursy walorów, których Yahoo nie zwróciło, brakujące dni historii, terminy wyników, dywidendy i cele analityków (z historią) spółek nieznanych Yahoo, dane do ceny docelowej, składy funduszy, logotypy.</td><td>administrator (darmowy klucz)</td></tr>
+                <tr><td>Alpha Vantage</td><td>Wyniki i prognozy spółek z USA do karty ceny docelowej.</td><td>administrator (darmowy klucz)</td></tr>
+                <tr><td>Arkusz zapasowy Google</td><td>Ostatnia deska ratunku dla walorów, którym nikt inny nie dał kursu.</td><td>administrator</td></tr>
+                <tr><td>Kursy wpisane ręcznie</td><td><a href="#kurs-recznie">Kurs ręcznie</a>, <a href="#kursy-na-dzis">Kursy na dziś</a>, <a href="#historia-z-pliku">historia z pliku</a>.</td><td>każdy u siebie; administrator dla wszystkich</td></tr>
+            </tbody>
+        </table></div>
+        <p>Przy każdym odświeżeniu program pyta źródła w ustalonej kolejności i bierze pierwszy wiarygodny kurs. Kurs ze źródła zapasowego albo własnego, który bardzo odbiega od ostatniego znanego (np. jest podany w innej jednostce), program odrzuca. Skąd pochodzi kurs konkretnego waloru, widać na jego stronie: w nagłówku karty <span class="ui">Notowania</span> i - gdy to nie główne źródło - w nazwie kafelka <span class="ui">Kurs (…)</span>.</p>
+        <p>Kursy walut do przeliczania wartości i podatków pochodzą z Narodowego Banku Polskiego, wskaźniki inflacji do obligacji skarbowych - z GUS. Obligacji skarbowych program nie pobiera znikąd: ich wartość <a href="#kurs-obligacji-skarbowych">wylicza sam</a>.</p>
+        <p>Konfigurację źródeł, kluczy i arkusza zapasowego opisują rozdziały <a href="ustawienia.html">Ustawienia</a> oraz <a href="administracja.html">Instalacja i administracja</a>.</p>
+
+        <h3 id="zrodla-ograniczenia">Ograniczenia, o których trzeba pamiętać</h3>
+        <ul>
+            <li><b>Kursy nie są „na żywo”.</b> Program odświeża je co kilkanaście minut (domyślnie co 15), a część giełd sama podaje dane z opóźnieniem - giełda w Warszawie o 15 minut. Do podejmowania decyzji w ciągu sesji służy platforma brokera, nie ten program.</li>
+            <li><b>Odświeżane są tylko potrzebne walory</b> - obserwowane, posiadane i waluty do przeliczeń. Walor leżący w katalogu bez użycia ma kurs z dnia, w którym ktoś ostatnio go potrzebował.</li>
+            <li><b>Źródła są nieoficjalne albo darmowe.</b> Mogą chwilowo nie odpowiadać, zmienić zasady albo podać błędny kurs. Wtedy program zostawia ostatni znany kurs. O dłuższej awarii źródła administrator dostaje powiadomienie.</li>
+            <li><b>Historia sięga 10 lat</b> (dalej tylko wtedy, gdy masz starsze operacje na danym walorze).</li>
+            <li><b>Indeksy giełdy w Warszawie nie mają historii w głównym źródle.</b> Ich wykres buduje się z codziennych odczytów od dnia dodania; pełną historię może wczytać z pliku administrator. Dlatego do porównań z polskim rynkiem program używa funduszu WIG20TR ETF, który ma pełną historię.</li>
+            <li><b>Dni bez danych.</b> Zdarza się, że źródło zamiast prawdziwego kursu oddaje powtórzone zamknięcie z poprzedniego dnia - na wykresie widać wtedy płaski odcinek. Program rozpoznaje takie dni i stara się je uzupełnić z zapasowego źródła.</li>
+            <li><b>Ta sama spółka, różne giełdy.</b> Kurs zależy od giełdy i waluty symbolu notowań. Jeśli broker pokazuje inną giełdę niż program, ceny będą się różnić. Pomaga <a href="#moja-wersja">własna wersja waloru</a>.</li>
+            <li><b>Notowania przed sesją i po sesji</b> (USA) są tylko informacją - nie wchodzą do wyceny ani do historii.</li>
+            <li><b>Obligacje giełdowe</b> (Catalyst) dostają kursy tylko z własnych źródeł administratora i tylko z wpisaną wartością nominalną; kurs jest ceną bez narosłych odsetek.</li>
+            <li><b>Walory spoza giełd</b> (np. fundusze nienotowane, jednostki w PPE) zwykle nie mają żadnego źródła - wycenia się je kursami wpisanymi ręcznie.</li>
+            <li><b>Wyniki, prognozy i dywidendy</b> to dane orientacyjne: daty bywają szacunkowe, a prognozy często się zmieniają.</li>
+        </ul>
+        <div class="box tip"><p class="box-title">Wskazówka</p><p>Gdy kurs waloru wygląda na błędny albo od dawna się nie zmienia, zajrzyj na jego stronę: data w wierszu <span class="ui">Ostatnie notowanie</span> (karta <span class="ui">Informacje</span>) powie, z kiedy jest kurs, a nagłówek karty <span class="ui">Notowania</span> - z jakiego symbolu pochodzi. Pojedynczy zły dzień poprawisz przez <span class="ui">Kurs ręcznie</span>; trwały kłopot z danym walorem warto zgłosić administratorowi instalacji.</p></div>
+    </section>
+
+    <section id="pytania">
+        <h2>Najczęstsze pytania</h2>
+
+        <h3 id="pytanie-kurs-inny-niz-u-brokera">Dlaczego kurs w programie jest inny niż u mojego brokera?</h3>
+        <p>Najczęściej z jednego z czterech powodów. Po pierwsze, program odświeża kursy co kilkanaście minut, a giełdy podają je z opóźnieniem - broker pokazuje cenę z tej sekundy. Po drugie, ten sam papier bywa notowany na kilku giełdach w różnych walutach, a program bierze kurs z giełdy wpisanej w symbolu notowań waloru. Po trzecie, poza godzinami sesji w USA broker może pokazywać cenę z handlu pozasesyjnego, a program wycenia portfel po cenie ze zwykłej sesji. Po czwarte, źródło mogło chwilowo nie odpowiedzieć - wtedy zostaje ostatni znany kurs. Szczegóły: <a href="#zrodla">Skąd biorą się notowania</a>.</p>
+
+        <h3 id="pytanie-pusty-wykres">Po dodaniu waloru wykres jest pusty. Co zrobić?</h3>
+        <p>Zwykle nic - historia pobiera się sama przy najbliższym odświeżeniu kursów. Możesz je przyspieszyć przyciskiem <span class="ui">Odśwież teraz</span> na stronie Notowania albo przyciskiem z napisem <span class="ui">Notowania … temu</span> w górnym pasku. Wyjątkiem są indeksy giełdy w Warszawie (historia buduje się z kolejnych dni) i walory bez symbolu notowań - dla nich kursy wpisuje się przez <a href="#kurs-recznie">Kurs ręcznie</a>.</p>
+
+        <h3 id="pytanie-brak-w-wyszukiwarce">Nie mogę znaleźć waloru w wyszukiwarce. Jak go dodać?</h3>
+        <p>Spróbuj wpisać inną postać: symbol z giełdy, początek nazwy albo numer ISIN. Jeśli walor naprawdę nie jest notowany w źródle (np. fundusz spoza giełdy), dodaj go przyciskiem <span class="ui">Ręcznie</span> na stronie Instrumenty: wpisz symbol, nazwę, rodzaj i walutę, a pole symbolu notowań zostaw puste. Taki walor jest wyceniany ręcznie - kursy wpisujesz przez <a href="#kurs-recznie">Kurs ręcznie</a> albo na stronie <a href="#kursy-na-dzis">Kursy na dziś</a>.</p>
+
+        <h3 id="pytanie-cena-docelowa-rekomendacja">Czy cena docelowa wyższa od kursu znaczy, że akcja jest okazją?</h3>
+        <p>Nie. Cena docelowa to wynik mnożenia prognoz analityków przez mnożnik z historii spółki. Mówi, ile akcja kosztowałaby, gdyby prognozy się spełniły, a rynek wyceniał spółkę jak dawniej - jedno i drugie może się nie wydarzyć. Program opisuje ją jako materiał pomocniczy, nie rekomendację. Zobacz <a href="#cena-docelowa">Cena docelowa na 12 miesięcy</a>.</p>
+
+        <h3 id="pytanie-pusta-cena-docelowa">Dlaczego karta ceny docelowej nie pokazuje żadnej ceny?</h3>
+        <p>Karta sama pisze powód. Najczęstsze: administrator nie podał klucza do serwisu z prognozami; spółka spoza USA nie ma wpisanego numeru ISIN (uzupełnisz go w oknie waloru); dzienny limit zapytań jest wyczerpany i dane pobiorą się jutro; serwis nie ma danych tej spółki. W każdym z tych przypadków możesz wpisać własne liczby w oknie <span class="ui">Założenia</span>. Przy walorach innych niż akcje karty nie ma wcale.</p>
+
+        <h3 id="pytanie-ai-koszt-i-dane">Czy analiza AI coś kosztuje i kto widzi moje dane?</h3>
+        <p>Sam program nie pobiera opłat, ale każde zapytanie rozlicza dostawca AI na koncie właściciela klucza - czyli Twoim. Do dostawcy trafiają dane rynkowe o walorze, a Twoja pozycja tylko po zaznaczeniu <span class="ui">Dołącz moją pozycję</span> - bez nazw i numerów kont. Dokładny zestaw obejrzysz przed wysłaniem przyciskiem <span class="ui">Pokaż wysyłane dane</span>. Zapisane odpowiedzi z historii otwierasz bez kosztów.</p>
+
+        <h3 id="pytanie-alert-nie-przyszedl">Ustawiony alert nie przyszedł. Dlaczego?</h3>
+        <p>Sprawdź po kolei: czy w <span class="ui">Ustawieniach → Powiadomienia</span> jest włączony kanał (e-mail albo Pushover) i alerty cenowe; czy alert w oknie <span class="ui">Alert</span> ma stan „czeka”, a nie „zadziałał” (alert progu działa raz i trzeba go włączyć ponownie); czy program w ogóle ma świeży kurs tego waloru. Pamiętaj też, że kursy odświeżają się co kilkanaście minut - jeśli cena dotknęła progu tylko na chwilę i wróciła, program mógł tego nie zobaczyć.</p>
+
+        <h3 id="pytanie-usuniecie-waloru">Czy mogę usunąć walor z katalogu?</h3>
+        <p>Zwykły użytkownik może usunąć tylko własny walor prywatny, i tylko wtedy, gdy nie ma na nim żadnych operacji. Walory z bazy głównej usuwa administrator - również pod warunkiem, że nikt nie ma na nich operacji. Jeśli walor po prostu przeszkadza na tablicy Notowań i w pasku kursów, wystarczy przestać go obserwować (gwiazdka albo krzyżyk na kafelku).</p>
+    </section>
+</main>
+<aside class="m-toc" aria-label="Na tej stronie"></aside>
+</div>
+<footer class="m-foot">
+    <p>FinTeczka nie jest doradztwem inwestycyjnym ani podatkowym - wyliczenia są pomocnicze, a za decyzje i treść zeznań odpowiada użytkownik.</p>
+    <p>Instrukcja, jej rysunki i zrzuty ekranu są chronione prawem autorskim. Wolno je czytać i podawać do nich odnośniki; kopiowanie i publikowanie w innym miejscu wymaga zgody - <a href="./#prawa">zasady korzystania</a>.</p>
+    <p>Ta strona nie używa ciasteczek, statystyk ani zewnętrznych skryptów. © 2026 FinTeczka</p>
+</footer>
+</body>
+</html>

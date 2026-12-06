@@ -1,0 +1,510 @@
+@inherits FinTeczkaComponentBase
+@inject ValuationService Valuation
+@using FinTeczka.Domain.Valuation
+
+@* Cena docelowa na 12 miesięcy jak w arkuszu „Cena docelowa”: mnożnik × prognoza, średnia z metod P/E i P/S. *@
+<div class="card mt-2 target-price">
+    <div class="card-header">
+        <h3><Icon Name="sparkles" Size="18" /> Cena docelowa na 12 miesięcy <HelpTip Href="rynek.html#cena-docelowa" Text="Szacunek oparty na historycznych mnożnikach P/E i P/S oraz prognozach zysków i przychodów" /></h3>
+        <div class="flex gap-1 flex-wrap" style="align-items:center">
+            <span class="card-sub">@SourceLine</span>
+            <EditLock>
+                <button class="btn btn-sm" @onclick="OpenDialog" title="Własne liczby zamiast wyliczonych - np. inny mnożnik albo prognoza"><Icon Name="edit" Size="15" /> Założenia</button>
+            </EditLock>
+            @if (view is { CanRefresh: true } && !fetching && (view.DataStatus != ValuationDataStatus.Ready || view.FetchedAtUtc is not { } at || DateTime.UtcNow - at > TimeSpan.FromDays(1)))
+            {
+                <button class="btn btn-sm" @onclick="() => FetchAsync(manual: true)" title="@FetchTitle">
+                    <Icon Name="refresh" Size="15" /> Pobierz dane
+                </button>
+            }
+        </div>
+    </div>
+
+    @if (view is null)
+    {
+        <div class="page-loading"><div class="loader"></div></div>
+    }
+    else
+    {
+        @if (fetching)
+        {
+            <div class="alert alert-info mb-2"><Icon Name="refresh" Size="18" /><span>Pobieram prognozy i wyniki spółki z @(view.Provider ?? "źródła prognoz")…</span></div>
+        }
+        else if (fetchError is not null)
+        {
+            <div class="alert alert-warn mb-2"><Icon Name="alert" Size="18" /><span>@fetchError</span></div>
+        }
+        else if (StatusMessage is { } message)
+        {
+            <div class="alert alert-info mb-2"><Icon Name="info" Size="18" /><span>@message</span></div>
+        }
+
+        @if (view.SplitsUnknown)
+        {
+            <div class="alert alert-warn mb-2"><Icon Name="alert" Size="18" /><span>Nie udało się pobrać podziałów akcji (splitów) - jeśli spółka niedawno dzieliła akcje, historyczne P/E i P/S mogą być zniekształcone. Kolejna próba przy następnym otwarciu karty.</span></div>
+        }
+
+        var r = view.Result;
+        @if (r.Conservative is null)
+        {
+            @if (!fetching && fetchError is null && StatusMessage is null)
+            {
+                <p class="muted">@(view.DataStatus == ValuationDataStatus.Ready
+                    ? "Dostawca nie ma wszystkich danych spółki - brakujące liczby wpisz w Założeniach."
+                    : "Cena docelowa pojawi się po pobraniu danych spółki albo po wpisaniu liczb w Założeniach.")</p>
+            }
+        }
+        else
+        {
+            <div class="tp-summary">
+                <div class="tp-main">
+                    <div class="tp-label">Konserwatywna</div>
+                    <div class="tp-value">@Money(r.Conservative)</div>
+                    <div class="@Sign(r.Conservative)">@Potential(r.Conservative)</div>
+                </div>
+                <div>
+                    <div class="tp-label">Optymistyczna</div>
+                    <div class="tp-value sm">@Money(r.Optimistic)</div>
+                    <div class="@Sign(r.Optimistic)">@Potential(r.Optimistic)</div>
+                </div>
+                <div title="Najniższy typowy P/E × prognoza EPS - poziom, poniżej którego wycena byłaby wyjątkowo niska">
+                    <div class="tp-label">Cena ostrzegawcza</div>
+                    <div class="tp-value sm">@Money(r.WarningPrice)</div>
+                    <div class="@Sign(r.WarningPrice)">@Potential(r.WarningPrice)</div>
+                </div>
+                @if (view.DataStatus == ValuationDataStatus.Ready)
+                {
+                    <div title="Średnia z cen docelowych analityków pokrywających spółkę - konsensus na 12 miesięcy (inna metoda niż powyżej)">
+                        <div class="tp-label">Średni cel analityków</div>
+                        @if (view.AnalystTarget is { } target)
+                        {
+                            <div class="tp-value sm">@Money(target)</div>
+                            <div class="@Sign(target)">@Potential(target)</div>
+                            @if (view.Company?.AnalystTargetSource is { } targetSource)
+                            {
+                                <div class="muted small">@targetSource@(view.Company.AnalystTargetDate is { } targetDate ? $", {Fmt.Date(targetDate)}" : "")</div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="tp-value sm">—</div>
+                            <div class="muted small">@(view.AnalystTargetUnavailable ? "niedostępny w darmowym kluczu"
+                                                      : view.AnalystTargetRequested ? "brak danych" : "po ponownym pobraniu danych")</div>
+                        }
+                    </div>
+                }
+                <div>
+                    <div class="tp-label">Kurs</div>
+                    <div class="tp-value sm">@Money(view.Price)</div>
+                    <div class="muted small">@(view.Instrument.LastPriceTimeUtc is { } t ? Fmt.DateTimeShort(t.ToLocalTime()) : "")</div>
+                </div>
+            </div>
+            @if (view.CurrentPe is not null || view.CurrentPs is not null)
+            {
+                <div class="tp-now">
+                    <b>Wycena dziś:</b>
+                    @if (view.CurrentPe is { } cpe) { <span>@Now("P/E", cpe)</span> }
+                    @if (view.CurrentPs is { } cps) { <span>@Now("P/S", cps)</span> }
+                </div>
+            }
+            @* Odbudowa zysku (np. Intel): historyczne P/E z lat obniżonego zysku jest zawyżone - arkusz radzi wtedy czytać P/S. *@
+            @if (view.Analysis?.Pe is { } peStats && !view.Input(ValuationInputKind.PeMedian).Manual
+                 && view.Input(ValuationInputKind.Eps).Value is > 0 and var eps && peStats.IsBelowTypical(eps))
+            {
+                <div class="alert alert-warn mt-2">
+                    <Icon Name="alert" Size="18" />
+                    <span>Prognozowany zysk (@Money(eps)) jest wyraźnie niższy niż typowy w ostatnich @view.HistoryYears latach (ok. @Money(peStats.TypicalPerShare)) -
+                        spółka odbudowuje zysk. P/E i jego trend są zawyżone przez lata z obniżonym zyskiem, więc cena z metody P/E jest mało wiarygodna:
+                        lepiej patrzeć na P/S albo wpisać własne założenia (np. typowe P/E × zysk po odbudowie).</span>
+                </div>
+            }
+
+            <div class="table-wrap mt-2">
+                <table class="simple tp-table">
+                    <thead>
+                        <tr><th>Metoda</th><th class="num">Konserwatywna</th><th class="num">Optymistyczna</th><th class="num">Potencjał (kons.)</th><th class="num">Potencjał (optym.)</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Z P/E <span class="muted small">mnożnik × prognoza EPS</span></td>
+                            <td class="num">@Money(r.PeConservative)</td><td class="num">@Money(r.PeOptimistic)</td>
+                            <td class="num @Sign(r.PeConservative)">@Potential(r.PeConservative)</td><td class="num @Sign(r.PeOptimistic)">@Potential(r.PeOptimistic)</td>
+                        </tr>
+                        <tr>
+                            <td>Z P/S <span class="muted small">mnożnik × prognoza sprzedaży</span></td>
+                            <td class="num">@Money(r.PsConservative)</td><td class="num">@Money(r.PsOptimistic)</td>
+                            <td class="num @Sign(r.PsConservative)">@Potential(r.PsConservative)</td><td class="num @Sign(r.PsOptimistic)">@Potential(r.PsOptimistic)</td>
+                        </tr>
+                        <tr class="tp-total">
+                            <td>Cena docelowa <span class="muted small">średnia z obu metod</span></td>
+                            <td class="num">@Money(r.Conservative)</td><td class="num">@Money(r.Optimistic)</td>
+                            <td class="num @Sign(r.Conservative)">@Potential(r.Conservative)</td><td class="num @Sign(r.Optimistic)">@Potential(r.Optimistic)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        <h4 class="tp-subtitle">Dane wejściowe</h4>
+        <div class="table-wrap">
+            <table class="simple tp-inputs">
+                <tbody>
+                    @foreach (var input in view.Inputs)
+                    {
+                        <tr>
+                            <td>@Label(input.Kind, view.Method)</td>
+                            <td class="num">@(input.Value is { } v ? Number(input.Kind, v) : "—")</td>
+                            <td class="muted small">@Describe(input)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @* Uwagi do danych automatycznych - tylko dla metody, której wyniku brak (po wpisaniu własnych liczb są nieaktualne). *@
+        @if (view.Analysis is { } a && (r.PeConservative is null ? a.PeWarnings : []).Concat(r.PsConservative is null ? a.PsWarnings : []).ToList() is { Count: > 0 } warnings)
+        {
+            <ul class="muted small tp-warnings">@foreach (var w in warnings) { <li>@w</li> }</ul>
+        }
+
+        @if (r.PeGrid is not null || r.PsGrid is not null)
+        {
+            <button class="btn btn-ghost btn-sm mt-1" @onclick="() => showGrids = !showGrids">
+                <Icon Name="@(showGrids ? "chevron-down" : "chevron-right")" Size="15" /> Siatki wrażliwości
+            </button>
+            @if (showGrids)
+            {
+                <p class="muted small">Cena docelowa, gdy mnożnik przesunie się w górę lub w dół, a konsensus zostanie zrewidowany o 5-10%. Zielone - powyżej dzisiejszego kursu, czerwone - poniżej.</p>
+                <div class="tp-grids">
+                    @if (r.PeGrid is { } pe) { @Grid("P/E", pe, view.Input(ValuationInputKind.PeMedian).Value ?? 0, 0, CenterLabel(ValuationInputKind.PeMedian)) }
+                    @if (r.PsGrid is { } ps) { @Grid("P/S", ps, view.Input(ValuationInputKind.PsMedian).Value ?? 0, 2, CenterLabel(ValuationInputKind.PsMedian)) }
+                </div>
+            }
+        }
+
+        <p class="muted small mt-2">Wycena przy przyjętych założeniach - materiał pomocniczy, nie rekomendacja inwestycyjna ani gwarancja kursu.
+            Historyczne mnożniki (@MethodText(view.Method, view.HistoryYears)) to przybliżenie „forward po fakcie”: kurs z danego dnia ÷ wyniki
+            z kolejnych 12 miesięcy. Kanał trendu uwzględnia, że spółka z latami bywa wyceniana coraz drożej albo coraz taniej.</p>
+    }
+</div>
+
+<AppDialog @bind-Visible="dialogVisible" Width="560px" IsModal="true" ShowCloseIcon="true">
+    <Header>Założenia - @view?.Instrument.Symbol</Header>
+    <Content>
+        <p class="muted small">Puste pole - wartość wyliczona automatycznie. Założenia są widoczne tylko dla Ciebie.</p>
+        <div class="tp-options">
+            <div>
+                <div class="tp-label">Mnożniki historyczne</div>
+                <div class="flex gap-1 flex-wrap">
+                    <button class="btn btn-sm @(formMethod == MultipleMethod.Trend ? "btn-primary" : "")" @onclick="() => formMethod = MultipleMethod.Trend"
+                            title="Linia regresji na dziś oraz typowe odchylenia od niej - jak kanał trendu na wykresie">Kanał trendu</button>
+                    <button class="btn btn-sm @(formMethod == MultipleMethod.Median ? "btn-primary" : "")" @onclick="() => formMethod = MultipleMethod.Median"
+                            title="Mediana oraz 90. i 10. percentyl z całego okresu">Mediana</button>
+                </div>
+            </div>
+            <div>
+                <div class="tp-label">Okres historii</div>
+                <div class="flex gap-1 flex-wrap">
+                    @foreach (var option in ValuationService.HistoryYearOptions)
+                    {
+                        var years = option;
+                        <button class="btn btn-sm @(formYears == years ? "btn-primary" : "")" @onclick="() => formYears = years">@years lat</button>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="form-grid">
+            @foreach (var kind in FormOrder)
+            {
+                var k = kind;
+                <div class="field @(k is ValuationInputKind.Eps or ValuationInputKind.RevenuePerShare or ValuationInputKind.PeLow ? "full" : "")">
+                    <NumberField TValue="decimal?" Value="@form[k]" ValueChanged="@(v => form[k] = v)" Format="n2" Decimals="4" ShowSpinButton="false"
+                                 Label="@Label(k, formMethod)" />
+                    <div class="muted small">@(AutoFor(k) is { } auto ? $"automatycznie: {Number(k, auto)}" : "brak wartości automatycznej")</div>
+                </div>
+            }
+        </div>
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="ResetAsync" disabled="@(view?.HasAssumption != true)">Przywróć automatyczne</button>
+        <button class="btn" @onclick="() => dialogVisible = false">Anuluj</button>
+        <button class="btn btn-primary" @onclick="SaveAsync">Zapisz</button>
+    </FooterTemplate>
+</AppDialog>
+
+@code {
+    [Parameter, EditorRequired] public Guid InstrumentId { get; set; }
+
+    protected override object? RouteKey => InstrumentId;
+
+    /// <summary>W oknie: prognozy na całą szerokość, pary mediana / wysokie obok siebie, niskie P/E na końcu.</summary>
+    private static readonly ValuationInputKind[] FormOrder =
+    [
+        ValuationInputKind.Eps, ValuationInputKind.RevenuePerShare, ValuationInputKind.PeMedian, ValuationInputKind.PeHigh,
+        ValuationInputKind.PsMedian, ValuationInputKind.PsHigh, ValuationInputKind.PeLow,
+    ];
+
+    private TargetPriceView? view;
+    private bool fetching, showGrids, dialogVisible;
+    private bool disposed;
+    private MultipleMethod formMethod;
+    private int formYears = ValuationService.HistoryYearOptions[0];
+    private string? fetchError;
+    private readonly HashSet<Guid> autoFetched = [];
+    private readonly Dictionary<ValuationInputKind, decimal?> form = Enum.GetValues<ValuationInputKind>().ToDictionary(k => k, _ => (decimal?)null);
+
+    protected override async Task LoadAsync()
+    {
+        view = await Valuation.GetAsync(Ctx.UserId, InstrumentId);
+        // Dane spółki pobierane same przy pierwszym otwarciu i potem raz w miesiącu - raz na wizytę, bez ponawiania po błędzie
+        // i bez zapytań z limitu dla karty, która w czasie wczytywania zniknęła (inny walor albo inna strona).
+        if (view.RefreshDue && !fetching && !disposed && autoFetched.Add(InstrumentId))
+        {
+            _ = InvokeAsync(() => FetchAsync(manual: false));
+        }
+    }
+
+    private async Task FetchAsync(bool manual)
+    {
+        (fetching, fetchError) = (true, null);
+        StateHasChanged();
+        try
+        {
+            var refreshed = await Valuation.RefreshAsync(Ctx.UserId, InstrumentId);
+            if (disposed)
+            {
+                return; // karta zniknęła (inny walor albo inna strona) - dane spółki są już zapisane dla swojego waloru
+            }
+
+            view = refreshed;
+            if (manual)
+            {
+                Toast.Success("Pobrano dane spółki.");
+            }
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+        {
+            fetchError = ex.Message;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException || ex.InnerException is TimeoutException)
+        {
+            Logger.LogError(ex, "Błąd pobierania danych spółki");
+            fetchError = "Nie udało się pobrać danych spółki: " + ex.Message;
+        }
+        finally
+        {
+            fetching = false;
+            if (!disposed)
+            {
+                StateHasChanged();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Wyjście ze strony albo przejście na inny walor nie przerywa pobierania danych spółki - zapiszą się dla waloru, dla którego je pobrano
+    /// (dostawca i tak liczy zapytania do dziennego limitu), a zniszczona karta niczego już nie pokazuje.
+    /// </summary>
+    protected override void Dispose(bool disposing) => disposed = true;
+
+    private void OpenDialog()
+    {
+        if (view is null)
+        {
+            return;
+        }
+
+        foreach (var input in view.Inputs)
+        {
+            form[input.Kind] = input.Manual ? input.Value : null;
+        }
+
+        (formMethod, formYears) = (view.Method, view.HistoryYears);
+        dialogVisible = true;
+    }
+
+    private async Task SaveAsync()
+    {
+        var input = new TargetPriceInputs(form[ValuationInputKind.Eps], form[ValuationInputKind.RevenuePerShare], form[ValuationInputKind.PeMedian],
+            form[ValuationInputKind.PeHigh], form[ValuationInputKind.PeLow], form[ValuationInputKind.PsMedian], form[ValuationInputKind.PsHigh]);
+        if (await RunAsync(() => Valuation.SaveAssumptionAsync(Ctx.UserId, InstrumentId, input, formMethod, formYears), "Zapisano założenia."))
+        {
+            dialogVisible = false;
+            await LoadSafeAsync();
+        }
+    }
+
+    private async Task ResetAsync()
+    {
+        if (await RunAsync(() => Valuation.SaveAssumptionAsync(Ctx.UserId, InstrumentId, new TargetPriceInputs(null, null, null, null, null, null, null)),
+                "Przywrócono wartości automatyczne."))
+        {
+            dialogVisible = false;
+            await LoadSafeAsync();
+        }
+    }
+
+    private string Currency => view?.Instrument.Currency ?? "";
+
+    private string Money(decimal? value) => value is { } v ? Fmt.Money(v, Currency) : "—";
+
+    private string Potential(decimal? target) => TargetPriceResult.Potential(target, view?.Price) is { } p ? Fmt.Pct(p * 100, 1) : "—";
+
+    private string Sign(decimal? target) => Fmt.Sign(TargetPriceResult.Potential(target, view?.Price));
+
+    /// <summary>Podpowiedź przycisku pobierania - ile zapytań zużyje u dostawcy waloru.</summary>
+    private string FetchTitle => view is { Provider: "Eulerpool" }
+        ? $"Pobiera wyniki, prognozy i cenę docelową analityków z Eulerpool ({view.RequestsPerCompany} zapytania z miesięcznego limitu klucza)"
+        : $"Zużywa {view?.RequestsPerCompany} z {view?.DailyLimit} dziennych zapytań Alpha Vantage (dziś: {view?.UsageToday})";
+
+    private string SourceLine => view switch
+    {
+        { DataStatus: ValuationDataStatus.Ready, Source: { } source, FetchedAtUtc: { } at } =>
+            $"{source}, pobrano {Fmt.Date(at.ToLocalTime())}" + (view.Analysis?.LastReported is { } last ? $" · ostatni raport: kwartał do {last:MM.yyyy}" : ""),
+        { DataStatus: ValuationDataStatus.Unsupported } => "założenia wpisane ręcznie",
+        _ => "średnia z metod P/E i P/S",
+    };
+
+    private string? StatusMessage => view switch
+    {
+        null => null,
+        { DataStatus: ValuationDataStatus.Unsupported } => view.Instrument is { Type: InstrumentType.Stock, Isin: null or "" }
+            ? "Prognozy akcji spoza USA pobiera się z Eulerpool po ISIN - uzupełnij ISIN w karcie instrumentu (Instrumenty → edycja). Do tego czasu wpisz w Założeniach prognozy i mnożniki, a cena docelowa przeliczy się z bieżącego kursu."
+            : view.Instrument.Type == InstrumentType.Stock
+                ? (Ctx.IsAdmin
+                    ? "Prognozy akcji spoza USA pobiera się z Eulerpool - podaj darmowy klucz w Ustawieniach (Eulerpool). Liczby możesz też wpisać w Założeniach."
+                    : "Prognozy akcji spoza USA pobiera się z Eulerpool - administrator nie podał jeszcze klucza. Liczby możesz wpisać w Założeniach.")
+                : "Dla tego waloru nie ma źródła prognoz (działa dla akcji). Wpisz w Założeniach prognozy i mnożniki - np. z raportów biur maklerskich - a cena docelowa przeliczy się z bieżącego kursu.",
+        { DataStatus: ValuationDataStatus.NoKey } => Ctx.IsAdmin
+            ? "Prognozy spółek z USA pobiera się z Alpha Vantage albo Eulerpool - podaj darmowy klucz w Ustawieniach. Liczby możesz też wpisać w Założeniach."
+            : "Prognozy spółek z USA pobiera się z Alpha Vantage albo Eulerpool - administrator nie podał jeszcze klucza. Liczby możesz wpisać w Założeniach.",
+        { DataStatus: ValuationDataStatus.NoData, FetchedAtUtc: { } at } =>
+            $"{view.Source ?? view.Provider ?? "Źródło prognoz"} nie ma danych tej spółki (sprawdzono {Fmt.Date(at.ToLocalTime())}). Liczby możesz wpisać w Założeniach.",
+        { DataStatus: ValuationDataStatus.NotFetched, CanRefresh: false } when Ctx.IsDemo => "Dane tej spółki nie zostały jeszcze pobrane.",
+        { DataStatus: ValuationDataStatus.NotFetched, CanRefresh: false } =>
+            $"Dzienny limit zapytań Alpha Vantage ({view.DailyLimit}) jest wykorzystany - dane spółki pobiorą się jutro przy otwarciu tej strony.",
+        _ => null,
+    };
+
+    private static string Label(ValuationInputKind kind, MultipleMethod method) => kind switch
+    {
+        ValuationInputKind.Eps => "Prognoza zysku na akcję (EPS) na 12 mies.",
+        ValuationInputKind.RevenuePerShare => "Prognoza sprzedaży na akcję na 12 mies.",
+        ValuationInputKind.PeMedian => method == MultipleMethod.Trend ? "P/E 1-Year Forward (linia trendu)" : "Mediana P/E 1-Year Forward",
+        ValuationInputKind.PeHigh => "Wysokie P/E (dobre czasy)",
+        ValuationInputKind.PeLow => "Niskie P/E (cena ostrzegawcza)",
+        ValuationInputKind.PsMedian => method == MultipleMethod.Trend ? "P/S 1-Year Forward (linia trendu)" : "Mediana P/S 1-Year Forward",
+        _ => "Wysokie P/S (dobre czasy)",
+    };
+
+    private static string MethodText(MultipleMethod method, int years) =>
+        (method == MultipleMethod.Trend ? "kanał trendu z regresji liniowej" : "mediana i percentyle") + $" z {years} lat";
+
+    /// <summary>Wartość automatyczna dla wyboru w oknie (metoda i okres mogą być inne niż zapisane).</summary>
+    private decimal? AutoFor(ValuationInputKind kind)
+    {
+        if (view?.Analyses.GetValueOrDefault(formYears) is not { } a)
+        {
+            return null;
+        }
+
+        var pe = a.Pe?.Levels(formMethod);
+        var ps = a.Ps?.Levels(formMethod);
+        return kind switch
+        {
+            ValuationInputKind.Eps => a.Eps,
+            ValuationInputKind.RevenuePerShare => a.RevenuePerShare,
+            ValuationInputKind.PeMedian => pe?.Conservative,
+            ValuationInputKind.PeHigh => pe?.Optimistic,
+            ValuationInputKind.PeLow => pe?.Low,
+            ValuationInputKind.PsMedian => ps?.Conservative,
+            _ => ps?.Optimistic,
+        };
+    }
+
+    /// <summary>„P/E 36,6 - wyżej niż w 99% sesji z 10 lat”.</summary>
+    private string Now(string name, CurrentMultiple current)
+    {
+        var text = $"{name} {Fmt.Num(current.Value, 1)}";
+        if (current.Rank is not { } rank || view is null)
+        {
+            return text;
+        }
+
+        var percent = (int)Math.Round(rank * 100);
+        return text + (percent >= 50 ? $" - wyżej niż w {percent}%" : $" - niżej niż w {100 - percent}%") + $" sesji z {view.HistoryYears} lat";
+    }
+
+    /// <summary>Opis środka siatki: linia trendu albo mediana (własne założenie - po prostu wpisany mnożnik).</summary>
+    private string CenterLabel(ValuationInputKind kind) =>
+        view?.Input(kind) is { Manual: true } ? "założenie"
+        : view?.Method == MultipleMethod.Trend && (kind == ValuationInputKind.PeMedian ? view.Analysis?.Pe : view.Analysis?.Ps) is { HasTrend: true } ? "trend"
+        : "mediana";
+
+    private string Number(ValuationInputKind kind, decimal value) =>
+        kind is ValuationInputKind.Eps or ValuationInputKind.RevenuePerShare ? Fmt.Money(value, Currency) : Fmt.Num(value, 2);
+
+    private string Describe(ValuationInput input)
+    {
+        if (input.Manual)
+        {
+            return "Twoje założenie" + (input.AutoValue is { } auto ? $" (automatycznie: {Number(input.Kind, auto)})" : "");
+        }
+
+        var a = view?.Analysis;
+        if (input.Value is null || a is null)
+        {
+            return "brak - wpisz w Założeniach";
+        }
+
+        string Range(MultipleStats s, string what) => $"{what} z {s.Days} sesji ({s.From:MM.yyyy}-{s.To:MM.yyyy})";
+        // Przy pierwszym wierszu mnożnika: tempo trendu i sesje pominięte z powodu zapaści prognozy (zysk bliski zera albo ujemny).
+        string Multiple(MultipleStats s, string trend, string median)
+        {
+            var main = trend.StartsWith("linia", StringComparison.Ordinal);
+            var text = view!.Method == MultipleMethod.Trend && s.HasTrend
+                ? Range(s, trend) + (main ? $"; trend {(s.TrendPerYear >= 0 ? "+" : "")}{Fmt.Num(s.TrendPerYear, 2)} rocznie" : "")
+                : Range(s, median);
+            return text + (main && s.Skipped > 0 ? $"; pominięto {s.Skipped} sesji z prognozą w zapaści (poniżej 1/4 typowej) lub ujemną" : "");
+        }
+        return input.Kind switch
+        {
+            ValuationInputKind.Eps => "konsensus " + string.Join(" i ", a.YearEstimates.Take(3).Select(e =>
+                $"za rok obrotowy do {e.FiscalEnd:MM.yyyy}: {Fmt.Num(e.Eps ?? 0, 2)}{(e.EpsAnalysts is { } n ? $" ({n} analit.)" : "")}")) + " - ważony na 12 mies. od dziś",
+            ValuationInputKind.RevenuePerShare => "konsensus przychodów na 12 mies. ÷ rozwodniona liczba akcji",
+            ValuationInputKind.PeMedian => Multiple(a.Pe!, "linia trendu na dziś", "mediana"),
+            ValuationInputKind.PeHigh => Multiple(a.Pe!, "trend + 90. percentyl odchyleń", "90. percentyl"),
+            ValuationInputKind.PeLow => Multiple(a.Pe!, "trend + 10. percentyl odchyleń", "10. percentyl"),
+            ValuationInputKind.PsMedian => Multiple(a.Ps!, "linia trendu na dziś", "mediana"),
+            _ => Multiple(a.Ps!, "trend + 90. percentyl odchyleń", "90. percentyl"),
+        };
+    }
+
+    private RenderFragment Grid(string name, SensitivityGrid grid, decimal multiple, int shiftDecimals, string centerLabel) => __builder =>
+    {
+        <div class="table-wrap">
+            <table class="simple tp-grid">
+                <thead>
+                    <tr>
+                        <th>@name ↓ / prognoza →</th>
+                        @foreach (var change in grid.ForecastChanges) { <th class="num">@(change == 0 ? "0%" : Fmt.Pct(change * 100, 0))</th> }
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (var i = 0; i < grid.MultipleShifts.Count; i++)
+                    {
+                        var shift = grid.MultipleShifts[i];
+                        <tr>
+                            <th>@Fmt.Num(multiple + shift, 2) <span class="muted small">(@(shift == 0 ? centerLabel : (shift > 0 ? "+" : "") + Fmt.Num(shift, shiftDecimals)))</span></th>
+                            @for (var j = 0; j < grid.ForecastChanges.Count; j++)
+                            {
+                                var value = grid.Values[i][j];
+                                var center = shift == 0 && grid.ForecastChanges[j] == 0;
+                                <td class="num @(view?.Price is { } price ? value >= price ? "tp-up" : "tp-down" : "") @(center ? "tp-center" : "")">@Fmt.Num(value, 2)</td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    };
+}

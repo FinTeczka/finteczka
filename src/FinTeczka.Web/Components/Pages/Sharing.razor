@@ -1,0 +1,87 @@
+@page "/sharing"
+@inherits FinTeczkaComponentBase
+@inject ShareService Shares
+
+<PageTitle>Udostępnianie · FinTeczka</PageTitle>
+
+<PageHeader Title="Udostępnianie" Subtitle="Twój portfel jest widoczny tylko dla Ciebie - możesz udostępnić go innym użytkownikom do podglądu" IconName="users" HelpHref="dla-bliskich.html#udostepnianie" />
+
+<div class="grid grid-2">
+    <div class="card">
+        <div class="card-header"><h3><Icon Name="link" Size="18" /> Udostępnij</h3></div>
+        <EditLock>
+            <div class="form-grid">
+                <div class="field full"><TextField @bind-Value="grantee" Label="Login użytkownika" /></div>
+                <div class="field full"><CheckField @bind-Checked="includeRedFolder" Label="Udostępnij również czerwoną teczkę" /></div>
+            </div>
+            <button class="btn btn-primary mt-2" @onclick="ShareAsync"><Icon Name="check" Size="18" /> Udostępnij do podglądu</button>
+        </EditLock>
+        <p class="muted small mt-2">Osoba z dostępem widzi cały portfel - wszystkie konta (także założone później), wartości, pozycje, operacje i podatki - ale nie może
+            niczego zmieniać ani importować. Czerwoną teczkę widzi tylko wtedy, gdy ją dołączysz. Ponowne udostępnienie tej samej osobie zmienia dostęp do teczki,
+            a dostęp możesz odebrać w każdej chwili.</p>
+    </div>
+    <div class="card">
+        <div class="card-header"><h3><Icon Name="eye" Size="18" /> Udostępnione mnie</h3></div>
+        @if (incoming.Count == 0) { <p class="muted">Nikt nie udostępnił Ci swojego portfela.</p> }
+        @foreach (var s in incoming)
+        {
+            <div class="list-row">
+                <span class="avatar">@s.OtherDisplayName[..1].ToUpperInvariant()</span>
+                <div class="grow"><b>@s.OtherDisplayName</b><div class="muted small">Cały portfel@(s.IncludeRedFolder ? " · czerwona teczka" : "")</div></div>
+                <button class="btn btn-sm" @onclick="() => OpenAsync(s.OtherUserId)"><Icon Name="eye" Size="15" /> Otwórz</button>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="card mt-2">
+    <div class="card-header"><h3><Icon Name="users" Size="18" /> Moje udostępnienia</h3></div>
+    @if (outgoing.Count == 0) { <p class="muted">Nie udostępniasz nikomu swojego portfela.</p> }
+    @foreach (var s in outgoing)
+    {
+        <div class="list-row">
+            <div class="grow"><b>@s.OtherDisplayName</b> <span class="muted">(@s.OtherUserName)</span><div class="muted small">Cały portfel@(s.IncludeRedFolder ? " · czerwona teczka" : "") · od @Fmt.Date(s.CreatedAtUtc.ToLocalTime())</div></div>
+            <button class="btn btn-sm btn-danger" @onclick="() => RevokeAsync(s)"><Icon Name="x" Size="15" /> Odbierz dostęp</button>
+        </div>
+    }
+</div>
+
+@code {
+    private string? grantee;
+    private bool includeRedFolder;
+    private List<ShareView> outgoing = [];
+    private List<ShareView> incoming = [];
+
+    protected override bool ReloadOnMarketData => false;
+
+    protected override async Task LoadAsync()
+    {
+        outgoing = (await Shares.GetOutgoingAsync(Ctx.UserId)).ToList();
+        incoming = (await Shares.GetIncomingAsync(Ctx.UserId)).ToList();
+    }
+
+    private async Task ShareAsync()
+    {
+        if (await RunAsync(() => Shares.ShareAsync(Ctx.UserId, grantee ?? "", includeRedFolder), "Udostępniono."))
+        {
+            grantee = null;
+            await LoadSafeAsync();
+        }
+    }
+
+    private async Task RevokeAsync(ShareView s)
+    {
+        if (await RunAsync(() => Shares.RevokeAsync(Ctx.UserId, s.ShareId), "Dostęp odebrany."))
+        {
+            await LoadSafeAsync();
+        }
+    }
+
+    private async Task OpenAsync(Guid ownerId)
+    {
+        if (await RunAsync(() => Ctx.SwitchOwnerAsync(ownerId)))
+        {
+            Nav.NavigateTo("");
+        }
+    }
+}

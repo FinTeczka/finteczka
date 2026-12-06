@@ -1,0 +1,1473 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instalacja i administracja - Instrukcja FinTeczki</title>
+<meta name="description" content="Jak uruchomić FinTeczkę na własnym serwerze (Docker, LXC, VPS), jak ją skonfigurować, aktualizować, robić kopie zapasowe i skąd program bierze dane.">
+<link rel="canonical" href="https://finteczka.pl/instrukcja/administracja.html">
+<link rel="license" href="./#prawa">
+<meta name="color-scheme" content="dark light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="icon" href="../img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/manual.css">
+<script src="../js/manual.js" defer></script>
+</head>
+<body data-chapter="administracja">
+<a class="skip" href="#tresc">Przejdź do treści</a>
+<header class="m-top">
+    <a class="m-brand" href="../" aria-label="FinTeczka - strona programu"><img src="../img/logo.svg" width="30" height="30" alt=""><span>Fin<b>Teczka</b></span></a>
+    <a class="m-title" href="./">Instrukcja</a>
+    <div class="m-tools"><a class="m-btn" href="../">Strona programu</a></div>
+</header>
+<div class="m-layout">
+<nav class="m-side" aria-label="Rozdziały"><a href="./">Początek</a><div class="g">Na start</div><a href="pierwsze-kroki.html">Pierwsze kroki</a><a href="bezpieczenstwo.html">Logowanie i ochrona danych</a><div class="g">Przegląd</div><a href="pulpit.html">Pulpit i kalendarz</a><a href="konta.html">Konta i instytucje</a><a href="majatek-i-cele.html">Majątek i cele</a><div class="g">Inwestycje</div><a href="portfel.html">Portfel i transakcje</a><a href="obligacje.html">Obligacje skarbowe</a><div class="g">Rynek</div><a href="rynek.html">Notowania i instrumenty</a><div class="g">Analiza</div><a href="wskazniki.html">Wskaźniki: wyniki i ryzyko</a><a href="wskazniki-struktura.html">Wskaźniki: struktura i dochód</a><a href="podatki.html">Podatki i symulator podatkowy</a><div class="g">Dom i budżet</div><a href="wydatki.html">Wydatki</a><a href="nieruchomosci.html">Nieruchomości</a><a href="media.html">Media i fotowoltaika</a><div class="g">Dla bliskich</div><a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a><div class="g">Dane</div><a href="import.html">Import, eksport i raporty</a><a href="ustawienia.html">Ustawienia</a><a href="administracja.html" aria-current="page">Instalacja i administracja</a><div class="g">Na koniec</div><a href="slownik.html">Słownik pojęć</a></nav>
+<main class="m-doc" id="tresc">
+    <p class="m-crumb">Instrukcja · Dane</p>
+    <h1>Instalacja i administracja</h1>
+    <p class="lead">Ten rozdział jest dla osoby, która uruchamia FinTeczkę na własnym sprzęcie - domowym serwerze, małym komputerze albo
+        niewielkim serwerze w sieci - a potem się nią opiekuje. Znajdziesz tu instalację krok po kroku, wszystkie ustawienia serwera,
+        aktualizację, kopie zapasowe oraz wyjaśnienie, co program robi bez Twojego udziału i skąd bierze dane. Jeśli tylko korzystasz
+        z programu, który ktoś już uruchomił, możesz ten rozdział pominąć.</p>
+
+    <div class="box note"><p class="box-title">Warto wiedzieć</p>
+        <p>To jedyny rozdział instrukcji, w którym pojawiają się polecenia i nazwy plików. Polecenia wpisuje się w oknie tekstowym serwera
+            (w „terminalu”, zwanym też wierszem poleceń) i zatwierdza klawiszem <kbd>Enter</kbd>. Każde polecenie jest tu wyjaśnione
+            jednym zdaniem. Adresy w przykładach (np. <code>192.168.1.50</code>) są zmyślone - wstaw w ich miejsce swoje.</p></div>
+
+    <section id="na-start">
+        <h2>Zanim zaczniesz: pojęcia, wymagania i wybór drogi</h2>
+        <p>FinTeczka nie jest programem, który instaluje się na każdym komputerze osobno. Działa w jednym miejscu - na serwerze - a Ty
+            i Twoi domownicy otwieracie ją w przeglądarce, także w telefonie. Serwerem może być dowolny komputer, który jest stale
+            włączony: mały komputer w szafce, domowy dysk sieciowy albo wynajęty serwer w internecie.</p>
+
+        <h3 id="pojecia">Kilka pojęć, bez których się nie obejdzie</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Pojęcie</th><th>Co znaczy</th></tr></thead>
+            <tbody>
+                <tr><td><a class="term" href="slownik.html#kontener">Kontener</a></td><td>Odgrodzone miejsce na komputerze, w którym program
+                    działa razem ze wszystkim, czego potrzebuje, i nie miesza się z resztą systemu. Trochę jak osobne mieszkanie w bloku:
+                    wspólny budynek, ale własne drzwi i własne rzeczy.</td></tr>
+                <tr><td><a class="term" href="slownik.html#docker">Docker</a></td><td>Popularny program do uruchamiania kontenerów. Program
+                    dostajesz w postaci „obrazu”, czyli gotowej paczki, z której Docker tworzy działający kontener. Podman to podobny
+                    program, który rozumie te same pliki.</td></tr>
+                <tr><td><a class="term" href="slownik.html#proxmox">Proxmox</a></td><td>System dla serwera domowego, który pozwala prowadzić
+                    na jednym komputerze wiele osobnych kontenerów i maszyn wirtualnych oraz robić ich kopie.</td></tr>
+                <tr><td><a class="term" href="slownik.html#lxc">LXC</a></td><td>Rodzaj lekkiego kontenera, który zachowuje się jak mały,
+                    osobny Linux. Takie kontenery tworzy Proxmox.</td></tr>
+                <tr><td><a class="term" href="slownik.html#usluga-systemowa">Usługa systemowa</a></td><td>Program, który system uruchamia
+                    bez niczyjej pomocy po włączeniu komputera i pilnuje, żeby działał (po awarii uruchamia go ponownie).</td></tr>
+                <tr><td><a class="term" href="slownik.html#port-sieciowy">Port</a></td><td>Numer „drzwi”, pod którymi program odpowiada
+                    w sieci. FinTeczka używa portu 8080, więc jej adres to <code>http://adres-serwera:8080</code>.</td></tr>
+                <tr><td><a class="term" href="slownik.html#zmienna-srodowiskowa">Zmienna środowiskowa</a></td><td>Ustawienie przekazywane
+                    programowi przy starcie w postaci „nazwa=wartość”, bez zmieniania jego plików.</td></tr>
+                <tr><td>Architektura (x64, ARM64)</td><td>Rodzaj procesora. x64 to zwykłe komputery z procesorami Intel i AMD, ARM64 - procesory
+                    spotykane w małych, energooszczędnych komputerach. Paczkę pobiera się dla swojego rodzaju procesora.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="wymagania">Czego potrzebujesz</h3>
+        <ul>
+            <li><b>Komputera, który jest stale włączony</b>, z Linuksem. Wariant bez Dockera jest przygotowany dla systemu Debian 12 albo 13
+                (skrypt instalacyjny działa na Debianie i Ubuntu), dla procesorów x64 i ARM64. Wariant Docker działa wszędzie tam, gdzie
+                jest Docker albo Podman - na serwerze, dysku sieciowym albo małym komputerze.</li>
+            <li><b>Niewiele zasobów.</b> Przykładowy kontener z instrukcji dla Proxmoxa ma 2 rdzenie procesora, 2&nbsp;GB pamięci
+                i 16&nbsp;GB dysku, ale w wariancie bez Dockera program działa sprawnie już na małym serwerze VPS z 1&nbsp;GB pamięci
+                i 10&nbsp;GB dysku (<a href="#vps">Instalacja na małym VPS</a>).</li>
+            <li><b>Dostępu serwera do internetu</b> - program sam pobiera notowania, kursy walut i inne dane publiczne
+                (<a href="#zrodla-danych">Źródła danych</a>). Bez sieci działa, ale dane przestają się odświeżać.</li>
+            <li><b>Przeglądarki</b> na komputerze albo telefonie każdej osoby, która ma z programu korzystać.</li>
+            <li>Opcjonalnie: <b>skrzynki pocztowej do wysyłania wiadomości</b> (dla powiadomień e-mail i czerwonej teczki) oraz
+                <b>własnej domeny z HTTPS</b>, jeśli program ma być dostępny spoza domu (<a href="#https">Dostęp przez serwer pośredniczący
+                i HTTPS</a>).</li>
+        </ul>
+
+        <h3 id="wybor-drogi">Docker czy LXC - którą drogę wybrać</h3>
+        <p>Program jest rozpowszechniany jako gotowe paczki w dwóch wersjach. Obie pobierzesz w sekcji
+            <a href="../#pobierz">„Pobierz” na stronie programu</a>.</p>
+        <div class="tbl"><table>
+            <thead><tr><th></th><th>Wersja Docker</th><th>Wersja LXC (bez Dockera)</th></tr></thead>
+            <tbody>
+                <tr><td><b>Dla kogo</b></td><td>Masz już Dockera albo Podmana i prowadzisz w nim inne programy.</td>
+                    <td>Masz Proxmoxa albo zwykły serwer z Debianem. To wersja zalecana - lżejsza, bo nie potrzebuje Dockera.</td></tr>
+                <tr><td><b>Co dostajesz</b></td><td>Gotowy obraz z programem i wszystkim, czego potrzebuje.</td>
+                    <td>Paczkę dla Linuksa (x64 albo ARM64) ze skryptem, który zakłada usługę systemową. Niczego więcej nie trzeba
+                        doinstalowywać.</td></tr>
+                <tr><td><b>Uruchomienie</b></td><td>Jedno polecenie: <code>docker compose up -d</code>.</td>
+                    <td>Rozpakowanie paczki i skrypt <code>./install.sh</code>.</td></tr>
+                <tr><td><b>Gdzie są dane</b></td><td>W magazynie Dockera o nazwie <code>finteczka-data</code>.</td>
+                    <td>W katalogu <code>/var/lib/finteczka</code>.</td></tr>
+                <tr><td><b>Aktualizacja</b></td><td>Nowy obraz i ponowne uruchomienie.</td>
+                    <td>Skrypt <code>./update.sh</code>: sam robi kopię danych, a gdy nowa wersja nie ruszy, wraca do poprzedniej.</td></tr>
+                <tr><td><b>Sejf kluczy</b></td><td>Możliwy - plik klucza podpina się do kontenera tylko do odczytu.</td>
+                    <td>Opisany krok po kroku dla Proxmoxa (<a href="#sejf-kluczy">Sejf kluczy</a>).</td></tr>
+            </tbody>
+        </table></div>
+        <p>Na Proxmoxie możliwa jest też trzecia droga: Docker uruchomiony wewnątrz kontenera LXC. Taki kontener musi mieć włączoną opcję
+            <code>nesting=1</code>, a kontener nieuprzywilejowany (czyli taki, w którym nawet główny użytkownik nie ma władzy nad całym
+            serwerem) - także <code>keyctl=1</code>.</p>
+    </section>
+
+    <section id="docker">
+        <h2>Instalacja w Dockerze</h2>
+        <ol class="steps">
+            <li>Utwórz na serwerze katalog <code>finteczka</code> i pobierz gotowy plik <code>docker-compose.yml</code> (wskazuje na gotowy obraz
+                wieloarchitekturowy <code>ghcr.io/finteczka/finteczka:latest</code> dla procesorów x64 i ARM64):
+                <pre><code>mkdir -p finteczka &amp;&amp; cd finteczka
+curl -fsSLO https://raw.githubusercontent.com/finteczka/finteczka/main/docker-compose.yml</code></pre></li>
+            <li>Uruchom kontener poleceniem:
+                <pre><code>docker compose up -d</code></pre>
+                Docker pobiera obraz programu i uruchamia kontener; dopisek <code>-d</code> znaczy „w tle”, więc okno terminala można potem
+                zamknąć.</li>
+            <li>Otwórz w przeglądarce adres <code>http://adres-serwera:8080</code> i przejdź do <a href="#pierwsze-uruchomienie">pierwszego
+                uruchomienia</a>.</li>
+        </ol>
+
+        <h3 id="docker-co-ustawia">Co ustawia plik <code>docker-compose.yml</code></h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Ustawienie</th><th>Co znaczy</th></tr></thead>
+            <tbody>
+                <tr><td>Nazwa kontenera <code>finteczka</code></td><td>Pod tą nazwą widać program na liście kontenerów Dockera.</td></tr>
+                <tr><td><code>restart: unless-stopped</code></td><td>Docker uruchamia program ponownie po awarii i po restarcie serwera - chyba
+                    że został zatrzymany ręcznie.</td></tr>
+                <tr><td><code>ports: "8080:8080"</code></td><td>Program jest dostępny pod portem 8080 serwera. Pierwsza liczba to port
+                    serwera - jeśli 8080 jest zajęty, zmień tylko ją (np. <code>"9000:8080"</code>).</td></tr>
+                <tr><td><code>TZ: Europe/Warsaw</code></td><td>Czas polski - według niego program liczy godziny zadań i powiadomień.</td></tr>
+                <tr><td><code>volumes: finteczka-data:/data</code></td><td>Katalog danych programu (baza, klucze serwera, kopie
+                    zabezpieczające) leży w magazynie Dockera <code>finteczka-data</code>. Dzięki temu dane zostają, gdy kontener jest
+                    usuwany i tworzony od nowa, np. przy aktualizacji.</td></tr>
+                <tr><td><code>environment:</code></td><td>Lista zmiennych środowiskowych, czyli miejsce na
+                    <a href="#konfiguracja">ustawienia programu</a>.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Ustawienia dopisuje się w części <code>environment:</code>, po jednym w wierszu, a potem jeszcze raz wpisuje
+            <code>docker compose up -d</code> - Docker tworzy wtedy kontener od nowa z nowymi ustawieniami, a dane zostają:</p>
+        <pre><code>    environment:
+      TZ: Europe/Warsaw
+      FINTECZKA_Hosting__TrustedProxies: 192.168.1.20</code></pre>
+
+        <h3 id="docker-polecenia">Przydatne polecenia</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Polecenie</th><th>Co robi</th></tr></thead>
+            <tbody>
+                <tr><td><code>docker compose ps</code></td><td>Pokazuje, czy kontener działa.</td></tr>
+                <tr><td><code>docker logs finteczka</code></td><td>Pokazuje dziennik programu - komunikaty o starcie, błędach i zadaniach w tle.</td></tr>
+                <tr><td><code>docker compose down</code></td><td>Zatrzymuje i usuwa kontener. Dane zostają w magazynie
+                    <code>finteczka-data</code>.</td></tr>
+                <tr><td><code>docker compose up -d</code></td><td>Uruchamia program (ponownie).</td></tr>
+            </tbody>
+        </table></div>
+        <div class="box warn"><p class="box-title">Uwaga</p>
+            <p>Nie usuwaj magazynu <code>finteczka-data</code> (np. poleceniem <code>docker compose down -v</code>) - to w nim są wszystkie
+                dane. Zanim zrobisz cokolwiek, czego nie da się cofnąć, zrób <a href="#kopie">kopię zapasową</a>.</p></div>
+    </section>
+
+    <section id="lxc">
+        <h2>Instalacja w kontenerze LXC albo na zwykłym Debianie</h2>
+        <p>W tej wersji FinTeczka działa jako usługa systemowa o nazwie <code>finteczka</code>. Najszybciej uruchomisz ją jednym poleceniem -
+            osobno dla serwera Proxmox (tworzy gotowy kontener LXC) albo wewnątrz istniejącego Debiana/Ubuntu.</p>
+
+        <h3 id="lxc-szybka">Najszybsza droga: jedno polecenie</h3>
+        <p><b>Na hoście Proxmox VE</b> (w powłoce hosta jako <code>root</code> - skrypt sam pobiera szablon Debiana, zakłada nieuprzywilejowany
+            kontener LXC, instaluje FinTeczkę i opcjonalnie konfiguruje od razu <a href="#sejf-kluczy">sejf kluczy</a> na hoście):</p>
+        <pre><code>bash -c "$(curl -fsSL https://raw.githubusercontent.com/finteczka/finteczka/main/proxmox-lxc.sh)"</code></pre>
+        <p><b>Wewnątrz istniejącego kontenera LXC albo na zwykłym Debianie / Ubuntu</b> (rozpoznaje procesor x64 lub ARM64, pobiera najnowszą paczkę,
+            sprawdza sumę kontrolną <code>SHA256SUMS</code>, instaluje usługę i zakłada skrót <code>finteczka-update</code>):</p>
+        <pre><code>curl -fsSL https://raw.githubusercontent.com/finteczka/finteczka/main/install.sh | sudo bash</code></pre>
+        <p>Jeśli wolisz przejść każdy krok ręcznie, opisują go punkty poniżej.</p>
+
+        <h3 id="lxc-kontener">Krok 1 (tylko Proxmox, ręcznie): utwórz kontener</h3>
+        <p>Polecenia wpisuje się w powłoce serwera Proxmox (w panelu: nazwa serwera → <span class="ui">Shell</span>). Przykład tworzy
+            kontener o numerze 120 - numer może być dowolny wolny.</p>
+        <pre><code>pveam update
+pveam available --section system | grep debian-13-standard
+pveam download local NAZWA-SZABLONU
+
+pct create 120 local:vztmpl/NAZWA-SZABLONU \
+  --hostname finteczka \
+  --unprivileged 1 --features nesting=1 \
+  --cores 2 --memory 2048 --swap 512 \
+  --rootfs local-lvm:16 \
+  --net0 name=eth0,bridge=vmbr0,ip=192.168.1.50/24,gw=192.168.1.1 \
+  --timezone Europe/Warsaw \
+  --onboot 1
+pct start 120
+pct exec 120 -- bash -c 'apt-get update &amp;&amp; DEBIAN_FRONTEND=noninteractive apt-get -y full-upgrade'</code></pre>
+        <div class="tbl"><table>
+            <thead><tr><th>Polecenie albo opcja</th><th>Co robi</th></tr></thead>
+            <tbody>
+                <tr><td><code>pveam update</code>, <code>pveam available</code>, <code>pveam download</code></td><td>Odświeża listę gotowych
+                    szablonów systemów, pokazuje szablon Debiana 13 i pobiera go. Nazwę z drugiego polecenia wstaw w miejsce
+                    <code>NAZWA-SZABLONU</code>. Na starszym Proxmoxie, gdy lista jest pusta, szukaj <code>debian-12</code>.</td></tr>
+                <tr><td><code>pct create 120 …</code></td><td>Tworzy kontener numer 120 z pobranego szablonu.</td></tr>
+                <tr><td><code>--unprivileged 1</code></td><td>Kontener nieuprzywilejowany: nawet główny użytkownik w kontenerze nie ma władzy
+                    nad całym serwerem. Bezpieczniejszy wybór.</td></tr>
+                <tr><td><code>--cores</code>, <code>--memory</code>, <code>--swap</code>, <code>--rootfs</code></td><td>Liczba rdzeni
+                    procesora, pamięć i pamięć zapasowa w megabajtach oraz magazyn i rozmiar dysku w gigabajtach (tu: magazyn
+                    <code>local-lvm</code>, 16&nbsp;GB). Listę magazynów pokazuje polecenie <code>pvesm status</code>.</td></tr>
+                <tr><td><code>--net0 …</code></td><td>Sieć: stały adres kontenera (<code>ip</code>) i adres routera (<code>gw</code>).
+                    Stały adres jest potrzebny, bo pod nim będziesz otwierać program.</td></tr>
+                <tr><td><code>--timezone Europe/Warsaw</code></td><td>Czas polski w kontenerze.</td></tr>
+                <tr><td><code>--onboot 1</code></td><td>Kontener włącza się bez niczyjej pomocy po restarcie Proxmoxa.</td></tr>
+                <tr><td><code>pct start 120</code></td><td>Uruchamia kontener.</td></tr>
+                <tr><td><code>pct exec 120 -- …</code></td><td>Wykonuje polecenie wewnątrz kontenera. Tutaj: aktualizuje system w kontenerze.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Pełną instrukcję dla Proxmoxa - z sejfem kluczy, kopiami kontenera i uruchomieniem po awarii - znajdziesz pod przyciskiem
+            <span class="ui">Instrukcja Proxmoxa</span> w sekcji <a href="../#pobierz">„Pobierz”</a>. Warto ją wydrukować
+            i trzymać poza serwerem: po awarii serwera musi być pod ręką.</p>
+
+        <h3 id="lxc-paczka">Krok 2: pobierz paczkę i przenieś ją na serwer</h3>
+        <p>W sekcji <a href="../#pobierz">„Pobierz”</a> wybierz paczkę dla swojego procesora:
+            <code>finteczka-linux-x64.tar.gz</code> albo <code>finteczka-linux-arm64.tar.gz</code>. Plik pobrany na własny komputer
+            przeniesiesz na serwer poleceniem <code>scp</code>, które kopiuje pliki między komputerami przez sieć:</p>
+        <pre><code>scp finteczka-linux-x64.tar.gz root@192.168.1.50:/root/</code></pre>
+        <p>Na Proxmoxie, gdy do kontenera nie ma bezpośredniego dostępu, skopiuj paczkę na serwer Proxmox, a potem „wepchnij” ją do
+            kontenera - polecenie <code>pct push</code> kopiuje plik z serwera do wnętrza kontenera:</p>
+        <pre><code>pct push 120 /root/finteczka-linux-x64.tar.gz /root/finteczka-linux-x64.tar.gz</code></pre>
+
+        <h3 id="lxc-instalacja">Krok 3: rozpakuj i zainstaluj</h3>
+        <p>W kontenerze albo na serwerze, jako główny użytkownik (<code>root</code>):</p>
+        <pre><code>tar xzf finteczka-linux-x64.tar.gz
+cd finteczka-linux-x64
+./install.sh</code></pre>
+        <p>Pierwsze polecenie rozpakowuje paczkę, drugie przechodzi do rozpakowanego katalogu, trzecie uruchamia skrypt instalacyjny.
+            To samo z serwera Proxmox, bez wchodzenia do kontenera:</p>
+        <pre><code>pct exec 120 -- bash -c 'cd /root &amp;&amp; tar xzf finteczka-linux-x64.tar.gz &amp;&amp; cd finteczka-linux-x64 &amp;&amp; ./install.sh'</code></pre>
+        <p>Skrypt <code>install.sh</code> po kolei:</p>
+        <ol class="steps">
+            <li>doinstalowuje kilka drobnych składników systemu (obsługę języków i stref czasowych, certyfikaty do połączeń szyfrowanych);</li>
+            <li>zakłada osobnego użytkownika systemowego <code>finteczka</code>, który nie może się logować - program działa z jego
+                ograniczonymi uprawnieniami, a nie jako <code>root</code>;</li>
+            <li>tworzy katalogi programu, danych i ustawień oraz plik ustawień <code>finteczka.env</code> (jeśli go jeszcze nie ma);</li>
+            <li>instaluje usługę systemową <code>finteczka</code>, włącza jej start razem z systemem i od razu ją uruchamia;</li>
+            <li>wypisuje adres, pod którym działa program: <code>FinTeczka działa: http://…:8080</code>.</li>
+        </ol>
+
+        <h3 id="lxc-gdzie-co">Gdzie co leży</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Co</th><th>Gdzie</th></tr></thead>
+            <tbody>
+                <tr><td>Program</td><td><code>/opt/finteczka</code> (po aktualizacji poprzednia wersja jest w <code>/opt/finteczka.prev</code>)</td></tr>
+                <tr><td>Katalog danych</td><td><code>/var/lib/finteczka</code>: plik bazy <code>finteczka.db</code>, klucze serwera
+                    w podkatalogu <code>keys</code>, kopie zabezpieczające w podkatalogu <code>kopie</code>. Dostęp ma tylko usługa
+                    i <code>root</code>.</td></tr>
+                <tr><td>Ustawienia</td><td><code>/etc/finteczka/finteczka.env</code></td></tr>
+                <tr><td>Kopie danych robione przy aktualizacji</td><td><code>/var/backups/finteczka</code> (5 ostatnich)</td></tr>
+                <tr><td>Usługa i port</td><td><code>finteczka</code>, port 8080 na wszystkich adresach serwera</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="lxc-usluga">Polecenia do obsługi usługi</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Polecenie</th><th>Co robi</th></tr></thead>
+            <tbody>
+                <tr><td><code>systemctl status finteczka</code></td><td>Pokazuje, czy usługa działa.</td></tr>
+                <tr><td><code>systemctl restart finteczka</code></td><td>Uruchamia program ponownie - potrzebne po każdej zmianie w pliku
+                    ustawień.</td></tr>
+                <tr><td><code>systemctl stop finteczka</code>, <code>systemctl start finteczka</code></td><td>Zatrzymuje i uruchamia usługę.</td></tr>
+                <tr><td><code>journalctl -u finteczka -n 50 --no-pager</code></td><td>Pokazuje 50 ostatnich wierszy dziennika programu.
+                    Tu szukaj przyczyny, gdy program nie startuje.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Usługa jest ustawiona tak, żeby po awarii system uruchamiał ją ponownie po 5 sekundach. Program może zapisywać tylko w swoim
+            katalogu danych - reszta systemu jest dla niego tylko do odczytu.</p>
+        <div class="box warn"><p class="box-title">Uwaga - na Proxmoxie najpierw sejf kluczy</p>
+            <p>Po instalacji program już działa, ale klucze serwera leżą jeszcze w katalogu danych bez dodatkowej ochrony. Jeśli chcesz
+                korzystać z <a href="#sejf-kluczy">sejfu kluczy</a>, włącz go <b>przed założeniem pierwszego konta</b> - unikniesz
+                sprzątania starych kopii.</p></div>
+    </section>
+
+    <section id="vps">
+        <h2>Nie masz własnego serwera? Instalacja na małym VPS</h2>
+        <p>Jeśli nie masz w domu Proxmoxa, NAS-a ani małego komputera pracującego całą dobę, FinTeczkę uruchomisz także na niedrogim,
+            wynajętym serwerze VPS z Linuksem. Zyskujesz dostęp z komputera i telefonu przez całą dobę, bez trzymania własnego sprzętu
+            w domu.</p>
+
+        <h3 id="vps-jaki-serwer">Jaki serwer wystarczy</h3>
+        <ul>
+            <li><b>System:</b> Debian 12/13 albo Ubuntu (x64 lub ARM64) z dostępem <code>root</code> przez SSH.</li>
+            <li><b>Zasoby:</b> w wariancie bez Dockera wystarcza już <b>1&nbsp;GB pamięci RAM i 10&nbsp;GB dysku</b>.</li>
+            <li><b>Przykładowi niezależni dostawcy:</b> mikr.us (niewielkie plany VPS już od ok. 75&nbsp;zł rocznie), Hetzner, OVH
+                i inni dostawcy serwerów VPS z Linuksem. Są to wyłącznie przykłady - FinTeczka nie jest powiązana z żadnym dostawcą
+                hostingu, a aktualne parametry i ceny sprawdź bezpośrednio w ich ofertach.</li>
+        </ul>
+
+        <h3 id="vps-instalacja">Jak zainstalować na VPS</h3>
+        <p>Na małym serwerze (szczególnie z 1&nbsp;GB RAM) najwygodniejsza i najlżejsza jest instalacja natywna bez Dockera - opisana
+            w sekcji <a href="#lxc-szybka">Najszybsza droga: jedno polecenie</a>:</p>
+        <pre><code>curl -fsSL https://raw.githubusercontent.com/finteczka/finteczka/main/install.sh | sudo bash</code></pre>
+        <p>Skrypt instaluje usługę systemową <code>finteczka</code> (port 8080) oraz polecenie <code>sudo finteczka-update</code> do
+            późniejszych aktualizacji - bez narzutu pamięciowego Dockera.</p>
+
+        <h3 id="vps-dostep">Jak bezpiecznie łączyć się z VPS-em</h3>
+        <p>Serwer VPS stoi w internecie, nie w domowej sieci. Wybierz jedną z dwóch dróg dostępu:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Sposób dostępu</th><th>Jak działa i kiedy warto wybrać</th></tr></thead>
+            <tbody>
+                <tr><td><b>Prywatny tunel VPN</b> (np. Tailscale albo WireGuard) — <em>zalecany</em></td>
+                    <td>Najbezpieczniejsza i najprostsza droga. FinTeczka w ogóle nie jest wystawiona na publiczny internet (port 8080
+                        nie musi być otwarty na świat), nie trzeba konfigurować domeny ani certyfikatów. Telefon i komputer łączą się
+                        z FinTeczką po prywatnym adresie tunelu.</td></tr>
+                <tr><td><b>Publiczny adres z HTTPS</b> (subdomena dostawcy, własna domena przez Caddy albo tunel Cloudflare)</td>
+                    <td>Wygodne, gdy chcesz otwierać program pod zwykłym adresem z dowolnego urządzenia albo korzystać z kluczy
+                        dostępu (passkeys) i linków w powiadomieniach e-mail. Serwer pośredniczący musi przepuszczać połączenia
+                        WebSocket - wymagania opisuje sekcja <a href="#https">Dostęp przez serwer pośredniczący i HTTPS</a>.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="box note"><p class="box-title">Prywatność i kopie na wynajętym serwerze</p>
+            <p>Na serwerze VPS Twoje wrażliwe dane finansowe w bazie i w kopiach nadal są zaszyfrowane Twoim hasłem, więc sam dostawca
+                serwera nie odczyta kwot ani nazw kont. Po założeniu konta administratora i kont domowników od razu wyłącz
+                <span class="ui">Rejestrację nowych użytkowników</span>, włącz <a href="bezpieczenstwo.html#dwuskladnikowe">logowanie
+                dwuskładnikowe</a> i regularnie pobieraj plik kopii zapasowej (<code>.ftkopia</code>) na własny komputer poza VPS-em.</p></div>
+    </section>
+
+    <section id="pierwsze-uruchomienie">
+        <h2>Pierwsze uruchomienie</h2>
+        <p>Otwórz w przeglądarce adres programu, np. <code>http://192.168.1.50:8080</code>. W nowej, pustej instalacji zamiast ekranu
+            logowania zobaczysz ekran <span class="ui">Witaj w FinTeczce</span> z informacją
+            <span class="ui">Utwórz pierwsze konto - otrzyma ono uprawnienia administratora.</span></p>
+        <figure><a href="../img/instrukcja/rejestracja.webp"><img src="../img/instrukcja/rejestracja.webp" width="1600" height="1000" loading="lazy" alt="Ekran „Witaj w FinTeczce” w pustej instalacji: formularz pierwszego konta z loginem, imieniem i nazwiskiem, adresem e-mail i hasłem oraz odnośnik „Przywróć dane z kopii zapasowej”"></a><figcaption>Pierwsze uruchomienie: konto założone na tym ekranie dostaje uprawnienia administratora.</figcaption></figure>
+
+        <h3 id="pierwsze-konto">Pierwsze konto i administrator</h3>
+        <p><a class="term" href="slownik.html#administrator">Administrator</a> to osoba, która opiekuje się instalacją: zakłada konta,
+            ustawia pocztę i źródła danych, robi kopie zapasowe. Zostaje nim <b>pierwsze założone konto</b> (konto demonstracyjne się nie
+            liczy). Później administrator może nadać te uprawnienia także innym osobom.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Login</span></td><td>Nazwa do logowania: od 3 do 64 znaków - litery, cyfry oraz znaki
+                    <code>. _ - @</code>.</td></tr>
+                <tr><td><span class="ui">Imię i nazwisko (wyświetlane)</span></td><td>Nazwa pokazywana w programie i w wiadomościach. Puste pole
+                    oznacza, że program użyje loginu.</td></tr>
+                <tr><td><span class="ui">E-mail (opcjonalnie)</span></td><td>Adres do powiadomień. Można go dopisać później w Ustawieniach.</td></tr>
+                <tr><td><span class="ui">Hasło (min. 8 znaków)</span>, <span class="ui">Powtórz hasło</span></td><td>Hasło do konta. Tym
+                    hasłem zostaną też zaszyfrowane Twoje dane, więc wybierz długie i zapisz je w bezpiecznym miejscu.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Po kliknięciu <span class="ui">Utwórz konto</span> program od razu Cię loguje i pokazuje
+            <a class="term" href="slownik.html#kod-odzyskiwania">kod odzyskiwania</a> - jednorazowo wyświetlany ciąg znaków, który otwiera
+            Twoje dane, gdy zapomnisz hasła. Zapisz go poza serwerem. Szczegóły: <a href="bezpieczenstwo.html">Logowanie i ochrona danych</a>.</p>
+        <p>Pod formularzem jest odnośnik <span class="ui">Przywróć dane z kopii zapasowej</span>. Użyj go zamiast zakładania konta, jeśli
+            stawiasz program od nowa po awarii albo przenosisz go na inny serwer (<a href="#odtworzenie">Odtworzenie na nowej
+            instalacji</a>).</p>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p>
+            <p>Instalacja nigdy nie zostaje bez opiekuna. Jeśli nie ma w niej żadnego czynnego administratora, uprawnienia dostaje następne
+                zarejestrowane konto - i rejestracja jest wtedy możliwa nawet przy wyłączonym ustawieniu rejestracji.</p></div>
+
+        <h3 id="co-ustawic-od-razu">Co ustawić od razu</h3>
+        <p>Wszystkie te miejsca są w menu <span class="ui">Dane → Ustawienia</span>, w zakładkach widocznych tylko dla administratora:
+            <span class="ui">Źródła danych</span>, <span class="ui">Serwer i poczta</span> oraz <span class="ui">Użytkownicy i kopia</span>.
+            Każde pole tych ekranów opisuje rozdział <a href="ustawienia.html">Ustawienia</a> - tutaj jest tylko kolejność, w jakiej warto
+            przez nie przejść.</p>
+        <ol class="steps">
+            <li><b>Sejf kluczy</b> (jeśli go używasz): w zakładce <span class="ui">Serwer i poczta</span>, w karcie
+                <span class="ui">Sejf kluczy serwera</span>, ustaw hasło odzyskiwania i zapisz je w dwóch miejscach poza serwerem
+                (<a href="#sejf-kluczy">Sejf kluczy</a>).</li>
+            <li><b>Poczta wychodząca</b>: w tej samej zakładce, w karcie <span class="ui">Poczta wychodząca</span>, wpisz dane skrzynki,
+                z której program ma wysyłać wiadomości, oraz <span class="ui">Adres aplikacji z internetu (do linków w mailach)</span>.
+                Przycisk <span class="ui">Wyślij wiadomość próbną do mnie</span> sprawdza, czy wiadomości dochodzą. Bez poczty nie
+                działają powiadomienia e-mail ani powiadomienie bliskich z czerwonej teczki.</li>
+            <li><b>Logowanie dwuskładnikowe dla własnego konta</b>: zakładka <span class="ui">Konto i bezpieczeństwo</span>, karta
+                <span class="ui">Logowanie dwuskładnikowe</span>. <a class="term" href="slownik.html#logowanie-dwuskladnikowe">Logowanie
+                dwuskładnikowe</a> to drugie potwierdzenie przy logowaniu, np. kod z telefonu. Konto administratora otwiera drogę do
+                wszystkich ustawień serwera, więc warto je chronić mocniej (<a href="bezpieczenstwo.html">Logowanie i ochrona danych</a>).</li>
+            <li><b>Pierwsza kopia zapasowa</b>: zakładka <span class="ui">Użytkownicy i kopia</span>, karta
+                <span class="ui">Kopia zapasowa</span> (<a href="#kopie">Kopie zapasowe i odtworzenie</a>). Ustal od razu, gdzie będziesz
+                trzymać pliki kopii i hasło do nich.</li>
+            <li><b>Konta domowników</b>: załóż je przyciskiem <span class="ui">Nowy użytkownik</span> albo poproś, żeby każdy zarejestrował
+                się samodzielnie. Gdy wszyscy mają konta, wyłącz pole <span class="ui">Rejestracja nowych użytkowników</span> (zakładka
+                <span class="ui">Użytkownicy i kopia</span>, karta <span class="ui">Użytkownicy</span>)
+                - inaczej konto może założyć każdy, kto zna adres programu.</li>
+            <li><b>Dostęp spoza domu</b>: jeśli program ma być dostępny przez internet, postaw przed nim serwer pośredniczący z HTTPS
+                i ustaw zaufany adres (<a href="#https">Dostęp przez serwer pośredniczący i HTTPS</a>).</li>
+            <li><b>Dodatkowe źródła danych</b> (do woli): klucze Eulerpool i Alpha Vantage, zapasowy arkusz z cenami, własne źródła
+                notowań (<a href="#zrodla-danych">Źródła danych</a>).</li>
+        </ol>
+    </section>
+
+    <section id="konfiguracja">
+        <h2>Konfiguracja</h2>
+        <p>Ustawienia FinTeczki są w dwóch miejscach:</p>
+        <ul>
+            <li><b>Ustawienia serwera</b> - kilka wartości, które program czyta przy starcie: gdzie leżą dane, komu ufać w sieci, czy
+                działają zadania w tle. Zmienia się je w pliku albo w zmiennych środowiskowych i wymagają ponownego uruchomienia programu.
+                Opisuje je ta sekcja.</li>
+            <li><b>Ustawienia w programie</b> - wszystko inne (poczta, źródła danych, użytkownicy, częstość odświeżania notowań). Zmienia
+                je administrator w przeglądarce, w menu <span class="ui">Dane → Ustawienia</span>, i działają od razu. Opisuje je
+                rozdział <a href="ustawienia.html">Ustawienia</a>.</li>
+        </ul>
+
+        <h3 id="jak-ustawiac">Jak wpisać ustawienie serwera</h3>
+        <p>Każde ustawienie ma nazwę złożoną z części rozdzielonych dwukropkiem, np. <code>Hosting:TrustedProxies</code>. Żeby podać je jako
+            <a class="term" href="slownik.html#zmienna-srodowiskowa">zmienną środowiskową</a>, dopisz z przodu <code>FINTECZKA_</code>
+            i zamień każdy dwukropek na dwa znaki podkreślenia: <code>FINTECZKA_Hosting__TrustedProxies</code>.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Wariant</th><th>Gdzie wpisać</th><th>Jak zatwierdzić</th></tr></thead>
+            <tbody>
+                <tr><td>LXC / Debian</td><td>Plik <code>/etc/finteczka/finteczka.env</code>, jedno ustawienie w wierszu w postaci
+                    <code>NAZWA=wartość</code>. Komentarz (wiersz zaczynający się od <code>#</code>) tylko w osobnym wierszu - dopisany
+                    za wartością stałby się jej częścią.</td><td><code>systemctl restart finteczka</code></td></tr>
+                <tr><td>Docker</td><td>Część <code>environment:</code> w pliku <code>docker-compose.yml</code>, w postaci
+                    <code>NAZWA: wartość</code>.</td><td><code>docker compose up -d</code></td></tr>
+            </tbody>
+        </table></div>
+        <p>Skrypt instalacyjny tworzy plik <code>finteczka.env</code> z przygotowanymi, pustymi wierszami - wystarczy dopisać wartość po
+            znaku równości:</p>
+        <pre><code>FINTECZKA_BondFeed__ApiKey=
+FINTECZKA_Hosting__TrustedProxies=
+FINTECZKA_Secrets__HostKeyFile=</code></pre>
+        <div class="box warn"><p class="box-title">Uwaga</p>
+            <p>W katalogu programu leży też plik <code>appsettings.json</code> z wartościami domyślnymi. Nie zmieniaj go: aktualizacja
+                podmienia cały katalog programu (a w Dockerze plik jest wewnątrz obrazu), więc zmiany by przepadły. Plik
+                <code>finteczka.env</code> i plik <code>docker-compose.yml</code> aktualizację przetrwają.</p></div>
+
+        <h3 id="tabela-ustawien">Wszystkie ustawienia serwera</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Nazwa (zmienna)</th><th>Co robi</th><th>Wartość domyślna</th><th>Kiedy zmieniać</th></tr></thead>
+            <tbody>
+                <tr><td><code>DataDirectory</code><br><code>FINTECZKA_DataDirectory</code></td>
+                    <td>Katalog danych: plik bazy, klucze serwera, kopie zabezpieczające.</td>
+                    <td><code>data</code> obok programu. Paczki ustawiają go za Ciebie: w Dockerze <code>/data</code>, w wersji LXC
+                        <code>/var/lib/finteczka</code>.</td>
+                    <td>Zwykle nigdy. Jeśli dane mają leżeć na innym dysku, w wersji LXC trzeba też pozwolić usłudze na zapis w nowym
+                        miejscu.</td></tr>
+                <tr><td><code>ConnectionStrings:FinTeczka</code><br><code>FINTECZKA_ConnectionStrings__FinTeczka</code></td>
+                    <td>Położenie pliku bazy danych.</td>
+                    <td><code>Data Source={DataDirectory}/finteczka.db</code>, czyli plik <code>finteczka.db</code> w katalogu danych.</td>
+                    <td>Nie zmieniaj - wystarcza <code>DataDirectory</code>.</td></tr>
+                <tr><td><code>Backup:Directory</code><br><code>FINTECZKA_Backup__Directory</code></td>
+                    <td>Katalog, w którym program zapisuje kopie zabezpieczające robione tuż przed przywróceniem danych z kopii.</td>
+                    <td>Podkatalog <code>kopie</code> w katalogu danych.</td>
+                    <td>Gdy kopie zabezpieczające mają trafiać na inny dysk.</td></tr>
+                <tr><td><code>MarketData:Provider</code><br><code>FINTECZKA_MarketData__Provider</code></td>
+                    <td>Skąd program bierze notowania: <code>Yahoo</code> (prawdziwe, z internetu) albo <code>Synthetic</code> (zmyślone,
+                        bez sieci).</td>
+                    <td><code>Yahoo</code></td>
+                    <td>Tylko do prób bez internetu (<a href="#tryb-bez-sieci">Tryb bez sieci</a>).</td></tr>
+                <tr><td><code>BackgroundJobs:Enabled</code><br><code>FINTECZKA_BackgroundJobs__Enabled</code></td>
+                    <td>Włącza zadania w tle: odświeżanie notowań, zadania dzienne, powiadomienia, powiadomienie bliskich i pobieranie
+                        raportów.</td>
+                    <td><code>true</code> (włączone)</td>
+                    <td>Wyjątkowo (<a href="#wylaczenie-zadan">Wyłączenie zadań w tle</a>).</td></tr>
+                <tr><td><code>Hosting:TrustedProxies</code><br><code>FINTECZKA_Hosting__TrustedProxies</code></td>
+                    <td>Od jakich adresów program przyjmuje informację o prawdziwym adresie użytkownika i o tym, że połączenie jest
+                        szyfrowane. Adresy albo sieci po przecinku.</td>
+                    <td>Puste, co znaczy: adresy lokalne i wszystkie sieci prywatne.</td>
+                    <td>Zawsze, gdy przed programem stoi serwer pośredniczący - wpisz jego adres (<a href="#zaufane-proxy">Zaufane
+                        proxy</a>).</td></tr>
+                <tr><td><code>Hosting:UseHttpsRedirection</code><br><code>FINTECZKA_Hosting__UseHttpsRedirection</code></td>
+                    <td>Program sam przekierowuje każde wejście z <code>http</code> na <code>https</code> i każe przeglądarce pamiętać, że ma
+                        używać tylko połączenia szyfrowanego.</td>
+                    <td><code>false</code> (wyłączone)</td>
+                    <td>Tylko gdy program sam obsługuje HTTPS, bez serwera pośredniczącego. Za serwerem pośredniczącym zostaw
+                        <code>false</code> - przekierowaniem zajmuje się wtedy on.</td></tr>
+                <tr><td><code>Secrets:HostKeyFile</code><br><code>FINTECZKA_Secrets__HostKeyFile</code></td>
+                    <td>Ścieżka do pliku klucza, który otwiera sejf kluczy serwera.</td>
+                    <td>Puste - sejf wyłączony, klucze serwera leżą w katalogu danych bez dodatkowej ochrony.</td>
+                    <td>Zalecane na Proxmoxie (<a href="#sejf-kluczy">Sejf kluczy</a>).</td></tr>
+                <tr><td><code>BondFeed:ApiKey</code><br><code>FINTECZKA_BondFeed__ApiKey</code></td>
+                    <td>Hasło do punktu danych o obligacjach skarbowych dla programu Portfolio Performance.</td>
+                    <td>Puste - punkt danych wyłączony.</td>
+                    <td>Gdy chcesz pobierać wartości obligacji do Portfolio Performance (<a href="#bond-feed">niżej</a>).</td></tr>
+                <tr><td><code>Logging:LogLevel:…</code></td>
+                    <td>Szczegółowość dziennika programu.</td>
+                    <td>Zwykłe komunikaty programu (<code>Information</code>), a z części technicznych tylko ostrzeżenia i błędy
+                        (<code>Warning</code>).</td>
+                    <td>Rzadko - np. na prośbę osoby, która pomaga szukać błędu.</td></tr>
+                <tr><td><code>AllowedHosts</code></td>
+                    <td>Nazwy adresów, pod którymi program zgadza się odpowiadać.</td>
+                    <td><code>*</code> - wszystkie</td>
+                    <td>Zwykle nigdy.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Trzy kolejne ustawienia nie zaczynają się od <code>FINTECZKA_</code>, bo należą do otoczenia programu. Paczki ustawiają je za
+            Ciebie:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Zmienna</th><th>Co robi</th><th>Wartość w paczkach</th><th>Kiedy zmieniać</th></tr></thead>
+            <tbody>
+                <tr><td><code>ASPNETCORE_URLS</code></td><td>Adres i port, na których program nasłuchuje.</td>
+                    <td>Port 8080 na wszystkich adresach serwera.</td>
+                    <td>Gdy port 8080 jest zajęty. W wersji LXC dopisz do <code>finteczka.env</code> np.
+                        <code>ASPNETCORE_URLS=http://0.0.0.0:9000</code>; w Dockerze prościej zmienić pierwszą liczbę w wierszu
+                        <code>ports</code>.</td></tr>
+                <tr><td><code>ASPNETCORE_ENVIRONMENT</code></td><td>Tryb pracy programu.</td><td><code>Production</code></td>
+                    <td>Nie zmieniaj.</td></tr>
+                <tr><td><code>TZ</code></td><td>Strefa czasowa.</td><td><code>Europe/Warsaw</code></td>
+                    <td>Nie zmieniaj - terminy, godziny zadań i powiadomień program liczy w czasie polskim.</td></tr>
+            </tbody>
+        </table></div>
+        <p>To, co program naprawdę odczytał, widać w <span class="ui">Dane → Ustawienia</span>, zakładka
+            <span class="ui">Serwer i poczta</span>, karta <span class="ui">System</span>: <span class="ui">Wersja</span>,
+            <span class="ui">Katalog danych</span>, <span class="ui">Dostawca notowań</span> i <span class="ui">Środowisko</span>.</p>
+
+        <h3 id="ustawienia-w-programie">Ustawienia instalacji zmieniane w programie</h3>
+        <p>Ustawienia wspólne dla całej instalacji administrator zmienia w przeglądarce: parametry notowań i stopę wolną od ryzyka w zakładce
+            <span class="ui">Źródła danych</span> (karta <span class="ui">Dane rynkowe</span>), a rejestrację nowych użytkowników w zakładce
+            <span class="ui">Użytkownicy i kopia</span> (karta <span class="ui">Użytkownicy</span>):</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co robi</th><th>Wartość domyślna</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Odświeżanie notowań co (min)</span></td><td>Co ile minut program pobiera bieżące
+                    <a class="term" href="slownik.html#notowania">notowania</a>, czyli aktualne ceny walorów. Od 1 do 1440 minut.</td>
+                    <td>15 minut</td></tr>
+                <tr><td><span class="ui">Automatyczne odświeżanie notowań</span></td><td>Wyłączone - notowania odświeżają się tylko na
+                    żądanie.</td><td>włączone</td></tr>
+                <tr><td><span class="ui">Stopa wolna od ryzyka % (Sharpe)</span></td><td>
+                    <a class="term" href="slownik.html#stopa-wolna-od-ryzyka">Stopa wolna od ryzyka</a> to zysk, jaki dałoby się mieć bez
+                    żadnego ryzyka; program porównuje z nią wyniki portfela we wskaźnikach. Jedna wartość dla wszystkich użytkowników
+                    (<a href="wskazniki.html">Wskaźniki: wyniki i ryzyko</a>).</td><td>5%</td></tr>
+                <tr><td><span class="ui">Rejestracja nowych użytkowników</span></td><td>Czy każdy, kto zna adres programu, może założyć
+                    w nim konto.</td><td>włączona</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="tryb-bez-sieci">Tryb bez sieci</h3>
+        <p>Z ustawieniem <code>FINTECZKA_MarketData__Provider=Synthetic</code> program nie pyta o notowania internetu, tylko wylicza je
+            sam - z symbolu waloru i daty, więc przy każdym uruchomieniu wychodzą takie same. Dane spółek, składy funduszy, zapasowe
+            źródła i własne źródła notowań nic wtedy nie zwracają.</p>
+        <div class="box warn"><p class="box-title">Uwaga</p>
+            <p>Notowania w tym trybie są zmyślone, więc wycena prawdziwego portfela nie ma wtedy sensu. Tryb służy do obejrzenia programu
+                albo do prób na serwerze bez dostępu do internetu. Kursy walut, inflację i ofertę obligacji program nadal próbuje pobrać
+                z sieci; gdy jej nie ma, zostają dane zapisane wcześniej (tabela inflacji ma kopię startową wbudowaną w program).</p></div>
+
+        <h3 id="wylaczenie-zadan">Wyłączenie zadań w tle</h3>
+        <p>Ustawienie <code>FINTECZKA_BackgroundJobs__Enabled=false</code> zatrzymuje wszystko, co program robi bez Twojego udziału
+            (<a href="#zadania-w-tle">Zadania w tle</a>): odświeżanie notowań, zadania dzienne, powiadomienia, powiadomienie bliskich
+            z czerwonej teczki, pobieranie raportów Interactive Brokers i własne źródła notowań. Działa dalej tylko zamykanie nieużywanych
+            kluczy danych - to zabezpieczenie, a nie wygoda.</p>
+        <div class="box warn"><p class="box-title">Uwaga</p>
+            <p>Przy wyłączonych zadaniach w tle <b>nie wychodzą żadne powiadomienia</b>, także powiadomienie bliskich z czerwonej teczki.
+                W instalacji, z której naprawdę korzystasz, zostaw wartość domyślną. Jeśli chodzi tylko o to, żeby program nie pobierał
+                notowań co kilkanaście minut, wyłącz w programie pole <span class="ui">Automatyczne odświeżanie notowań</span>.</p></div>
+
+        <h3 id="bond-feed">Wartości obligacji dla Portfolio Performance</h3>
+        <p>Portfolio Performance to osobny, niezależny program do śledzenia inwestycji. Nie zna polskich
+            <a class="term" href="slownik.html#obligacje-skarbowe">obligacji skarbowych</a> (obligacji oszczędnościowych kupowanych od
+            państwa), bo nie są notowane na giełdzie. FinTeczka może mu podawać ich wartość dzień po dniu - tak, jakby to była historia
+            notowań. Służy do tego adres <code>/api/bond-feed</code>.</p>
+        <p>Punkt danych jest wyłączony, dopóki nie ustawisz hasła w <code>FINTECZKA_BondFeed__ApiKey</code>. Bez hasła albo ze złym hasłem
+            program odpowiada, że takiej strony nie ma.</p>
+        <div class="box warn"><p class="box-title">Uwaga</p>
+            <p>Ten adres działa bez logowania - chroni go tylko hasło wpisane w adresie. Wybierz długie, losowe hasło, nie używaj hasła
+                do konta i korzystaj z niego przez HTTPS. Punkt danych nie pokazuje niczego z Twojego portfela: liczy wartość obligacji
+                wyłącznie z danych podanych w adresie.</p></div>
+        <details class="more"><summary>Dla dociekliwych: jak zbudować adres</summary>
+            <p>Przykład (wszystko w jednym wierszu):</p>
+            <pre><code>https://twoj-adres/api/bond-feed?api_key=HASŁO&amp;bond_type=EDO&amp;purchase_date=2024-09-23&amp;rate_first_year=6.55&amp;margin_next_years=1.50</code></pre>
+            <div class="tbl"><table>
+                <thead><tr><th>Parametr</th><th>Co wpisać</th></tr></thead>
+                <tbody>
+                    <tr><td><code>api_key</code></td><td>Hasło z ustawienia <code>BondFeed:ApiKey</code>.</td></tr>
+                    <tr><td><code>bond_type</code></td><td>Rodzaj obligacji: EDO, EDO10, ROS, ROS6, ROD, ROS12, COI, COI4, TOS albo OTS.
+                        Bez tego parametru program przyjmuje EDO.</td></tr>
+                    <tr><td><code>purchase_date</code></td><td>Dzień zakupu w postaci <code>RRRR-MM-DD</code>. Nie może być z przyszłości.</td></tr>
+                    <tr><td><code>rate_first_year</code></td><td>Oprocentowanie w pierwszym okresie, w procentach (z kropką, np.
+                        <code>6.55</code>). Wymagane.</td></tr>
+                    <tr><td><code>margin_next_years</code></td><td>Marża od drugiego okresu, w procentach. Wymagana dla obligacji, których
+                        oprocentowanie w kolejnych okresach zależy od inflacji.</td></tr>
+                    <tr><td><code>nominal</code></td><td>Wartość jednej obligacji. Domyślnie 100.</td></tr>
+                    <tr><td><code>coupon_mode=cumulative</code></td><td>Dla obligacji, które wypłacają odsetki co roku: do wartości doliczane
+                        są odsetki już wypłacone.</td></tr>
+                    <tr><td><code>from</code></td><td>Dzień, od którego mają być podane wartości (<code>RRRR-MM-DD</code>).</td></tr>
+                    <tr><td><code>debug=1</code></td><td>Zamiast wartości program podaje listę okresów odsetkowych z datami
+                        i oprocentowaniem - do sprawdzenia, czy dane wejściowe są dobre.</td></tr>
+                </tbody>
+            </table></div>
+            <p>Odpowiedź to lista par „dzień - wartość” (pola <code>date</code> i <code>close</code>). W Portfolio Performance, w ustawieniach
+                pobierania notowań w formacie JSON, wpisuje się <code>$[*].date</code> jako ścieżkę do daty i <code>$[*].close</code> jako
+                ścieżkę do kursu. Zasady naliczania są te same, co w rozdziale <a href="obligacje.html">Obligacje skarbowe</a>.</p>
+            <p>Gdy do policzenia bieżącego okresu brakuje jeszcze wskaźnika inflacji z GUS, program zwraca błąd zamiast szacunku -
+                Portfolio Performance zapisuje pobrane wartości na stałe, więc szacunek zostałby w nim na zawsze. Odpowiedź może być
+                pamiętana przez godzinę.</p>
+        </details>
+    </section>
+
+    <section id="https">
+        <h2>Dostęp przez serwer pośredniczący i HTTPS</h2>
+        <p>FinTeczka sama rozmawia z przeglądarką zwykłym, nieszyfrowanym połączeniem (<code>http</code>) na porcie 8080. W sieci domowej,
+            do której nikt obcy nie ma dostępu, to wystarcza. Gdy program ma być dostępny z internetu - albo gdy chcesz korzystać z kluczy
+            dostępu - potrzebne są dwie rzeczy:</p>
+        <ul>
+            <li><a class="term" href="slownik.html#https">HTTPS</a> - szyfrowane połączenie między przeglądarką a serwerem (kłódka
+                w pasku adresu). Bez niego hasła i dane płyną przez sieć otwartym tekstem i może je podejrzeć każdy po drodze.</li>
+            <li><a class="term" href="slownik.html#serwer-posredniczacy">Serwer pośredniczący</a> (po angielsku <i>reverse proxy</i>) -
+                program, który stoi przed FinTeczką: przyjmuje połączenia z internetu, szyfruje je i przekazuje dalej do FinTeczki
+                w sieci domowej. Najczęściej używane to Caddy, nginx i Traefik.</li>
+        </ul>
+        <figure><svg viewBox="0 0 720 170" role="img" aria-label="Przeglądarka łączy się przez HTTPS z serwerem pośredniczącym, a ten zwykłym połączeniem w sieci domowej z FinTeczką na porcie 8080">
+            <rect x="10" y="50" width="170" height="70" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <text x="95" y="82" text-anchor="middle" font-size="15" fill="currentColor">Przeglądarka</text>
+            <text x="95" y="103" text-anchor="middle" font-size="14" fill="currentColor">telefon, komputer</text>
+            <line x1="182" y1="85" x2="264" y2="85" stroke="var(--green)" stroke-width="2"/>
+            <path d="M273 85 l-11 -6 v12 z" fill="var(--green)"/>
+            <text x="227" y="72" text-anchor="middle" font-size="14" fill="currentColor">HTTPS</text>
+            <text x="227" y="108" text-anchor="middle" font-size="14" fill="currentColor">internet</text>
+            <rect x="275" y="50" width="170" height="70" rx="8" fill="none" stroke="var(--accent)" stroke-width="2"/>
+            <text x="360" y="82" text-anchor="middle" font-size="15" fill="currentColor">Serwer pośredniczący</text>
+            <text x="360" y="103" text-anchor="middle" font-size="14" fill="currentColor">np. Caddy</text>
+            <line x1="447" y1="85" x2="529" y2="85" stroke="var(--mut)" stroke-width="2" stroke-dasharray="6 4"/>
+            <path d="M538 85 l-11 -6 v12 z" fill="var(--mut)"/>
+            <text x="492" y="72" text-anchor="middle" font-size="14" fill="currentColor">http</text>
+            <text x="492" y="108" text-anchor="middle" font-size="14" fill="currentColor">sieć domowa</text>
+            <rect x="540" y="50" width="170" height="70" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <text x="625" y="82" text-anchor="middle" font-size="15" fill="currentColor">FinTeczka</text>
+            <text x="625" y="103" text-anchor="middle" font-size="14" fill="currentColor">port 8080</text>
+        </svg><figcaption>Z internetu widać tylko serwer pośredniczący. Połączenie do niego jest szyfrowane, a dalej - już w sieci domowej -
+            idzie zwykłym połączeniem do FinTeczki.</figcaption></figure>
+
+        <h3 id="po-co-https">Po co to wszystko</h3>
+        <ul>
+            <li><b>Hasła i dane są szyfrowane w drodze.</b> Pamiętaj, że HTTPS chroni tylko drogę przez sieć, a nie sam serwer.</li>
+            <li><b><a class="term" href="slownik.html#passkey">Klucze dostępu (passkeys)</a></b>, czyli logowanie odciskiem palca albo
+                twarzą zamiast hasła, działają tylko wtedy, gdy program widzi, że adres zaczyna się od <code>https</code>.</li>
+            <li><b>Linki w wiadomościach e-mail</b> (np. do czerwonej teczki dla bliskich) prowadzą pod adres wpisany w polu
+                <span class="ui">Adres aplikacji z internetu (do linków w mailach)</span> w karcie <span class="ui">Poczta
+                wychodząca</span>. Bez tego adresu powiadomienie bliskich może wysłać tylko zaszyfrowany plik PDF w załączniku.</li>
+        </ul>
+
+        <h3 id="wymagania-proxy">Czego FinTeczka wymaga od serwera pośredniczącego</h3>
+        <ul>
+            <li><b>Obsługi WebSocketów.</b> To stałe połączenie, którym strona na bieżąco rozmawia z serwerem. FinTeczka jest
+                na nim oparta, więc serwer pośredniczący musi je przepuszczać. Caddy robi to bez dodatkowych ustawień; w nginx
+                i Traefiku trzeba to sprawdzić.</li>
+            <li><b>Przekazania informacji o gościu</b> w nagłówkach <code>X-Forwarded-For</code> (prawdziwy adres osoby, która się
+                łączy), <code>X-Forwarded-Proto</code> (czy połączenie było szyfrowane - ma być <code>https</code>) i nazwy adresu,
+                pod który ktoś wszedł. Nagłówek to dopisek doklejany do każdego zapytania.</li>
+        </ul>
+
+        <h3 id="przyklad-caddy">Przykład: Caddy</h3>
+        <p>Wpis w pliku <code>Caddyfile</code> (FinTeczka pod adresem <code>192.168.1.50</code>, domena zmyślona):</p>
+        <pre><code>finteczka.example.pl {
+        reverse_proxy http://192.168.1.50:8080 {
+                header_up Host {host}
+                header_up X-Forwarded-Proto https
+        }
+}</code></pre>
+        <p>Po zmianie pliku wpisz <code>systemctl reload caddy</code> - Caddy wczytuje wtedy ustawienia bez przerywania pracy. Caddy sam
+            zdobywa i odnawia certyfikat potrzebny do HTTPS, sam przekazuje WebSockety i sam dopisuje nagłówek
+            <code>X-Forwarded-For</code>. Wpis nie może tego nagłówka usuwać ani nadpisywać, a <code>X-Forwarded-Proto</code> musi mieć
+            wartość <code>https</code>.</p>
+        <details class="more"><summary>Dla dociekliwych: nagłówki bezpieczeństwa</summary>
+            <p>FinTeczka sama dodaje do odpowiedzi podstawowe nagłówki bezpieczeństwa, także gdy wchodzisz wprost na port 8080. Jeśli
+                Twój serwer pośredniczący dokłada własny, wspólny zestaw takich nagłówków, jest on z programem zgodny. Jedno
+                zastrzeżenie: strony otwierane z linków czerwonej teczki proszą przeglądarkę, żeby nie zdradzała ich adresu innym
+                stronom (<code>Referrer-Policy: no-referrer</code>). Żeby serwer pośredniczący nie zastąpił tej wartości łagodniejszą,
+                w Caddy wpisz swoją ze znakiem zapytania na początku: <code>?Referrer-Policy "strict-origin-when-cross-origin"</code> -
+                znak zapytania znaczy „ustaw tylko tam, gdzie program nie podał własnej”.</p>
+        </details>
+
+        <h3 id="zaufane-proxy">Zaufane proxy: czyj adres widzi program</h3>
+        <p>Program zapisuje adres osoby, która się łączy - na przykład w dzienniku czerwonej teczki, żeby było widać, skąd ktoś ją
+            otworzył. Gdy przed FinTeczką stoi serwer pośredniczący, każde połączenie przychodzi z <i>jego</i> adresu, a prawdziwy adres
+            gościa jest tylko w nagłówku. Nagłówek może jednak dopisać każdy. Dlatego program wierzy nagłówkom wyłącznie od adresów
+            z listy zaufanych.</p>
+        <p>Domyślnie zaufane są adresy lokalne i całe sieci prywatne (czyli typowa sieć domowa). To wygodne, ale ma słabą stronę: port
+            8080 jest dostępny z całej sieci domowej, więc komputer w tej sieci, łącząc się z pominięciem serwera pośredniczącego,
+            mógłby podać w nagłówku dowolny, fałszywy adres. Dlatego za serwerem pośredniczącym wpisz jako zaufany <b>tylko jego adres</b>
+            - adres liczbowy (IP), z którego łączy się on z FinTeczką, a nie nazwę domeny.</p>
+        <pre><code>FINTECZKA_Hosting__TrustedProxies=192.168.1.20</code></pre>
+        <p>Potem uruchom program ponownie (<code>systemctl restart finteczka</code> albo <code>docker compose up -d</code>). Kilka
+            adresów albo sieci wpisuje się po przecinku, bez spacji, np. <code>192.168.1.20,192.168.1.0/28</code>.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Sytuacja</th><th>Co wpisać</th></tr></thead>
+            <tbody>
+                <tr><td>Serwer pośredniczący w sieci domowej (np. Caddy w osobnym kontenerze)</td><td>Adres IP tego serwera albo
+                    kontenera.</td></tr>
+                <tr><td>Sieć domowa, bez serwera pośredniczącego</td><td><code>127.0.0.1</code> - wtedy nikt z sieci nie poda adresu
+                    w nagłówku.</td></tr>
+                <tr><td>Serwer publiczny, bez serwera pośredniczącego</td><td>Nic - adresy publiczne nigdy nie są zaufane.</td></tr>
+            </tbody>
+        </table></div>
+        <p><b>Jak sprawdzić:</b> program pod adresem z domeną działa jak wcześniej, a logowanie kluczem dostępu przechodzi bez błędu.
+            Przy złym adresie serwera pośredniczącego program widzi <code>http</code> zamiast <code>https</code> i klucze dostępu przestają
+            działać - popraw wtedy adres. Wejście wprost na <code>http://adres-serwera:8080</code> działa zawsze; program pomija wtedy
+            tylko nagłówki.</p>
+        <div class="box warn"><p class="box-title">Uwaga</p>
+            <p>Błędny wpis (np. literówka w adresie) albo wartość bez żadnego adresu, np. sam przecinek, <b>zatrzymuje start programu</b>.
+                W dzienniku jest wtedy komunikat zaczynający się od <code>Hosting:TrustedProxies:</code>. Popraw wiersz i uruchom
+                usługę ponownie.</p></div>
+    </section>
+
+    <section id="aktualizacja">
+        <h2>Aktualizacja i powrót do poprzedniej wersji</h2>
+        <p>Nowe wydania pojawiają się w sekcji <a href="../#pobierz">„Pobierz”</a>. Numer wersji, która działa u Ciebie, widać
+            w <span class="ui">Dane → Ustawienia</span>, zakładka <span class="ui">Serwer i poczta</span>, karta
+            <span class="ui">System</span>, wiersz <span class="ui">Wersja</span>.</p>
+        <div class="box tip"><p class="box-title">Wskazówka</p>
+            <p>Przed każdą aktualizacją zrób w programie <a href="#kopie">kopię zapasową</a> i zapisz ją poza serwerem. To kilka minut,
+                a daje pewność niezależną od tego, jak pójdzie aktualizacja.</p></div>
+
+        <h3 id="baza-przy-starcie">Co dzieje się z bazą danych</h3>
+        <p>Nowa wersja programu bywa przygotowana na inny układ danych niż poprzednia. FinTeczka dostosowuje bazę <b>sama, przy pierwszym
+            starcie nowej wersji</b> - niczego nie trzeba uruchamiać ręcznie. Trwa to zwykle chwilę; w tym czasie strona jeszcze nie
+            odpowiada.</p>
+        <p>Ma to jeden skutek: baza poprawiona przez nową wersję może już nie pasować do starej. Dlatego do poprzedniej wersji programu
+            wraca się <b>zawsze razem z danymi sprzed aktualizacji</b>, a nie z samym programem.</p>
+
+        <h3 id="aktualizacja-lxc">Wersja LXC: jedno polecenie albo skrypt <code>update.sh</code></h3>
+        <p>Jeśli instalowałeś program skryptem <code>install.sh</code> albo <code>proxmox-lxc.sh</code>, do aktualizacji wystarczy jedno
+            polecenie (pobiera nową paczkę, sprawdza sumę <code>SHA256SUMS</code> i uruchamia opisany niżej <code>update.sh</code> z kopią danych
+            i automatycznym powrotem w razie błędu):</p>
+        <pre><code>sudo finteczka-update                 # wewnątrz kontenera / na Debianie
+pct exec 120 -- finteczka-update      # z powłoki hosta Proxmox (dla kontenera 120)</code></pre>
+        <p>Wariant ręczny z pobraną paczką <code>.tar.gz</code>:</p>
+        <ol class="steps">
+            <li>Pobierz nową paczkę i przenieś ją na serwer tak samo jak przy instalacji (<a href="#lxc-paczka">Krok 2</a>).</li>
+            <li>Jako <code>root</code> rozpakuj ją i uruchom skrypt aktualizacji, który jest w każdej paczce obok <code>install.sh</code>:
+                <pre><code>rm -rf finteczka-linux-x64
+tar xzf finteczka-linux-x64.tar.gz
+./finteczka-linux-x64/update.sh</code></pre>
+                Pierwsze polecenie usuwa katalog po poprzednim rozpakowaniu, drugie rozpakowuje nową paczkę, trzecie uruchamia
+                aktualizację. Na Proxmoxie to samo zrobisz z serwera:
+                <pre><code>pct push 120 /root/finteczka-linux-x64.tar.gz /root/finteczka-linux-x64.tar.gz
+pct exec 120 -- bash -c 'cd /root &amp;&amp; rm -rf finteczka-linux-x64 &amp;&amp; tar xzf finteczka-linux-x64.tar.gz &amp;&amp; ./finteczka-linux-x64/update.sh'</code></pre></li>
+            <li>Poczekaj na komunikat <code>Aktualizacja zakończona: http://…:8080</code>.</li>
+        </ol>
+        <p>Skrypt można też uruchomić wprost na spakowanej paczce: <code>./update.sh finteczka-linux-x64.tar.gz</code>.</p>
+        <p>Co robi <code>update.sh</code>:</p>
+        <ol class="steps">
+            <li>zatrzymuje usługę i robi kopię całego katalogu danych w <code>/var/backups/finteczka</code>, w pliku o nazwie
+                <code>data-RRRRMMDD-GGMMSS.tar.gz</code> (data i godzina aktualizacji);</li>
+            <li>przenosi bieżącą wersję programu do <code>/opt/finteczka.prev</code>, a nową kopiuje do <code>/opt/finteczka</code>;</li>
+            <li>uruchamia usługę i do 60 sekund czeka, aż program odpowie pod adresem kontrolnym <code>/health</code> (to adres, pod
+                którym program mówi tylko „działam”);</li>
+            <li>gdy wszystko jest w porządku, usuwa starsze kopie danych - zostaje 5 najnowszych;</li>
+            <li>gdy nowa wersja nie ruszy, <b>przywraca poprzednią wersję i dane z kopii</b> zrobionej w pierwszym kroku, a w oknie
+                terminala pokazuje ostatnie wpisy dziennika z przyczyną.</li>
+        </ol>
+        <p>Plik ustawień <code>/etc/finteczka/finteczka.env</code> i użytkownik <code>finteczka</code> zostają bez zmian. Jeśli program
+            działa u Ciebie na innym porcie niż 8080, podaj go skryptowi, żeby wiedział, gdzie sprawdzać:
+            <code>FINTECZKA_PORT=9000 ./update.sh</code>.</p>
+
+        <h3 id="powrot-lxc">Ręczny powrót do poprzedniej wersji (LXC)</h3>
+        <p>Zwykle nie jest potrzebny - skrypt wraca sam, gdy nowa wersja nie ruszy. Przydaje się, gdy nowa wersja działa, ale chcesz
+            z niej zrezygnować. Najpierw sprawdź nazwę kopii danych sprzed aktualizacji: <code>ls -1t /var/backups/finteczka</code>
+            (wypisuje kopie od najnowszej).</p>
+        <pre><code>ARCHIWUM=/var/backups/finteczka/data-RRRRMMDD-GGMMSS.tar.gz
+systemctl stop finteczka
+test -d /opt/finteczka.prev &amp;&amp; rm -rf /opt/finteczka &amp;&amp; mv /opt/finteczka.prev /opt/finteczka
+test -f "$ARCHIWUM" &amp;&amp; rm -rf /var/lib/finteczka.przed-cofnieciem &amp;&amp; mv /var/lib/finteczka /var/lib/finteczka.przed-cofnieciem &amp;&amp; tar -xzf "$ARCHIWUM" -C /var/lib
+systemctl start finteczka</code></pre>
+        <div class="tbl"><table>
+            <thead><tr><th>Wiersz</th><th>Co robi</th></tr></thead>
+            <tbody>
+                <tr><td>1</td><td>Zapamiętuje nazwę wybranej kopii danych - wstaw tu prawdziwą nazwę pliku.</td></tr>
+                <tr><td>2</td><td>Zatrzymuje program.</td></tr>
+                <tr><td>3</td><td>Jeśli istnieje poprzednia wersja programu, usuwa bieżącą i wstawia poprzednią na jej miejsce.</td></tr>
+                <tr><td>4</td><td>Jeśli kopia danych istnieje, odkłada obecne dane do <code>/var/lib/finteczka.przed-cofnieciem</code>
+                    i rozpakowuje w ich miejsce dane z kopii.</td></tr>
+                <tr><td>5</td><td>Uruchamia program.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Przy błędnej nazwie kopii albo braku <code>/opt/finteczka.prev</code> nic nie zostaje usunięte. Obecne dane trafiają do
+            <code>/var/lib/finteczka.przed-cofnieciem</code> - usuń ten katalog, gdy wszystko działa. Wszystko, co zostało wpisane
+            do programu po aktualizacji, przy takim powrocie przepada.</p>
+
+        <h3 id="aktualizacja-docker">Wersja Docker</h3>
+        <p>Aktualizacja to pobranie nowego obrazu i ponowne uruchomienie kontenera. Dane zostają w magazynie
+            <code>finteczka-data</code>, a bazę program dostosowuje przy starcie.</p>
+        <pre><code>docker compose pull
+docker compose up -d</code></pre>
+        <p>Pierwsze polecenie pobiera nowy obraz, drugie tworzy z niego kontener w miejsce starego.</p>
+        <div class="box warn"><p class="box-title">Uwaga</p>
+            <p>W wersji Docker nie ma skryptu, który robi kopię danych i w razie kłopotów wraca do poprzedniej wersji. Kopię zapasową
+                przed aktualizacją trzeba zrobić samodzielnie - bez niej powrót do starszej wersji może być niemożliwy, bo baza będzie
+                już dostosowana do nowej.</p></div>
+    </section>
+
+    <section id="kopie">
+        <h2>Kopie zapasowe i odtworzenie</h2>
+        <p><a class="term" href="slownik.html#kopia-zapasowa">Kopia zapasowa</a> to drugi egzemplarz danych, trzymany w innym miejscu
+            na wypadek awarii, kradzieży sprzętu albo pomyłki. W FinTeczce są wszystkie Twoje finanse - bez kopii awaria dysku oznacza
+            ich utratę. Masz do wyboru trzy rodzaje kopii, które się uzupełniają:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Rodzaj kopii</th><th>Kto ją robi</th><th>Do czego służy</th></tr></thead>
+            <tbody>
+                <tr><td><b>Plik kopii całej instalacji</b> (<code>.ftkopia</code>)</td><td>Administrator, w przeglądarce.</td>
+                    <td>Najważniejsza. Jeden plik zaszyfrowany hasłem, niezależny od serwera - można z niego odtworzyć wszystko na zupełnie
+                        nowej instalacji.</td></tr>
+                <tr><td><b>Kopia katalogu danych</b></td><td>W wersji LXC skrypt aktualizacji, przy każdej aktualizacji. Można też ręcznie.</td>
+                    <td>Szybki powrót do stanu sprzed aktualizacji na tym samym serwerze.</td></tr>
+                <tr><td><b>Kopia całego kontenera</b></td><td>Proxmox, według harmonogramu.</td>
+                    <td>Odtworzenie całego kontenera - programu, danych i ustawień - po awarii.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="plik-kopii">Plik kopii całej instalacji</h3>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dane → Ustawienia</span>, zakładka <span class="ui">Użytkownicy i kopia</span>,
+            karta <span class="ui">Kopia zapasowa</span></p>
+        <p>Kopię tworzy i przywraca tylko administrator. Ekran opisuje szczegółowo rozdział <a href="ustawienia.html">Ustawienia</a>;
+            tutaj najważniejsze zasady.</p>
+        <ol class="steps">
+            <li>W części <span class="ui">Utwórz kopię</span> wpisz <span class="ui">Hasło do kopii</span> (co najmniej 12 znaków)
+                i powtórz je w polu <span class="ui">Powtórz hasło</span>.</li>
+            <li>Kliknij <span class="ui">Utwórz i pobierz kopię</span>. Przeglądarka pobiera plik o nazwie w rodzaju
+                <code>finteczka-kopia-2026-10-15_12-00.ftkopia</code> (data i godzina utworzenia).</li>
+            <li>Program potwierdza, co trafiło do kopii: liczbę kont maklerskich, transakcji, operacji bankowych, odczytów liczników,
+                wpisów czerwonej teczki i notowań.</li>
+            <li>Przenieś plik poza serwer - na inny dysk, do innego budynku albo do zaufanej chmury.</li>
+        </ol>
+        <div class="box warn"><p class="box-title">Uwaga - hasła do kopii nie da się odzyskać</p>
+            <p>Program nigdzie nie zapisuje hasła do kopii. Bez niego plik jest bezużyteczny - nikt go nie otworzy. Zapisz hasło poza
+                serwerem: w menedżerze haseł albo na wydruku w papierowej czerwonej teczce.</p></div>
+
+        <h3 id="co-w-kopii">Co zawiera kopia, a czego nie</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>W kopii jest</th><th>W kopii nie ma</th></tr></thead>
+            <tbody>
+                <tr><td>Konta wszystkich użytkowników z ich hasłami, kluczami dostępu i ustawieniami logowania.</td>
+                    <td>Otwartych sesji logowania - po przywróceniu każdy loguje się ponownie.</td></tr>
+                <tr><td>Wszystkie dane użytkowników: rachunki, transakcje, wydatki, media, nieruchomości, czerwona teczka, ustawienia,
+                    historia analiz.</td>
+                    <td>Ustawień serwera z pliku <code>finteczka.env</code> albo <code>docker-compose.yml</code> - zapisz je osobno.</td></tr>
+                <tr><td>Dane wspólne: katalog walorów, historia notowań, kursy walut, inflacja, serie obligacji.</td>
+                    <td>Pliku klucza sejfu ani hasła odzyskiwania sejfu - nowa instalacja ma własny sejf.</td></tr>
+                <tr><td>Ustawienia instalacji i sekrety serwera: hasło do poczty, klucze do zewnętrznych źródeł danych, odpowiedzi
+                    bliskich do czerwonej teczki.</td>
+                    <td>Kopii zabezpieczających i kopii danych z aktualizacji, które leżą na serwerze jako osobne pliki.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Dane użytkowników są w kopii <a class="term" href="slownik.html#szyfrowanie">zaszyfrowane</a> ich hasłami - tak samo jak
+            w bazie. Sekrety serwera są w niej zapisane w postaci czytelnej, a całość chroni hasło kopii. Dzięki temu kopia nie zależy
+            od żadnego klucza z serwera: wystarczą plik i hasło. Z tego samego powodu plik i hasło trzeba chronić jak klucze do całej
+            instalacji.</p>
+        <p>Jeśli w chwili tworzenia kopii któregoś sekretu nie da się odczytać (np. przy zamkniętym sejfie kluczy), program wypisuje pod
+            przyciskiem ostrzeżenie. Taki sekret zadziała po przywróceniu w tej samej instalacji, a w innej trzeba go będzie wpisać
+            ponownie.</p>
+
+        <h3 id="jak-czesto">Jak często robić kopie</h3>
+        <ul>
+            <li><b>Plik <code>.ftkopia</code></b> - np. raz w miesiącu i przed każdą aktualizacją. Po większym porządkowaniu danych
+                (duży import, uzupełnienie wielu lat) warto zrobić dodatkową.</li>
+            <li><b>Kopia kontenera na Proxmoxie</b> - codziennie, bez Twojego udziału (harmonogram niżej).</li>
+            <li><b>Przegląd raz na kwartał</b>: sprawdź, czy kopie naprawdę powstają, zrób świeży plik <code>.ftkopia</code> i sprawdź
+                hasło odzyskiwania sejfu przyciskiem <span class="ui">Sprawdź</span>.</li>
+        </ul>
+        <div class="box tip"><p class="box-title">Wskazówka - karta awaryjna</p>
+            <p>Trzymaj poza serwerem, w dwóch miejscach (menedżer haseł i papier): hasło odzyskiwania sejfu kluczy, login i hasło
+                administratora, ostatni plik <code>.ftkopia</code> z hasłem do niego oraz tę instrukcję. Zapisz też, <i>gdzie</i> leży
+                każda z tych rzeczy - po awarii liczy się czas.</p></div>
+
+        <h3 id="przywrocenie">Przywrócenie kopii w działającej instalacji</h3>
+        <p>W tej samej karcie, w części <span class="ui">Przywróć z kopii</span>. Przywrócenie <b>zastępuje wszystkie obecne dane</b>
+            danymi z kopii - wszystkich użytkowników naraz, nie da się przywrócić danych jednej osoby.</p>
+        <ol class="steps">
+            <li>Kliknij <span class="ui">Wybierz plik kopii</span> i wskaż plik <code>.ftkopia</code> (najwyżej 2&nbsp;GB).</li>
+            <li>Wpisz <span class="ui">Hasło do kopii</span> i kliknij <span class="ui">Sprawdź kopię</span>. Program niczego jeszcze nie
+                zmienia - pokazuje, co jest w pliku: <span class="ui">Utworzona</span> (kiedy i przez kogo),
+                <span class="ui">Wersja aplikacji</span>, <span class="ui">Użytkownicy</span> i <span class="ui">Zawartość</span>.</li>
+            <li>Zaznacz <span class="ui">Rozumiem, że wszystkie obecne dane zostaną zastąpione danymi z tej kopii.</span></li>
+            <li>Kliknij <span class="ui">Przywróć dane z kopii</span>, a po zakończeniu <span class="ui">Przejdź do logowania</span>.
+                Loginy i hasła są takie jak w kopii.</li>
+        </ol>
+        <p>Zanim program podmieni dane, zapisuje na serwerze <b>kopię zabezpieczającą</b> obecnego stanu, zaszyfrowaną tym samym hasłem,
+            które właśnie zostało podane. Trzy najnowsze takie kopie widać niżej, w części <span class="ui">Kopie zabezpieczające na
+            serwerze</span>, z przyciskiem <span class="ui">Pobierz</span>. To koło ratunkowe na wypadek przywrócenia nie tego pliku.</p>
+        <p>Kopii z <b>nowszej</b> wersji programu nie da się przywrócić w starszej - program pisze wtedy:
+            <span class="ui">Kopia pochodzi z nowszej wersji aplikacji</span> i prosi o aktualizację. W drugą stronę działa: starszą
+            kopię można przywrócić w nowszej wersji.</p>
+
+        <h3 id="odtworzenie">Odtworzenie na nowej instalacji</h3>
+        <p>Po awarii serwera albo przy przenosinach na inny sprzęt wystarczą plik <code>.ftkopia</code> i hasło do niego.</p>
+        <ol class="steps">
+            <li>Zainstaluj FinTeczkę od nowa - w tej samej albo nowszej wersji niż ta, w której powstała kopia. Jeśli korzystasz
+                z sejfu kluczy, włącz go teraz.</li>
+            <li><b>Nie zakładaj konta.</b> Otwórz adres programu i na ekranie pierwszego konta kliknij
+                <span class="ui">Przywróć dane z kopii zapasowej</span> (to strona <code>/przywracanie</code>).</li>
+            <li>Na stronie <span class="ui">Przywracanie kopii</span> kliknij <span class="ui">Wybierz plik kopii</span>, wpisz hasło,
+                kliknij <span class="ui">Sprawdź kopię</span>, a potem <span class="ui">Przywróć dane z kopii</span>.</li>
+            <li>Kliknij <span class="ui">Przejdź do logowania</span>. Wracają wszystkie dane i wszystkie konta z dotychczasowymi hasłami -
+                każda osoba loguje się tak jak przedtem, a jej dane otwiera to samo hasło.</li>
+            <li>Uzupełnij to, czego w kopii nie ma: ustawienia serwera w pliku <code>finteczka.env</code>, serwer pośredniczący,
+                harmonogram kopii, a przy sejfie kluczy - nowe hasło odzyskiwania (to nowy sejf; hasło może być takie samo jak dawniej).</li>
+        </ol>
+        <figure><a href="../img/instrukcja/przywracanie.webp"><img src="../img/instrukcja/przywracanie.webp" width="1600" height="1000" loading="lazy" alt="Strona „Przywracanie kopii” w pustej instalacji po sprawdzeniu pliku: nazwa pliku kopii, pole hasła, podsumowanie - kiedy i przez kogo kopia została utworzona, wersja aplikacji, użytkownicy i zawartość - oraz przycisk „Przywróć dane z kopii”"></a><figcaption>Po przycisku „Sprawdź kopię” program pokazuje, co jest w pliku - dopiero „Przywróć dane z kopii” wczytuje dane (kopia na rysunku jest zmyślona).</figcaption></figure>
+        <p>Strona przywracania działa bez logowania <b>tylko w pustej instalacji</b>, zanim powstanie pierwsze konto. Gdy konto już
+            istnieje, pokazuje informację <span class="ui">Bez logowania kopię można przywrócić tylko w pustej instalacji, zanim powstanie
+            pierwsze konto.</span> - wtedy zaloguj się jako administrator i przywróć kopię w Ustawieniach.</p>
+        <div class="box note"><p class="box-title">Warto wiedzieć - czerwona teczka po przywróceniu</p>
+            <p>Kopia zawiera daty ostatniej aktywności sprzed jej zrobienia. Żeby teczki nie poszły do bliskich tylko dlatego, że kopia
+                jest stara, po przywróceniu odliczanie w powiadomieniu bliskich zaczyna się od nowa, od chwili przywrócenia. Teczka,
+                która przed zrobieniem kopii była już wysłana, wraca unieważniona - linki z dawnych wiadomości nie działają. Teczki
+                próbne, których termin minął, są odwołane (<a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a>).</p></div>
+
+        <h3 id="kopia-katalogu">Kopia katalogu danych (LXC)</h3>
+        <p>Skrypt aktualizacji robi ją sam i trzyma 5 ostatnich w <code>/var/backups/finteczka</code>. Jak z niej skorzystać, opisuje
+            <a href="#powrot-lxc">ręczny powrót do poprzedniej wersji</a>. Taką samą kopię można zrobić w dowolnej chwili:</p>
+        <pre><code>systemctl stop finteczka
+tar -czf /root/finteczka-dane.tar.gz -C /var/lib finteczka
+systemctl start finteczka</code></pre>
+        <p>Pierwsze polecenie zatrzymuje program (tylko wtedy plik bazy jest na pewno kompletny), drugie pakuje cały katalog danych do
+            jednego pliku, trzecie uruchamia program ponownie.</p>
+        <div class="box warn"><p class="box-title">Uwaga</p>
+            <p>Katalog danych zawiera także klucze serwera. Bez <a href="#sejf-kluczy">sejfu kluczy</a> leżą one w kopii w postaci
+                czytelnej, więc kto zdobędzie taką kopię, odczyta sekrety serwera (np. hasło do poczty) oraz nazwy i adresy e-mail
+                użytkowników. Danych zaszyfrowanych hasłami użytkowników to nie odsłania, ale takie kopie przechowuj równie starannie
+                jak sam serwer.</p></div>
+
+        <h3 id="kopia-kontenera">Kopia całego kontenera (Proxmox)</h3>
+        <p>W panelu Proxmoxa: <span class="ui">Datacenter → Backup → Add</span>. Przykładowe ustawienia z instrukcji dla Proxmoxa:</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Pole</th><th>Co wybrać</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Storage</span></td><td>Magazyn <b>poza dyskami serwera</b>: osobny serwer kopii, dysk sieciowy
+                    albo dysk USB. Kopia na tym samym dysku co program nie chroni przed awarią dysku.</td></tr>
+                <tr><td><span class="ui">Schedule</span></td><td>Np. codziennie o 2:30.</td></tr>
+                <tr><td><span class="ui">Selection mode</span></td><td><span class="ui">Include selected VMs</span> i kontener z FinTeczką.</td></tr>
+                <tr><td><span class="ui">Mode</span></td><td><span class="ui">Snapshot</span> - kopia bez zatrzymywania programu.
+                    <span class="ui">Stop</span> jest pewniejszy, ale daje krótką przerwę w działaniu.</td></tr>
+                <tr><td><span class="ui">Retention</span></td><td>Ile kopii trzymać, np. 7 dziennych, 4 tygodniowe i 3 miesięczne.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Pierwszą kopię warto zrobić od razu, poleceniem <code>vzdump 120 --storage NAZWA-MAGAZYNU --mode snapshot --compress zstd</code>
+            (robi kopię kontenera 120 we wskazanym magazynie). Odtwarzanie kontenera z kopii krok po kroku opisuje instrukcja dla
+            Proxmoxa z sekcji <a href="../#pobierz">„Pobierz”</a>.</p>
+
+        <h3 id="co-po-awarii">Co się stało - po którą kopię sięgnąć</h3>
+        <div class="tbl"><table>
+            <thead><tr><th>Sytuacja</th><th>Co robisz</th></tr></thead>
+            <tbody>
+                <tr><td>Nieudana aktualizacja</td><td>Zwykle nic - skrypt sam wraca do poprzedniej wersji. Ręcznie: kopia katalogu danych.</td></tr>
+                <tr><td>Zepsuł się kontener, serwer Proxmox działa</td><td>Odtwórz kontener z kopii kontenera. Sejf kluczy otworzy się
+                    sam, bo plik klucza na serwerze jest cały.</td></tr>
+                <tr><td>Padł cały serwer, kopie kontenera są na innym nośniku</td><td>Odtwórz kontener na nowym serwerze, utwórz nowy plik
+                    klucza i otwórz sejf hasłem odzyskiwania (<a href="#sejf-po-awarii">Po awarii serwera</a>).</td></tr>
+                <tr><td>Nie ma kopii kontenera, jest plik <code>.ftkopia</code></td><td><a href="#odtworzenie">Nowa instalacja
+                    i przywracanie</a>.</td></tr>
+                <tr><td>Ktoś przez pomyłkę skasował albo zepsuł dane</td><td>Przywróć ostatni plik <code>.ftkopia</code> - pamiętaj, że
+                    cofa to dane wszystkich użytkowników do dnia kopii.</td></tr>
+            </tbody>
+        </table></div>
+    </section>
+
+    <section id="sejf-kluczy">
+        <h2>Sejf kluczy na Proxmoxie</h2>
+        <p>FinTeczka przechowuje kilka <b>sekretów serwera</b>: hasło do skrzynki pocztowej, klucze do zewnętrznych źródeł danych,
+            odpowiedzi bliskich do czerwonej teczki oraz to, co pozwala jej rozpoznawać zalogowane osoby i chronić ich nazwy i adresy
+            e-mail. Sekrety są zaszyfrowane, ale klucze do nich leżą w katalogu danych - tuż obok. Trafiają więc do każdej kopii danych
+            i każdej kopii kontenera. Kto ukradnie taką kopię, dostaje zamek razem z kluczem.</p>
+        <p><a class="term" href="slownik.html#sejf-kluczy">Sejf kluczy</a> rozdziela te dwie rzeczy. Klucze serwera zostają zaszyfrowane,
+            a otworzyć je może tylko:</p>
+        <ul>
+            <li><b>mały plik klucza</b>, który leży na serwerze Proxmox, <i>poza</i> kontenerem, i jest do niego podpięty tylko do
+                odczytu - Proxmox nie wkłada go do kopii kontenera;</li>
+            <li>albo <b>hasło odzyskiwania</b>, które znasz tylko Ty - na wypadek, gdyby serwer razem z plikiem przepadł.</li>
+        </ul>
+        <p>Skradziona kopia kontenera, katalogu danych czy bazy nie wystarcza wtedy do odczytania sekretów. To zabezpieczenie zalecane,
+            ale nieobowiązkowe: bez niego program działa tak samo, a w Ustawieniach pokazuje ostrzeżenie, że sejf jest wyłączony.</p>
+        <div class="box note"><p class="box-title">Warto wiedzieć</p>
+            <p>Sejf chroni sekrety serwera. Dane użytkowników - portfele, wydatki, teczki - są dodatkowo zaszyfrowane ich własnymi hasłami,
+                niezależnie od sejfu (<a href="bezpieczenstwo.html">Logowanie i ochrona danych</a>).</p></div>
+
+        <h3 id="sejf-wlaczenie">Włączenie krok po kroku</h3>
+        <p>Polecenia wpisuje się na serwerze Proxmox. Przykład dotyczy kontenera numer 120.</p>
+        <pre><code>mkdir -p /srv/finteczka-hostkey
+openssl rand -out /srv/finteczka-hostkey/host.key 32
+U=$(pct exec 120 -- id -u finteczka); chown -R $((100000 + U)):$((100000 + U)) /srv/finteczka-hostkey
+chmod 500 /srv/finteczka-hostkey &amp;&amp; chmod 400 /srv/finteczka-hostkey/host.key
+pct set 120 -mp0 /srv/finteczka-hostkey,mp=/etc/finteczka/hostkey,ro=1
+pct reboot 120
+pct exec 120 -- runuser -u finteczka -- wc -c /etc/finteczka/hostkey/host.key</code></pre>
+        <div class="tbl"><table>
+            <thead><tr><th>Wiersz</th><th>Co robi</th></tr></thead>
+            <tbody>
+                <tr><td>1</td><td>Tworzy na serwerze katalog na plik klucza - na dysku serwera, poza dyskiem kontenera.</td></tr>
+                <tr><td>2</td><td>Zapisuje plik klucza: 32 losowe bajty. Nie uruchamiaj tego polecenia ponownie, gdy plik już istnieje -
+                    nowy plik zamyka sejf do czasu wpisania hasła odzyskiwania.</td></tr>
+                <tr><td>3</td><td>Oddaje katalog i plik użytkownikowi, pod którym działa program. W kontenerze nieuprzywilejowanym numery
+                    użytkowników są na serwerze przesunięte o 100&nbsp;000, stąd dodawanie; w kontenerze uprzywilejowanym wpisuje się sam
+                    numer, bez 100&nbsp;000.</td></tr>
+                <tr><td>4</td><td>Ogranicza uprawnienia: plik może czytać tylko jego właściciel.</td></tr>
+                <tr><td>5</td><td>Podpina katalog do kontenera tylko do odczytu (<code>ro=1</code>). <code>mp0</code> to numer punktu
+                    podpięcia - użyj pierwszego wolnego; zajęte pokaże <code>pct config 120</code>.</td></tr>
+                <tr><td>6</td><td>Uruchamia kontener ponownie, żeby podpięcie zadziałało.</td></tr>
+                <tr><td>7</td><td>Sprawdza, czy program widzi plik. Poprawny wynik to <code>32 /etc/finteczka/hostkey/host.key</code>.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Potem, w kontenerze:</p>
+        <ol class="steps">
+            <li>W pliku <code>/etc/finteczka/finteczka.env</code> uzupełnij wiersz
+                <code>FINTECZKA_Secrets__HostKeyFile=/etc/finteczka/hostkey/host.key</code>.</li>
+            <li>Uruchom usługę ponownie: <code>systemctl restart finteczka</code>. Przy tym pierwszym starcie program szyfruje klucze
+                serwera i sekrety na nowo. Jeśli ktoś był zalogowany, zostaje jednorazowo wylogowany.</li>
+            <li>W programie otwórz <span class="ui">Dane → Ustawienia</span>, zakładka <span class="ui">Serwer i poczta</span>, karta
+                <span class="ui">Sejf kluczy serwera</span>. Wiersz <span class="ui">Plik klucza z hosta</span> pokazuje ścieżkę do
+                pliku - to znak, że sejf działa.</li>
+            <li>Wpisz <span class="ui">Hasło odzyskiwania</span> (co najmniej 12 znaków, najlepiej kilka słów), powtórz je w polu
+                <span class="ui">Powtórz hasło</span>, podaj <span class="ui">Hasło Twojego konta</span> i kliknij
+                <span class="ui">Ustaw hasło odzyskiwania</span>.</li>
+            <li>Wpisz hasło jeszcze raz w polu <span class="ui">Sprawdź hasło odzyskiwania</span> i kliknij
+                <span class="ui">Sprawdź</span>. Sprawdzenie niczego nie zmienia - potwierdza tylko, że zapisane hasło jest właściwe.</li>
+            <li>Zapisz hasło odzyskiwania w dwóch miejscach poza serwerem (menedżer haseł, papierowa czerwona teczka).</li>
+        </ol>
+        <figure class="narrow"><a href="../img/instrukcja/sejf-kluczy.webp"><img src="../img/instrukcja/sejf-kluczy.webp" width="962" height="738" loading="lazy" alt="Karta „Sejf kluczy serwera”: ostrzeżenie „Sejf wyłączony” i lista sekretów ze stanem - hasło poczty wychodzącej, klucze usług, sekret do kluczy użytkowników, odpowiedzi bliskich, klucze awaryjne"></a><figcaption>Karta „Sejf kluczy serwera” w instalacji, w której sejf nie jest jeszcze włączony: ostrzeżenie u góry, pod nim lista sekretów i ich stan.</figcaption></figure>
+        <p>Niżej w tej samej karcie widać stan każdego sekretu (np. „czytelne” albo „nieustawione”), osobno odpowiedzi bliskich
+            i klucze awaryjne użytkowników. Pełny opis karty: <a href="ustawienia.html">Ustawienia</a>.</p>
+
+        <h3 id="sejf-stare-kopie">Stare kopie: usuń wszystkie sprzed włączenia sejfu</h3>
+        <div class="box warn"><p class="box-title">Uwaga</p>
+            <p>Jeśli program działał już bez sejfu, to kopie danych w <code>/var/backups/finteczka</code>, kopie kontenera i jego migawki
+                zrobione wcześniej zawierają klucze serwera w postaci czytelnej. Sejf szyfruje sekrety na nowo, ale ich nie wymienia -
+                stary klucz ze starej kopii nadal by je otwierał, także w dzisiejszej bazie. Dlatego <b>usuń wszystkie takie kopie, bez
+                wyjątków</b>, i zrób nowe. Zmiana hasła do poczty tego nie naprawia. Polecenia do sprzątania są w instrukcji dla
+                Proxmoxa.</p></div>
+        <p>Właśnie dlatego najprościej włączyć sejf zaraz po instalacji, zanim powstanie pierwsze konto i pierwsza kopia.</p>
+        <p>Pliku <code>host.key</code> nie kopiuj razem z kopiami kontenera - cały sens sejfu polega na tym, że leżą osobno. Po awarii
+            serwera wystarczą nowy plik i hasło odzyskiwania.</p>
+
+        <h3 id="sejf-po-awarii">Po awarii serwera</h3>
+        <ol class="steps">
+            <li>Zanim uruchomisz kontener odtworzony z kopii, utwórz na nowym serwerze katalog <code>/srv/finteczka-hostkey</code>
+                i nowy plik <code>host.key</code> (wiersze 1-4 z włączania sejfu). Bez tego katalogu Proxmox nie uruchomi kontenera.</li>
+            <li>Uruchom kontener. Program startuje od razu, a dane są na miejscu, ale sekrety zapisane wcześniej są zamknięte - nowy plik
+                ich nie otwiera. Wszyscy muszą zalogować się ponownie.</li>
+            <li>Zaloguj się jako administrator. W karcie <span class="ui">Sejf kluczy serwera</span> wiersz
+                <span class="ui">Hasło odzyskiwania</span> ma wartość „potrzebne do otwarcia sejfu”. Wpisz hasło odzyskiwania i kliknij
+                <span class="ui">Otwórz sejf</span>.</li>
+            <li>Sekrety znów są czytelne, a sejf od tej chwili otwiera się sam nowym plikiem.</li>
+        </ol>
+        <p>Jeśli logujesz się z kodem z aplikacji w telefonie, program poprosi o hasło odzyskiwania sejfu już na stronie potwierdzenia
+            logowania - kody są chronione kluczem serwera i przy zamkniętym sejfie nie działają. Klucze dostępu działają od razu.
+            Dopóki sejf jest zamknięty, hasła pozostałych użytkowników nie otwierają ich danych; program pokazuje im o tym komunikat.</p>
+        <p>Pomyłki są liczone: po 5 błędnych hasłach odzyskiwania z rzędu program przez minutę w ogóle nie sprawdza hasła sejfu, a każda
+            kolejna seria pomyłek wydłuża przerwę dwukrotnie, najwyżej do 30 minut. Hasła do konta administratora to nie blokuje.</p>
+
+        <h3 id="sejf-bez-hasla">Gdy nie ma hasła odzyskiwania</h3>
+        <p>Najpierw sprawdź, czy masz plik <code>.ftkopia</code> sprzed awarii. Jego przywrócenie zwraca wszystko, bo kopia nie zależy
+            od sejfu. Jeśli nie ma ani hasła, ani kopii, zostaje ostateczność: w karcie sejfu rozwiń
+            <span class="ui">Nie mam hasła odzyskiwania sejfu</span>, wpisz na potwierdzenie słowa <code>porzucam zamknięte klucze</code>
+            i swoje hasło, a potem kliknij <span class="ui">Porzuć zamknięte klucze</span>. Tego nie da się cofnąć. Skutki:</p>
+        <ul>
+            <li>hasło do poczty i klucze do źródeł danych trzeba wpisać ponownie;</li>
+            <li>użytkownicy otwierają swoje dane kodem odzyskiwania (program poprosi o niego po zalogowaniu); kto go nie ma, zaczyna
+                od nowa;</li>
+            <li>nazwy użytkowników wracają do loginów, a adresy e-mail trzeba wpisać ponownie w Profilu;</li>
+            <li>osoby z czerwonych teczek, ich odpowiedzi i wiadomości osobiste trzeba dodać ponownie;</li>
+            <li>wszyscy zostają wylogowani, a na koniec trzeba ustawić nowe hasło odzyskiwania.</li>
+        </ul>
+
+        <h3 id="sejf-docker">Sejf w wersji Docker</h3>
+        <p>Zasada jest ta sama: plik klucza leży poza magazynem danych, jest podpięty do kontenera tylko do odczytu, a jego ścieżkę
+            wewnątrz kontenera podaje zmienna <code>FINTECZKA_Secrets__HostKeyFile</code>. Plik musi być czytelny dla programu - brak
+            pliku albo brak uprawnień zatrzymuje start z komunikatem w dzienniku.</p>
+    </section>
+
+    <section id="zadania-w-tle">
+        <h2>Zadania w tle: co program robi bez Twojego udziału</h2>
+        <p><a class="term" href="slownik.html#zadania-w-tle">Zadania w tle</a> to prace, które program wykonuje sam, według zegara, bez
+            względu na to, czy ktoś ma go otwartego w przeglądarce. Startują razem z programem - po restarcie serwera niczego nie trzeba
+            włączać.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Zadanie</th><th>Co robi</th><th>Jak często</th></tr></thead>
+            <tbody>
+                <tr><td><b>Odświeżanie notowań</b></td>
+                    <td>Pobiera bieżące ceny walorów, a dla giełd w USA także ceny sprzed otwarcia i po zamknięciu sesji (informacyjnie).
+                        Nowym walorom - np. po imporcie - od razu dociąga historię cen, logo i sektor.</td>
+                    <td>Zaraz po starcie programu, potem co 15 minut (administrator może ustawić od 1 do 1440 minut) i na żądanie -
+                        przyciskiem <span class="ui">Notowania teraz</span>.</td></tr>
+                <tr><td><b>Zadania dzienne</b></td>
+                    <td>Kursy walut z NBP (bieżąca tabela i braki z ostatniego roku), inflacja z GUS, nowe serie obligacji skarbowych,
+                        uzupełnienie historii notowań i dni bez notowań, sektory, numery ISIN i kraje emitentów, terminy wyników
+                        i dywidendy spółek, składy funduszy, brakujące logotypy.</td>
+                    <td>Raz dziennie po 12:30 czasu polskiego (po publikacji kursów NBP). Po starcie programu także wtedy, gdy od
+                        ostatniego przebiegu minęła ponad doba. Na żądanie - przyciskiem <span class="ui">Zadania dzienne teraz</span>.</td></tr>
+                <tr><td><b>Własne źródła notowań</b></td>
+                    <td>Pobiera pliki z kursami spod adresów podanych przez administratora.</td>
+                    <td>Każde źródło osobno, najczęściej co 15 minut, z losowym opóźnieniem do 3 minut; domyślnie tylko w dni sesji
+                        warszawskiej giełdy w godzinach 9:00-17:30. Po błędzie odstęp się podwaja, najwyżej do 6 godzin.</td></tr>
+                <tr><td><b>Powiadomienia</b></td>
+                    <td>Wysyła alerty cenowe, przypomnienia o terminach i podsumowania miesiąca (e-mail albo Pushover), a administratorom -
+                        wiadomości o awariach źródeł danych.</td>
+                    <td>Co 5 minut. Alerty cenowe wychodzą od razu, terminy, podsumowania i wiadomości o awariach - tylko między 8 a 21
+                        czasu polskiego.</td></tr>
+                <tr><td><b>Powiadomienie bliskich (czerwona teczka)</b></td>
+                    <td>Sprawdza, czy właściciel teczki dawno się nie logował: wysyła mu ostrzeżenia, a po upływie ustawionego czasu -
+                        teczkę do wskazanych osób. Wysyła też teczki próbne zaplanowane na konkretną godzinę.</td>
+                    <td>Sprawdzanie co godzinę, teczki próbne co 5 minut.</td></tr>
+                <tr><td><b>Raporty Interactive Brokers</b></td>
+                    <td>Pobiera raporty operacji od brokera u osób, które włączyły pobieranie tokenem, i dopisuje operacje do istniejących
+                        rachunków.</td>
+                    <td>Raz dziennie dla każdej takiej osoby; program co 5 minut sprawdza, komu przypada pobranie.</td></tr>
+                <tr><td><b>Utrzymanie kluczy</b></td>
+                    <td>Zamyka klucze danych osób, które od pół godziny nie mają otwartego okna programu, usuwa wygasłe sesje i przygotowuje
+                        zawczasu pliki czerwonych teczek dla bliskich.</td>
+                    <td>Co 5 minut. Działa zawsze, także przy wyłączonych zadaniach w tle.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Kiedy ostatnio przebiegły dwa pierwsze zadania, widać w <span class="ui">Dane → Ustawienia</span>, zakładka
+            <span class="ui">Źródła danych</span>, karta <span class="ui">Dane rynkowe</span>: wiersze
+            <span class="ui">Ostatnie notowania</span>, <span class="ui">Ostatnie zadania dzienne</span>
+            i <span class="ui">Ostatnia aktualizacja CPI</span>, a pod nimi krótkie podsumowanie ostatnich zadań dziennych (ile nowych
+            notowań, serii, logotypów; przy nieudanym kroku - słowo „błąd”).</p>
+
+        <h3 id="zadania-a-szyfrowanie">Dlaczego część zadań czeka na zalogowanie</h3>
+        <p>Dane każdej osoby są zaszyfrowane jej hasłem i program może je czytać tylko wtedy, gdy ta osoba jest zalogowana (albo krótko
+            po tym). Zadania w tle nie mają więc dostępu do kwot ani nazw rachunków osób wylogowanych. Stąd kilka zachowań, które
+            mogą zaskoczyć:</p>
+        <ul>
+            <li><b>Przypomnienia o terminach i podsumowanie miesiąca</b> program planuje wtedy, gdy użytkownik jest zalogowany, i zapisuje
+                gotowy plan. Wysyłka korzysta już tylko z planu, więc działa także po wylogowaniu - ale nie uwzględni zmian, których
+                plan jeszcze nie widział.</li>
+            <li><b>Raporty Interactive Brokers</b> pobierają się tylko u osób, których dane da się w danej chwili odczytać. Kto nie
+                zagląda do programu tygodniami, temu raporty nie pobierają się same.</li>
+            <li><b>Plik czerwonej teczki dla bliskich</b> powstaje zawczasu, gdy właściciel korzysta z programu. Dzięki temu teczka może
+                wyjść do bliskich także wtedy, gdy właściciela nie ma.</li>
+        </ul>
+        <p>Błąd w zadaniu w tle nie zatrzymuje programu: trafia do dziennika, a zadanie próbuje ponownie przy następnym przebiegu.
+            W zadaniach dziennych nieudany krok nie wstrzymuje kolejnych.</p>
+    </section>
+
+    <section id="zrodla-danych">
+        <h2>Źródła danych i ich ograniczenia</h2>
+        <p><a class="term" href="slownik.html#zrodlo-danych">Źródło danych</a> to zewnętrzny serwis, z którego program pobiera informacje
+            publiczne: ceny, kursy walut, inflację. FinTeczka nie ma własnej bazy notowań - wszystko pobiera Twój serwer, ze swojego
+            łącza. Dane te są wspólne dla wszystkich użytkowników instalacji.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Dane</th><th>Skąd</th><th>Ograniczenia</th></tr></thead>
+            <tbody>
+                <tr><td>Bieżące <a class="term" href="slownik.html#notowania">notowania</a> i historia cen</td>
+                    <td>Yahoo Finance, bez klucza.</td>
+                    <td>To publiczny, ale nieoficjalny sposób dostępu - może się zmienić bez zapowiedzi. Yahoo nie podaje historii
+                        indeksów warszawskiej giełdy; program buduje ją z codziennych odczytów, dzień po dniu.</td></tr>
+                <tr><td>Terminy wyników spółek, prognozy analityków, dywidendy</td>
+                    <td>Yahoo Finance.</td>
+                    <td>Daty bywają szacunkowe albo spóźnione. Pobierane raz na dobę dla akcji i funduszy ETF, które ktoś ma albo
+                        obserwuje.</td></tr>
+                <tr><td>Kursy walut</td>
+                    <td>Narodowy Bank Polski, tabela A (<a class="term" href="slownik.html#kurs-nbp">kursy średnie NBP</a>).</td>
+                    <td>Nowa tabela pojawia się w dni robocze około południa - stąd pora zadań dziennych.</td></tr>
+                <tr><td><a class="term" href="slownik.html#inflacja">Inflacja</a> (wskaźnik cen)</td>
+                    <td>Główny Urząd Statystyczny.</td>
+                    <td>GUS publikuje dane z opóźnieniem. Program ma wbudowaną kopię startową tabeli na wypadek braku sieci.</td></tr>
+                <tr><td>Oferta obligacji skarbowych (serie i oprocentowanie)</td>
+                    <td>Serwis obligacjeskarbowe.pl.</td>
+                    <td>Gdy serwis nie odpowiada, zostają serie zapisane wcześniej.</td></tr>
+                <tr><td>Składy funduszy: kraje, sektory, największe pozycje</td>
+                    <td>Publiczne dane emitentów: Vanguard, iShares, Xtrackers, Amundi i SPDR. Pozostałe fundusze - Eulerpool (z kluczem),
+                        a gdy i tam ich nie ma - same sektory z Yahoo Finance.</td>
+                    <td>Dostęp nieoficjalny. Odświeżane raz w tygodniu, najwyżej kilkanaście funduszy na dobę. iShares odrzuca zapytania
+                        z adresów serwerowni - z łącza domowego odpowiada.</td></tr>
+                <tr><td>Numery ISIN i kraje emitentów</td>
+                    <td>Wikidata - publiczny rejestr.</td>
+                    <td>Uzupełniane w zadaniach dziennych.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="gdy-zrodlo-nie-dziala">Co się dzieje, gdy źródło nie działa</h3>
+        <p>Nic nie znika. Program pokazuje ostatnie dane, jakie udało się pobrać, próbuje ponownie przy następnym przebiegu, a każdy wynik
+            zapisuje. Stan widać w <span class="ui">Dane → Ustawienia</span>, zakładka <span class="ui">Źródła danych</span>, karta
+            <span class="ui">Źródła danych</span>:</p>
+        <ul>
+            <li>tabela źródeł z kolumnami <span class="ui">Źródło</span>, <span class="ui">Stan</span> („działa” albo „awaria od…”
+                z liczbą prób), <span class="ui">Ostatni sukces</span> i <span class="ui">Ostatni błąd</span>;</li>
+            <li><span class="ui">Dziennik</span> ostatnich 200 zdarzeń: błędy (ten sam błąd pod rząd to jeden wpis z licznikiem),
+                powroty źródła i wysłane powiadomienia;</li>
+            <li>pole <span class="ui">Powiadom po tylu godzinach awarii</span> - domyślnie 6, do ustawienia od 1 do 168.</li>
+        </ul>
+        <p>Gdy źródło nie ma udanego pobrania dłużej niż ustawiony czas, administratorzy dostają jedno powiadomienie o awarii, a po
+            powrocie źródła - drugie. Warunek: w swoich ustawieniach powiadomień mają włączony kanał (e-mail albo Pushover) i rodzaj
+            <span class="ui">Awarie źródeł danych</span>, widoczny tylko dla administratora.</p>
+        <!-- ZRZUT: /settings, zakładka „Źródła danych”; karta „Źródła danych” z tabelą stanu źródeł i dziennikiem -->
+        <details class="more"><summary>Dla dociekliwych: co program uznaje za awarię</summary>
+            <ul>
+                <li><b>Notowania</b>: źródło nie zwróciło ani jednej ceny, choć lista walorów nie była pusta. Brak jednego waloru to zwykle
+                    błędny albo wycofany symbol, a nie awaria.</li>
+                <li><b>Historia notowań</b>: same błędy zapytań. Pusta historia jednego waloru o niczym nie świadczy.</li>
+                <li><b>Dane spółek</b>: błąd albo brak danych dla trzech i więcej walorów w jednym przebiegu.</li>
+                <li><b>Eulerpool</b>: błąd zapytania, odrzucony klucz albo wyczerpany limit. Fundusz, którego Eulerpool nie zna, awarią
+                    nie jest.</li>
+            </ul>
+            <p>Opis błędu odróżnia prawdopodobną zmianę po stronie dostawcy („możliwa zmiana interfejsu”) od chwilowej przerwy: zbyt wielu
+                zapytań, błędu serwera, braku połączenia albo przekroczonego czasu. Pierwsze zwykle wymaga nowej wersji programu, drugie
+                mija samo.</p>
+        </details>
+
+        <h3 id="zrodla-dodatkowe">Źródła dodatkowe, które włącza administrator</h3>
+        <p>Wszystkie cztery są dobrowolne i ustawia się je w zakładce <span class="ui">Źródła danych</span>. Dokładny opis kart:
+            <a href="ustawienia.html">Ustawienia</a>.</p>
+        <div class="ind" id="eulerpool">
+            <h3>Eulerpool</h3>
+            <p class="plain"><b>Prostymi słowami:</b> zapasowe źródło, o które program pyta tylko wtedy, gdy Yahoo czegoś nie dało.</p>
+            <p>Wymaga <a class="term" href="slownik.html#klucz-api">klucza API</a> - ciągu znaków, którym serwis rozpoznaje, kto pyta.
+                Darmowy klucz zakłada się na stronie Eulerpool dla programistów i wkleja w karcie
+                <span class="ui">Eulerpool - składy i zapas po Yahoo</span>. Po zapisaniu program sprawdza klucz próbnym zapytaniem
+                (to samo robi przycisk <span class="ui">Sprawdź klucz</span>).</p>
+            <p>Z kluczem program dostaje: kraje, sektory i pozycje funduszy spoza pięciu obsługiwanych emitentów; ceny walorów, których
+                Yahoo nie zwróciło (także <a class="term" href="slownik.html#opcja">opcji</a> z giełd USA - jedno zapytanie na spółkę i termin
+                opcji); terminy wyników i dywidendy, gdy Yahoo ich nie ma; brakujące dni historii; średnią cenę docelową analityków i logo spółek.</p>
+            <p class="read"><b>Ograniczenia:</b> darmowy klucz podaje ceny z końca dnia i opóźnione, więc to zapas, a nie zamiennik.
+                Każde zapytanie liczy się do limitu 100&nbsp;000 w miesiącu. Program liczy je sam (licznik jest w karcie) i po
+                95&nbsp;000 przestaje pytać do końca miesiąca - w karcie <span class="ui">Źródła danych</span> widać to jako awarię.
+                Limit odnawia się pierwszego dnia miesiąca.</p>
+        </div>
+        <div class="ind" id="alpha-vantage">
+            <h3>Alpha Vantage</h3>
+            <p class="plain"><b>Prostymi słowami:</b> źródło prognoz i wyników spółek z USA, z których program liczy cenę docelową.</p>
+            <p>Klucz wkleja się w karcie <span class="ui">Prognozy analityków</span>. Darmowy klucz to 25 zapytań dziennie; jedna spółka
+                zużywa kilka, a jej dane odświeżają się raz w miesiącu. Wiersz <span class="ui">Zapytania dziś</span> pokazuje zużycie.
+                Bez klucza karta ceny docelowej dla spółek z USA korzysta z Eulerpool, o ile jest jego klucz
+                (<a href="rynek.html">Notowania i instrumenty</a>).</p>
+        </div>
+        <div class="ind" id="arkusz-zapasowy">
+            <h3>Zapasowy arkusz z cenami</h3>
+            <p class="plain"><b>Prostymi słowami:</b> Twój własny arkusz Google, z którego program bierze cenę, gdy nie dało jej żadne
+                inne źródło.</p>
+            <p>Karta <span class="ui">Zapasowe źródło notowań</span> prowadzi przez trzy kroki: skopiowanie listy walorów do arkusza,
+                opublikowanie arkusza w internecie w formacie CSV i wklejenie linku. Przycisk <span class="ui">Sprawdź arkusz</span>
+                pokazuje, ile cen udało się odczytać.</p>
+            <p class="read"><b>Ograniczenia:</b> tylko bieżąca cena, z opóźnieniem do 20 minut, bez historii. Link do opublikowanego
+                arkusza widzi każdy, kto go zna - arkusz zawiera same symbole i ceny, bez liczby sztuk.</p>
+        </div>
+        <div class="ind" id="wlasne-zrodla">
+            <h3>Własne źródła notowań</h3>
+            <p class="plain"><b>Prostymi słowami:</b> plik z cenami wielu walorów naraz, który ktoś udostępnia pod stałym adresem -
+                a Ty wskazujesz programowi ten adres.</p>
+            <p>Takie pliki publikują do użytku prywatnego niektóre domy maklerskie i giełdy. <b>Program nie zawiera adresów żadnego
+                dostawcy</b>: adres wpisuje administrator w karcie <span class="ui">Własne źródła notowań</span> i sam go poprawia, gdy
+                dostawca go zmieni. Przycisk <span class="ui">Sprawdź</span> pokazuje, czy program rozumie plik i ile walorów w nim
+                rozpoznał. Źródeł może być najwyżej 20.</p>
+            <p>Źródło ustawione jako „przed Yahoo” daje ceny znanych sobie walorów zamiast Yahoo; ustawione jako „zapas” - tylko tym
+                walorom, którym ceny nie dały ani Yahoo, ani Eulerpool.</p>
+            <p class="read"><b>Ograniczenia:</b> żeby nie obciążać cudzego serwera, program pyta o cały plik jednym zapytaniem i nie
+                częściej niż co 15 minut (krótszego odstępu nie da się zapisać). Ceny z tych źródeł są trzymane w pamięci programu:
+                po restarcie, do pierwszego pobrania, walory korzystają z Yahoo. Cena wyraźnie odbiegająca od dotychczasowej jest
+                odrzucana jako podejrzana. Obligacje skarbowe nie dostają cen z plików - wycenia je kalkulator programu.</p>
+        </div>
+
+        <h3 id="kolejnosc-zrodel">Kolejność pytania o cenę</h3>
+        <p>Dla każdego waloru program idzie po kolei i zatrzymuje się na pierwszym źródle, które dało wiarygodną cenę:</p>
+        <ol>
+            <li>własne źródło ustawione „przed Yahoo”,</li>
+            <li>Yahoo Finance,</li>
+            <li>Eulerpool,</li>
+            <li>własne źródło ustawione jako „zapas”,</li>
+            <li>zapasowy arkusz z cenami.</li>
+        </ol>
+        <p>Gdy nie odpowie żadne, zostaje ostatnia zapisana cena. Użytkownik może też wpisać kurs ręcznie na stronie waloru
+            (<a href="rynek.html">Notowania i instrumenty</a>).</p>
+
+        <h3 id="polaczenia-serwera">Z czym łączy się Twój serwer</h3>
+        <p>Jeśli ograniczasz ruch wychodzący z serwera, pamiętaj, że program potrzebuje połączeń do: Yahoo Finance, NBP, GUS, serwisu
+            obligacji skarbowych, stron emitentów funduszy i Wikidaty, a po włączeniu odpowiednich funkcji także do Eulerpool,
+            Alpha Vantage, Twojego arkusza i własnych źródeł notowań, serwera poczty, Pushover, Interactive Brokers oraz dostawców
+            analizy AI wybranych przez użytkowników. Ikony instytucji i logotypy walorów program pobiera ze stron tych instytucji
+            i z serwisów z logotypami.</p>
+    </section>
+
+    <section id="administrator">
+        <h2>Administrator, użytkownicy i konto demonstracyjne</h2>
+
+        <h3 id="co-widzi-administrator">Co widzi administrator, a czego nie</h3>
+        <p>Administrator opiekuje się instalacją, ale <b>nie ma wglądu w cudze finanse</b>. Dane każdej osoby - rachunki, transakcje,
+            wydatki, nieruchomości, czerwona teczka - są zaszyfrowane jej hasłem. W programie nie ma funkcji „zobacz jako inny
+            użytkownik”, a skopiowanie bazy czy całego serwera niczego nie odsłania, bo bez hasła właściciela dane są nieczytelne.</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Administrator widzi i ustawia</th><th>Administrator nie widzi</th></tr></thead>
+            <tbody>
+                <tr><td>Listę kont: login, nazwę, rolę, stan, datę ostatniego logowania, to, czy ktoś ma włączone szyfrowanie
+                    i logowanie dwuskładnikowe.</td>
+                    <td>Portfeli, transakcji, wydatków, nieruchomości, majątku i czerwonych teczek innych osób.</td></tr>
+                <tr><td>Ustawienia instalacji: pocztę, źródła danych, sejf kluczy, rejestrację, konto demonstracyjne.</td>
+                    <td>Haseł użytkowników, ich kodów odzyskiwania ani kluczy do usług, które wpisali dla siebie.</td></tr>
+                <tr><td>Dane wspólne: katalog walorów, notowania, stan źródeł danych.</td>
+                    <td>Hasła do kopii zapasowej po jej utworzeniu - program go nie zapisuje.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="box note"><p class="box-title">Warto wiedzieć - granice tej ochrony</p>
+            <p>Szyfrowanie chroni dane zapisane: bazę i jej kopie. Nie ochroni przed kimś, kto przejmie <i>działający</i> serwer - taka
+                osoba mogłaby przechwycić hasło w chwili logowania i odczytać dane osób zalogowanych w tym czasie. Dlatego serwer warto
+                aktualizować i wpuszczać na niego tylko zaufane osoby. Więcej o tym, co dokładnie jest zaszyfrowane:
+                <a href="bezpieczenstwo.html">Logowanie i ochrona danych</a>.</p></div>
+
+        <h3 id="uzytkownicy">Lista użytkowników</h3>
+        <p class="path"><b>Gdzie</b> menu <span class="ui">Dane → Ustawienia</span>, zakładka <span class="ui">Użytkownicy i kopia</span>,
+            karta <span class="ui">Użytkownicy</span></p>
+        <div class="tbl"><table>
+            <thead><tr><th>Kolumna</th><th>Co pokazuje</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Login</span>, <span class="ui">Nazwa</span></td><td>Nazwa do logowania i nazwa wyświetlana.</td></tr>
+                <tr><td><span class="ui">Rola</span></td><td>„Administrator”, „Użytkownik” albo „Demo (tylko podgląd)”.</td></tr>
+                <tr><td><span class="ui">Status</span></td><td>„aktywny” albo „zablokowany”.</td></tr>
+                <tr><td><span class="ui">Szyfrowanie danych</span></td><td>„włączone” albo „po następnym logowaniu” - szyfrowanie włącza się
+                    przy logowaniu, bo potrzebne jest do niego hasło tej osoby.</td></tr>
+                <tr><td><span class="ui">2FA</span></td><td>Czy konto ma włączone logowanie dwuskładnikowe.</td></tr>
+                <tr><td><span class="ui">Ostatnie logowanie</span></td><td>Dzień i godzina ostatniego logowania.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Przyciski w wierszu (nie ma ich przy własnym koncie ani przy koncie demonstracyjnym):</p>
+        <div class="tbl"><table>
+            <thead><tr><th>Przycisk</th><th>Co robi</th></tr></thead>
+            <tbody>
+                <tr><td><span class="ui">Nadaj admina</span> / <span class="ui">Odbierz admina</span></td><td>Nadaje albo odbiera uprawnienia
+                    administratora. Ta osoba zostaje wylogowana i loguje się ponownie już z nową rolą. Własnych uprawnień nie da się
+                    sobie odebrać.</td></tr>
+                <tr><td><span class="ui">Zablokuj</span> / <span class="ui">Odblokuj</span></td><td>Zablokowane konto nie może się
+                    logować, a jego otwarte sesje od razu się kończą. Dane zostają nietknięte. Własnego konta nie da się zablokować.</td></tr>
+                <tr><td><span class="ui">Reset hasła</span></td><td>Ustawia nowe hasło osobie, która zapomniała swojego (pola
+                    <span class="ui">Nowe hasło</span> i <span class="ui">Twoje hasło (potwierdzenie)</span>, przycisk
+                    <span class="ui">Ustaw hasło</span>).</td></tr>
+                <tr><td><span class="ui">Wyłącz 2FA</span></td><td>Wyłącza logowanie dwuskładnikowe osobie, która straciła telefon
+                    i kody zapasowe. Widoczny tylko przy kontach z włączonym 2FA.</td></tr>
+            </tbody>
+        </table></div>
+        <p>Przycisk <span class="ui">Nowy użytkownik</span> nad tabelą zakłada konto - także wtedy, gdy rejestracja jest wyłączona. Okno
+            ma pola <span class="ui">Login</span>, <span class="ui">Nazwa wyświetlana</span>, <span class="ui">Hasło startowe</span>
+            i <span class="ui">Twoje hasło (potwierdzenie)</span>.</p>
+        <p>Nadanie i odebranie uprawnień, nowe konto, reset hasła i wyłączenie 2FA wymagają wpisania <b>Twojego bieżącego hasła</b>.
+            Dzięki temu ktoś, kto usiądzie do Twojej otwartej przeglądarki, nie przejmie instalacji jednym kliknięciem.</p>
+
+        <h3 id="reset-hasla">Reset hasła a zaszyfrowane dane</h3>
+        <p>Hasło ustawione przez administratora pozwala się zalogować, ale <b>nie otwiera danych</b> - te były zaszyfrowane starym
+            hasłem, którego administrator nie zna. Po zalogowaniu program prosi więc użytkownika o
+            <a class="term" href="slownik.html#kod-odzyskiwania">kod odzyskiwania</a> i o nowe, własne hasło (hasło od administratora
+            przestaje wtedy działać), a potem wydaje nowy kod.</p>
+        <div class="box warn"><p class="box-title">Uwaga</p>
+            <p>Utrata hasła <b>i</b> kodu odzyskiwania oznacza utratę danych tej osoby - nie odszyfruje ich nikt, także administrator.
+                Zostaje wtedy tylko rozpoczęcie od nowa, bez dotychczasowych danych. Wyjątkiem jest osoba, która wcześniej włączyła
+                w swoich ustawieniach klucz awaryjny: zachowuje dostęp bez kodu, ale za cenę słabszej ochrony przed kimś, kto ma
+                dostęp do działającego serwera (<a href="bezpieczenstwo.html">Logowanie i ochrona danych</a>).</p></div>
+
+        <h3 id="usuwanie-kont">Usuwanie kont</h3>
+        <p>W programie nie ma przycisku usuwania konta. Osobie, która nie ma już korzystać z instalacji, konto się <b>blokuje</b>
+            (<span class="ui">Zablokuj</span>): nie zaloguje się, a jej dane pozostają w bazie zaszyfrowane jej hasłem. Konto można
+            w każdej chwili odblokować.</p>
+
+        <h3 id="konto-demo">Konto demonstracyjne</h3>
+        <p><a class="term" href="slownik.html#konto-demonstracyjne">Konto demonstracyjne</a> to gotowe konto ze zmyślonymi danymi -
+            rachunkami, operacjami, obligacjami i czerwoną teczką - żeby każdy mógł obejrzeć program bez wpisywania czegokolwiek.</p>
+        <ul>
+            <li><b>Domyślnie jest wyłączone.</b> Włącza je administrator w zakładce <span class="ui">Użytkownicy i kopia</span>, w karcie
+                <span class="ui">Konto demonstracyjne</span>, przyciskiem <span class="ui">Włącz konto demo</span>. Pierwsze włączenie
+                trwa chwilę, bo program zakłada konto i wypełnia je danymi.</li>
+            <li><b>Login <code>demo</code>, hasło <code>demo</code>.</b> Gdy konto jest włączone, ekran logowania sam podpowiada te dane.</li>
+            <li><b>Tylko do oglądania.</b> Niczego nie da się w nim zmienić i nigdy nie jest administratorem. Nie pojawiają się przy nim
+                przyciski na liście użytkowników.</li>
+            <li><b>Wyłączenie</b> (<span class="ui">Wyłącz konto demo</span>) blokuje logowanie i kończy otwarte sesje demo.</li>
+            <li>Dane konta demonstracyjnego nie są szyfrowane - są zmyślone i każdy może je zobaczyć.</li>
+        </ul>
+        <p>Pamiętaj, że przy włączonym koncie demonstracyjnym do programu wejdzie każdy, kto zna jego adres - zobaczy tylko zmyślone dane
+            i wspólne notowania, ale jeśli instalacja jest dostępna z internetu, warto włączać je świadomie. Jak wygląda praca na tym
+            koncie, opisuje rozdział <a href="pierwsze-kroki.html">Pierwsze kroki</a>.</p>
+    </section>
+
+    <section id="klopoty">
+        <h2>Typowe kłopoty</h2>
+        <p>Gdy coś nie działa, zacznij od trzech miejsc:</p>
+        <ul>
+            <li><b>Dziennik programu</b> - w wersji LXC <code>journalctl -u finteczka -n 50 --no-pager</code>, w Dockerze
+                <code>docker logs finteczka</code>. Przyczyna nieudanego startu jest zwykle w ostatnich wierszach.</li>
+            <li><b>Karta <span class="ui">Źródła danych</span></b> w Ustawieniach - gdy kłopot dotyczy notowań albo innych danych z zewnątrz.</li>
+            <li><b>Karta <span class="ui">Sejf kluczy serwera</span></b> - gdy po przenosinach albo awarii nie działają logowanie z kodem,
+                poczta albo dane użytkowników są zamknięte.</li>
+        </ul>
+        <div class="tbl"><table>
+            <thead><tr><th>Objaw</th><th>Co zrobić</th></tr></thead>
+            <tbody>
+                <tr><td>Strona w ogóle się nie otwiera.</td>
+                    <td>Sprawdź, czy program działa: <code>systemctl status finteczka</code> albo <code>docker compose ps</code>. Jeśli
+                        nie - przeczytaj dziennik.</td></tr>
+                <tr><td>Usługa nie startuje, w dzienniku komunikat zaczynający się od <code>Hosting:TrustedProxies:</code>.</td>
+                    <td>Błędny wpis zaufanego proxy w pliku ustawień - popraw adres (<a href="#zaufane-proxy">Zaufane proxy</a>)
+                        i uruchom usługę ponownie.</td></tr>
+                <tr><td>Adres z portem 8080 działa, a adres z domeną nie.</td>
+                    <td>Kłopot jest w serwerze pośredniczącym - sprawdź jego wpis i to, czy wskazuje właściwy adres FinTeczki.</td></tr>
+                <tr><td>Klucz dostępu (passkey) przestał działać pod adresem z domeną.</td>
+                    <td>Adres serwera pośredniczącego w <code>FINTECZKA_Hosting__TrustedProxies</code> jest nieaktualny - program widzi
+                        <code>http</code> zamiast <code>https</code>. Popraw adres.</td></tr>
+                <tr><td>Usługa uruchamia się i zaraz zatrzymuje, w dzienniku „nie można odczytać pliku klucza z hosta”.</td>
+                    <td>Program nie ma dostępu do pliku klucza sejfu: zwykle zły właściciel pliku albo brak podpięcia katalogu
+                        (wiersze 3 i 5 z <a href="#sejf-wlaczenie">włączania sejfu</a>).</td></tr>
+                <tr><td>W dzienniku: plik klucza z hosta ma za mało bajtów.</td>
+                    <td>Plik jest uszkodzony. Usuń go, utwórz nowy i otwórz sejf hasłem odzyskiwania
+                        (<a href="#sejf-po-awarii">Po awarii serwera</a>).</td></tr>
+                <tr><td>W dzienniku: plik <code>vault.json</code> jest uszkodzony.</td>
+                    <td>Odtwórz dane z kopii. Program celowo nie nadpisuje tego pliku, żeby nie zniszczyć dostępu do sekretów.</td></tr>
+                <tr><td>Kontener na Proxmoxie nie startuje, błąd wspomina <code>/srv/finteczka-hostkey</code>.</td>
+                    <td>Zniknął katalog z plikiem klucza. Utwórz go ponownie (<a href="#sejf-po-awarii">Po awarii serwera</a>).</td></tr>
+                <tr><td>W karcie sejfu: „potrzebne do otwarcia sejfu”.</td>
+                    <td>Zmienił się plik klucza. Wpisz hasło odzyskiwania i kliknij <span class="ui">Otwórz sejf</span>.</td></tr>
+                <tr><td>Po przeniesieniu serwera nie przechodzi kod z aplikacji w telefonie.</td>
+                    <td>Sejf jest zamknięty. Administrator otwiera go hasłem odzyskiwania na stronie potwierdzenia logowania; potem kody
+                        działają u wszystkich.</td></tr>
+                <tr><td>Użytkownicy widzą komunikat, że ich dane są chwilowo zamknięte.</td>
+                    <td>To samo: sejf czeka na otwarcie. Niech nikt nie „zaczyna od nowa” - dane wrócą po otwarciu sejfu.</td></tr>
+                <tr><td>Skrypt aktualizacji pisze, że nowa wersja nie odpowiada na <code>/health</code>.</td>
+                    <td>Skrypt przywrócił już poprzednią wersję i dane. Przyczyna jest w wypisanych wierszach dziennika. Jeśli program
+                        działa na innym porcie niż 8080, podaj go skryptowi (<code>FINTECZKA_PORT</code>).</td></tr>
+                <tr><td>Skrypt aktualizacji pisze <code>Brak instalacji w /opt/finteczka</code> albo <code>Uruchom jako root</code>.</td>
+                    <td>Aktualizacja działa tylko tam, gdzie program jest już zainstalowany, i tylko z konta głównego użytkownika.</td></tr>
+                <tr><td>Przy rejestracji: <span class="ui">Rejestracja jest wyłączona. Poproś administratora o utworzenie konta.</span></td>
+                    <td>Załóż tej osobie konto przyciskiem <span class="ui">Nowy użytkownik</span> albo włącz na chwilę rejestrację.</td></tr>
+                <tr><td>Przy przywracaniu: <span class="ui">Kopia pochodzi z nowszej wersji aplikacji</span>.</td>
+                    <td>Najpierw zaktualizuj program, potem przywróć kopię.</td></tr>
+                <tr><td>Notowania się nie odświeżają.</td>
+                    <td>Sprawdź kartę <span class="ui">Źródła danych</span> (czy to awaria źródła), pole
+                        <span class="ui">Automatyczne odświeżanie notowań</span>, dostęp serwera do internetu oraz to, czy zadania w tle
+                        nie zostały wyłączone w ustawieniach serwera.</td></tr>
+                <tr><td>Wiadomości e-mail nie dochodzą.</td>
+                    <td>Wyślij wiadomość próbną z karty <span class="ui">Poczta wychodząca</span>. Jeśli wcześniej dochodziły, wyłącz pole
+                        <span class="ui">Wiadomości w HTML, w stylistyce programu</span> - filtry antyspamowe oceniają takie wiadomości
+                        surowiej niż zwykły tekst.</td></tr>
+            </tbody>
+        </table></div>
+        <div class="box warn"><p class="box-title">Uwaga - po dłuższym przestoju serwera</p>
+            <p>Jeśli serwer był wyłączony przez wiele dni, a ktoś ma włączone powiadomienie bliskich w czerwonej teczce, niech zaloguje
+                się jak najszybciej - logowanie liczy się jako znak życia. Teczka nigdy nie wychodzi bez wcześniejszego ostrzeżenia
+                wysłanego e-mailem do właściciela co najmniej dobę przed wysyłką
+                (<a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a>).</p></div>
+    </section>
+
+    <section id="pytania">
+        <h2>Najczęstsze pytania</h2>
+
+        <h3 id="pytanie-internet">Czy FinTeczka musi być dostępna z internetu?</h3>
+        <p>Nie. Może działać wyłącznie w sieci domowej, pod adresem z portem 8080. Dostęp z internetu jest potrzebny tylko wtedy, gdy
+            chcesz zaglądać do programu spoza domu albo gdy bliscy mają otwierać czerwoną teczkę z linku w wiadomości. Wtedy postaw
+            przed programem serwer pośredniczący z HTTPS. Bez adresu z internetu powiadomienie bliskich może wysłać tylko zaszyfrowany
+            plik PDF w załączniku.</p>
+
+        <h3 id="pytanie-bez-sieci">Czy program działa, gdy serwer straci dostęp do internetu?</h3>
+        <p>Tak - wszystkie wpisane dane są na Twoim serwerze. Przestają się tylko odświeżać notowania, kursy walut i inne dane
+            z zewnątrz; program pokazuje ostatnie, jakie pobrał, i wraca do pobierania, gdy sieć wróci. Nie wychodzą też wtedy
+            powiadomienia.</p>
+
+        <h3 id="pytanie-administrator-dane">Czy administrator może przeczytać dane domowników?</h3>
+        <p>Nie. Dane każdej osoby są zaszyfrowane jej hasłem i program nie ma funkcji podglądu cudzego konta. Administrator widzi listę
+            kont i ustawienia instalacji. Może ustawić komuś nowe hasło, ale ono nie otwiera danych - do tego potrzebny jest kod
+            odzyskiwania tej osoby.</p>
+
+        <h3 id="pytanie-haslo-kopii">Co zrobić, gdy przepadnie hasło do pliku kopii?</h3>
+        <p>Takiego pliku nie da się otworzyć - program nie zapisuje hasła i nie ma furtki. Dopóki instalacja działa, po prostu utwórz
+            nową kopię z nowym hasłem i tym razem zapisz je w dwóch miejscach poza serwerem.</p>
+
+        <h3 id="pytanie-przenosiny">Jak przenieść FinTeczkę na inny serwer albo z Dockera do LXC?</h3>
+        <p>Zrób w starej instalacji plik <code>.ftkopia</code>, zainstaluj program w nowym miejscu (w tej samej albo nowszej wersji)
+            i - nie zakładając konta - przywróć kopię na stronie przywracania. Plik kopii nie zależy od sposobu instalacji ani od kluczy
+            starego serwera. Osobno przenieś ustawienia serwera i ustaw od nowa serwer pośredniczący oraz hasło odzyskiwania sejfu.</p>
+
+        <h3 id="pytanie-restart">Czy po restarcie serwera trzeba coś włączać?</h3>
+        <p>Nie. Usługa (albo kontener Dockera) startuje sama, zadania w tle ruszają razem z nią, a pierwsze notowania pobierają się
+            zaraz po starcie. Sejf kluczy otwiera się sam plikiem klucza. Osoby, które były zalogowane, zwykle nie muszą logować się
+            ponownie.</p>
+
+        <h3 id="pytanie-yahoo">Co będzie, gdy źródło notowań przestanie działać na dobre?</h3>
+        <p>Zapisane dane zostają, a program pokazuje ostatnie znane ceny. Administrator dostaje powiadomienie o awarii (jeśli je
+            włączył) i widzi przyczynę w karcie <span class="ui">Źródła danych</span>. Część braków pokrywają źródła zapasowe:
+            Eulerpool, arkusz z cenami i własne źródła notowań. Jeśli dostawca zmienił sposób udostępniania danych, potrzebna będzie
+            nowa wersja programu.</p>
+
+        <h3 id="pytanie-usuniecie-konta">Jak usunąć konto osoby, która już nie korzysta z programu?</h3>
+        <p>Konta się nie usuwa, tylko blokuje - przyciskiem <span class="ui">Zablokuj</span> na liście użytkowników. Zablokowana osoba
+            nie zaloguje się, a jej dane zostają w bazie zaszyfrowane jej hasłem.</p>
+    </section>
+</main>
+<aside class="m-toc" aria-label="Na tej stronie"></aside>
+</div>
+<footer class="m-foot">
+    <p>FinTeczka nie jest doradztwem inwestycyjnym ani podatkowym - wyliczenia są pomocnicze, a za decyzje i treść zeznań odpowiada użytkownik.</p>
+    <p>Instrukcja, jej rysunki i zrzuty ekranu są chronione prawem autorskim. Wolno je czytać i podawać do nich odnośniki; kopiowanie i publikowanie w innym miejscu wymaga zgody - <a href="./#prawa">zasady korzystania</a>.</p>
+    <p>Ta strona nie używa ciasteczek, statystyk ani zewnętrznych skryptów. © 2026 FinTeczka</p>
+</footer>
+</body>
+</html>

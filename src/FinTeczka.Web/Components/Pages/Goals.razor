@@ -1,0 +1,380 @@
+@page "/goals"
+@inherits FinTeczkaComponentBase
+@inject GoalsService GoalsData
+@using FinTeczka.Domain.Goals
+
+<PageTitle>Cele · FinTeczka</PageTitle>
+
+@* Cele i prognoza (Opis.txt pkt 58): kapitał na wypłaty z zasady 3% / 4%, poduszka finansowa, wkład własny albo własna kwota -
+   kiedy cel zostanie osiągnięty przy założonych wpłatach i stopie zwrotu. *@
+<PageHeader Title="Cele" Subtitle="Kiedy osiągnę kapitał - projekcja przy założonych wpłatach i stopie zwrotu" IconName="target" HelpHref="majatek-i-cele.html#cele">
+    <Actions>
+        <EditLock><button class="btn btn-primary" @onclick="() => Open(null)"><Icon Name="plus" Size="18" /> Dodaj cel</button></EditLock>
+    </Actions>
+</PageHeader>
+
+@if (Ctx.IsViewingShared)
+{
+    <div class="alert alert-info mb-2"><Icon Name="info" Size="18" /><span>Cele są prywatne - tu widzisz własne, nie właściciela udostępnionego portfela.</span></div>
+}
+
+@if (view is null)
+{
+    <div class="grid grid-3">@for (var i = 0; i < 3; i++) { <div class="card"><div class="skeleton" style="height:180px"></div></div> }</div>
+}
+else if (view.Goals.Count == 0)
+{
+    <div class="card">
+        <EmptyState IconName="target" Title="Nie masz jeszcze celów"
+                    Text="Dodaj cel - np. kapitał, z którego da się żyć (zasada 3% / 4%), poduszkę finansową albo wkład własny - a program policzy, kiedy go osiągniesz przy założonych wpłatach i stopie zwrotu." />
+    </div>
+}
+else
+{
+    <div class="goal-grid mb-2">
+        @foreach (var p in view.Goals)
+        {
+            var goal = p.Goal;
+            <div class="card goal-card @(selectedId == goal.Id ? "selected" : "")">
+                <div class="card-header">
+                    <h3 class="clamp2" title="@goal.Name">@goal.Name</h3>
+                    <span class="chip chip-xs">@ShortKind(goal.Kind)</span>
+                </div>
+                <div class="goal-amounts">
+                    <b>@Fmt.Money(p.Capital, decimals: 0)</b><span class="muted"> z @Fmt.Money(p.Target, decimals: 0)</span>
+                </div>
+                <div class="progress mt-1" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@((int)(p.Progress * 100))"
+                     aria-label="Zebrana część celu"><span style="width:@((p.Progress * 100m).ToString("0.#", CultureInfo.InvariantCulture))%"></span></div>
+                <div class="stat-line mt-1"><span>Zebrano</span><span class="wrap">@((p.Progress * 100m).ToString("N1", Fmt.Pl))%@(p.Reached ? "" : $" - brakuje {Fmt.Money(p.Missing, decimals: 0)}")</span></div>
+                <div class="stat-line"><span>Cel osiągnięty</span><span class="wrap @(p.Reached ? "pos" : p.Months is null ? "neg" : "")"><b>@Reach(p.Months, p.ReachedOn)</b></span></div>
+                <div class="stat-line muted small"><span>Założenia</span>
+                    <span class="wrap">@Fmt.Money(goal.MonthlyContribution, decimals: 0) / mies., @Percent(goal.ReturnPercent) rocznie ponad inflację</span></div>
+                @if (goal.Deadline is { } deadline && !p.Reached)
+                {
+                    <div class="stat-line"><span>Termin @deadline.ToString("MM.yyyy", Fmt.Pl)</span>
+                        <span class="wrap @(p.OnTrack == true ? "pos" : "warn-text")">
+                            @(p.OnTrack == true ? "zdążysz" : $"potrzeba {Fmt.Money(p.RequiredMonthly ?? 0m, decimals: 0)} / mies.")</span></div>
+                }
+                <div class="goal-actions mt-1">
+                    <button class="btn btn-sm @(selectedId == goal.Id ? "btn-primary" : "")" @onclick="() => selectedId = goal.Id"><Icon Name="activity" Size="15" /> Projekcja</button>
+                    <EditLock>
+                        <button class="btn btn-sm" @onclick="() => Open(goal)" title="Zmień cel"><Icon Name="edit" Size="15" /></button>
+                        <button class="btn btn-sm" @onclick="() => DeleteAsync(goal)" title="Usuń cel"><Icon Name="trash" Size="15" /></button>
+                    </EditLock>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (Selected is { } s)
+    {
+        <div class="card mb-2">
+            <div class="card-header">
+                <h3><Icon Name="activity" Size="18" /> Projekcja: @s.Goal.Name</h3>
+                <span class="card-sub">kwoty w dzisiejszych złotych, stopa zwrotu ponad inflację; wpłata na koniec każdego miesiąca</span>
+            </div>
+            @{
+                var paid = Series(s, y => s.Capital + y.Contributions);
+                var value = Series(s, y => y.Value);
+                var target = Series(s, _ => s.Target);
+            }
+            <ChartZoomArea Context="zoom" Key="@selectedId">
+            <RadzenChart Style="height:320px;--fm-dash:5 3">
+                <RadzenChartTooltipOptions Shared="true" />
+                <RadzenLegend Position="LegendPosition.Top" />
+                <RadzenCategoryAxis Formatter="@ChartLabels.Date("yyyy")" TickDistance="@ChartLabels.DateTickDistance">
+                    <RadzenAxisCrosshair Visible="true" />
+                </RadzenCategoryAxis>
+                <RadzenValueAxis Formatter="@ChartLabels.Amount" TickDistance="@ChartLabels.ValueTickDistance" StrokeWidth="0">
+                    <RadzenGridLines Visible="true" />
+                </RadzenValueAxis>
+                <RadzenAreaSeries Data="@zoom.Slice(paid, p => p.Date)" CategoryProperty="Date" ValueProperty="Value" Title="Kapitał i wpłaty" Fill="@ChartColors.Fade(Ctx.Colors.At(1), 0.35)" Stroke="@ChartColors.Fade(Ctx.Colors.At(1), 0.35)" StrokeWidth="1">
+                    <TooltipTemplate Context="point"><ChartTip Color="@Ctx.Colors.At(1)" Label="Kapitał i wpłaty" Value="@ChartLabels.Money(point.Value)" /></TooltipTemplate>
+                </RadzenAreaSeries>
+                <RadzenLineSeries Data="@zoom.Slice(value, p => p.Date)" CategoryProperty="Date" ValueProperty="Value" Title="Wartość z zyskiem" Stroke="@Ctx.Colors.Accent" StrokeWidth="2.5">
+                    <TooltipTemplate Context="point"><ChartTip Color="@Ctx.Colors.Accent" Label="Wartość z zyskiem" Value="@ChartLabels.Money(point.Value)" /></TooltipTemplate>
+                </RadzenLineSeries>
+                <RadzenLineSeries Data="@zoom.Slice(target, p => p.Date)" CategoryProperty="Date" ValueProperty="Value" Title="Cel" Stroke="@Ctx.Colors.Pos" StrokeWidth="2" LineType="LineType.Dashed">
+                    <TooltipTemplate Context="point"><ChartTip Color="@Ctx.Colors.Pos" Label="Cel" Value="@ChartLabels.Money(point.Value)" /></TooltipTemplate>
+                </RadzenLineSeries>
+            </RadzenChart>
+            </ChartZoomArea>
+        </div>
+
+        <div class="grid grid-2 mb-2">
+            <div class="card flush">
+                <div class="card-header"><h3><Icon Name="lightbulb" Size="18" /> Warianty stopy zwrotu</h3>
+                    <span class="card-sub">o @GoalProjector.ScenarioSpread.ToString("0", Fmt.Pl) pkt proc. mniej i więcej niż zakładasz</span></div>
+                <div class="table-wrap">
+                    <table class="simple fixed-cols" style="min-width:420px">
+                        <colgroup><col style="width:150px" /><col style="width:110px" /><col style="width:160px" /></colgroup>
+                        <thead><tr><th>Wariant</th><th class="num">Stopa zwrotu</th><th class="num">Cel osiągnięty</th></tr></thead>
+                        <tbody>
+                            @foreach (var scenario in s.Scenarios)
+                            {
+                                <tr>
+                                    <td>@(scenario.ReturnPercent == s.Goal.ReturnPercent ? (MarkupString)$"<b>{scenario.Name}</b>" : (MarkupString)scenario.Name)</td>
+                                    <td class="num">@Percent(scenario.ReturnPercent)</td>
+                                    <td class="num">@Reach(scenario.Months, scenario.ReachedOn)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="muted small" style="padding: 8px 16px 12px">
+                    @Describe(s.Goal)
+                    @if (s.Goal.Deadline is { } until && !s.Reached)
+                    {
+                        <br />
+                        @($"W terminie {until:dd.MM.yyyy} przy obecnych wpłatach będzie {Fmt.Money(s.ValueAtDeadline ?? 0m, decimals: 0)}; żeby zdążyć, trzeba wpłacać {Fmt.Money(s.RequiredMonthly ?? 0m, decimals: 0)} miesięcznie.")
+                    }
+                </div>
+            </div>
+            <div class="card flush">
+                <div class="card-header"><h3><Icon Name="list" Size="18" /> Rok po roku</h3></div>
+                <div class="table-wrap" style="max-height:320px; overflow-y:auto">
+                    <table class="simple fixed-cols" style="min-width:520px">
+                        <colgroup><col style="width:90px" /><col style="width:140px" /><col style="width:140px" /><col style="width:140px" /></colgroup>
+                        <thead><tr><th>Rok</th><th class="num">Wartość</th><th class="num">Wpłaty od dziś</th><th class="num">Zysk od dziś</th></tr></thead>
+                        <tbody>
+                            @foreach (var year in s.Years.Skip(1))
+                            {
+                                <tr class="@(year.Value >= s.Target ? "row-pos" : "")">
+                                    <td>@year.Date.Year</td>
+                                    <td class="num">@Fmt.Money(year.Value, decimals: 0)</td>
+                                    <td class="num">@Fmt.Money(year.Contributions, decimals: 0)</td>
+                                    <td class="num @Fmt.Sign(year.Growth)">@Fmt.Money(year.Growth, decimals: 0)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+<AppDialog @bind-Visible="dialog" Width="680px" IsModal="true" ShowCloseIcon="true">
+    <Header>@(editedId is null ? "Nowy cel" : "Edycja celu")</Header>
+    <Content>
+        @if (error is not null)
+        {
+            <div class="alert alert-error"><Icon Name="alert" Size="18" /><span>@error</span></div>
+        }
+        <div class="form-grid">
+            <div class="field"><TextField @bind-Value="name" Label="Nazwa, np. Wkład własny na mieszkanie" /></div>
+            <div class="field">
+                <label class="small muted">Rodzaj celu</label>
+                <select class="input input-sm" value="@kind" @onchange="OnKindChanged">
+                    @foreach (var option in Enum.GetValues<GoalKind>())
+                    {
+                        <option value="@option">@option.DisplayName()</option>
+                    }
+                </select>
+            </div>
+            @switch (kind)
+            {
+                case GoalKind.FinancialIndependence:
+                    <div class="field">
+                        <NumberField TValue="decimal?" @bind-Value="monthlyExpenses" Min="0" Decimals="2" Format="n2" Label="Miesięczne wydatki (zł)" ShowSpinButton="false" />
+                    </div>
+                    <div class="field">
+                        <NumberField TValue="decimal?" @bind-Value="withdrawalRate" Min="0.5m" Max="20" Decimals="2" Format="0.##" Label="Stopa wypłat rocznie (%) - zwykle 3 albo 4" ShowSpinButton="false" />
+                    </div>
+                    break;
+                case GoalKind.EmergencyFund:
+                    <div class="field">
+                        <NumberField TValue="decimal?" @bind-Value="monthlyExpenses" Min="0" Decimals="2" Format="n2" Label="Miesięczne wydatki (zł)" ShowSpinButton="false" />
+                    </div>
+                    <div class="field">
+                        <NumberField TValue="int?" @bind-Value="months" Min="1" Max="120" Format="0" Label="Na ile miesięcy" ShowSpinButton="false" />
+                    </div>
+                    break;
+                case GoalKind.DownPayment:
+                    <div class="field">
+                        <NumberField TValue="decimal?" @bind-Value="propertyPrice" Min="0" Decimals="2" Format="n2" Label="Cena nieruchomości (zł)" ShowSpinButton="false" />
+                    </div>
+                    <div class="field">
+                        <NumberField TValue="decimal?" @bind-Value="downPayment" Min="0" Max="100" Decimals="2" Format="0.##" Label="Wkład własny (% ceny)" ShowSpinButton="false" />
+                    </div>
+                    break;
+                default:
+                    <div class="field full">
+                        <NumberField TValue="decimal?" @bind-Value="amount" Min="0" Decimals="2" Format="n2" Label="Kwota celu (zł)" ShowSpinButton="false" />
+                    </div>
+                    break;
+            }
+            <div class="field full"><div class="hint">Kwota celu: <b>@Fmt.Money(Draft.Target, decimals: 0)</b>@TargetHint</div></div>
+            <div class="field">
+                <label class="small muted">Zebrany kapitał</label>
+                <select class="input input-sm" value="@capital" @onchange="OnCapitalChanged">
+                    @foreach (var option in Enum.GetValues<GoalCapital>())
+                    {
+                        <option value="@option">@CapitalLabel(option)</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                @if (capital == GoalCapital.Manual)
+                {
+                    <NumberField TValue="decimal?" @bind-Value="manualCapital" Min="0" Decimals="2" Format="n2" Label="Zebrano dotąd (zł)" ShowSpinButton="false" />
+                }
+                else
+                {
+                    <div class="hint">Kwota bierze się sama z programu i zmienia razem z nim - dziś @Fmt.Money(view?.CapitalOf(capital, 0m) ?? 0m, decimals: 0).</div>
+                }
+            </div>
+            <div class="field">
+                <NumberField TValue="decimal?" @bind-Value="contribution" Min="0" Decimals="2" Format="n2" Label="Wpłata miesięczna (zł)" ShowSpinButton="false" />
+            </div>
+            <div class="field">
+                <NumberField TValue="decimal?" @bind-Value="returnPercent" Min="-20" Max="50" Decimals="2" Format="0.##" Label="Stopa zwrotu rocznie ponad inflację (%)" ShowSpinButton="false" />
+            </div>
+            <div class="field">
+                <DateField TValue="DateOnly?" @bind-Value="deadline" Format="dd.MM.yyyy" Label="Termin (opcjonalnie)" />
+            </div>
+        </div>
+        <p class="muted small mt-2">Wszystkie kwoty podaj w dzisiejszych złotych, a stopę zwrotu - ponad inflację (np. 3% dla portfela akcji i obligacji,
+            0% dla pieniędzy na koncie). Cel i wpłaty nie tracą wtedy na wartości, a wynik mówi, kiedy zbierzesz dzisiejszą siłę nabywczą celu.</p>
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => dialog = false">Anuluj</button>
+        <button class="btn btn-primary" disabled="@saving" @onclick="SaveAsync">Zapisz</button>
+    </FooterTemplate>
+</AppDialog>
+
+<ConfirmDialog @ref="confirm" />
+
+@code {
+    protected override bool ReloadOnMarketData => false;
+
+    public sealed record ChartPoint(DateTime Date, double Value);
+
+    private GoalsView? view;
+    private ConfirmDialog? confirm;
+    private Guid? selectedId, editedId;
+    private bool dialog, saving;
+    private string? error, name;
+    private GoalKind kind;
+    private GoalCapital capital;
+    private decimal? amount, monthlyExpenses, withdrawalRate, propertyPrice, downPayment, manualCapital, contribution, returnPercent;
+    private int? months;
+    private DateOnly? deadline;
+
+    private GoalProjection? Selected => view?.Goals.FirstOrDefault(g => g.Goal.Id == selectedId) ?? view?.Goals.FirstOrDefault();
+
+    /// <summary>Cel z pól formularza - do podglądu kwoty docelowej przed zapisem.</summary>
+    private FinancialGoal Draft => new()
+    {
+        Kind = kind,
+        Amount = amount ?? 0m,
+        MonthlyExpenses = monthlyExpenses ?? 0m,
+        WithdrawalRatePercent = withdrawalRate ?? 0m,
+        Months = months ?? 0,
+        PropertyPrice = propertyPrice ?? 0m,
+        DownPaymentPercent = downPayment ?? 0m,
+    };
+
+    private string TargetHint => kind switch
+    {
+        GoalKind.FinancialIndependence => " - roczne wydatki podzielone przez stopę wypłat (przy 3% to ok. 33 razy roczne wydatki)",
+        GoalKind.EmergencyFund => " - miesięczne wydatki razy liczba miesięcy",
+        GoalKind.DownPayment => " - procent ceny nieruchomości",
+        _ => "",
+    };
+
+    private static string ShortKind(GoalKind kind) => kind switch
+    {
+        GoalKind.FinancialIndependence => "kapitał na wypłaty",
+        GoalKind.EmergencyFund => "poduszka",
+        GoalKind.DownPayment => "wkład własny",
+        _ => "własna kwota",
+    };
+
+    private string CapitalLabel(GoalCapital source) => source == GoalCapital.Manual || view is null
+        ? source.DisplayName()
+        : $"{source.DisplayName()} ({Fmt.Money(view.CapitalOf(source, 0m), decimals: 0)})";
+
+    private static string Percent(decimal value) => value.ToString("0.##", Fmt.Pl) + "%";
+
+    private static string Reach(int? months, DateOnly? on) => months switch
+    {
+        null => "poza zasięgiem - zwiększ wpłaty",
+        0 => "już teraz",
+        { } m => $"{on:MM.yyyy} ({Span(m)})",
+    };
+
+    /// <summary>Czas do celu słownie: „za 7 lat i 3 mies.”.</summary>
+    private static string Span(int months)
+    {
+        var (years, rest) = (months / 12, months % 12);
+        var y = years > 0 ? Fmt.Count(years, "rok", "lata", "lat") : null;
+        var m = rest > 0 ? $"{rest} mies." : null;
+        return "za " + string.Join(" i ", new[] { y, m }.Where(part => part is not null));
+    }
+
+    private static string Describe(FinancialGoal goal) => goal.Kind switch
+    {
+        GoalKind.FinancialIndependence =>
+            $"Kapitał, z którego {Percent(goal.WithdrawalRatePercent)} rocznie pokrywa wydatki {Fmt.Money(goal.MonthlyExpenses, decimals: 0)} miesięcznie.",
+        GoalKind.EmergencyFund => $"Wydatki {Fmt.Money(goal.MonthlyExpenses, decimals: 0)} miesięcznie na {Fmt.Count(goal.Months, "miesiąc", "miesiące", "miesięcy")}.",
+        GoalKind.DownPayment => $"{Percent(goal.DownPaymentPercent)} ceny nieruchomości {Fmt.Money(goal.PropertyPrice, decimals: 0)}.",
+        _ => "Kwota wpisana ręcznie.",
+    };
+
+    private static List<ChartPoint> Series(GoalProjection p, Func<GoalYear, decimal> value) =>
+        p.Years.Select(y => new ChartPoint(y.Date.ToDateTime(TimeOnly.MinValue), (double)Math.Round(value(y), 0))).ToList();
+
+    protected override async Task LoadAsync() => view = await GoalsData.GetAsync(Ctx.UserId);
+
+    private void Open(FinancialGoal? goal)
+    {
+        (editedId, error) = (goal?.Id, null);
+        (name, kind, capital) = (goal?.Name, goal?.Kind ?? GoalKind.FinancialIndependence, goal?.Capital ?? GoalCapital.Portfolio);
+        (amount, monthlyExpenses, withdrawalRate, months) = (Value(goal?.Amount), Value(goal?.MonthlyExpenses) ?? view?.MonthlyExpensesHint, goal?.WithdrawalRatePercent ?? 3m, goal?.Months ?? 6);
+        (propertyPrice, downPayment) = (Value(goal?.PropertyPrice), goal?.DownPaymentPercent ?? 20m);
+        (manualCapital, contribution, returnPercent, deadline) = (goal?.ManualCapital, goal?.MonthlyContribution, goal?.ReturnPercent ?? 3m, goal?.Deadline);
+        dialog = true;
+    }
+
+    private static decimal? Value(decimal? stored) => stored is > 0 ? stored : null;
+
+    private void OnKindChanged(Microsoft.AspNetCore.Components.ChangeEventArgs e) => kind = Enum.Parse<GoalKind>(e.Value as string ?? nameof(GoalKind.Custom));
+
+    private void OnCapitalChanged(Microsoft.AspNetCore.Components.ChangeEventArgs e) => capital = Enum.Parse<GoalCapital>(e.Value as string ?? nameof(GoalCapital.Manual));
+
+    private async Task SaveAsync()
+    {
+        if (saving)
+        {
+            return;
+        }
+
+        (saving, error) = (true, null);
+        try
+        {
+            var saved = await GoalsData.SaveAsync(Ctx.UserId, editedId, new GoalInput(name ?? "", kind, amount ?? 0m, monthlyExpenses ?? 0m, withdrawalRate ?? 0m, months ?? 0,
+                propertyPrice ?? 0m, downPayment ?? 0m, capital, manualCapital ?? 0m, contribution ?? 0m, returnPercent ?? 0m, deadline));
+            (dialog, selectedId) = (false, saved.Id);
+            Toast.Success(editedId is null ? "Dodano cel." : "Zapisano cel.");
+            await LoadSafeAsync();
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private async Task DeleteAsync(FinancialGoal goal)
+    {
+        if (await confirm!.AskAsync("Usunąć cel?", $"„{goal.Name}” zniknie razem z założeniami projekcji.", "Usuń")
+            && await RunAsync(() => GoalsData.DeleteAsync(Ctx.UserId, goal.Id)))
+        {
+            await LoadSafeAsync();
+        }
+    }
+}

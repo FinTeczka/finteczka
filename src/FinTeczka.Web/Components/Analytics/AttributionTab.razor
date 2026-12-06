@@ -1,0 +1,140 @@
+@inherits AnalyticsTabBase
+@inject IAppClock Clock
+
+@if (Loading || data is null)
+{
+    <div class="page-loading"><div class="loader"></div></div>
+}
+else if (data.Lines.Count == 0)
+{
+    <div class="card"><EmptyState IconName="briefcase" Title="Brak walorów w okresie" Text="W wybranym okresie portfel nie miał papierów wartościowych." /></div>
+}
+else
+{
+    var best = data.Lines[0];
+    var worst = data.Lines[^1];
+    <div class="grid grid-4">
+        <KpiCard Hero="true" Label="Zysk portfela w okresie" Value="@Fmt.SignedMoney(data.TotalProfitPln)" IconName="wallet"
+                 HelpHref="wskazniki.html#zysk-portfela-w-okresie" HelpText="Łączny zysk w złotych wypracowany przez walory w wybranym okresie">
+            <span class="muted">kapitał ważony czasem @Fmt.Money(data.CapitalBasePln)</span>
+        </KpiCard>
+        <KpiCard Label="Największy wkład" Value="@best.Name" Small="true" IconName="trending-up" ValueHref="@Href(best.InstrumentId)"
+                 HelpHref="wskazniki.html#najwiekszy-wklad" HelpText="Walor, który najbardziej podniósł wynik portfela w wybranym okresie">
+            <span class="pos">@Fmt.SignedMoney(best.ProfitPln) · @Weight(best)</span>
+        </KpiCard>
+        <KpiCard Label="Najsłabszy wynik" Value="@worst.Name" Small="true" IconName="trending-down" ValueHref="@Href(worst.InstrumentId)"
+                 HelpHref="wskazniki.html#najslabszy-wynik" HelpText="Walor, który najbardziej obniżył wynik portfela w wybranym okresie">
+            <span class="@Fmt.Sign(worst.ProfitPln)">@Fmt.SignedMoney(worst.ProfitPln) · @Weight(worst)</span>
+        </KpiCard>
+        <KpiCard Label="Kurs walut łącznie" Value="@Fmt.SignedMoney(data.Lines.Sum(l => l.FxPln))" ValueClass="@Fmt.Sign(data.Lines.Sum(l => l.FxPln))" IconName="exchange"
+                 HelpHref="wskazniki.html#kurs-walut-lacznie" HelpText="Łączny wpływ zmian kursów walut obcych na wynik walorów zagranicznych w PLN">
+            <span class="muted">wpływ zmian kursów na walory zagraniczne</span>
+        </KpiCard>
+    </div>
+
+    <div class="card mt-2">
+        <div class="card-header"><h3>Najwięksi kontrybutorzy i hamulcowi</h3><span class="card-sub">zysk w okresie (PLN)</span></div>
+        @* Poziome słupki od góry (pierwszy walor na górze), w kolorze zysku albo straty, zaokrąglone. *@
+        <RadzenChart Style="@($"height:{Math.Max(220, Chart.Count * 28 + 60)}px")">
+            <RadzenLegend Visible="false" />
+            <RadzenBarOptions Radius="4" CategoryGap="0.4" />
+            <RadzenCategoryAxis />
+            <RadzenValueAxis Formatter="@ChartLabels.Amount" StrokeWidth="0">
+                <RadzenGridLines Visible="true" />
+            </RadzenValueAxis>
+            <RadzenBarSeries Data="@Chart" CategoryProperty="Name" ValueProperty="Profit" Title="Zysk" Fills="@Chart.Select(b => ChartColors.Fade(b.Color, Ctx.Colors.Fill))">
+                <TooltipTemplate Context="bar">@bar.Name: <b>@ChartLabels.Money(bar.Profit)</b></TooltipTemplate>
+            </RadzenBarSeries>
+        </RadzenChart>
+    </div>
+
+    <div class="card flush mt-2">
+        <div class="card-header">
+            <h3>Wynik walorów</h3>
+            <span class="card-sub">zysk = wartość końcowa - początkowa - zakupy netto + dywidendy - podatki · przeniesienia papierów po wartości z dnia@(ShortPeriod ? " · wkład w punktach procentowych stopy portfela" : "")</span>
+        </div>
+        <p class="muted small" style="padding: 0 16px 10px">
+            @if (data.ValuedFrom is { } valuedFrom)
+            {
+                <span>Zysk liczy się od wyceny z @Fmt.Date(valuedFrom), a nie od ceny zakupu: walor kupiony wcześniej wchodzi do okresu po kursie z tego dnia
+                    (kolumna „Wartość na początku”), więc papier sprzedany z zyskiem może mieć w okresie stratę, jeśli na jego początku był droższy.
+                    Zysk od zakupu pokazuje okres MAX. </span>
+            }
+            Kolumna „Podatki” to podatek pobrany w operacjach waloru: u źródła od dywidend, a przy wykupie obligacji skarbowych - od odsetek
+            z całego czasu oszczędzania, choć w całości obciąża okres wykupu („Cena” pokazuje wynik przed tym podatkiem).
+        </p>
+        @* Sortowanie i filtry w nagłówkach jak w każdej tabeli (GridFilters); wiersz zbiorczy (gotówka, odsetki, opłaty) pod tabelą - nie jest walorem. *@
+        <AppGrid TItem="AttributionLine" Data="@data.Lines" SettingsKey="Wskazniki.Wklad" AllowSorting="true" AllowPaging="true" AllowFiltering="true" PageSize="25">
+            <Columns>
+                <AppColumn Property="@nameof(AttributionLine.Name)" Title="Walor" Width="220px" Filter="ColumnFilter.Text">
+                    <Template Context="l"><SymbolLink Id="l.InstrumentId" Text="@l.Name" Class="clamp2" />@if (!l.Held) { <span class="chip chip-xs">sprzedany</span> }</Template>
+                </AppColumn>
+                <AppColumn Property="@nameof(AttributionLine.ProfitPln)" Title="Zysk" Width="140px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                    <Template Context="l"><b class="@Fmt.Sign(l.ProfitPln)">@Fmt.SignedMoney(l.ProfitPln)</b></Template>
+                </AppColumn>
+                <AppColumn Property="@nameof(AttributionLine.ShareOfProfit)" Title="Udział w zysku" Width="170px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                    <Template Context="l"><span class="@Fmt.Sign(l.ShareOfProfit)">@Share(l.ShareOfProfit)</span></Template>
+                </AppColumn>
+                @* Widoczność zamiast warunku - kolumnę dodaną po zmianie okresu tabela dokleja na końcu. *@
+                <AppColumn Property="@nameof(AttributionLine.Contribution)" Title="Wkład" Width="115px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition" Visible="@ShortPeriod">
+                    <Template Context="l"><span class="@Fmt.Sign(l.Contribution)">@Pp(l.Contribution)</span></Template>
+                </AppColumn>
+                <AppColumn Property="@nameof(AttributionLine.PricePln)" Title="Cena" Width="130px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                    <Template>@Fmt.SignedMoney(context.PricePln)</Template>
+                </AppColumn>
+                <AppColumn Property="@nameof(AttributionLine.FxPln)" Title="Kurs walut" Width="130px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                    <Template Context="l">@(l.FxPln == 0 ? "" : Fmt.SignedMoney(l.FxPln))</Template>
+                </AppColumn>
+                <AppColumn Property="@nameof(AttributionLine.IncomePln)" Title="Dywidendy i odsetki" Width="185px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                    <Template Context="l">@(l.IncomePln == 0 ? "" : Fmt.Money(l.IncomePln))</Template>
+                </AppColumn>
+                <AppColumn Property="@nameof(AttributionLine.TaxPln)" Title="Podatki" Width="130px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                    <Template Context="l">@(l.TaxPln == 0 ? "" : Fmt.SignedMoney(l.TaxPln))</Template>
+                </AppColumn>
+                <AppColumn Property="@nameof(AttributionLine.StartValuePln)" Title="Wartość na początku" Width="200px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                    <Template>@Fmt.Money(context.StartValuePln)</Template>
+                </AppColumn>
+                <AppColumn Property="@nameof(AttributionLine.NetPurchasesPln)" Title="Zakupy netto" Width="140px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                    <Template>@Fmt.SignedMoney(context.NetPurchasesPln)</Template>
+                </AppColumn>
+                <AppColumn Property="@nameof(AttributionLine.EndValuePln)" Title="Wartość na koniec" Width="185px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                    <Template>@Fmt.Money(context.EndValuePln)</Template>
+                </AppColumn>
+            </Columns>
+        </AppGrid>
+        @{ var other = data.Other; }
+        <p class="muted small" style="padding: 10px 16px 12px">
+            <b>@other.Name</b>: zysk <span class="@Fmt.Sign(other.ProfitPln)">@Fmt.SignedMoney(other.ProfitPln)</span> · udział w zysku @Share(other.ShareOfProfit)@if (ShortPeriod) { <span> · wkład @Pp(other.Contribution)</span> }@if (other.IncomePln != 0) { <span> · odsetki @Fmt.Money(other.IncomePln)</span> }
+        </p>
+    </div>
+}
+
+@code {
+    private AttributionReport? data;
+
+    private static string? Href(Guid? instrumentId) => instrumentId is { } id ? $"instruments/{id}" : null;
+
+    private sealed record Bar(string Name, double Profit, string Color);
+
+    /// <summary>10 najlepszych i 5 najsłabszych walorów.</summary>
+    private List<Bar> Chart
+    {
+        get
+        {
+            var lines = data!.Lines;
+            var picked = lines.Take(10).Concat(lines.Skip(10).TakeLast(5)).Distinct();
+            return picked.Select(l => new Bar(l.Name, (double)Math.Round(l.ProfitPln), l.ProfitPln >= 0 ? Ctx.Colors.Pos : Ctx.Colors.Neg)).ToList();
+        }
+    }
+
+    /// <summary>Wkład w pp ma sens dla okresu do roku; dla dłuższych - tylko udział w zysku.</summary>
+    private bool ShortPeriod => Request.From is { } from && Clock.Today.DayNumber - from.DayNumber <= 400;
+
+    private string Weight(AttributionLine l) => ShortPeriod ? Pp(l.Contribution) : Share(l.ShareOfProfit) + " zysku";
+
+    private static string Pp(double? contribution) => contribution is { } c ? $"{(c >= 0 ? "+" : "")}{(c * 100).ToString("0.00", Fmt.Pl)} pp" : "—";
+
+    private static string Share(double? share) => share is { } x ? (x * 100).ToString("0.0", Fmt.Pl) + "%" : "—";
+
+    protected override async Task LoadAsync() => data = await Analytics.GetAttributionAsync(Request);
+}

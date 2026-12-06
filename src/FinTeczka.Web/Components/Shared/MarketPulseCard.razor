@@ -1,0 +1,110 @@
+@inject EulerpoolInsightsService Insights
+@inject UserContext Ctx
+@inject ToastService Toast
+
+@if (pulse is { HasAnyData: true })
+{
+    <div class="grid grid-2 mt-2 mb-2">
+        @if (pulse.FearGreed is { } fg)
+        {
+            var label = EulerpoolInsightsService.FearGreedLabel(fg.Rating, fg.Value);
+            var tone = fg.Value < 35m ? "neg" : fg.Value > 65m ? "pos" : "";
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h3><Icon Name="activity" Size="18" /> Sentyment rynku (Fear &amp; Greed) <HelpTip Href="rynek.html#puls-rynku-sentyment" Text="Wskaźnik nastrojów rynkowych Fear &amp; Greed w skali 0 (skrajny strach) – 100 (skrajna chciwość) i historia 90 dni" /></h3>
+                        <div class="card-sub">Odczyt z @Fmt.DateTimeShort(fg.UpdatedAtUtc.ToLocalTime()) · Eulerpool</div>
+                    </div>
+                    <button class="icon-btn" disabled="@loading" @onclick="() => LoadAsync(force: true)" title="Odśwież puls rynku">
+                        <Icon Name="refresh" Size="16" />
+                    </button>
+                </div>
+                <div class="fg-summary">
+                    <div class="fg-score @tone">@Fmt.Num(fg.Value, 1)</div>
+                    <div>
+                        <div class="fg-label @tone">@label</div>
+                        <div class="muted small">skala 0 (skrajny strach) – 100 (skrajna chciwość)</div>
+                    </div>
+                </div>
+                <div class="fg-bar" aria-hidden="true">
+                    <span class="fg-marker" style="left:@(Math.Clamp(fg.Value, 0m, 100m).ToString(CultureInfo.InvariantCulture))%"></span>
+                </div>
+                @if (pulse.History.Count >= 5)
+                {
+                    var chartPoints = pulse.History.Select(p => new FgChartPoint(p.Date.ToString("dd.MM", Fmt.Pl), (double)p.Value)).ToList();
+                    <div class="mt-2">
+                        <RadzenChart Style="height:175px">
+                            <RadzenLegend Visible="false" />
+                            <RadzenCategoryAxis Step="@Math.Max(1, chartPoints.Count / 6)" />
+                            <RadzenValueAxis Min="0" Max="100" Step="25"><RadzenGridLines Visible="true" /></RadzenValueAxis>
+                            <RadzenAreaSeries Data="@chartPoints" CategoryProperty="Date" ValueProperty="Value" Title="Fear & Greed"
+                                              Fill="@ChartColors.Fade(Ctx.Colors.Accent, 0.18)" Stroke="@Ctx.Colors.Accent" StrokeWidth="2" />
+                        </RadzenChart>
+                    </div>
+                }
+            </div>
+        }
+
+        @if (pulse.EconomicEvents.Count > 0)
+        {
+            var shown = string.IsNullOrWhiteSpace(filter)
+                ? pulse.EconomicEvents.Take(12).ToList()
+                : pulse.EconomicEvents.Where(e => e.Name.Contains(filter.Trim(), StringComparison.OrdinalIgnoreCase)).Take(12).ToList();
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h3><Icon Name="calendar" Size="18" /> Kalendarz makroekonomiczny <HelpTip Href="rynek.html#kalendarz-makro" Text="Nadchodzące publikacje inflacji, PKB, rynku pracy i decyzji banków centralnych" /></h3>
+                        <div class="card-sub">Najbliższe publikacje i decyzje banków centralnych · Eulerpool</div>
+                    </div>
+                    <input class="pivot-select-xs" type="search" placeholder="Filtruj…" @bind="filter" @bind:event="oninput" style="width:140px" />
+                </div>
+                <div class="table-wrap" style="max-height:270px;overflow-y:auto">
+                    <table class="simple">
+                        <thead><tr><th style="width:100px">Data</th><th>Wydarzenie</th></tr></thead>
+                        <tbody>
+                            @foreach (var ev in shown)
+                            {
+                                <tr>
+                                    <td class="nowrap"><b>@Fmt.Date(ev.Date)</b></td>
+                                    <td>@ev.Name @if (!string.IsNullOrWhiteSpace(ev.Notes)) { <div class="muted small">@ev.Notes</div> }</td>
+                                </tr>
+                            }
+                            @if (shown.Count == 0)
+                            {
+                                <tr><td colspan="2" class="muted">Brak wydarzeń pasujących do filtra.</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private MarketPulse? pulse;
+    private bool loading;
+    private string filter = string.Empty;
+
+    private sealed record FgChartPoint(string Date, double Value);
+
+    protected override async Task OnInitializedAsync() => await LoadAsync(force: false);
+
+    private async Task LoadAsync(bool force)
+    {
+        if (loading) return;
+        loading = true;
+        try
+        {
+            pulse = await Insights.GetMarketPulseAsync(force);
+        }
+        catch (Exception ex) when (ex is ApiQuotaExhaustedException or ApiKeyRejectedException)
+        {
+            if (force) Toast.Error(ex.Message);
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+}

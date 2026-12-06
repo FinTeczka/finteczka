@@ -1,0 +1,40 @@
+@typeparam TValue
+@* Pole daty z kalendarzem i etykietą nad polem (zamiennik SfDatePicker / SfDateTimePicker): DateOnly, DateOnly?, DateTime, DateTime?;
+   wpisywanie w formacie Format (domyślnie dd.MM.yyyy), kalendarz po polsku z kultury pl-PL. ShowTime - z godziną (SfDateTimePicker). *@
+<div class="fm-field @(FloatAuto ? "fm-float-auto" : null) @(Enabled ? null : "fm-disabled") @CssClass" style="@(Width is null ? null : $"width:{Width}")">
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <label class="fm-field-label" id="@($"{id}-label")" for="@id">@Label</label>
+    }
+    <div class="fm-field-box @(Value is null ? "fm-empty" : null)">
+        <RadzenDatePicker TValue="TValue" Name="@id" Value="@Value" ValueChanged="OnChangedAsync" DateFormat="@Format" Min="@Min" Max="@Max" ShowTime="@ShowTime"
+                          HoursStep="1" MinutesStep="@MinutesStep.ToString(CultureInfo.InvariantCulture)" AllowClear="@ShowClearButton" Disabled="@(!Enabled)" Placeholder="@Placeholder" @attributes="Attributes" />
+    </div>
+</div>
+
+@code {
+    private readonly string id = $"dat-{Guid.NewGuid():N}";
+
+    [Parameter] public TValue? Value { get; set; }
+    [Parameter] public EventCallback<TValue?> ValueChanged { get; set; }
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public bool FloatAuto { get; set; }
+    [Parameter] public string? Placeholder { get; set; }
+    [Parameter] public string Format { get; set; } = "dd.MM.yyyy";
+    [Parameter] public DateTime? Min { get; set; }
+    [Parameter] public DateTime? Max { get; set; }
+    [Parameter] public bool ShowTime { get; set; }
+    /// <summary>Krok minut przy wyborze godziny (SfDateTimePicker Step).</summary>
+    [Parameter] public int MinutesStep { get; set; } = 1;
+    [Parameter] public bool ShowClearButton { get; set; }
+    [Parameter] public bool Enabled { get; set; } = true;
+    [Parameter] public string? Width { get; set; }
+    [Parameter] public string? CssClass { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private async Task OnChangedAsync(TValue? value)
+    {
+        Value = value;
+        await ValueChanged.InvokeAsync(value);
+    }
+}

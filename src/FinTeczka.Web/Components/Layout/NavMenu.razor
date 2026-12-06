@@ -1,0 +1,155 @@
+@implements IDisposable
+@inject UserContext Ctx
+@inject MenuAttentionService Attention
+@inject NavigationManager Navigation
+@inject AppEvents Events
+@inject PlusUiRegistry PlusUi
+
+<nav class="nav">
+    @foreach (var group in Groups)
+    {
+        var items = ItemsFor(group);
+        <div class="nav-group">
+            @if (group.Title is not null)
+            {
+                <div class="nav-group-title">@group.Title</div>
+            }
+            @foreach (var item in items)
+            {
+                var reasons = attention.Where(a => a.Href == item.Href).Select(a => a.Reason).ToList();
+                var reason = reasons.Count == 0 ? null : string.Join("; ", reasons);
+                <NavLink class="@(reason is null ? "nav-item" : "nav-item has-attention")" href="@item.Href" Match="@(item.Href == "" ? NavLinkMatch.All : NavLinkMatch.Prefix)"
+                         title="@(reason is null ? item.Label : $"{item.Label} - {reason}")" @onclick="OnNavigate">
+                    <Icon Name="@item.Icon" Tile="true" />
+                    <span class="nav-label">@item.Label</span>
+                    @* „Warto zajrzeć” (MenuAttentionService): kafelek ikony bursztynowy zamiast niebieskiego, powód w dymku pozycji. *@
+                </NavLink>
+            }
+        </div>
+    }
+</nav>
+
+@code {
+    [Parameter] public EventCallback OnNavigate { get; set; }
+
+    /// <summary>Strony z czymś do sprawdzenia (ostrzeżenie na stronie) - znacznik przy pozycji menu.</summary>
+    private IReadOnlyList<MenuAttention> attention = [];
+
+    protected override void OnInitialized()
+    {
+        Navigation.LocationChanged += OnLocationChanged;
+        Events.PortfolioChanged += OnPortfolioChanged;
+        Events.ExpensesChanged += OnExpensesChanged;
+        Ctx.Changed += OnContextChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await LoadAttentionAsync(refresh: false);
+        }
+    }
+
+    /// <summary>Znaczniki po wyświetleniu menu (bez opóźniania strony); z pamięci usługi, od nowa po zmianie portfela albo wydatków.</summary>
+    private async Task LoadAttentionAsync(bool refresh)
+    {
+        try
+        {
+            await Ctx.InitializeAsync();
+            var items = await Attention.GetAsync(Ctx.UserId, Ctx.OwnerId, refresh);
+            if (!items.SequenceEqual(attention))
+            {
+                attention = items;
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // Menu bez znaczników - ostrzeżenia i tak są na swoich stronach.
+            _ = ex;
+        }
+    }
+
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e) => _ = LoadAttentionAsync(refresh: false);
+
+    private void OnPortfolioChanged(Guid ownerId)
+    {
+        if (ownerId == Ctx.UserId || ownerId == Ctx.OwnerId)
+        {
+            _ = InvokeAsync(() => LoadAttentionAsync(refresh: true));
+        }
+    }
+
+    /// <summary>Wydatki są prywatne - znacznik „Do sprawdzenia” dotyczy tylko własnych.</summary>
+    private void OnExpensesChanged(Guid ownerId)
+    {
+        if (ownerId == Ctx.UserId)
+        {
+            _ = InvokeAsync(() => LoadAttentionAsync(refresh: true));
+        }
+    }
+
+    private void OnContextChanged() => _ = InvokeAsync(() => LoadAttentionAsync(refresh: false));
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+        Events.PortfolioChanged -= OnPortfolioChanged;
+        Events.ExpensesChanged -= OnExpensesChanged;
+        Ctx.Changed -= OnContextChanged;
+    }
+
+    private sealed record Item(string Href, string Label, string Icon);
+    /// <param name="Title">Nazwa grupy; null - pozycja bez grupy (Pulpit jako wejście do całości).</param>
+    private sealed record Group(string? Title, Item[] Items);
+
+    /// <summary>
+    /// Układ według obszarów (Opis.txt pkt 52): na górze przeglądy całości - pulpit, kalendarz terminów, majątek netto (pkt 56) i cele z projekcją (pkt 58); dalej inwestycje (co mam i co z tym robiłem), rynek (notowania i katalog walorów), analiza inwestycji
+    /// (wyniki i podatki), dom i budżet (konta bankowe z wydatkami oraz nieruchomości z mediami), dostęp bliskich i dane. Ustawienia bezpieczeństwa
+    /// konta (hasło, 2FA, klucze) są w Ustawieniach - stąd grupa „Dla bliskich”, a nie „Bezpieczeństwo”.
+    /// </summary>
+    private static readonly Group[] Groups =
+    [
+        new(null, [
+            new("", "Pulpit", "home"),
+            new("calendar", "Kalendarz", "calendar"),
+            new("net-worth", "Majątek", "coins"),
+            new("accounts", "Konta i instytucje", "wallet"),
+            new("goals", "Cele", "target"),
+        ]),
+        new("Inwestycje", [
+            new("holdings", "Portfel", "pie"),
+            new("bonds", "Obligacje skarbowe", "landmark"),
+            new("transactions", "Transakcje", "list"),
+        ]),
+        new("Rynek", [
+            new("markets", "Notowania", "globe"),
+            new("instruments", "Instrumenty", "briefcase"),
+            new("prices/today", "Kursy na dziś", "edit"),
+        ]),
+        new("Analiza", [
+            new("performance", "Wskaźniki", "activity"),
+            new("pivot", "Tabela przestawna", "table"),
+            new("taxes", "Podatki", "receipt"),
+        ]),
+        new("Dom i budżet", [
+            new("expenses", "Wydatki", "banknote"),
+            new("estates", "Nieruchomości", "building"),
+        ]),
+        new("Dla bliskich", [
+            new("red-folder", "Czerwona teczka", "shield"),
+            new("sharing", "Udostępnianie", "users"),
+        ]),
+        new("Dane", [
+            new("import", "Import", "upload"),
+            new("reports", "Eksport i raporty", "download"),
+            new("settings", "Ustawienia", "settings"),
+        ]),
+    ];
+
+    private IEnumerable<Item> ItemsFor(Group group) =>
+        group.Title is null
+            ? group.Items
+            : group.Items.Concat(PlusUi.NavItems.Where(n => n.Group == group.Title).Select(n => new Item(n.Href, n.Label, n.Icon)));
+}

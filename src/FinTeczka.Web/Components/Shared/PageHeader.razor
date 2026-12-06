@@ -1,0 +1,40 @@
+<div class="page-header">
+    <div>
+        <h1>
+            @if (IconContent is not null)
+            {
+                @IconContent
+            }
+            else if (IconName is not null)
+            {
+                <Icon Name="@IconName" Size="26" />
+            }
+            @Title
+            @if (!string.IsNullOrWhiteSpace(HelpHref))
+            {
+                <HelpTip Href="@HelpHref" Text="@(HelpText ?? "Otwórz rozdział instrukcji dla tej strony")" Large="true" />
+            }
+        </h1>
+        @if (Subtitle is not null)
+        {
+            <div class="subtitle">@Subtitle</div>
+        }
+    </div>
+    @if (Actions is not null)
+    {
+        <div class="page-actions">@Actions</div>
+    }
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public string? Subtitle { get; set; }
+    [Parameter] public string? IconName { get; set; }
+    /// <summary>Własna ikona zamiast <see cref="IconName"/> (np. ikona brokera na stronie konta).</summary>
+    [Parameter] public RenderFragment? IconContent { get; set; }
+    [Parameter] public RenderFragment? Actions { get; set; }
+    /// <summary>Ścieżka do rozdziału w lokalnej instrukcji (np. „podatki.html”) - pokazuje dyskretną ikonę „?” przy tytule.</summary>
+    [Parameter] public string? HelpHref { get; set; }
+    /// <summary>Opcjonalna podpowiedź przy ikonie „?” w nagłówku strony.</summary>
+    [Parameter] public string? HelpText { get; set; }
+}

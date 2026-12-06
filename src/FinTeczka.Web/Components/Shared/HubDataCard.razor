@@ -1,0 +1,47 @@
+@inherits FinTeczkaComponentBase
+@inject HubDataMaintenance HubData
+@using FinTeczka.Application.Services
+
+@* Dane pobrane dawniej z usługi danych rynkowych (HubDataMaintenance) - karta tylko dla administratora i tylko wtedy, gdy instalacja ma takie dane. *@
+@if (hubData)
+{
+    <div class="card" id="dane-uslugi">
+        <div class="card-header">
+            <h3><Icon Name="archive" Size="18" /> Dane z usługi danych</h3>
+        </div>
+        <p class="small muted">W instalacji są dane pobrane dawniej z usługi danych rynkowych (kursy, historia, logotypy, dane spółek). Zostają
+            w programie, ale kopia zapasowa ich nie zawiera. Po usunięciu historia tych walorów pobierze się od nowa z wbudowanych źródeł, bez luk,
+            o ile źródła znają walor.</p>
+        <button class="btn btn-ghost" disabled="@busy" @onclick="RemoveHubDataAsync"><Icon Name="trash" Size="16" /> Usuń dane z usługi</button>
+    </div>
+    <ConfirmDialog @ref="confirm" />
+}
+
+@code {
+    private ConfirmDialog? confirm;
+    private bool busy;
+    /// <summary>Czy w instalacji są dane z usługi (karta z przyciskiem usuwania dla administratora).</summary>
+    private bool hubData;
+
+    protected override bool ReloadOnMarketData => false;
+
+    protected override async Task LoadAsync() => hubData = Ctx.IsAdmin && await HubData.AnyAsync();
+
+    private async Task RemoveHubDataAsync()
+    {
+        if (confirm is null || !await confirm.AskAsync("Usunąć dane z usługi?",
+                "Kursy, historia, logotypy, dane spółek, wydarzenia i składy funduszy pobrane z usługi znikną dla wszystkich użytkowników instalacji. "
+                + "Historię tych walorów program pobierze od nowa z wbudowanych źródeł, a dane spółek - przy najbliższych zadaniach dziennych.", "Usuń"))
+        {
+            return;
+        }
+
+        busy = true;
+        if (await RunAsync(async () => Toast.Success(await HubData.RemoveAllAsync(Ctx.UserId))))
+        {
+            hubData = await HubData.AnyAsync();
+        }
+
+        busy = false;
+    }
+}

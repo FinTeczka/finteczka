@@ -1,0 +1,55 @@
+@* Ikona instytucji (Konta i instytucje): favicona jej strony www (wpisanej przy instytucji albo znanej dla banków i brokerów z listy)
+   albo znaczek z inicjałami - jak ikony brokerów przy rachunkach i logotypy instrumentów ze strony www. *@
+<span class="broker-icon @CssClass" style="--broker-color:@Color;--broker-size:@(Size)px" title="@Institution?.Name" aria-hidden="true">
+    @if (Institution is null)
+    {
+        <Icon Name="wallet" Size="@(Size * 3 / 5)" />
+    }
+    else
+    {
+        <span class="broker-initials">@Initials</span>
+        @if (Domain is { } domain)
+        {
+            <img src="institution-icon/@domain" alt="" loading="lazy" onerror="this.remove()" />
+        }
+    }
+</span>
+
+@code {
+    [Parameter] public Institution? Institution { get; set; }
+    [Parameter] public int Size { get; set; } = 40;
+    [Parameter] public string? CssClass { get; set; }
+
+    private string? Domain => Institution is null ? null : InstitutionNames.Domain(Institution);
+
+    /// <summary>Inicjały: pierwsze litery dwóch pierwszych słów (bez nawiasów), a przy jednym słowie - dwie pierwsze litery.</summary>
+    private string Initials
+    {
+        get
+        {
+            var words = (Institution?.Name ?? "?").Split([' ', '(', '-'], StringSplitOptions.RemoveEmptyEntries);
+            return words.Length == 0 ? "?"
+                : words.Length > 1 ? $"{char.ToUpperInvariant(words[0][0])}{char.ToUpperInvariant(words[1][0])}"
+                : words[0].Length > 1 ? words[0][..2] : words[0];
+        }
+    }
+
+    /// <summary>Kolor znaczka z nazwy - ta sama instytucja ma zawsze ten sam kolor.</summary>
+    private string Color => Palette[(int)((uint)StableHash(Institution?.Name ?? "") % (uint)Palette.Length)];
+
+    private static readonly string[] Palette = ["#2B549A", "#0f766e", "#7c3aed", "#b45309", "#be123c", "#475569", "#1d4ed8", "#047857"];
+
+    private static int StableHash(string text)
+    {
+        unchecked
+        {
+            var hash = 17;
+            foreach (var c in text)
+            {
+                hash = hash * 31 + c;
+            }
+
+            return hash;
+        }
+    }
+}

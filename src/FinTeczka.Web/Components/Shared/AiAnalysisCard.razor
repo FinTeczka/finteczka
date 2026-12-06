@@ -1,0 +1,294 @@
+@inherits FinTeczkaComponentBase
+@inject AiAnalysisService Ai
+@inject IAppClock Clock
+@using FinTeczka.Application.Ai
+@using FinTeczka.Domain.Ai
+
+@* Analiza waloru przez AI (Opis.txt pkt 36): gotowe scenariusze albo własne pytanie, własny klucz API użytkownika, historia odpowiedzi. *@
+<div class="card mt-2 ai-card">
+    <div class="card-header">
+        <h3><Icon Name="cpu" Size="18" /> Analiza AI <HelpTip Href="rynek.html#analiza-ai" Text="Analiza na Twoim własnym kluczu API — model korzysta z danych FinTeczki i oznacza braki bez zgadywania liczb" /></h3>
+        <span class="card-sub">@HeaderSub</span>
+    </div>
+
+    @if (settingsView is null && !Ctx.IsDemo)
+    {
+        <div class="page-loading small-loading"><div class="loader"></div></div>
+    }
+    else if (Ctx.IsDemo)
+    {
+        <p class="muted">Na koncie demonstracyjnym analiza AI jest wyłączona - wymaga własnego klucza API dostawcy AI.</p>
+    }
+    else if (settingsView is { IsConfigured: false })
+    {
+        <div class="alert alert-info"><Icon Name="info" Size="18" /><span>Wybierz dostawcę AI (Claude, OpenAI, Gemini albo inny zgodny z OpenAI) i wpisz własny
+            klucz API w <a href="settings#asystent-ai">Ustawieniach → Asystent AI</a>. Klucz jest tylko Twój - inni użytkownicy go nie widzą.</span></div>
+    }
+    else
+    {
+        <div class="ai-tiles">
+            @foreach (var scenario in AiAnalysisService.Scenarios)
+            {
+                <button class="ai-tile @(selected == scenario.Id ? "active" : "")" disabled="@running" @onclick="() => Select(scenario)" aria-pressed="@(selected == scenario.Id)">
+                    <span class="ai-tile-head"><Icon Name="@scenario.Icon" Size="16" /> @scenario.Name</span>
+                    <span class="ai-tile-desc">@scenario.Description</span>
+                </button>
+            }
+        </div>
+
+        @if (Scenario is { NeedsQuestion: true })
+        {
+            <div class="field mt-1">
+                <TextField @bind-Value="question" Multiline="true" Label="Twoje pytanie o ten walor" FloatAuto="true"
+                           Enabled="@(!running)" maxlength="@AiAnalysisService.MaxQuestionLength" />
+            </div>
+        }
+
+        <div class="mt-1">
+            <CheckField @bind-Checked="includePosition" Disabled="@running"
+                        Label="Dołącz moją pozycję (ilość, średnia cena zakupu, wynik, udział w portfelu, rodzaj konta - bez nazw i numerów kont)" />
+        </div>
+
+        <div class="flex gap-1 flex-wrap mt-1" style="align-items: center">
+            <button class="btn btn-primary" disabled="@(!CanRun)" @onclick="AnalyzeAsync"><Icon Name="sparkles" Size="16" /> Analizuj</button>
+            <button class="btn" disabled="@running" @onclick="PreviewAsync"><Icon Name="eye" Size="16" /> Pokaż wysyłane dane</button>
+            @if (running)
+            {
+                <span class="ai-running"><span class="loader loader-inline"></span> Model analizuje… @elapsed s</span>
+                <button class="btn btn-sm" @onclick="Cancel">Przerwij</button>
+            }
+        </div>
+        @if (Scenario is { NeedsPosition: true } && !includePosition)
+        {
+            <p class="muted small mt-1">Ocena pozycji wymaga dołączenia Twojej pozycji.</p>
+        }
+
+        @if (error is not null)
+        {
+            <div class="alert alert-error mt-1"><Icon Name="alert" Size="18" /><span>@error</span></div>
+        }
+    }
+
+    @if (shown is { } result)
+    {
+        <div class="ai-result mt-2">
+            <div class="ai-meta">
+                <strong>@result.Info.ScenarioName</strong>
+                <span class="muted small">@Meta(result.Info)</span>
+                <span class="spacer"></span>
+                @if (!Ctx.IsDemo)
+                {
+                    <button class="btn btn-sm" title="Usuń z historii" @onclick="() => DeleteAsync(result.Info)"><Icon Name="trash" Size="14" /></button>
+                }
+                <button class="btn btn-sm" title="Zwiń" @onclick="() => shown = null"><Icon Name="x" Size="14" /></button>
+            </div>
+            @if (result.Info.Question is { Length: > 0 } asked)
+            {
+                <p class="ai-question"><Icon Name="edit" Size="14" /> @asked</p>
+            }
+            <AiAnswerView Answer="result.Answer" Text="@result.Text" Currency="@Currency" />
+        </div>
+    }
+
+    @if (history.Count > 0)
+    {
+        <h4 class="mt-2">Historia analiz</h4>
+        <div class="ai-history">
+            @foreach (var item in history)
+            {
+                <button class="ai-history-row @(shown?.Info.Id == item.Id ? "active" : "")" @onclick="() => ShowAsync(item)">
+                    <span class="date">@Fmt.DateTimeShort(Clock.ToLocal(item.CreatedAtUtc))</span>
+                    <span class="name">@item.ScenarioName@(item.Question is { Length: > 0 } q ? $": {Short(q)}" : "")</span>
+                    <span class="muted small model">@item.Model</span>
+                </button>
+            }
+        </div>
+    }
+
+    <p class="muted small mt-2 ai-disclaimer"><Icon Name="info" Size="14" /> Analiza AI to nie porada inwestycyjna: model może się mylić i nie zna bieżących
+        wiadomości. Dane waloru (i pozycja, jeśli ją dołączysz) trafiają do wybranego dostawcy na jego zasadach, a koszt zapytania pokrywa Twój klucz API.</p>
+</div>
+
+<AppDialog @bind-Visible="previewVisible" Width="760px" IsModal="true" ShowCloseIcon="true">
+    <Header>Dane wysyłane do AI</Header>
+    <Content>
+        <p class="muted small">Ten zestaw (bez wcięć) trafi do modelu razem z poleceniem scenariusza. Pozycja - tylko po zaznaczeniu „Dołącz moją pozycję”.</p>
+        <pre class="ai-preview">@previewJson</pre>
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => previewVisible = false">Zamknij</button>
+    </FooterTemplate>
+</AppDialog>
+
+@code {
+    [Parameter, EditorRequired] public Guid InstrumentId { get; set; }
+    /// <summary>Waluta waloru - do cen poziomów w odpowiedzi.</summary>
+    [Parameter] public string? Currency { get; set; }
+
+    protected override object? RouteKey => InstrumentId;
+
+    /// <summary>Odświeżanie notowań nie przeładowuje karty - nie gubi pokazanej analizy ani trwającego zapytania.</summary>
+    protected override bool ReloadOnMarketData => false;
+
+    private AiSettingsView? settingsView;
+    private List<AiAnalysisInfo> history = [];
+    private AiAnalysisResult? shown;
+    private string? selected;
+    private string? question;
+    private bool includePosition;
+    private bool running;
+    private int elapsed;
+    private string? error;
+    private CancellationTokenSource? cancel;
+    private PeriodicTimer? ticker;
+    private bool disposed;
+    private bool previewVisible;
+    private string? previewJson;
+
+    private AiScenario? Scenario => AiScenarios.Find(selected);
+
+    private bool CanRun => !running && Scenario is { } s && (!s.NeedsQuestion || !string.IsNullOrWhiteSpace(question)) && (!s.NeedsPosition || includePosition);
+
+    private string HeaderSub => settingsView is { IsConfigured: true } view ? $"{view.Current.Provider.DisplayName()} · {view.Current.Model}" : "własny klucz API";
+
+    protected override async Task LoadAsync()
+    {
+        if (Ctx.IsDemo)
+        {
+            return;
+        }
+
+        settingsView = await Ai.GetSettingsAsync(Ctx.UserId);
+        history = (await Ai.GetHistoryAsync(Ctx.UserId, InstrumentId)).ToList();
+        if (shown is not null && history.All(h => h.Id != shown.Info.Id))
+        {
+            shown = null; // inny walor po przejściu z /instruments/A na /instruments/B
+        }
+    }
+
+    private void Select(AiScenario scenario)
+    {
+        selected = scenario.Id;
+        error = null;
+        if (scenario.NeedsPosition)
+        {
+            includePosition = true;
+        }
+    }
+
+    private async Task AnalyzeAsync()
+    {
+        // Drugie kliknięcie, zanim przeglądarka wyłączy przycisk (podwójne kliknięcie) - bez drugiego płatnego zapytania.
+        if (running || Scenario is not { } scenario)
+        {
+            return;
+        }
+
+        error = null;
+        running = true;
+        elapsed = 0;
+        using var cts = new CancellationTokenSource();
+        cancel = cts;
+        var token = cts.Token;
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        ticker = timer;
+        _ = TickAsync(timer, token);
+        try
+        {
+            var result = await Ai.AnalyzeAsync(Ctx.UserId, InstrumentId, scenario.Id, question, includePosition, token);
+            if (disposed)
+            {
+                return; // karta zniknęła (inny walor albo inna strona) - analiza jest już w historii swojego waloru
+            }
+
+            shown = result;
+            history = (await Ai.GetHistoryAsync(Ctx.UserId, InstrumentId)).ToList();
+        }
+        catch (OperationCanceledException)
+        {
+            error = "Analiza przerwana.";
+        }
+        catch (AiClientException ex)
+        {
+            error = ex.Message;
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+        {
+            error = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Błąd analizy AI");
+            error = "Nieoczekiwany błąd: " + ex.Message;
+        }
+        finally
+        {
+            running = false;
+            ticker = null;
+            cancel = null; // źródło przerwania zwalnia using po wyjściu z metody
+        }
+    }
+
+    private async Task TickAsync(PeriodicTimer timer, CancellationToken token)
+    {
+        try
+        {
+            while (running && await timer.WaitForNextTickAsync(token))
+            {
+                elapsed++;
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // przerwana analiza
+        }
+        catch (ObjectDisposedException)
+        {
+            // analiza zakończona - licznik zatrzymany
+        }
+    }
+
+    private void Cancel() => cancel?.Cancel();
+
+    private async Task PreviewAsync()
+    {
+        await RunAsync(async () =>
+        {
+            previewJson = await Ai.PreviewDataAsync(Ctx.UserId, InstrumentId, includePosition);
+            previewVisible = true;
+        });
+    }
+
+    private async Task ShowAsync(AiAnalysisInfo item)
+    {
+        error = null;
+        shown = await Ai.GetAnalysisAsync(Ctx.UserId, item.Id);
+    }
+
+    private async Task DeleteAsync(AiAnalysisInfo item)
+    {
+        if (await RunAsync(() => Ai.DeleteAnalysisAsync(Ctx.UserId, item.Id)))
+        {
+            shown = null;
+            history.RemoveAll(h => h.Id == item.Id);
+        }
+    }
+
+    private string Meta(AiAnalysisInfo info) =>
+        $"{Fmt.DateTimeShort(Clock.ToLocal(info.CreatedAtUtc))} · {info.Provider.DisplayName()} · {info.Model} · "
+        + $"{Fmt.Num(info.InputTokens, 0)} + {Fmt.Num(info.OutputTokens, 0)} tokenów · {Fmt.Num(info.DurationMs / 1000m, 0)} s"
+        + (info.IncludedPosition ? " · z pozycją" : string.Empty);
+
+    private static string Short(string text) => text.Length > 60 ? text[..60] + "…" : text;
+
+    /// <summary>
+    /// Wyjście ze strony albo przejście na inny walor nie przerywa zapytania - odpowiedź zapisze się w historii waloru, dla którego ją zamówiono
+    /// (dostawca i tak ją rozlicza). Zatrzymany jest tylko licznik sekund, a zniszczona karta niczego już nie pokazuje.
+    /// </summary>
+    protected override void Dispose(bool disposing)
+    {
+        disposed = true;
+        ticker?.Dispose();
+    }
+}

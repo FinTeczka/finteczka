@@ -1,0 +1,117 @@
+@inherits AnalyticsTabBase
+
+@if (Loading || data is null)
+{
+    <div class="page-loading"><div class="loader"></div><span class="muted small">Pobieranie historii ETF-ów i symulacja…</span></div>
+}
+else if (data.PortfolioSeries.Count < 2)
+{
+    <div class="card"><EmptyState IconName="activity" Title="Za mało danych" Text="Porównanie pojawi się po zaksięgowaniu operacji z co najmniej dwóch dni." /></div>
+}
+else
+{
+    <div class="card">
+        <div class="card-header">
+            <h3>Twój portfel a te same wpłaty w alternatywach</h3>
+            <span class="card-sub">te same kwoty w tych samych dniach · ETF-y akumulują dywidendy · przed podatkiem</span>
+        </div>
+        <div class="table-wrap">
+            <table class="simple">
+                <thead><tr><th>Wariant</th><th class="num">Wartość na koniec</th><th class="num" title="@(ShortPeriod ? "Okres krótszy niż rok - stopa za okres, bez przeliczania na rok" : "Stopa w skali roku")">@(ShortPeriod ? "XIRR (za okres)" : "XIRR")</th><th class="num">Różnica wobec portfela</th><th></th></tr></thead>
+                <tbody>
+                    <tr>
+                        <td><b>Twój portfel</b></td>
+                        <td class="num"><b>@Fmt.Money(data.PortfolioEndValue)</b></td>
+                        <td class="num @Fmt.Sign(data.PortfolioXirr)"><b>@Pct(Xirr.ForPeriod(data.PortfolioXirr, PeriodDays))</b></td>
+                        <td class="num">—</td>
+                        <td></td>
+                    </tr>
+                    @foreach (var a in data.Alternatives)
+                    {
+                        var diff = a.EndValue - data.PortfolioEndValue;
+                        <tr class="@(a.Available ? "" : "muted")">
+                            <td>@a.Name</td>
+                            <td class="num">@(a.Available ? Fmt.Money(a.EndValue) : "—")</td>
+                            <td class="num @Fmt.Sign(a.Xirr)">@(a.Available ? Pct(Xirr.ForPeriod(a.Xirr, PeriodDays)) : "—")</td>
+                            <td class="num @(a.Available ? Fmt.Sign(-diff) : "")">@(a.Available ? Fmt.SignedMoney(-diff) : "")</td>
+                            <td class="muted small">
+                                @if (!a.Available)
+                                {
+                                    @(a.DataFrom is { } f ? $"notowania od {Fmt.Date(f)} - wybierz krótszy okres" : "brak notowań")
+                                }
+                                else
+                                {
+                                    @string.Join(" · ", Notes(a))
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="muted small mt-1">„Różnica wobec portfela” dodatnia (zielona) - portfel zarobił więcej niż wariant. Wartości w PLN po kursie NBP z dnia.</p>
+        <p class="muted small">Obligacje indeksowane inflacją (wzorcowe) - każda wpłata rośnie jak ceny GUS od dnia wpłaty i o 1,25% rocznie, bez opóźnienia
+            CPI o 2 miesiące, stałej stopy pierwszego roku i opłat. Prawdziwe EDO, ROD czy COI kupione przed wzrostem inflacji (np. w 2021 r. z ok. 1,7%
+            w pierwszym roku) zostają za nimi w tyle, kupione przy spadającej inflacji - wyprzedzają je; ROD i ROS mają też wyższą marżę.</p>
+    </div>
+
+    <div class="card mt-2">
+        <div class="card-header"><h3>Wartość w czasie</h3><span class="card-sub">koniec każdego miesiąca</span></div>
+        <ChartZoomArea Context="zoom" Key="@ZoomKey">
+        <RadzenChart Style="height:380px;--fm-dash:4 3">
+            <RadzenChartTooltipOptions Shared="true" />
+            <RadzenLegend Position="LegendPosition.Top" />
+            <RadzenCategoryAxis Formatter="@ChartLabels.Date("MMM yy")" TickDistance="@ChartLabels.DateTickDistance">
+                <RadzenAxisCrosshair Visible="true" />
+            </RadzenCategoryAxis>
+            <RadzenValueAxis Formatter="@ChartLabels.Amount" TickDistance="@ChartLabels.ValueTickDistance" StrokeWidth="0">
+                <RadzenGridLines Visible="true" />
+            </RadzenValueAxis>
+            <RadzenLineSeries Data="@zoom.Slice(Portfolio, p => p.Date, p => p.Value)" CategoryProperty="Date" ValueProperty="Value" Title="Twój portfel" Stroke="@Ctx.Colors.Accent" StrokeWidth="2.8">
+                <TooltipTemplate Context="point"><ChartTip Color="@Ctx.Colors.Accent" Label="Twój portfel" Value="@ChartLabels.Money(point.Value)" /></TooltipTemplate>
+            </RadzenLineSeries>
+            <RadzenLineSeries Data="@zoom.Slice(Invested, p => p.Date, p => p.Value)" CategoryProperty="Date" ValueProperty="Value" Title="Wpłacone netto" Stroke="@Ctx.Colors.Muted" StrokeWidth="1.4" LineType="LineType.Dashed">
+                <TooltipTemplate Context="point"><ChartTip Color="@Ctx.Colors.Muted" Label="Wpłacone netto" Value="@ChartLabels.Money(point.Value)" /></TooltipTemplate>
+            </RadzenLineSeries>
+            @foreach (var (series, index) in AlternativeSeries.Select((s, i) => (s, i)))
+            {
+                var color = Ctx.Colors.At(index + 1);
+                <RadzenLineSeries Data="@zoom.Slice(series.Points, p => p.Date, p => p.Value)" CategoryProperty="Date" ValueProperty="Value" Title="@series.Name" Stroke="@color" StrokeWidth="1.6">
+                    <TooltipTemplate Context="point"><ChartTip Color="@color" Label="@series.Name" Value="@ChartLabels.Money(point.Value)" /></TooltipTemplate>
+                </RadzenLineSeries>
+            }
+        </RadzenChart>
+        </ChartZoomArea>
+    </div>
+}
+
+@code {
+    private ComparisonResult? data;
+
+    /// <summary>Długość porównywanego okresu w dniach - krótszy niż rok dostaje XIRR za okres (<see cref="Xirr.ForPeriod"/>), jak kafelki Przeglądu.</summary>
+    private int PeriodDays => data is { PortfolioSeries.Count: > 1 } d ? d.PortfolioSeries[^1].Date.DayNumber - d.PortfolioSeries[0].Date.DayNumber : 0;
+    private bool ShortPeriod => Xirr.IsShortPeriod(PeriodDays);
+
+    private sealed record Point(DateTime Date, double Value);
+    private sealed record Line(string Name, List<Point> Points);
+
+    private List<Point> Portfolio => data!.PortfolioSeries.Select(p => new Point(At(p.Date), (double)Math.Round(p.Value))).ToList();
+    private List<Point> Invested => data!.InvestedSeries.Select(p => new Point(At(p.Date), (double)Math.Round(p.Value))).ToList();
+    private List<Line> AlternativeSeries => data!.Alternatives.Where(a => a.Available)
+        .Select(a => new Line(a.Name, a.Series.Select(p => new Point(At(p.Date), (double)Math.Round(p.Value))).ToList())).ToList();
+
+    private static IEnumerable<string> Notes(AlternativeResult a)
+    {
+        if (a.LateStart)
+        {
+            yield return $"notowania od {Fmt.Date(a.DataFrom)} - wcześniejsze wpłaty po pierwszej cenie";
+        }
+
+        if (a.WithdrawalsExceeded)
+        {
+            yield return "wypłaty przekroczyły wartość - porównanie przybliżone";
+        }
+    }
+
+    protected override async Task LoadAsync() => data = await Analytics.CompareAsync(Request);
+}

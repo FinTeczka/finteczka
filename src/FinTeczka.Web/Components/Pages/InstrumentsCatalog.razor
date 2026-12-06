@@ -1,0 +1,420 @@
+@page "/instruments"
+@inherits FinTeczkaComponentBase
+@inject CorporateCalendarService CorporateCalendar
+@inject IAppClock Clock
+@inject InstrumentService Instruments
+@inject WatchlistService Watchlist
+@inject ITransactionRepository TransactionRepository
+@inject UserService UsersService
+@inject BondService BondsService
+@inject SettingsService Settings
+
+<PageTitle>Instrumenty · FinTeczka</PageTitle>
+
+<PageHeader Title="Instrumenty" Subtitle="Wspólna baza główna tickerów z Twoimi zmianami i walorami prywatnymi - ikony i notowania pobierane automatycznie" IconName="briefcase" HelpHref="rynek.html#instrumenty">
+    <Actions>
+        @* Konto demonstracyjne katalog tylko ogląda (przyciski widoczne, ale wyłączone). *@
+        <EditLock>
+            <div style="min-width:300px"><InstrumentPicker @key="pickerKey" Floating="true" TradableOnly="false" Placeholder="Szukaj i dodaj (np. Orlen, AAPL, VWCE)…" ValueChanged="OnPicked" /></div>
+            <button class="btn" @onclick="() => editDialog!.OpenNew()"><Icon Name="plus" Size="18" /> Ręcznie</button>
+        </EditLock>
+    </Actions>
+</PageHeader>
+
+<div class="card">
+    <div class="grid-toolbar">
+        <TextField Placeholder="Filtruj…" @bind-Value="filter" ShowClearButton="true" Width="260px" />
+        @* Opis.txt pkt 69: rodzaje wybiera się przełącznikami (kilka naraz, np. Akcje i ETF), a wybór jest zapamiętany dla użytkownika. *@
+        <div class="toggle-group" role="group" aria-label="Rodzaje instrumentów">
+            @foreach (var t in TypeCounts)
+            {
+                <button class="btn btn-sm @(typeFilter.Contains(t.Type) ? "btn-primary" : "")" aria-pressed="@(typeFilter.Contains(t.Type) ? "true" : "false")"
+                        @onclick="() => ToggleTypeAsync(t.Type)" title="@(typeFilter.Contains(t.Type) ? "Usuń z wyboru" : "Pokaż ten rodzaj - można zaznaczyć kilka")">
+                    @t.Type.DisplayName() (@t.Count)
+                </button>
+            }
+            @if (typeFilter.Count > 0)
+            {
+                <button class="btn btn-sm btn-ghost" @onclick="ClearTypesAsync" title="Pokaż wszystkie rodzaje"><Icon Name="x" Size="15" /> Wszystkie</button>
+            }
+        </div>
+        @if (Ctx.IsAdmin && all.Any(i => i.NeedsReview))
+        {
+            <button class="btn btn-sm @(reviewOnly ? "btn-primary" : "")" @onclick="() => reviewOnly = !reviewOnly"
+                    title="Wpisy dodane ręcznie przez użytkowników - katalog jest wspólny, importy innych mogą się z nimi związać">
+                <Icon Name="alert" Size="15" /> Ręczne do sprawdzenia (@all.Count(i => i.NeedsReview))
+            </button>
+        }
+        @* Opis.txt pkt 50: serie obligacji spoza portfela (katalog serii rośnie co miesiąc) są domyślnie ukryte - przełącznik zapamiętany dla użytkownika. *@
+        @if (unheldBonds > 0)
+        {
+            <button class="btn btn-sm @(showUnheldBonds ? "btn-primary" : "")" @onclick="ToggleUnheldBondsAsync"
+                    title="@(showUnheldBonds ? "Ukryj serie obligacji skarbowych, których nie ma w portfelu" : "Pokaż też serie obligacji skarbowych, których nie ma w portfelu")">
+                <Icon Name="landmark" Size="15" /> Nieposiadane obligacje (@unheldBonds)
+            </button>
+        }
+        @* Opcje po terminie nie mają notowań - domyślnie ukryte, jak nieposiadane obligacje. *@
+        @if (ExpiredOptions > 0)
+        {
+            <button class="btn btn-sm @(showExpiredOptions ? "btn-primary" : "")" @onclick="() => showExpiredOptions = !showExpiredOptions"
+                    title="@(showExpiredOptions ? "Ukryj opcje po terminie wygaśnięcia" : "Pokaż też opcje po terminie wygaśnięcia")">
+                <Icon Name="calendar" Size="15" /> Wygasłe opcje (@ExpiredOptions)
+            </button>
+        }
+        <span class="spacer"></span>
+        <span class="muted small">@Fmt.Count(shown.Or(Filtered).Count, "instrument", "instrumenty", "instrumentów")</span>
+    </div>
+    @* Filtry w nagłówkach jak w każdej tabeli (GridFilters): instrument - warunek (np. zawiera), rodzaj i giełda - lista, kurs - warunek. *@
+    <AppGrid @ref="grid" TItem="Instrument" Data="@Filtered" SettingsKey="Walory.Katalog" AllowPaging="true" AllowSorting="true" AllowFiltering="true" PageSize="25" WrapHeaders="true" Shown="shown" ShownChanged="StateHasChanged">
+        @* Nagłówki dwóch linii danych („Giełda / waluta”, „Kurs / zmiana”) zawijają się zamiast ucinać - kolumny zostają wąskie, tabela bez paska. *@
+        <Columns>
+            <AppColumn Property="@nameof(Instrument.Symbol)" Title="Instrument" Width="216px" Filter="ColumnFilter.Text">
+                <Template Context="i">
+                    <InstrumentLabel Instrument="i" />
+                    @if (i.OwnerUserId == Ctx.UserId)
+                    {
+                        <span class="chip" title="Walor spoza Yahoo dodany przez Ciebie - widzisz go tylko Ty">prywatny</span>
+                    }
+                    else if (i.OwnerUserId is not null)
+                    {
+                        <span class="chip" title="@($"Walor prywatny użytkownika {Author(i)} - inni go nie widzą")">prywatny · @AuthorName(i)</span>
+                    }
+                    @if (versionIds.Contains(i.Id))
+                    {
+                        <span class="chip accent" title="Twoje zmiany względem bazy głównej - widzisz je tylko Ty">moja wersja</span>
+                    }
+                    @if (Ctx.IsAdmin && i.NeedsReview)
+                    {
+                        <span class="chip warn" title="@($"Dodany ręcznie przez {Author(i)} {Fmt.Date(i.CreatedAtUtc.ToLocalTime())} - sprawdź dane albo scal z walorem z wyszukiwarki")">ręczny · do sprawdzenia</span>
+                    }
+                </Template>
+            </AppColumn>
+            <AppColumn Property="@nameof(Instrument.TypeName)" Title="Rodzaj" Width="140px">
+                <Template Context="i"><span class="chip">@i.Type.DisplayName()</span></Template>
+            </AppColumn>
+            @* Dwa wiersze w komórce zamiast osobnych kolumn - katalog mieści się w węższym oknie bez ukrywania danych. *@
+            <AppColumn Property="@nameof(Instrument.Exchange)" Title="Giełda / waluta" Width="110px">
+                <Template Context="i">
+                    <div>@(i.Exchange ?? "—")</div>
+                    <div class="muted small">@i.Currency@(i.Country is { } c ? $" · {c}" : "")</div>
+                </Template>
+            </AppColumn>
+            <AppColumn Property="@nameof(Instrument.LastPrice)" Title="Kurs / zmiana" Width="120px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+                <Template Context="i">
+                    @* Obligacje skarbowe nie mają notowań - kurs to wartość jednej obligacji z listu emisyjnego, zmiana - odsetki narosłe od wczoraj. *@
+                    <div title="@(i.Type == InstrumentType.TreasuryBond ? BondPriceHint(i) : null)">
+                        <div class="num">@Fmt.Price(i.LastPrice)</div>
+                        <div class="num small @Fmt.Sign(i.DayChangePercent)">@Fmt.Pct(i.DayChangePercent)</div>
+                    </div>
+                </Template>
+            </AppColumn>
+            @* Opis.txt pkt 68: termin najbliższych wyników z prognozą zysku na akcję (ze źródła notowań; walory w użyciu i obserwowane). *@
+            <AppColumn Title="Wyniki" Width="120px" Filter="ColumnFilter.None" Sortable="false">
+                <Template Context="i">
+                    @if (calendar.TryGetValue(i.Id, out var e) && e.HasEarnings(Clock.Today))
+                    {
+                        <div title="@EarningsHint(e)">
+                            <div>@Fmt.Date(e.EarningsDate!.Value)@(e.EarningsEstimated ? " *" : "")</div>
+                            <div class="muted small">@(e.EpsEstimate is { } eps ? $"prognoza {Fmt.Num(eps)}" : "")</div>
+                        </div>
+                    }
+                </Template>
+            </AppColumn>
+            <AppColumn Title="" Width="172px" Align="ColumnAlign.Right" Filter="ColumnFilter.None" Sortable="false">
+                <Template Context="i">
+                    @* Administrator ma do 6 przycisków - rzadkie wiersze z więcej niż czterema zawijają je do drugiej linii zamiast wylewać poza komórkę. *@
+                    <div class="row-actions">
+                    <EditLock>
+                        <button class="icon-btn" title="@(watchedIds.Contains(i.Id) ? "Usuń z obserwowanych" : "Obserwuj")" @onclick="() => ToggleWatch(i)">
+                            <Icon Name="star" Size="16" Class="@(watchedIds.Contains(i.Id) ? "starred" : "")" />
+                        </button>
+                    </EditLock>
+                    @* Baza główna: zmiany i usuwanie - administrator; walor prywatny - też jego autor; pozostali - własna wersja waloru. *@
+                    @if (Ctx.IsAdmin || i.OwnerUserId == Ctx.UserId)
+                    {
+                        @if (Ctx.IsAdmin && i.NeedsReview)
+                        {
+                            <button class="icon-btn" title="Sprawdzony - dane są poprawne" @onclick="() => MarkReviewedAsync(i)"><Icon Name="check" Size="16" /></button>
+                        }
+                        @if (Ctx.IsAdmin && i.OwnerUserId is not null)
+                        {
+                            <button class="icon-btn" title="Przenieś do bazy głównej - zobaczą go wszyscy" @onclick="() => PromoteAsync(i)"><Icon Name="upload" Size="16" /></button>
+                        }
+                        <EditLock>
+                            <button class="icon-btn" title="@(i.OwnerUserId is null ? "Edytuj w bazie głównej (zmiana dla wszystkich)" : "Edytuj")" @onclick="() => EditAsync(i)"><Icon Name="edit" Size="16" /></button>
+                        </EditLock>
+                        @if (Ctx.IsAdmin && i.Type != InstrumentType.TreasuryBond)
+                        {
+                            <button class="icon-btn" title="Scal z innym walorem (duplikat)" @onclick="() => OpenMerge(i)"><Icon Name="exchange" Size="16" /></button>
+                        }
+                        @if (!inUse.Contains(i.Id))
+                        {
+                            <EditLock>
+                                <button class="icon-btn" title="Usuń" @onclick="() => DeleteAsync(i)"><Icon Name="trash" Size="16" /></button>
+                            </EditLock>
+                        }
+                    }
+                    else if (i.Type != InstrumentType.TreasuryBond)
+                    {
+                        <EditLock>
+                            <button class="icon-btn" title="Moje dane waloru - zmiany widzisz tylko Ty" @onclick="() => editDialog!.OpenUserVersionAsync(i)"><Icon Name="edit" Size="16" /></button>
+                        </EditLock>
+                    }
+                    </div>
+                </Template>
+            </AppColumn>
+        </Columns>
+    </AppGrid>
+</div>
+
+<InstrumentEditDialog @ref="editDialog" OnSaved="_ => LoadSafeAsync()" />
+
+<AppDialog @bind-Visible="mergeVisible" Width="520px" IsModal="true" ShowCloseIcon="true">
+    <Header>Scal duplikat</Header>
+    <Content>
+        @if (mergeSource is not null)
+        {
+            <p>Duplikat: <SymbolLink Id="mergeSource.Id" Text="@mergeSource.Symbol" /> - @mergeSource.Name (@(mergeSource.Exchange ?? "bez giełdy"), @mergeSource.Currency)</p>
+            <div class="form-grid">
+                <div class="field full">
+                    <SelectField TValue="Guid?" TItem="MergeOption" DataSource="@MergeTargets" @bind-Value="mergeTargetId" AllowFiltering="true"
+                                 Label="Walor docelowy (zostaje w katalogu)" Text="Label" ValueField="Id" />
+                </div>
+            </div>
+            <p class="muted small mt-1">Operacje wszystkich użytkowników, obserwowanie i brakujące dni historii notowań przejdą na walor docelowy,
+                a jego puste pola (ISIN, kraj, sektor, strona, giełda, symbol notowań) uzupełnią się z duplikatu. Duplikat zniknie z katalogu -
+                tej operacji nie można cofnąć. Na liście tylko walory w tej samej walucie (@mergeSource.Currency).</p>
+        }
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => mergeVisible = false">Anuluj</button>
+        <button class="btn btn-primary" disabled="@(mergeTargetId is null || merging)" @onclick="MergeAsync">Scal</button>
+    </FooterTemplate>
+</AppDialog>
+<ConfirmDialog @ref="confirm" />
+
+@code {
+    private List<Instrument> all = [];
+    private HashSet<Guid> inUse = [];
+    private string? filter;
+    /// <summary>Wybrane rodzaje (pusty - wszystkie); zapamiętane dla użytkownika.</summary>
+    private HashSet<InstrumentType> typeFilter = [];
+    private bool typeFilterLoaded;
+    private InstrumentEditDialog? editDialog;
+    private IReadOnlySet<Guid> watchedIds = new HashSet<Guid>();
+    private ConfirmDialog? confirm;
+    private int pickerKey;
+    private bool reviewOnly;
+    private Dictionary<Guid, string> authors = [];
+    private HashSet<Guid> versionIds = [];
+    private HashSet<Guid> heldBondIds = [];
+    private IReadOnlyDictionary<Guid, FinTeczka.Domain.Market.CorporateEvents> calendar = new Dictionary<Guid, FinTeczka.Domain.Market.CorporateEvents>();
+    private int unheldBonds;
+    private bool showUnheldBonds, unheldBondsLoaded;
+    private bool mergeVisible, merging;
+    private Instrument? mergeSource;
+    private Guid? mergeTargetId;
+
+    public sealed record MergeOption(Guid? Id, string Label);
+
+    private List<MergeOption> MergeTargets => mergeSource is not { } source ? []
+        : all.Where(i => i.Id != source.Id && i.Type != InstrumentType.TreasuryBond && Currencies.Normalize(i.Currency) == Currencies.Normalize(source.Currency)
+                         && (i.OwnerUserId is null || i.OwnerUserId == source.OwnerUserId))
+            .OrderBy(i => i.Symbol, StringComparer.OrdinalIgnoreCase)
+            .Select(i => new MergeOption(i.Id, $"{i.Symbol} - {i.Name} ({i.QuoteSymbol ?? "bez notowań"}{(i.Exchange is { } ex ? ", " + ex : "")})"))
+            .ToList();
+
+    private string Author(Instrument i) => i.CreatedByUserId is { } id && authors.TryGetValue(id, out var name) ? name : "nieznanego użytkownika";
+
+    private string AuthorName(Instrument i) => i.OwnerUserId is { } id && userNames.TryGetValue(id, out var name) ? name : "?";
+
+    private Dictionary<Guid, string> userNames = [];
+
+    /// <summary>Rodzaje obecne w katalogu (po ukryciu nieposiadanych obligacji) z liczbą instrumentów - oraz wybrane, choć już bez instrumentów.</summary>
+    private List<(InstrumentType Type, int Count)> TypeCounts
+    {
+        get
+        {
+            var counts = Listed.GroupBy(i => i.Type).ToDictionary(g => g.Key, g => g.Count());
+            return counts.Keys.Concat(typeFilter).Distinct().Order().Select(t => (t, counts.GetValueOrDefault(t))).ToList();
+        }
+    }
+
+    private IEnumerable<Instrument> Listed => all
+        .Where(i => showUnheldBonds || i.Type != InstrumentType.TreasuryBond || heldBondIds.Contains(i.Id))
+        .Where(i => showExpiredOptions || !i.IsExpiredOption(Clock.Today));
+
+    private bool showExpiredOptions;
+    private int ExpiredOptions => all.Count(i => i.IsExpiredOption(Clock.Today));
+
+    private async Task ToggleTypeAsync(InstrumentType type)
+    {
+        if (!typeFilter.Remove(type))
+        {
+            typeFilter.Add(type);
+        }
+
+        await SaveTypesAsync();
+    }
+
+    private async Task ClearTypesAsync()
+    {
+        typeFilter.Clear();
+        await SaveTypesAsync();
+    }
+
+    /// <summary>Wybór zapamiętany dla użytkownika (na wspólnym koncie demonstracyjnym tylko do końca wizyty).</summary>
+    private async Task SaveTypesAsync()
+    {
+        if (!Ctx.IsDemo)
+        {
+            await RunAsync(() => Settings.SetCatalogTypesAsync(Ctx.UserId, typeFilter));
+        }
+    }
+
+    private AppGrid<Instrument>? grid;
+    private readonly GridShownRows<Instrument> shown = new();
+
+    private IEnumerable<Instrument> Filtered => Listed
+        .Where(i => !reviewOnly || i.NeedsReview)
+        .Where(i => typeFilter.Count == 0 || typeFilter.Contains(i.Type))
+        .Where(i => string.IsNullOrWhiteSpace(filter) || i.Symbol.Contains(filter, StringComparison.OrdinalIgnoreCase)
+                    || i.Name.Contains(filter, StringComparison.OrdinalIgnoreCase) || (i.Isin?.Contains(filter, StringComparison.OrdinalIgnoreCase) ?? false));
+
+    /// <summary>
+    /// Formularz z danymi zapisanymi w katalogu, a nie z widoku katalogu (z własną wersją użytkownika) - inaczej zapis bazy głównej przeniósłby
+    /// do niej zmiany widoczne tylko dla administratora (jak edycja bazy na stronie waloru).
+    /// </summary>
+    private async Task EditAsync(Instrument view)
+    {
+        if (await Instruments.GetAsync(view.Id) is { } stored)
+        {
+            editDialog!.OpenEdit(stored);
+        }
+    }
+
+    private string EarningsHint(FinTeczka.Domain.Market.CorporateEvents e) =>
+        $"Ogłoszenie wyników {e.EarningsDate:dd.MM.yyyy}{(e.EarningsEstimated ? " (* termin szacowany przez źródło notowań)" : "")}"
+        + (e.EpsEstimate is { } eps ? $"; prognoza zysku na akcję {Fmt.Num(eps)}" + (e.EpsLow is { } low && e.EpsHigh is { } high ? $" (od {Fmt.Num(low)} do {Fmt.Num(high)})" : "") : "")
+        + (e.ExDividendDate is { } ex && ex >= Clock.Today ? $"; pierwszy dzień bez prawa do dywidendy {ex:dd.MM.yyyy}" : "");
+
+    /// <summary>Skąd kurs obligacji w katalogu - podpowiedź komórki.</summary>
+    private string BondPriceHint(Instrument bond) => bond.LastPrice is null
+        ? "Brak parametrów serii - bez nich nie da się wyliczyć wartości obligacji"
+        : heldBondIds.Contains(bond.Id)
+            ? "Wartość 1 obligacji z listu emisyjnego (nominał z narosłymi odsetkami) - średnio dla Twoich partii; zmiana to odsetki narosłe od wczoraj"
+            : "Wartość 1 obligacji z listu emisyjnego (nominał z narosłymi odsetkami) kupionej w pierwszym dniu sprzedaży serii; zmiana to odsetki narosłe od wczoraj";
+
+    /// <summary>Wybór zapamiętany dla użytkownika (na wspólnym koncie demonstracyjnym tylko do końca wizyty).</summary>
+    private async Task ToggleUnheldBondsAsync()
+    {
+        showUnheldBonds = !showUnheldBonds;
+        if (!Ctx.IsDemo)
+        {
+            await RunAsync(() => Settings.SetShowUnheldBondsAsync(Ctx.UserId, showUnheldBonds));
+        }
+    }
+
+    protected override async Task LoadAsync()
+    {
+        var visible = await Instruments.GetVisibleAsync(Ctx.UserId);
+        // Obligacje skarbowe: kurs i zmiana wyliczane z listu emisyjnego (dla oglądanego portfela), a nie z notowań.
+        var bondQuotes = await BondsService.GetUnitQuotesAsync(Ctx.UserId, Ctx.OwnerId, visible.Where(i => i.Type == InstrumentType.TreasuryBond).ToList());
+        all = visible.Select(i => bondQuotes.TryGetValue(i.Id, out var quote) ? quote.ApplyTo(i) : i).ToList();
+        heldBondIds = bondQuotes.Where(q => q.Value.Held).Select(q => q.Key).ToHashSet();
+        unheldBonds = bondQuotes.Count - heldBondIds.Count;
+        if (!unheldBondsLoaded)
+        {
+            (showUnheldBonds, unheldBondsLoaded) = (await Settings.GetShowUnheldBondsAsync(Ctx.UserId), true);
+        }
+
+        if (!typeFilterLoaded)
+        {
+            (typeFilter, typeFilterLoaded) = ([.. await Settings.GetCatalogTypesAsync(Ctx.UserId)], true);
+        }
+
+        calendar = await CorporateCalendar.GetAllAsync();
+        inUse = (await TransactionRepository.GetInstrumentIdsInUseAsync()).ToHashSet();
+        watchedIds = await Watchlist.GetIdsAsync(Ctx.UserId);
+        versionIds = (await Instruments.GetUserVersionsAsync(Ctx.UserId)).Select(v => v.InstrumentId).ToHashSet();
+        if (Ctx.IsAdmin)
+        {
+            var users = await UsersService.GetAllAsync();
+            authors = users.ToDictionary(u => u.Id, u => $"{u.DisplayName} ({u.UserName})");
+            userNames = users.ToDictionary(u => u.Id, u => u.UserName);
+        }
+
+        reviewOnly &= all.Any(i => i.NeedsReview);
+    }
+
+    private async Task MarkReviewedAsync(Instrument i)
+    {
+        if (await RunAsync(() => Instruments.MarkReviewedAsync(Ctx.UserId, i.Id), $"{i.Symbol}: oznaczono jako sprawdzony."))
+        {
+            await LoadSafeAsync();
+        }
+    }
+
+    private async Task PromoteAsync(Instrument i)
+    {
+        if (await confirm!.AskAsync("Przenieść do bazy głównej?", $"{i.Symbol} zobaczą wszyscy użytkownicy, a zmieniać będzie mógł tylko administrator.", "Przenieś")
+            && await RunAsync(() => Instruments.PromoteAsync(Ctx.UserId, i.Id), $"{i.Symbol}: w bazie głównej."))
+        {
+            await LoadSafeAsync();
+        }
+    }
+
+    private void OpenMerge(Instrument i)
+    {
+        mergeSource = i;
+        mergeTargetId = null;
+        mergeVisible = true;
+    }
+
+    private async Task MergeAsync()
+    {
+        if (mergeSource is not { } source || mergeTargetId is not { } targetId)
+        {
+            return;
+        }
+
+        merging = true;
+        InstrumentMergeResult? result = null;
+        if (await RunAsync(async () => result = await Instruments.MergeAsync(Ctx.UserId, source.Id, targetId)))
+        {
+            mergeVisible = false;
+            Toast.Success($"Scalono {source.Symbol}: {result!.Transactions} operacji, {result.PricePoints} dni notowań"
+                          + (result.FilledFields.Count > 0 ? $", uzupełniono: {string.Join(", ", result.FilledFields)}." : "."));
+            await LoadSafeAsync();
+        }
+
+        merging = false;
+    }
+
+    private async Task OnPicked(Guid? id)
+    {
+        pickerKey++;
+        await LoadSafeAsync();
+        if (id is { } value)
+        {
+            Nav.NavigateTo($"instruments/{value}");
+        }
+    }
+
+    private async Task ToggleWatch(Instrument i)
+    {
+        if (await RunAsync(() => Watchlist.SetAsync(Ctx.UserId, i.Id, !watchedIds.Contains(i.Id))))
+        {
+            await LoadSafeAsync();
+        }
+    }
+
+    private async Task DeleteAsync(Instrument i)
+    {
+        if (await confirm!.AskAsync("Usunąć instrument?", $"{i.Symbol} zostanie usunięty z katalogu wraz z historią notowań.", "Usuń")
+            && await RunAsync(() => Instruments.DeleteAsync(Ctx.UserId, i.Id), "Usunięto."))
+        {
+            await LoadSafeAsync();
+        }
+    }
+}

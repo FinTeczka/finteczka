@@ -1,0 +1,67 @@
+@inject IJSRuntime JS
+
+@* Przycisk z rozwijanym menu (zamiennik SfDropDownButton): pozycje z ikoną kreślarską, wybór zgłaszany tekstem pozycji (jak args.Item.Text),
+   strzałki góra/dół między pozycjami, Enter wybiera, Esc i kliknięcie obok zamykają. Wygląd jak menu Syncfusion (app.css, „.fm-menu”). *@
+<div class="fm-menu-wrap">
+    <button type="button" class="btn @CssClass" aria-haspopup="menu" aria-expanded="@(open ? "true" : "false")" @onclick="ToggleAsync">
+        @Text <Icon Name="chevron-down" Size="14" />
+    </button>
+    @if (open)
+    {
+        <div class="fm-menu-backdrop" @onclick="Close"></div>
+        <ul @ref="menu" class="fm-menu" role="menu">
+            @foreach (var item in Items)
+            {
+                var i = item;
+                <li role="menuitem" tabindex="-1" @onclick="() => SelectAsync(i)">
+                    @if (i.Icon is not null)
+                    {
+                        <Icon Name="@i.Icon" Size="14" />
+                    }
+                    <span>@i.Text</span>
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<MenuItem> Items { get; set; } = [];
+    /// <summary>Wybrana pozycja - jej tekst (jak args.Item.Text w SfDropDownButton).</summary>
+    [Parameter] public EventCallback<string> ItemSelected { get; set; }
+    [Parameter] public string? CssClass { get; set; }
+
+    private ElementReference menu;
+    private bool open;
+    private bool focusMenu;
+
+    private void ToggleAsync()
+    {
+        open = !open;
+        focusMenu = open;
+    }
+
+    private void Close() => open = false;
+
+    private async Task SelectAsync(MenuItem item)
+    {
+        open = false;
+        await ItemSelected.InvokeAsync(item.Text);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (focusMenu)
+        {
+            focusMenu = false;
+            try
+            {
+                await JS.InvokeVoidAsync("finteczka.menu", menu);
+            }
+            catch (JSDisconnectedException)
+            {
+            }
+        }
+    }
+}

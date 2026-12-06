@@ -1,0 +1,216 @@
+@inherits AnalyticsTabBase
+@inject IAppClock Clock
+
+@* Przeładowanie w tle (notowania co 15 min) zostawia poprzedni wynik - formularz z wpisywanymi wydatkami nie znika. *@
+@if (data is null)
+{
+    <div class="page-loading"><div class="loader"></div></div>
+}
+else if (data.Report is not { } r)
+{
+    <div class="card">
+        <EmptyState IconName="shield" Title="Zasada 3% i 4%" Text="@(CanEdit ? "Podaj średnie miesięczne wydatki z wybranego roku - aplikacja policzy, ile brakuje portfelowi do zasady 3% (i 4%), a w kolejnych latach sama doliczy do kwoty inflację." : "Właściciel portfela nie podał wydatków.")" />
+        @if (CanEdit)
+        {
+            <EditLock>@ExpenseForm</EditLock>
+        }
+        <p class="muted small mt-2">@RuleHint</p>
+    </div>
+}
+else
+{
+    <div class="grid grid-3">
+        <KpiCard Hero="true" Label="@(r.Rule3.Met ? "Zasada 3% spełniona - nadwyżka" : "Do zasady 3% brakuje")" Value="@Gap(r.Rule3)" IconName="shield"
+                 HelpHref="wskazniki-struktura.html#do-zasady-brakuje" HelpText="Kapitał pozwalający wypłacać co rok 3% (ostrożniej) albo 4% wartości na pokrycie wydatków">
+            <span class="muted">potrzebny kapitał @Fmt.Money(r.Rule3.RequiredCapital, decimals: 0) · pokrycie @Share(r.Rule3.Coverage)</span>
+            <div class="kpi-secondary">@Rule4Text(r.Rule4)</div>
+        </KpiCard>
+        <KpiCard Label="@($"Wydatki w {r.Year}")" Value="@($"{Fmt.Money(r.MonthlyExpenses)} / mies.")" Small="true" IconName="wallet">
+            <span class="muted">
+                rocznie @Fmt.Money(r.AnnualExpenses, decimals: 0)
+                @if (r.Year > r.Plan.BaseYear)
+                {
+                    @($" · {r.Plan.BaseYear}: {Fmt.Money(r.Plan.MonthlyExpenses)} + inflacja {Share(r.InflationSinceBase)}")
+                }
+                @if (r.Preliminary)
+                {
+                    @($" · inflacja {r.Year - 1} wstępna (GUS do {r.CpiUntil?.Month:00}.{r.CpiUntil?.Year})")
+                }
+            </span>
+        </KpiCard>
+        <KpiCard Label="Bezpieczna wypłata z portfela (3%)" Value="@($"{Fmt.Money(r.Rule3.SafeMonthlyWithdrawal)} / mies.")" SubValue="@($"4%: {Fmt.Money(r.Rule4.SafeMonthlyWithdrawal)} / mies.")" Small="true" IconName="coins"
+                 HelpHref="wskazniki-struktura.html#bezpieczna-wyplata" HelpText="Ile można wypłacać miesięcznie z obecnego portfela przy stopie wypłat 3% lub 4% rocznie">
+            <span class="muted">
+                portfel @Fmt.Money(r.PortfolioValue, decimals: 0)
+                @if (data.TaxLiabilityPln > 0)
+                {
+                    @($" · po podatku przy sprzedaży wszystkiego {Fmt.Money(r.PortfolioValue - data.TaxLiabilityPln, decimals: 0)}")
+                }
+            </span>
+        </KpiCard>
+    </div>
+
+    <div class="grid grid-main mt-2">
+        <div class="card">
+            <div class="card-header"><h3>Portfel na tle potrzebnego kapitału</h3><span class="card-sub">koniec każdego miesiąca · kapitał = wydatki roczne / 3% (4%)</span></div>
+            @if (r.Series.Count < 2)
+            {
+                <EmptyState IconName="activity" Title="Za mało danych" Text="Wykres pojawi się po co najmniej dwóch miesiącach historii portfela." />
+            }
+            else
+            {
+                <ChartZoomArea Context="zoom" Key="@ZoomKey">
+                <RadzenChart Style="height:340px;--fm-dash:5 3">
+                    <RadzenChartTooltipOptions Shared="true" />
+                    <RadzenLegend Position="LegendPosition.Top" />
+                    <RadzenCategoryAxis Formatter="@ChartLabels.Date("MMM yy")" TickDistance="@ChartLabels.DateTickDistance">
+                        <RadzenAxisCrosshair Visible="true" />
+                    </RadzenCategoryAxis>
+                    <RadzenValueAxis Formatter="@ChartLabels.Amount" TickDistance="@ChartLabels.ValueTickDistance" StrokeWidth="0">
+                        <RadzenGridLines Visible="true" />
+                    </RadzenValueAxis>
+                    <RadzenAreaSeries Data="@zoom.Slice(Points, p => p.Date, p => p.Value)" CategoryProperty="Date" ValueProperty="Value" Title="Portfel" Fill="@ChartColors.Fade(Ctx.Colors.Accent, 0.25)" Stroke="@Ctx.Colors.Accent" StrokeWidth="2">
+                        <TooltipTemplate Context="point"><ChartTip Color="@Ctx.Colors.Accent" Label="Portfel" Value="@ChartLabels.Money(point.Value)" /></TooltipTemplate>
+                    </RadzenAreaSeries>
+                    <RadzenLineSeries Data="@zoom.Slice(CapitalPoints, p => p.Date, p => p.Capital3)" CategoryProperty="Date" ValueProperty="Capital3" Title="Kapitał dla zasady 3%" Interpolation="Interpolation.Step" Stroke="@Ctx.Colors.Neg" StrokeWidth="2">
+                        <TooltipTemplate Context="point"><ChartTip Color="@Ctx.Colors.Neg" Label="Kapitał dla zasady 3%" Value="@ChartLabels.Money(point.Capital3)" /></TooltipTemplate>
+                    </RadzenLineSeries>
+                    <RadzenLineSeries Data="@zoom.Slice(CapitalPoints, p => p.Date, p => p.Capital3)" CategoryProperty="Date" ValueProperty="Capital4" Title="Kapitał dla zasady 4%" Interpolation="Interpolation.Step" Stroke="@Ctx.Colors.At(3)" StrokeWidth="1.4" LineType="LineType.Dashed">
+                        <TooltipTemplate Context="point"><ChartTip Color="@Ctx.Colors.At(3)" Label="Kapitał dla zasady 4%" Value="@ChartLabels.Money(point.Capital4)" /></TooltipTemplate>
+                    </RadzenLineSeries>
+                </RadzenChart>
+                </ChartZoomArea>
+                @if (r.Series[0].Date.Year < r.Plan.BaseYear)
+                {
+                    <p class="muted small">Lata przed @r.Plan.BaseYear - wydatki pomniejszone o inflację (ten sam poziom życia w cenach danego roku).</p>
+                }
+            }
+        </div>
+        <div class="card">
+            <div class="card-header"><h3>Wydatki</h3><span class="card-sub">średnio miesięcznie w wybranym roku</span></div>
+            @if (CanEdit)
+            {
+                <EditLock>@ExpenseForm</EditLock>
+            }
+            else
+            {
+                <div class="stat-line"><span>Rok</span><b>@r.Plan.BaseYear</b></div>
+                <div class="stat-line"><span>Średnie miesięczne wydatki</span><b>@Fmt.Money(r.Plan.MonthlyExpenses)</b></div>
+            }
+            <p class="muted small mt-2">
+                W każdym kolejnym roku do kwoty doliczana jest inflacja GUS z roku poprzedniego (grudzień do grudnia) - np. wydatki z @r.Plan.BaseYear
+                w @(r.Plan.BaseYear + 1) rosną o inflację @r.Plan.BaseYear.
+            </p>
+            <p class="muted small">@RuleHint</p>
+        </div>
+    </div>
+
+    <div class="card flush mt-2">
+        <div class="card-header"><h3>Wydatki i potrzebny kapitał w kolejnych latach</h3><span class="card-sub">portfel - wartość na koniec roku (bieżący rok - dziś)</span></div>
+        <div class="table-wrap">
+            <table class="simple">
+                <thead>
+                    <tr><th>Rok</th><th class="num">Inflacja w roku poprzednim</th><th class="num">Wydatki mies.</th><th class="num">Wydatki roczne</th><th class="num">Kapitał 3%</th><th class="num">Kapitał 4%</th><th class="num">Portfel</th><th class="num">Pokrycie 3%</th><th class="num">Pokrycie 4%</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var y in r.Years.Reverse())
+                    {
+                        <tr>
+                            <td><b>@y.Year</b>@if (y.Year == r.Plan.BaseYear) { <span class="chip chip-xs">rok bazowy</span> }</td>
+                            <td class="num">@(y.Inflation is null ? "—" : Share(y.Inflation))@(y.Preliminary ? " (wstępna)" : "")</td>
+                            <td class="num">@Fmt.Money(y.MonthlyExpenses)</td>
+                            <td class="num">@Fmt.Money(y.MonthlyExpenses * 12, decimals: 0)</td>
+                            <td class="num"><b>@Fmt.Money(y.Capital3, decimals: 0)</b></td>
+                            <td class="num">@Fmt.Money(y.Capital4, decimals: 0)</td>
+                            <td class="num">@(y.PortfolioValue is { } v ? Fmt.Money(v, decimals: 0) : "—")</td>
+                            <td class="num @(y.Coverage3 >= 1 ? "pos" : "")"><b>@Share(y.Coverage3)</b></td>
+                            <td class="num @(y.Coverage4 >= 1 ? "pos" : "")">@Share(y.Coverage4)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@code {
+    private readonly SeriesMemo memo = new(); // dane serii wykresów liczone raz dla danych źródłowych
+    private WithdrawalRuleResult? data;
+    private int year;
+    private decimal? amount;
+    /// <summary>Właściciel, którego plan wypełnił formularz - kolejne przeładowania nie nadpisują niezapisanych zmian.</summary>
+    private Guid? formOwner;
+
+    // Konto demonstracyjne widzi formularz wydatków wyłączony (EditLock) - jak na zwykłym koncie, tylko bez zapisu.
+    private bool CanEdit => Request.ViewerId == Request.OwnerId;
+
+    private const string RuleHint = "Zasada 4% (badanie Trinity, 30 lat emerytury): z portfela można co roku wypłacać 4% wartości początkowej powiększane o inflację - "
+                                    + "potrzebny kapitał to 25 × wydatki roczne. Zasada 3% jest ostrożniejsza (dłuższy horyzont, wyższe wyceny) - 33⅓ × wydatki roczne.";
+
+    private RenderFragment ExpenseForm => @<div>
+        <div class="form-grid">
+            <div class="field">
+                <NumberField TValue="int" @bind-Value="year" Min="2000" Max="@Clock.Today.Year" Format="0" Label="Rok" />
+            </div>
+            <div class="field">
+                <NumberField TValue="decimal?" @bind-Value="amount" Min="0" Decimals="2" Format="n2" Label="Średnie miesięczne wydatki (zł)" ShowSpinButton="false" />
+            </div>
+        </div>
+        <button class="btn btn-primary mt-2" @onclick="SaveAsync">Zapisz</button>
+    </div>;
+
+    private sealed record Point(DateTime Date, double Value, double Capital3, double Capital4);
+
+    private List<Point> Points => memo.Get(data, nameof(Points),
+        () => data!.Report!.Series.Select(p => new Point(At(p.Date), (double)Math.Round(p.Value), (double)p.Capital3, (double)p.Capital4)).ToList());
+
+    /// <summary>
+    /// Te same punkty jako osobna lista dla schodków kapitału: przerzedza się ją według kapitału (oba schodki zmieniają się w tych samych dniach),
+    /// żeby zmiana została w swoim dniu; pamięć wycinków <see cref="ChartZoomArea"/> rozróżnia serie po liście.
+    /// </summary>
+    private List<Point> CapitalPoints => memo.Get<List<Point>>(data, nameof(CapitalPoints), () => [.. Points]);
+
+    private static string Gap(WithdrawalTarget t) => Fmt.Money(t.Met ? t.Surplus : t.Missing, decimals: 0);
+
+    private static string Rule4Text(WithdrawalTarget t) => t.Met
+        ? $"Zasada 4%: spełniona · nadwyżka {Fmt.Money(t.Surplus, decimals: 0)}"
+        : $"Zasada 4%: brakuje {Fmt.Money(t.Missing, decimals: 0)} · kapitał {Fmt.Money(t.RequiredCapital, decimals: 0)} · pokrycie {Share(t.Coverage)}";
+
+    private static string Share(double? value) => value is { } v ? (v * 100).ToString("0.0", Fmt.Pl) + "%" : "—";
+
+    protected override async Task LoadAsync()
+    {
+        data = await Analytics.GetWithdrawalRuleAsync(Request);
+        if (formOwner != Request.OwnerId)
+        {
+            formOwner = Request.OwnerId;
+            (year, amount) = data.Plan is { } plan ? (plan.BaseYear, plan.MonthlyExpenses) : (Clock.Today.Year - 1, (decimal?)null);
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (amount is not > 0)
+        {
+            Toast.Warning("Podaj średnie miesięczne wydatki.");
+            return;
+        }
+
+        try
+        {
+            await Analytics.SaveExpensePlanAsync(Request.ViewerId, new ExpensePlan(year, amount.Value));
+            await LoadAsync();
+            Toast.Success("Zapisano wydatki - zasada 3% i 4% przeliczona.");
+        }
+        catch (DomainException ex)
+        {
+            Toast.Error(ex.Message);
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        year = Clock.Today.Year - 1; // rok bazowy planu - poprzedni pełny rok (bez zapisanego planu)
+        base.OnInitialized();
+    }
+}

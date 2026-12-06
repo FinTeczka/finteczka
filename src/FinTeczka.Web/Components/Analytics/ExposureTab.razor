@@ -1,0 +1,390 @@
+@inherits AnalyticsTabBase
+@inject FundProfileService FundProfiles
+@using FinTeczka.Domain.Market
+
+@if (Loading || data is null)
+{
+    <div class="page-loading"><div class="loader"></div></div>
+}
+else if (data.Positions == 0 && data.History.Count == 0)
+{
+    <div class="card"><EmptyState IconName="pie" Title="Brak pozycji" Text="Struktura pojawi się po zakupie papierów." /></div>
+}
+else
+{
+    var terFunds = data.Funds.Where(f => f.Profile?.ExpenseRatioPercent is > 0).ToList();
+    var terBaseValue = terFunds.Sum(f => f.ValuePln);
+    var weightedTer = terBaseValue > 0 ? terFunds.Sum(f => f.ValuePln * f.Profile!.ExpenseRatioPercent!.Value) / terBaseValue : (decimal?)null;
+    var annualTerPln = terFunds.Sum(f => f.ValuePln * f.Profile!.ExpenseRatioPercent!.Value / 100m);
+    <div class="grid @(weightedTer is not null ? "grid-4" : "grid-3")">
+        <KpiCard Label="Udział 10 największych pozycji" Value="@Pct(data.TopTenShare).TrimStart('+')" IconName="pie"
+                 HelpHref="wskazniki-struktura.html#udzial-10-najwiekszych" HelpText="Jaka część wartości portfela skupia się w dziesięciu największych pozycjach">
+            <span class="muted">w wartości papierów, na koniec okresu</span>
+        </KpiCard>
+        <KpiCard Label="Efektywna liczba pozycji" Value="@(data.EffectivePositions is { } e ? e.ToString("0.0", Fmt.Pl) : "—")" IconName="briefcase"
+                 HelpHref="wskazniki-struktura.html#efektywna-liczba-pozycji" HelpText="Miara dywersyfikacji — ilu jednakowych pozycji odpowiada obecna koncentracja portfela">
+            <span class="muted">z @data.Positions pozycji · tyle równych pozycji dawałoby taką koncentrację</span>
+        </KpiCard>
+        <KpiCard Label="Największa pozycja" Value="@(data.Top.FirstOrDefault()?.Label ?? "—")" Small="true" IconName="star"
+                 ValueHref="@(data.Top.FirstOrDefault()?.InstrumentId is { } topId ? $"instruments/{topId}" : null)"
+                 HelpHref="wskazniki-struktura.html#najwieksza-pozycja" HelpText="Walor o największej wartości w portfelu i jego udział w wartości papierów">
+            <span class="muted">@(data.Top.FirstOrDefault() is { } top ? $"{Fmt.Money(top.ValuePln)} · {Pct(top.Share).TrimStart('+')}" : "")</span>
+        </KpiCard>
+        @if (weightedTer is { } ter)
+        {
+            <KpiCard Label="Ważony koszt ETF-ów (TER)" Value="@($"{Fmt.Num(ter, 2)}%")" IconName="percent"
+                     HelpHref="wskazniki-struktura.html#wazony-koszt-etf" HelpText="Średni roczny koszt zarządzania (TER) ważony wartością ETF-ów w portfelu i szacowany koszt w złotych na rok">
+                <span class="muted">ok. @Fmt.Money(annualTerPln)/rok · @terFunds.Count z @data.Funds.Count funduszy</span>
+            </KpiCard>
+        }
+    </div>
+
+    @* Sektory obok ekspozycji łącznie z funduszami; bez nich - na całą szerokość (fill-last). *@
+    <div class="grid grid-2 mt-2 fill-last">
+        <div class="card">
+            <div class="card-header"><h3>10 największych pozycji</h3></div>
+            <ShareBars Items="data.Top" Color="@Ctx.Colors.Accent" />
+        </div>
+        <div class="card">
+            <div class="card-header"><h3>Waluty</h3><span class="card-sub">papiery w walucie notowań i gotówka</span></div>
+            <ShareBars Items="data.Currencies" Color="@Ctx.Colors.Pos" />
+        </div>
+        <div class="card">
+            <div class="card-header"><h3>Sektory</h3><span class="card-sub">z profilu spółki (Yahoo) albo wpisane w katalogu instrumentów; fundusze ze znanym składem - sektory ich pozycji</span></div>
+            @if (data.Sectors.All(x => x.Label == ExposureCalculator.NoSector))
+            {
+                <EmptyState IconName="briefcase" Title="Brak sektorów" Text="Akcje nie mają jeszcze sektora - pobiera się sam z profilu spółki przy odświeżaniu notowań. Brakujące uzupełnisz w edycji instrumentu (Instrumenty); ETF-y i obligacje grupują się same." />
+            }
+            else
+            {
+                <ShareBars Items="data.Sectors" Color="@Ctx.Colors.At(3)" />
+            }
+        </div>
+        @if (data.TopLookThrough.Count > 0)
+        {
+            <div class="card">
+                <div class="card-header"><h3>Największe ekspozycje łącznie z funduszami</h3>
+                    <span class="card-sub">spółka trzymana bezpośrednio i przez fundusze to jedna pozycja · zestawienie poglądowe (z największych pozycji funduszy)</span></div>
+                <ShareBars Items="data.TopLookThrough" Color="@Ctx.Colors.At(4)" />
+            </div>
+        }
+    </div>
+
+    @* Kraje jako mapa albo tabela (przełącznik w karcie) - pełna lista krajów funduszy nie wydłuża już strony. *@
+    <WorldMapCard Countries="data.CountryCodes" />
+
+    @if (data.Funds.Count > 0)
+    {
+        <div class="card mt-2">
+            <div class="card-header">
+                <h3>Skład funduszy i ETF-ów</h3>
+                <button class="btn btn-sm" disabled="@refreshing" @onclick="RefreshFundsAsync"
+                        title="Pobiera składy posiadanych funduszy ze stron emitentów - fundusz funduszy potrafi zająć około minuty">
+                    <Icon Name="refresh" Size="15" /> @(refreshing ? "Pobieram składy…" : "Odśwież składy")</button>
+            </div>
+            <p class="muted small">Fundusz ze znanym składem liczy się wyżej do krajów i sektorów swoich pozycji. Pełną listę pozycji podają emitenci
+                (Vanguard, iShares, Xtrackers, Amundi, SPDR); dla pozostałych funduszy i funduszy syntetycznych są same sektory ze źródła notowań -
+                kraje można wtedy wkleić ręcznie. Składy odświeżają się same raz w tygodniu, a po dopisaniu albo zmianie ISIN waloru - przy najbliższym
+                odświeżeniu; przycisk przy funduszu pobiera jego skład od nowa od razu.</p>
+            <div class="table-wrap mt-1">
+                <table class="simple fixed-cols" style="min-width:1320px">
+                    <colgroup>
+                        <col style="width:230px" /><col style="width:120px" /><col style="width:85px" /><col style="width:130px" /><col style="width:100px" /><col style="width:80px" />
+                        <col style="width:220px" /><col style="width:220px" /><col style="width:130px" />
+                    </colgroup>
+                    <thead>
+                        <tr><th>Fundusz</th><th class="num">Wartość</th><th class="num">TER</th><th>Źródło składu</th><th>Stan na</th><th class="num">Pozycji</th><th>Kraje</th><th>Sektory</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var fund in data.Funds)
+                        {
+                            var profile = fund.Profile is { IsEmpty: false } ? fund.Profile : null;
+                            <tr>
+                                <td><SymbolLink Id="fund.InstrumentId" Text="@fund.Symbol" /><div class="muted small clamp2">@fund.Name</div></td>
+                                <td class="num">@Fmt.Money(fund.ValuePln)<div class="muted small">@Pct(fund.Share).TrimStart('+')</div></td>
+                                <td class="num">
+                                    @if (profile?.ExpenseRatioPercent is { } fter)
+                                    {
+                                        <b>@Fmt.Num(fter, 2)%</b>
+                                        <div class="muted small">@Fmt.Money(fund.ValuePln * fter / 100m, "PLN", 0)/r</div>
+                                    }
+                                    else
+                                    {
+                                        <span class="muted">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (profile is null)
+                                    {
+                                        <span class="muted">@(fund.Profile is null ? "nie pobrano" : "brak w źródłach")</span>
+                                    }
+                                    else
+                                    {
+                                        @(profile.Source.Length > 0 ? profile.Source : "—")
+                                        @if (profile.ManualCountries)
+                                        {
+                                            <div class="muted small">kraje wpisane ręcznie</div>
+                                        }
+                                    }
+                                </td>
+                                <td>@Fmt.Date(profile?.AsOf)</td>
+                                <td class="num">@(profile is { Holdings: > 0 } ? profile.Holdings.ToString("N0", Fmt.Pl) : "—")</td>
+                                <td class="clamp2" title="@Summary(profile?.Countries, 12, country: true)">@Summary(profile?.Countries, 3, country: true)</td>
+                                <td class="clamp2" title="@Summary(profile?.Sectors, 12, country: false)">@Summary(profile?.Sectors, 3, country: false)</td>
+                                <td class="right nowrap">
+                                    @if (profile is not null)
+                                    {
+                                        <button class="icon-btn" title="Pokaż skład: kraje, sektory i największe pozycje" @onclick="() => OpenFund(fund)"><Icon Name="list" Size="15" /></button>
+                                    }
+                                    @if (CanEditCountries)
+                                    {
+                                        <button class="icon-btn" title="Wklej kraje funduszu (tabela „kraj – procent”)" @onclick="() => OpenCountries(fund)"><Icon Name="edit" Size="15" /></button>
+                                    }
+                                    @if (!Ctx.IsReadOnly)
+                                    {
+                                        <button class="icon-btn" disabled="@(refreshing || refetching == fund.InstrumentId)" @onclick="() => RefetchFundAsync(fund)"
+                                                title="Pobierz skład tego funduszu od nowa (np. po dopisaniu ISIN albo poprawieniu nazwy w karcie instrumentu)">
+                                            <Icon Name="refresh" Size="15" /></button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+
+    @if (data.History.Count > 1)
+    {
+        <div class="card mt-2">
+            <div class="card-header"><h3>Udział walut w czasie</h3><span class="card-sub">koniec każdego miesiąca · papiery i gotówka</span></div>
+            @* Udział walut w 100% (jak StackingArea100 w SfChart) - w dymku procent waluty w wartości na koniec miesiąca. *@
+            <ChartZoomArea Context="zoom" Key="@ZoomKey">
+            <RadzenChart Style="height:320px">
+                <RadzenChartTooltipOptions Shared="true" />
+                <RadzenLegend Position="LegendPosition.Top" />
+                <RadzenCategoryAxis Formatter="@ChartLabels.Date("MMM yy")" TickDistance="@ChartLabels.DateTickDistance" />
+                <RadzenValueAxis Formatter="@ChartLabels.Percent" TickDistance="@ChartLabels.ValueTickDistance" StrokeWidth="0">
+                    <RadzenGridLines Visible="true" />
+                </RadzenValueAxis>
+                @foreach (var (series, index) in CurrencySeries.Select((s, i) => (s, i)))
+                {
+                    var color = Ctx.Colors.At(index);
+                    <RadzenFullStackedAreaSeries Data="@zoom.Slice(series.Points, p => p.Date)" CategoryProperty="Date" ValueProperty="Value" Title="@series.Name" Fill="@ChartColors.Fade(color, Ctx.Colors.Fill)" Stroke="@color" StrokeWidth="1">
+                        <TooltipTemplate Context="point"><ChartTip Color="@color" Label="@series.Name" Value="@($"{point.Share.ToString("N1", Fmt.Pl)}%")" /></TooltipTemplate>
+                    </RadzenFullStackedAreaSeries>
+                }
+            </RadzenChart>
+            </ChartZoomArea>
+        </div>
+
+        <div class="card mt-2">
+            <div class="card-header"><h3>Koncentracja w czasie</h3><span class="card-sub">udział 10 największych pozycji w wartości papierów</span></div>
+            <ChartZoomArea Context="zoom" Key="@ZoomKey">
+            <RadzenChart Style="height:240px">
+                <RadzenLegend Visible="false" />
+                <RadzenCategoryAxis Formatter="@ChartLabels.Date("MMM yy")" TickDistance="@ChartLabels.DateTickDistance" />
+                <RadzenValueAxis Min="0" Max="100" Step="50" Formatter="@ChartLabels.Percent" StrokeWidth="0">
+                    <RadzenGridLines Visible="true" />
+                </RadzenValueAxis>
+                <RadzenLineSeries Data="@zoom.Slice(TopTenSeries, p => p.Date)" CategoryProperty="Date" ValueProperty="Value" Title="10 największych" Stroke="@Ctx.Colors.Accent" StrokeWidth="2">
+                    <TooltipTemplate Context="point">@point.Date.ToString("MMM yy", Fmt.Pl): <b>@($"{point.Value.ToString("N1", Fmt.Pl)}%")</b></TooltipTemplate>
+                </RadzenLineSeries>
+            </RadzenChart>
+            </ChartZoomArea>
+        </div>
+    }
+}
+
+<AppDialog @bind-Visible="fundDialog" Width="860px" IsModal="true" ShowCloseIcon="true">
+    <Header>Skład: @shownFund?.Symbol</Header>
+    <Content>
+        @if (shownFund?.Profile is { } profile)
+        {
+            <p class="muted small">@shownFund.Name · źródło: @profile.Source@(profile.ManualCountries ? " (kraje wpisane ręcznie)" : "")
+                @(profile.AsOf is { } day ? $" · stan na {Fmt.Date(day)}" : "")@(profile.Holdings > 0 ? $" · {profile.Holdings.ToString("N0", Fmt.Pl)} pozycji" : "")
+                · udziały w aktywach funduszu, kwoty dla posiadanych jednostek</p>
+            <div class="grid grid-2">
+                <div>
+                    <h4>Kraje</h4>
+                    <ShareBars Items="Slices(shownFund, profile.Countries, country: true)" Color="@Ctx.Colors.At(2)" />
+                </div>
+                <div>
+                    <h4>Sektory</h4>
+                    <ShareBars Items="Slices(shownFund, profile.Sectors, country: false)" Color="@Ctx.Colors.At(3)" />
+                </div>
+            </div>
+            @if (profile.Top.Count > 0)
+            {
+                <h4 class="mt-2">Największe pozycje</h4>
+                <div class="table-wrap">
+                    <table class="simple fixed-cols" style="min-width:640px">
+                        <colgroup><col /><col style="width:150px" /><col style="width:90px" /><col style="width:120px" /></colgroup>
+                        <thead><tr><th>Pozycja</th><th>Kraj</th><th class="num">Udział</th><th class="num">Wartość</th></tr></thead>
+                        <tbody>
+                            @foreach (var position in profile.Top)
+                            {
+                                <tr>
+                                    <td class="clamp2">@position.Name</td>
+                                    <td>@(position.Country is { } code ? Countries.PolishName(code) : "—")</td>
+                                    <td class="num">@Share(position.Weight)</td>
+                                    <td class="num">@Fmt.Money(shownFund.ValuePln * position.Weight)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        }
+    </Content>
+    <FooterTemplate><button class="btn" @onclick="() => fundDialog = false">Zamknij</button></FooterTemplate>
+</AppDialog>
+
+<AppDialog @bind-Visible="countriesDialog" Width="560px" IsModal="true" ShowCloseIcon="true">
+    <Header>Kraje funduszu: @editedFund?.Symbol</Header>
+    <Content>
+        <p class="muted small">Wklej tabelę skopiowaną ze strony emitenta albo porównywarki funduszy: w każdym wierszu kraj (po polsku, po angielsku albo kod)
+            i jego udział w procentach, np. „Stany Zjednoczone 62,5%”. Wiersze „Inne” i „Gotówka” są pomijane. Wklejone kraje zastępują kraje ze źródła;
+            puste pole przywraca kraje ze źródła.</p>
+        <TextField @bind-Value="countriesText" Multiline="true" Rows="9" Label="Kraj – procent, po jednym w wierszu" />
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => countriesDialog = false">Anuluj</button>
+        <button class="btn btn-primary" @onclick="SaveCountriesAsync">Zapisz</button>
+    </FooterTemplate>
+</AppDialog>
+
+@code {
+    private readonly SeriesMemo memo = new(); // dane serii wykresów liczone raz dla danych źródłowych
+    private ExposureReport? data;
+    private bool refreshing, fundDialog, countriesDialog;
+    private Guid? refetching;
+    private FundExposure? shownFund, editedFund;
+    private string? countriesText;
+
+    /// <summary>Kraje wpisane ręcznie to ustawienie właściciela portfela - zmienia je tylko on.</summary>
+    private bool CanEditCountries => Request.ViewerId == Request.OwnerId && !Ctx.IsReadOnly;
+
+    private static string Share(decimal share) => (share * 100m).ToString("0.0#", Fmt.Pl) + "%";
+
+    private static string Label(string key, bool country) => country ? Countries.PolishName(key) : key;
+
+    /// <summary>Największe udziały w jednym wierszu, np. „Stany Zjednoczone 62,4% · Japonia 5,5% · …”.</summary>
+    private static string Summary(IReadOnlyDictionary<string, decimal>? shares, int count, bool country) => shares is not { Count: > 0 }
+        ? "—"
+        : string.Join(" · ", shares.OrderByDescending(s => s.Value).Take(count).Select(s => $"{Label(s.Key, country)} {Share(s.Value)}"))
+          + (shares.Count > count ? " · …" : "");
+
+    private static List<ExposureSlice> Slices(FundExposure fund, IReadOnlyDictionary<string, decimal> shares, bool country) =>
+        shares.OrderByDescending(s => s.Value).Select(s => new ExposureSlice(Label(s.Key, country), fund.ValuePln * s.Value, (double)s.Value)).ToList();
+
+    private void OpenFund(FundExposure fund)
+    {
+        shownFund = fund;
+        fundDialog = true;
+    }
+
+    private void OpenCountries(FundExposure fund)
+    {
+        editedFund = fund;
+        countriesText = fund.Profile is { ManualCountries: true } profile
+            ? string.Join("\n", profile.Countries.OrderByDescending(c => c.Value).Select(c => $"{Countries.PolishName(c.Key)} {(c.Value * 100m).ToString("0.##", Fmt.Pl)}"))
+            : null;
+        countriesDialog = true;
+    }
+
+    private async Task SaveCountriesAsync()
+    {
+        if (editedFund is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var pasted = await FundProfiles.SaveManualCountriesAsync(Request.ViewerId, editedFund.InstrumentId, countriesText);
+            countriesDialog = false;
+            await LoadAsync();
+            if (pasted.Unrecognized.Count > 0)
+            {
+                Toast.Info($"Zapisano {pasted.Shares.Count} krajów; nie rozpoznano: {string.Join("; ", pasted.Unrecognized.Take(3))}{(pasted.Unrecognized.Count > 3 ? "…" : "")}");
+            }
+            else
+            {
+                Toast.Success(pasted.Shares.Count > 0 ? $"Zapisano kraje funduszu ({pasted.TotalPercent.ToString("0.#", Fmt.Pl)}% aktywów)." : "Usunięto kraje wpisane ręcznie.");
+            }
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+        {
+            Toast.Error(ex.Message);
+        }
+    }
+
+    private async Task RefetchFundAsync(FundExposure fund)
+    {
+        if (refetching is not null)
+        {
+            return;
+        }
+
+        refetching = fund.InstrumentId;
+        try
+        {
+            var found = await FundProfiles.RefetchAsync(Request.ViewerId, fund.InstrumentId);
+            await LoadAsync();
+            Toast.Info(found ? $"Pobrano skład {fund.Symbol} od nowa." : $"Źródła nie znają funduszu {fund.Symbol} - sprawdź ISIN i nazwę w karcie instrumentu albo wklej kraje ręcznie.");
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+        {
+            Toast.Error(ex.Message);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException || ex.InnerException is TimeoutException)
+        {
+            Toast.Error("Nie udało się pobrać składu: " + ex.Message);
+        }
+        finally
+        {
+            refetching = null;
+        }
+    }
+
+    private async Task RefreshFundsAsync()
+    {
+        if (data is null || refreshing)
+        {
+            return;
+        }
+
+        refreshing = true;
+        try
+        {
+            var fetched = await FundProfiles.EnsureAsync(data.Funds.Select(f => f.InstrumentId).ToList(), force: true);
+            await LoadAsync();
+            Toast.Info(fetched > 0 ? $"Pobrano składy funduszy: {fetched}." : "Brak nowych składów - źródła nie znają tych funduszy albo składy są sprzed chwili.");
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException || ex.InnerException is TimeoutException)
+        {
+            Toast.Error("Nie udało się pobrać składów: " + ex.Message);
+        }
+        finally
+        {
+            refreshing = false;
+        }
+    }
+
+    /// <param name="Share">Udział w sumie wszystkich walut w tym dniu (%) - do dymka wykresu 100%.</param>
+    private sealed record Point(DateTime Date, double Value, double Share = 0);
+    private sealed record Line(string Name, List<Point> Points);
+
+    private List<Line> CurrencySeries => memo.Get(data, nameof(CurrencySeries), () => data!.History.SelectMany(h => h.ByCurrency.Keys).Distinct()
+        .OrderBy(c => c == "PLN" ? 0 : 1).ThenByDescending(c => data.History[^1].ByCurrency.GetValueOrDefault(c))
+        .Select(c => new Line(c, data.History.Select(h => new Point(At(h.Date), (double)Math.Round(h.ByCurrency.GetValueOrDefault(c)),
+            h.ByCurrency.Values.Sum() is var total and not 0 ? (double)(h.ByCurrency.GetValueOrDefault(c) / total * 100) : 0)).ToList()))
+        .ToList());
+
+    private List<Point> TopTenSeries => memo.Get(data, nameof(TopTenSeries), () => data!.History.Where(h => h.TopTenShare is not null)
+        .Select(h => new Point(At(h.Date), Math.Round(h.TopTenShare!.Value * 100, 1))).ToList());
+
+    protected override async Task LoadAsync() => data = await Analytics.GetExposureAsync(Request);
+}

@@ -1,0 +1,238 @@
+@inject AccountService Accounts
+@inject ToastService Toast
+@inject UserContext Ctx
+@inject InstitutionService Institutions
+
+<AppDialog @bind-Visible="visible" Width="640px" IsModal="true" ShowCloseIcon="true" ZIndex="1200">
+    <Header>@(editingId is null ? "Nowy rachunek inwestycyjny" : "Edycja rachunku")</Header>
+    <Content>
+        @if (error is not null)
+        {
+            <div class="alert alert-error"><Icon Name="alert" Size="18" /><span>@error</span></div>
+        }
+        <div class="form-grid">
+            <div class="field full">
+                <TextField @bind-Value="model.Name" Label="Nazwa konta, np. XTB - IKE" />
+            </div>
+            <div class="field">
+                <SelectField TValue="BrokerKind" TItem="EnumOption<BrokerKind>" DataSource="@Brokers" @bind-Value="Broker" Label="Broker (format plików importu)" Text="Label" ValueField="Value" />
+            </div>
+            @* Instytucja z listy „Konta i instytucje” (B6) - wybrana z podpowiedzi albo wpisana (nowa trafia na listę); przy giełdach także popularne giełdy. *@
+            <div class="field">
+                <TextField @bind-Value="model.InstitutionName" list="fm-institution-names" maxlength="80"
+                           Label="@(model.Broker == BrokerKind.CryptoExchange ? "Instytucja - giełda, np. Binance, Kraken, Zonda" : "Instytucja - z listy albo nowa")" />
+                <datalist id="fm-institution-names">
+                    @foreach (var name in InstitutionSuggestions)
+                    {
+                        <option value="@name"></option>
+                    }
+                </datalist>
+            </div>
+            <div class="field">
+                <TextField @bind-Value="model.InstitutionWebsite" maxlength="200"
+                           Label="Strona www (do pobrania ikony)" />
+            </div>
+            <div class="field">
+                <SelectField TValue="AccountWrapper" TItem="EnumOption<AccountWrapper>" DataSource="@Wrappers" @bind-Value="model.Wrapper" Label="Rodzaj rachunku" Text="Label" ValueField="Value" />
+            </div>
+            <div class="field">
+                <SelectField TValue="string" TItem="string" DataSource="@Currencies.Common" @bind-Value="model.BaseCurrency" Enabled="@(editingId is null)"
+                             Label="Waluta bazowa" />
+            </div>
+            <div class="field">
+                <MultiSelectField TValue="string" TItem="string" DataSource="@Currencies.Common.Where(c => c != model.BaseCurrency)" @bind-Value="model.AdditionalCurrencies"
+                                  Label="Dodatkowe rachunki walutowe" />
+            </div>
+            <div class="field">
+                <TextField @bind-Value="model.AccountNumber" Label="Numer rachunku (opcjonalnie)" />
+            </div>
+            <div class="field">
+                <DateField TValue="DateOnly?" @bind-Value="model.OpenedOn" Format="dd.MM.yyyy" Label="Data otwarcia" />
+            </div>
+            <div class="field full">
+                <SelectField TValue="int" TItem="EnumOption<int>" DataSource="@TaxPayerOptions" @bind-Value="TaxPayer" Label="Podatek od odsetek od gotówki" Text="Label" ValueField="Value" />
+                <div class="hint">Płatnik sam pobiera 19% podatku Belki - takie odsetki nie trafiają do PIT-38. Automatycznie: polscy brokerzy i banki
+                    (teraz: @(model.Broker.IsPolish() ? "płatnik" : "rozliczasz samodzielnie")).</div>
+            </div>
+            <div class="field full">
+                <TextField @bind-Value="model.BrokerCountry" Label="Kraj siedziby brokera (kod, np. IE, DE) - opcjonalnie" />
+                <div class="hint">Potrzebny do załącznika PIT/ZG przy kontraktach CFD u zagranicznego brokera: ich wynik należy do kraju siedziby
+                    brokera. Puste pole u polskich brokerów i banków oznacza Polskę (teraz: @(model.Broker.IsPolish() ? "Polska" : "nieustalony")).</div>
+            </div>
+            <div class="field full">
+                <TextField @bind-Value="model.InstitutionContact" Label="Kontakt do opiekuna tego rachunku (opcjonalnie) - trafi do czerwonej teczki" />
+                <div class="hint">Infolinię i ogólny kontakt instytucji wpisujesz raz przy instytucji w Konta i instytucje.</div>
+            </div>
+            <div class="field full">
+                <TextField @bind-Value="model.Beneficiaries" Multiline="true" FloatAuto="true" maxlength="1000"
+                           Label="Osoby uprawnione na wypadek śmierci (opcjonalnie) - trafią do czerwonej teczki" />
+                <div class="hint">Kogo wskazano w instytucji (imię i nazwisko, udział) - takie osoby wskazuje się np. przy IKE, IKZE, PPK i PPE.
+                    Bliscy zobaczą je w czerwonej teczce przy tym rachunku.</div>
+            </div>
+            <div class="field full">
+                <TextField @bind-Value="model.Description" Multiline="true" Label="Opis / notatki" FloatAuto="true" />
+            </div>
+            <div class="field full">
+                <span class="field-label">Kolor</span>
+                <div class="flex gap-1 flex-wrap">
+                    @foreach (var c in Colors)
+                    {
+                        <button type="button" class="color-dot @(model.Color == c ? "active" : "")" style="background:@c" title="@c" @onclick="() => model.Color = c"></button>
+                    }
+                </div>
+            </div>
+        </div>
+        @if (editingId is null)
+        {
+            <p class="muted small mt-2">Konto zostanie utworzone z rachunkiem papierów wartościowych oraz rachunkami pieniężnymi w wybranych walutach.
+                Kolejne rachunki możesz dodać później.</p>
+        }
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => visible = false">Anuluj</button>
+        <button class="btn btn-primary" @onclick="SaveAsync" disabled="@saving">Zapisz</button>
+    </FooterTemplate>
+</AppDialog>
+
+@code {
+    [Parameter] public EventCallback<BrokerAccount> OnSaved { get; set; }
+
+    private bool visible;
+    private string? error;
+    private Guid? editingId;
+    private AccountInput model = new();
+    /// <summary>Instytucje z listy właściciela - lista budowana przez użytkownika (B6).</summary>
+    private List<string> ownInstitutionNames = [];
+    private IReadOnlyList<Institution> institutions = [];
+    private static readonly string[] CryptoExchanges = ["Binance", "Bitstamp", "Bybit", "Coinbase", "Kraken", "OKX", "Zonda"];
+
+    private IEnumerable<string> InstitutionSuggestions => ownInstitutionNames
+        .Concat(model.Broker == BrokerKind.CryptoExchange ? CryptoExchanges : [])
+        .Concat(InstitutionNames.Of(model.Broker) is { } known ? [known.Name] : [])
+        .Distinct(StringComparer.CurrentCultureIgnoreCase)
+        .Order(StringComparer.CurrentCulture);
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            institutions = await Institutions.GetAsync(Ctx.OwnerId);
+            ownInstitutionNames = institutions.Select(i => i.Name).ToList();
+        }
+        catch (Exception ex) when (ex is AccessDeniedException or FinTeczka.Application.Security.KeysLockedException)
+        {
+            ownInstitutionNames = []; // podpowiedzi są tylko wygodą - bez nich pole działa
+        }
+    }
+
+    public sealed record EnumOption<T>(T Value, string Label);
+
+    private static readonly string[] Colors = ["#2B549A", "#4f46e5", "#0891b2", "#059669", "#d97706", "#dc2626", "#7c3aed", "#db2777", "#2563eb", "#475569"];
+    /// <summary>Instytucje z listy, potem giełda kryptowalut i inna instytucja (z własną nazwą).</summary>
+    private static readonly List<EnumOption<BrokerKind>> Brokers = Enum.GetValues<BrokerKind>()
+        .OrderBy(b => b switch { BrokerKind.CryptoExchange => 1, BrokerKind.Other => 2, _ => 0 })
+        .Select(b => new EnumOption<BrokerKind>(b, b.DisplayName())).ToList();
+    private static readonly List<EnumOption<int>> TaxPayerOptions =
+    [
+        new(0, "Automatycznie (według instytucji)"),
+        new(1, "Pobiera broker (płatnik) - poza PIT-38"),
+        new(2, "Rozliczam samodzielnie w PIT-38"),
+    ];
+
+    private int TaxPayer
+    {
+        get => model.WithholdsTax switch { true => 1, false => 2, null => 0 };
+        set => model.WithholdsTax = value switch { 1 => true, 2 => false, _ => null };
+    }
+
+    private static readonly List<EnumOption<AccountWrapper>> Wrappers = Enum.GetValues<AccountWrapper>().Select(w => new EnumOption<AccountWrapper>(w, w.DisplayName())).ToList();
+
+    /// <summary>
+    /// Broker (format plików): zmiana podpowiada jego stałą instytucję (XTB, mBank…), o ile pole instytucji jest puste albo ma instytucję
+    /// poprzedniego brokera - instytucji wybranej przez użytkownika nie nadpisuje.
+    /// </summary>
+    private BrokerKind Broker
+    {
+        get => model.Broker;
+        set
+        {
+            if (string.IsNullOrWhiteSpace(model.InstitutionName) || model.InstitutionName == InstitutionNames.Of(model.Broker)?.Name)
+            {
+                model.InstitutionName = InstitutionNames.Of(value)?.Name;
+            }
+
+            model.Broker = value;
+        }
+    }
+
+    /// <summary>Nowy rachunek; <paramref name="institution"/> - od razu w tej instytucji (przycisk na jej karcie).</summary>
+    public void OpenNew(string? institution = null)
+    {
+        editingId = null;
+        error = null;
+        model = new AccountInput
+        {
+            Color = Colors[0], InstitutionName = institution,
+            InstitutionWebsite = institution is null ? null : institutions.FirstOrDefault(i => InstitutionNames.Key(i.Name) == InstitutionNames.Key(institution))?.Website,
+        };
+        visible = true;
+        StateHasChanged();
+    }
+
+    public void OpenEdit(BrokerAccount account)
+    {
+        editingId = account.Id;
+        error = null;
+        model = new AccountInput
+        {
+            Name = account.Name,
+            Broker = account.Broker,
+            Wrapper = account.Wrapper,
+            BaseCurrency = account.BaseCurrency,
+            AdditionalCurrencies = account.CashAccounts.Select(c => c.Currency).Where(c => c != account.BaseCurrency).Distinct().ToList(),
+            AccountNumber = account.AccountNumber,
+            Description = account.Description,
+            Color = account.Color,
+            OpenedOn = account.OpenedOn,
+            InstitutionContact = account.InstitutionContact,
+            Beneficiaries = account.Beneficiaries,
+            InstitutionName = account.InstitutionName ?? InstitutionNames.Of(account.Broker)?.Name,
+            InstitutionWebsite = institutions.FirstOrDefault(i => i.Id == account.InstitutionId)?.Website,
+            WithholdsTax = account.WithholdsTax,
+            BrokerCountry = account.BrokerCountry,
+        };
+        visible = true;
+        StateHasChanged();
+    }
+
+    private bool saving;
+
+    private async Task SaveAsync()
+    {
+        if (saving)
+        {
+            return; // podwójne kliknięcie utworzyłoby dwa konta
+        }
+
+        saving = true;
+        try
+        {
+            var saved = editingId is { } id ? await Accounts.UpdateAsync(Ctx.UserId, id, model) : await Accounts.CreateAsync(Ctx.UserId, model);
+            if (saved.InstitutionName is { } savedName && !ownInstitutionNames.Contains(savedName, StringComparer.CurrentCultureIgnoreCase))
+            {
+                ownInstitutionNames.Add(savedName);
+            }
+            visible = false;
+            Toast.Success($"Konto „{saved.Name}” zapisane.");
+            await OnSaved.InvokeAsync(saved);
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+}

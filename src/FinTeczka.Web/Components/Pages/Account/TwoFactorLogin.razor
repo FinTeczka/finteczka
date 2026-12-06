@@ -1,0 +1,197 @@
+@page "/login/weryfikacja"
+@attribute [AllowAnonymous]
+@attribute [ExcludeFromInteractiveRouting]
+@layout AuthLayout
+@using System.ComponentModel.DataAnnotations
+@using FinTeczka.Application.Security
+@inject UserService Users
+@inject UserKeyService Keys
+@inject TwoFactorService TwoFactor
+@inject PendingSignIns Pending
+@inject NavigationManager Nav
+
+<PageTitle>Potwierdzenie logowania · FinTeczka</PageTitle>
+
+<div class="auth-card">
+    <h1>Potwierdź logowanie</h1>
+    @if (vaultForm)
+    {
+        <p class="muted">Sejf kluczy serwera jest zamknięty (np. po nowym pliku klucza z hosta). Kody z aplikacji i kody zapasowe są nim zaszyfrowane,
+            więc nie zadziałają, dopóki go nie otworzysz. Otwórz sejf hasłem odzyskiwania - potem potwierdź logowanie kodem.</p>
+
+        @if (!string.IsNullOrEmpty(error))
+        {
+            <div class="alert alert-error">@error</div>
+        }
+
+        <EditForm Model="Vault" method="post" OnValidSubmit="UnlockVaultAsync" FormName="open-vault" class="auth-form">
+            <DataAnnotationsValidator />
+            <label>Hasło odzyskiwania sejfu
+                <InputText @bind-Value="Vault.Password" type="password" class="input" autocomplete="off" autofocus />
+            </label>
+            <ValidationMessage For="() => Vault.Password" class="validation" />
+            <button type="submit" class="btn btn-primary btn-block">Otwórz sejf</button>
+        </EditForm>
+    }
+    else if (codesUnreadable)
+    {
+        <p class="muted">@(hasPasskeys ? "Użyj passkeya - działa także przy zamkniętym sejfie kluczy serwera." : "Spróbuj ponownie, gdy administrator otworzy sejf.")</p>
+        <div class="alert alert-warning">Sejf kluczy serwera jest zamknięty (np. po przeniesieniu serwera), więc kody z aplikacji i kody zapasowe zadziałają
+            dopiero, gdy administrator go otworzy.</div>
+    }
+    else
+    {
+        <p class="muted">@(hasTotp ? "Wpisz kod z aplikacji uwierzytelniającej albo jeden z kodów zapasowych." : "Użyj passkeya albo wpisz jeden z kodów zapasowych.")</p>
+
+        @if (vaultOpened)
+        {
+            <div class="alert alert-info">Sejf otwarty - kody znów działają. Potwierdź teraz logowanie kodem.</div>
+        }
+
+        @if (!string.IsNullOrEmpty(error))
+        {
+            <div class="alert alert-error">@error</div>
+        }
+
+        <EditForm Model="Input" method="post" OnValidSubmit="VerifyAsync" FormName="second-factor" class="auth-form">
+            <DataAnnotationsValidator />
+            <label>@(hasTotp ? "Kod z aplikacji albo kod zapasowy" : "Kod zapasowy")
+                <InputText @bind-Value="Input.Code" class="input mono" autocomplete="one-time-code" spellcheck="false" autofocus />
+            </label>
+            <ValidationMessage For="() => Input.Code" class="validation" />
+            <button type="submit" class="btn btn-primary btn-block">Potwierdź</button>
+        </EditForm>
+    }
+
+    @if (hasPasskeys)
+    {
+        <div data-passkey hidden>
+            <div class="auth-divider"><span>albo</span></div>
+            <button type="button" class="btn btn-block" onclick="finteczkaPasskeys.secondFactorButton(this)"><Icon Name="key" Size="18" /> Użyj passkeya</button>
+            <div class="alert alert-error mt-1" data-passkey-error hidden></div>
+        </div>
+    }
+
+    <p class="auth-switch"><a href="login">Zaloguj się ponownie</a></p>
+</div>
+
+@code {
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+    [SupplyParameterFromForm(FormName = "second-factor")] private CodeInput Input { get; set; } = default!;
+    [SupplyParameterFromForm(FormName = "open-vault")] private VaultInput Vault { get; set; } = default!;
+
+    private string? error;
+    private bool hasTotp, hasPasskeys;
+
+    // Zamknięty sejf kluczy serwera: kody są nieczytelne, a wymóg drugiego składnika zostaje - administrator otwiera sejf tutaj hasłem odzyskiwania
+    // (inaczej nikt z kodami nie zalogowałby się, żeby otworzyć go w Ustawieniach), pozostali czekają albo używają passkeya.
+    private bool codesUnreadable, vaultForm, vaultOpened;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Wysłane hasło sejfu: formularz musi być na stronie także wtedy, gdy sejf otworzył się w międzyczasie (np. podwójne kliknięcie) albo
+        // logowanie wygasło - inaczej żądanie kończy się błędem braku formularza zamiast komunikatu albo powrotu do logowania.
+        vaultForm = Vault is not null;
+        Input ??= new();
+        Vault ??= new();
+        if (Pending.Find(HttpContext) is not { } pending || await Users.GetAsync(pending.UserId) is not { } user)
+        {
+            Nav.NavigateTo("login", forceLoad: true);
+            return;
+        }
+
+        var status = await TwoFactor.GetStatusAsync(user.Id);
+        (hasTotp, hasPasskeys) = (status.TotpEnabled, status.Passkeys.Count > 0);
+        codesUnreadable = TwoFactor.CodesUnreadable;
+        vaultForm = TwoFactor.CanUnlockVault(user) || (vaultForm && user.IsAdmin);
+    }
+
+    private async Task VerifyAsync()
+    {
+        if (Pending.Find(HttpContext) is not { } pending)
+        {
+            Nav.NavigateTo("login", forceLoad: true);
+            return;
+        }
+
+        // Hasło albo zabezpieczenia konta zmieniły się po pierwszym kroku (np. reset hasła) - bez zużywania kodu.
+        if (await SignInFlow.PendingUserAsync(HttpContext, pending, Pending, Users) is null)
+        {
+            error = SignInFlow.SignInChanged;
+            return;
+        }
+
+        switch (await TwoFactor.VerifyAsync(pending.UserId, Input.Code))
+        {
+            case SecondFactorResult.Accepted:
+                if (await SignInFlow.CompleteAsync(HttpContext, pending, Pending, Users, Keys) is { } target)
+                {
+                    Nav.NavigateTo(target, forceLoad: true);
+                }
+                else
+                {
+                    error = SignInFlow.SignInChanged;
+                }
+
+                break;
+            case SecondFactorResult.Locked:
+                error = "Za dużo błędnych kodów - spróbuj ponownie za kilka minut.";
+                break;
+            default:
+                error = Pending.CountFailure(HttpContext, pending)
+                    ? "Kod nie pasuje. Sprawdź, czy zegar telefonu jest ustawiony automatycznie, i wpisz kod widoczny teraz w aplikacji."
+                    : "Za dużo błędnych kodów - zaloguj się ponownie.";
+                break;
+        }
+    }
+
+    /// <summary>Otwarcie sejfu tą samą usługą co karta sejfu w Ustawieniach; błędne hasło liczy się do prób drugiego kroku (blokada po serii).</summary>
+    private async Task UnlockVaultAsync()
+    {
+        if (Pending.Find(HttpContext) is not { } pending)
+        {
+            Nav.NavigateTo("login", forceLoad: true);
+            return;
+        }
+
+        if (await SignInFlow.PendingUserAsync(HttpContext, pending, Pending, Users) is null)
+        {
+            error = SignInFlow.SignInChanged;
+            return;
+        }
+
+        try
+        {
+            switch (await TwoFactor.UnlockVaultAsync(pending.UserId, Vault.Password))
+            {
+                case SecondFactorResult.Accepted:
+                    (codesUnreadable, vaultForm, vaultOpened) = (TwoFactor.CodesUnreadable, false, true);
+                    break;
+                case SecondFactorResult.Locked:
+                    error = "Za dużo błędnych prób - spróbuj ponownie za kilka minut.";
+                    break;
+                default:
+                    error = Pending.CountFailure(HttpContext, pending)
+                        ? "Hasło odzyskiwania sejfu nie pasuje."
+                        : "Za dużo błędnych prób - zaloguj się ponownie.";
+                    break;
+            }
+        }
+        catch (Exception ex) when (ex is DomainException or AccessDeniedException)
+        {
+            error = ex.Message;
+        }
+    }
+
+    private sealed class CodeInput
+    {
+        [Required(ErrorMessage = "Wpisz kod.")]
+        public string Code { get; set; } = string.Empty;
+    }
+
+    private sealed class VaultInput
+    {
+        [Required(ErrorMessage = "Wpisz hasło odzyskiwania sejfu.")]
+        public string Password { get; set; } = string.Empty;
+    }
+}

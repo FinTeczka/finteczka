@@ -1,0 +1,148 @@
+@page "/estates/{Id:guid}"
+@inherits FinTeczkaComponentBase
+@inject EstateService Estates
+@using FinTeczka.Domain.Estates
+
+<PageTitle>@(details?.Estate.Name ?? "Nieruchomość") · FinTeczka</PageTitle>
+
+@if (details is null)
+{
+    <div class="page-loading"><div class="loader"></div></div>
+}
+else
+{
+    var e = details.Estate;
+    var next = details.InspectionStatuses.Where(s => s.NextDate is not null).MinBy(s => s.NextDate);
+    <PageHeader Title="@e.Name" Subtitle="@(e.Address is { } address ? $"{e.Kind.DisplayName()} · {address}" : e.Kind.DisplayName())" IconName="building">
+        <Actions>
+            <a class="btn" href="estates"><Icon Name="arrow-left" Size="18" /> Nieruchomości</a>
+            <EditLock>
+                <button class="btn" @onclick="() => dialog!.OpenEdit(e)"><Icon Name="edit" Size="18" /> Edytuj</button>
+                <button class="btn" title="Usuń nieruchomość z licznikami, przeglądami, polisami i najmem" @onclick="DeleteAsync"><Icon Name="trash" Size="18" /> Usuń</button>
+            </EditLock>
+        </Actions>
+    </PageHeader>
+
+    <div class="grid grid-4 mb-2">
+        <KpiCard Label="Wartość" Value="@(e.ValueForYield is { } value ? Fmt.Money(value, decimals: 0) : "—")" IconName="landmark"
+                 SubText="@($"{EstateFormat.ValueSource(e)}{(EstateFormat.Areas(e) is { } areas ? $" · {areas}" : "")}")" />
+        <KpiCard Label="Najbliższy przegląd" Value="@(next is null ? "—" : Fmt.Date(next.NextDate))" IconName="wrench"
+                 ValueClass="@(next is { State: DeadlineState.Overdue } ? "neg" : null)" SubText="@(next?.Last.DisplayName ?? "brak przeglądów z terminem")" />
+        @* Data krojem liczb jak w „Najbliższy przegląd” (słowo „do” w wartości przełączało kafelek na krój tekstu), stan ochrony w podpisie. *@
+        <KpiCard Label="Ubezpieczenie" Value="@(EstateFormat.CoverageDate(details.Coverage) is { } covered ? Fmt.Date(covered) : "—")" IconName="shield"
+                 ValueClass="@(details.Coverage is { State: DeadlineState.Overdue } ? "neg" : null)"
+                 SubText="@($"{EstateFormat.CoverageState(details.Coverage)} · {Fmt.Count(details.Insurances.Count, "polisa", "polisy", "polis")}")" />
+        @if (ShowRental)
+        {
+            <KpiCard Label="Najem netto (12 mies.)" Value="@Fmt.Money(details.TrailingRental.Net, decimals: 0)" IconName="key"
+                     SubText="@($"stopa netto {EstateFormat.Yield(details.RentalYield)}")" />
+        }
+        else
+        {
+            <KpiCard Label="Liczniki mediów" Value="@details.Meters.ToString(Fmt.Pl)" IconName="zap" SubText="zużycie w zakładce Media" />
+        }
+    </div>
+
+    <div class="tabs-bar">
+        @foreach (var t in Tabs)
+        {
+            <button class="tab-btn @(tab == t ? "active" : "")" @onclick="() => tab = t">@t</button>
+        }
+    </div>
+
+    @switch (tab)
+    {
+        case "Media":
+            <UtilitiesPanel EstateId="e.Id" />
+            break;
+        case "Przeglądy":
+            <EstateInspectionsTab Details="details" OnChanged="LoadSafeAsync" />
+            break;
+        case "Ubezpieczenia":
+            <EstateInsuranceTab Details="details" OnChanged="LoadSafeAsync" />
+            break;
+        case "Najem":
+            <EstateRentalTab Details="details" OnChanged="LoadSafeAsync" />
+            break;
+        default:
+            <div class="card">
+                <div class="card-header"><h3><Icon Name="info" Size="18" /> Informacje</h3></div>
+                <dl class="kv-grid">
+                    <dt>Rodzaj</dt><dd>@e.Kind.DisplayName()@(e.IsRented ? " · wynajmowana" : "")</dd>
+                    <dt>Adres</dt><dd>@(e.Address ?? "—")</dd>
+                    <dt>Księga wieczysta</dt><dd>@(e.LandRegistryNumber ?? "—")</dd>
+                    <dt>Numer działki</dt><dd>@(e.PlotNumber ?? "—")</dd>
+                    <dt>Powierzchnia użytkowa</dt><dd>@(e.Area is { } usable ? EstateFormat.Area(usable) : "—")</dd>
+                    @if (e.Kind != EstateKind.Apartment || e.PlotArea is not null)
+                    {
+                        <dt>Powierzchnia działki</dt><dd>@(e.PlotArea is { } plot ? EstateFormat.Area(plot) : "—")</dd>
+                    }
+                    <dt>Rok budowy</dt><dd>@(e.YearBuilt?.ToString(CultureInfo.InvariantCulture) ?? "—")</dd>
+                    <dt>Zakup</dt><dd>@(e.PurchaseDate is null && e.PurchasePrice is null ? "—" : $"{Fmt.Date(e.PurchaseDate)} · {Fmt.Money(e.PurchasePrice)}")</dd>
+                    <dt>Szacowana wartość</dt>
+                    <dd>
+                        @Fmt.Money(e.EstimatedValue)
+                        @if (e.EstimatedValue is { } estimated && e.PurchasePrice is > 0 and var price)
+                        {
+                            <span class="muted"> · @Fmt.SignedMoney(estimated - price) wobec ceny zakupu (@EstateFormat.Yield((estimated - price) / price))</span>
+                        }
+                    </dd>
+                    <dt>Notatki</dt><dd style="white-space:pre-line">@(e.Notes ?? "—")</dd>
+                </dl>
+            </div>
+            break;
+    }
+}
+
+<EstateDialog @ref="dialog" OnSaved="_ => LoadSafeAsync()" />
+<ConfirmDialog @ref="confirm" />
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+
+    protected override object? RouteKey => Id;
+
+    private EstateDialog? dialog;
+    private ConfirmDialog? confirm;
+    private EstateView? details;
+    private string? tab;
+
+    /// <summary>Najem - przy nieruchomości wynajmowanej albo z wpisami najmu (np. już niewynajmowanej - wpisy liczą się w swoich okresach).</summary>
+    private bool ShowRental => details is { } d && (d.Estate.IsRented || d.Entries.Count > 0);
+
+    private IEnumerable<string> Tabs => ShowRental ? ["Informacje", "Media", "Przeglądy", "Ubezpieczenia", "Najem"] : ["Informacje", "Media", "Przeglądy", "Ubezpieczenia"];
+
+    protected override bool ReloadOnMarketData => false;
+
+    protected override async Task LoadAsync()
+    {
+        details = await Estates.GetDetailsAsync(Ctx.UserId, Id);
+        // Pierwsze wejście: media, gdy są liczniki (dawna strona Media), inaczej informacje; zakładka znikająca po zmianie (najem) - informacje.
+        if (tab is null || !Tabs.Contains(tab))
+        {
+            tab = tab is null && details.Meters > 0 ? "Media" : "Informacje";
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (details is not { } d)
+        {
+            return;
+        }
+
+        var parts = new (int Count, string Text)[]
+            {
+                (d.Meters, Fmt.Count(d.Meters, "licznik", "liczniki", "liczników") + " z odczytami"),
+                (d.Inspections.Count, Fmt.Count(d.Inspections.Count, "przegląd", "przeglądy", "przeglądów")),
+                (d.Insurances.Count, Fmt.Count(d.Insurances.Count, "polisa", "polisy", "polis")),
+                (d.Entries.Count, Fmt.Count(d.Entries.Count, "wpis najmu", "wpisy najmu", "wpisów najmu")),
+            }
+            .Where(p => p.Count > 0).Select(p => p.Text).ToList();
+        var message = parts.Count == 0 ? $"„{d.Estate.Name}” zostanie usunięta." : $"„{d.Estate.Name}” zostanie usunięta razem z: {string.Join(", ", parts)}. Tego nie da się cofnąć.";
+        if (await confirm!.AskAsync("Usunąć nieruchomość?", message, "Usuń") && await RunAsync(() => Estates.DeleteEstateAsync(Ctx.UserId, d.Estate.Id), "Usunięto nieruchomość."))
+        {
+            Nav.NavigateTo("estates");
+        }
+    }
+}

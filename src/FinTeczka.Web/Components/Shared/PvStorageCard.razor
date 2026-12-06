@@ -1,0 +1,224 @@
+@inherits FinTeczkaComponentBase
+@inject PvPaybackService Pv
+@inject IAppClock Clock
+@using FinTeczka.Domain.Utilities
+
+@* Magazyn energii przy fotowoltaice: dane (działający albo do symulacji) i porównanie systemów rozliczeń - sama PV i scenariusze magazynu. *@
+<div class="grid grid-2 mt-2">
+    <div class="card">
+        <div class="card-header"><h3><Icon Name="battery" Size="18" /> Magazyn energii</h3>
+            <span class="card-sub">@(View.Storage?.StartDate is { } owned ? $"działa od {Fmt.Date(owned)}" : "symulacja")</span></div>
+        <div class="form-grid">
+            <div class="field"><NumberField TValue="decimal?" @bind-Value="form.Capacity" Format="0.0" Decimals="1" Min="0" ShowSpinButton="false" Label="Pojemność (kWh)" /></div>
+            <div class="field"><NumberField TValue="decimal?" @bind-Value="form.Efficiency" Format="0" Decimals="0" Min="50" Max="100" ShowSpinButton="false" Label="Sprawność (%)" /></div>
+            <div class="field"><NumberField TValue="decimal?" @bind-Value="form.Cost" Format="N2" Min="0" ShowSpinButton="false" Label="Koszt brutto (zł)" /></div>
+            <div class="field"><NumberField TValue="decimal?" @bind-Value="form.Subsidy" Format="N2" Min="0" ShowSpinButton="false" Label="Dotacja (zł)" /></div>
+            <div class="field"><NumberField TValue="decimal?" @bind-Value="form.TaxRelief" Format="N2" Min="0" ShowSpinButton="false" Label="Ulga termo (zł)" /></div>
+            <div class="field">
+                <DateField TValue="DateOnly?" @bind-Value="form.StartDate" Format="dd.MM.yyyy" Label="Dzień uruchomienia" />
+                <div class="hint">Puste - magazynu jeszcze nie ma (symulacja od dziś).</div>
+            </div>
+        </div>
+        <div class="mt-1"><CheckField @bind-Checked="form.GridCharging" Label="Ładuj z sieci w pozaszczycie i oddawaj w szczycie (taryfa dwustrefowa)" /></div>
+        <p class="muted small mt-1">Pojemność użytkowa - ile magazyn naprawdę oddaje (z karty katalogowej; przy samej nominalnej zwykle 90-95% jej wartości). Koszt
+            z montażem - w 2026 r. zwykle 2 500-3 000 zł za 1 kWh pojemności. Sprawność cyklu ładowanie-rozładowanie z falownikiem zwykle 85-92%.
+            Dotacja: „Przydomowe magazyny energii” (nabór 20.10.2026-1.10.2027) - do 30% kosztów i 800 zł za 1 kWh, najwyżej 16 000 zł w net-billingu
+            i 8 000 zł w systemie opustów. Ulga termomodernizacyjna obejmuje magazyn energii od 2025 r. (wpisz zwrot podatku, nie wydatek).
+            Działający magazyn: odczyty liczników po jego uruchomieniu już go zawierają - jego pracę bierzemy z licznika „Rozładowanie magazynu”
+            (zakładka Liczniki), a bez niego - szacujemy.</p>
+        <EditLock>
+            <div class="flex flex-wrap gap-1 mt-1">
+                <button class="btn btn-primary" @onclick="SaveAsync" disabled="@saving">Zapisz i przelicz</button>
+                @if (View.Storage is not null)
+                {
+                    <button class="btn" @onclick="RemoveAsync" disabled="@saving">Usuń magazyn</button>
+                }
+            </div>
+        </EditLock>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><h3><Icon Name="exchange" Size="18" /> Systemy rozliczeń</h3><span class="card-sub">jak rozliczana jest energia oddana do sieci</span></div>
+        <ul class="small muted" style="margin:0 0 0 18px; padding:0; display:grid; gap:6px">
+            <li><b>System opustów</b> (instalacje przyłączone do 31.03.2022): z każdej kWh oddanej odbiera się 0,8 kWh (powyżej 10 kW - 0,7) bez opłat za energię
+                i dystrybucję zmienną, przez 12 miesięcy. Przejście na net-billing - oświadczeniem u sprzedawcy, bez powrotu.</li>
+            <li><b>Net-billing</b> (od 1.04.2022): energia oddana trafia do depozytu prosumenckiego po cenie rynkowej - miesięcznej RCEm, a u prosumentów od lipca 2024 r.
+                godzinowej RCE (ujemna liczy się jako 0); od lutego 2025 r. wartość × 1,23. Depozyt (ważny 12 miesięcy) pokrywa tylko energię czynną - dystrybucję
+                płaci się od całej pobranej; niewykorzystany wraca najwyżej do 20% wartości energii oddanej (przy RCE - 30%).</li>
+            <li><b>15 lat</b> od pierwszego oddania energii trwa każdy z systemów. Co potem, przepisy nie mówią - przyjmujemy sprzedaż po cenie rynkowej.</li>
+            <li><b>Magazyn</b> zamienia energię oddaną na zużytą później: w opustach odzyskuje tylko brakujące 20% (minus straty), w net-billingu - różnicę między ceną prądu
+                a wartością w depozycie.</li>
+        </ul>
+    </div>
+</div>
+
+@if (View.Comparison is { Pv.Count: > 0 } comparison)
+{
+    var actual = View.Result?.Settlement;
+    <div class="card mt-2">
+        <div class="card-header"><h3><Icon Name="trending-up" Size="18" /> Zwrot w obu systemach rozliczeń</h3>
+            <span class="card-sub">oszczędność roczna i miesiąc zwrotu kosztu netto · magazyn: średnio w @PvStorageModel.HorizonYears lat od uruchomienia@(actual is { } own ? $" · Twój system: {own.DisplayName()}" : "")</span></div>
+        <div class="table-wrap">
+            <table class="simple fixed-cols" style="width:1190px">
+                <colgroup>
+                    <col style="width:250px" /><col style="width:120px" /><col style="width:130px" /><col style="width:140px" /><col style="width:130px" /><col style="width:140px" /><col style="width:140px" /><col style="width:140px" />
+                </colgroup>
+                <thead>
+                    <tr>
+                        <th></th><th class="num">Koszt netto</th>
+                        <th class="num">Opusty: rocznie</th><th class="num">Opusty: zwrot</th><th class="num">Net-billing: rocznie</th><th class="num">Net-billing: zwrot</th>
+                        <th class="num">Przesunięta energia</th><th class="num">Z sieci (pozaszczyt)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><b>Sama fotowoltaika</b><div class="muted small">od @Fmt.Date(View.Installation!.StartDate)</div></td>
+                        <td class="num">@Fmt.Money(View.Installation!.NetCostPln, decimals: 0)</td>
+                        @foreach (var system in Systems)
+                        {
+                            var pv = comparison.Pv.First(p => p.Settlement == system);
+                            <td class="num"><b class="pos">@Fmt.Money(pv.AnnualSavings, decimals: 0)</b></td>
+                            <td class="num">@PaybackText(pv.Payback)</td>
+                        }
+                        <td class="num muted">—</td>
+                        <td class="num muted">—</td>
+                    </tr>
+                    @foreach (var scenario in comparison.Storage)
+                    {
+                        var first = scenario.Outcomes[0];
+                        <tr>
+                            <td><b>@scenario.Title</b><div class="muted small">@Fmt.Date(scenario.From) - @Fmt.Date(scenario.To)</div></td>
+                            <td class="num">@Fmt.Money(View.Storage!.NetCostPln, decimals: 0)</td>
+                            @foreach (var system in Systems)
+                            {
+                                var outcome = scenario.Outcomes.First(o => o.Settlement == system);
+                                <td class="num" title="Razem w okresie: @Fmt.Money(outcome.TotalSavings, decimals: 0)"><b class="@(outcome.AnnualSavings > 0 ? "pos" : "")">@Fmt.Money(outcome.AnnualSavings, decimals: 0)</b></td>
+                                <td class="num">@PaybackText(outcome.Payback)</td>
+                            }
+                            <td class="num">@Kwh(first.ShiftedPerYear)</td>
+                            <td class="num" title="System opustów / net-billing - z sieci tylko wtedy, gdy w danym systemie się opłaca">@GridText(scenario)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (comparison.Storage.Count == 0)
+        {
+            <p class="muted small mt-1">Podaj pojemność i koszt magazynu, żeby zobaczyć jego zwrot - dodanego dziś i gdyby był od uruchomienia fotowoltaiki.</p>
+        }
+        <p class="muted small">Oba systemy na tych samych odczytach i cenach (tabela cen niżej, z ceną rynkową 1 kWh oddanej). Wsparcie trwa 15 lat od pierwszego
+            oddania energii - potem energia oddana jest wyceniana po cenie rynkowej bez depozytu. Magazyn: oszczędność to różnica rachunku z magazynem i bez niego;
+            energia przesunięta - rocznie z paneli oddana z magazynu (z sieci - ładowanie w pozaszczycie). Model bez danych godzinowych: miesięczny rozkład produkcji PV
+            (PVGIS), zużycie po równo, ładowanie ostrożnie z uwzględnieniem dni pochmurnych, spadek pojemności @((PvStorageModel.AnnualDegradation * 100).ToString("0.#", Fmt.Pl))% rocznie.
+            @if (View.StorageSource is { } source)
+            {
+                <span>Twój magazyn: @source.</span>
+            }
+        </p>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public PvPaybackView View { get; set; } = default!;
+    /// <summary>Po zapisie - strona wczytuje zwrot od nowa.</summary>
+    /// <summary>Nieruchomość z instalacją - magazyn zapisuje się przy niej; null - instalacja bez nieruchomości.</summary>
+    [Parameter] public Guid? EstateId { get; set; }
+    [Parameter] public EventCallback OnSaved { get; set; }
+
+    private static readonly PvSettlement[] Systems = [PvSettlement.NetMetering, PvSettlement.NetBilling];
+
+    private StorageForm form = new();
+    private PvStorage? shown;
+    private bool formReady;
+    private bool saving;
+
+    private sealed class StorageForm
+    {
+        public decimal? Capacity { get; set; }
+        public decimal? Efficiency { get; set; } = PvStorageModel.DefaultEfficiencyPercent;
+        public decimal? Cost { get; set; }
+        public decimal? Subsidy { get; set; }
+        public decimal? TaxRelief { get; set; }
+        public DateOnly? StartDate { get; set; }
+        public bool GridCharging { get; set; }
+    }
+
+    protected override bool ReloadOnMarketData => false;
+
+    protected override Task LoadAsync() => Task.CompletedTask;
+
+    protected override void OnParametersSet()
+    {
+        // Formularz od nowa tylko po zmianie zapisanych danych (porównanie wartości - zapis innej karty wczytuje widok od nowa z tym samym
+        // magazynem), a nie przy każdym renderze rodzica; wpisane, niezapisane pola zostają.
+        if (!formReady || !Equals(shown, View.Storage))
+        {
+            formReady = true;
+            shown = View.Storage;
+            var s = View.Storage;
+            form = new StorageForm
+            {
+                Capacity = s?.CapacityKwh, Efficiency = s?.EfficiencyPercent ?? PvStorageModel.DefaultEfficiencyPercent, Cost = s?.CostPln, Subsidy = s?.SubsidyPln,
+                TaxRelief = s?.TaxReliefPln, StartDate = s?.StartDate, GridCharging = s?.GridCharging ?? false,
+            };
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (saving)
+        {
+            return;
+        }
+
+        saving = true;
+        if (await RunAsync(async () =>
+            {
+                if (form.Capacity is not { } capacity || form.Cost is not { } cost)
+                {
+                    throw new DomainException("Podaj pojemność użytkową i koszt magazynu.");
+                }
+
+                await Pv.SaveStorageAsync(Ctx.UserId, new PvStorage
+                {
+                    CapacityKwh = capacity, EfficiencyPercent = form.Efficiency ?? PvStorageModel.DefaultEfficiencyPercent, CostPln = cost,
+                    SubsidyPln = form.Subsidy ?? 0, TaxReliefPln = form.TaxRelief ?? 0, StartDate = form.StartDate, GridCharging = form.GridCharging,
+                }, EstateId);
+            }, "Zapisano - zwrot magazynu przeliczony."))
+        {
+            await OnSaved.InvokeAsync();
+        }
+
+        saving = false;
+    }
+
+    private async Task RemoveAsync()
+    {
+        if (saving)
+        {
+            return;
+        }
+
+        saving = true;
+        if (await RunAsync(() => Pv.SaveStorageAsync(Ctx.UserId, null, EstateId), "Magazyn usunięty."))
+        {
+            await OnSaved.InvokeAsync();
+        }
+
+        saving = false;
+    }
+
+    /// <summary>Miesiąc zwrotu (✓ - już nastąpił) albo „nie zwraca się” w okresie rachunku.</summary>
+    private string PaybackText(DateOnly? date) => date is { } d ? $"{d:MM.yyyy}{(d > Clock.Today ? "" : " ✓")}" : "nie zwraca się";
+
+    private static string Kwh(decimal value) => $"{value.ToString("N0", Fmt.Pl)} kWh";
+
+    /// <summary>Energia z sieci (pozaszczyt → szczyt) rocznie - osobno w każdym systemie, gdy się różni.</summary>
+    private static string GridText(PvStorageScenario scenario)
+    {
+        var values = scenario.Outcomes.Select(o => o.GridShiftedPerYear).ToList();
+        return values.All(v => v == 0) ? "—"
+            : values.Distinct().Count() == 1 ? Kwh(values[0])
+            : string.Join(" / ", values.Select(v => v.ToString("N0", Fmt.Pl))) + " kWh";
+    }
+}

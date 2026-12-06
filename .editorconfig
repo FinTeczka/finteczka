@@ -1,0 +1,5 @@
+root = true
+
+# Migracje EF Core generuje narzędzie dotnet ef - analizatory jakości ich nie oceniają (np. CA1861 przy tablicach kolumn indeksów).
+[src/FinTeczka.Infrastructure/Persistence/EfCore/Migrations/*.cs]
+generated_code = true

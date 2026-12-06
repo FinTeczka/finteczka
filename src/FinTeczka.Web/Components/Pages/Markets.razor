@@ -1,0 +1,151 @@
+@page "/markets"
+@inherits FinTeczkaComponentBase
+@inject InstrumentService Instruments
+@inject WatchlistService Watchlist
+@inject MarketDataService MarketData
+@inject InstrumentCatalog Catalog
+@inject SettingsService Settings
+@inject BackgroundSignals Signals
+@inject IAppClock Clock
+
+<PageTitle>Notowania · FinTeczka</PageTitle>
+
+<PageHeader Title="Notowania" Subtitle="@($"Indeksy, waluty i surowce - odświeżane co {refreshMinutes} min (oraz po uruchomieniu programu)")" IconName="globe" HelpHref="rynek.html#notowania">
+    <Actions>
+        <button class="btn" @onclick="Refresh"><Icon Name="refresh" Size="18" /> Odśwież teraz</button>
+        <EditLock>
+            <div style="min-width:280px"><InstrumentPicker @key="pickerKey" Floating="true" TradableOnly="false" Placeholder="Dodaj do obserwowanych…" ValueChanged="AddWatchAsync" /></div>
+        </EditLock>
+    </Actions>
+</PageHeader>
+
+<MarketPulseCard />
+
+@foreach (var group in Groups)
+{
+    <h2 class="section-title">@group.Key</h2>
+    <div class="market-grid">
+        @foreach (var i in group)
+        {
+            <div class="card market-tile" @onclick="@(() => Nav.NavigateTo($"instruments/{i.Id}"))">
+                <div class="flex">
+                    <div class="grow">
+                        <div class="instrument-symbol"><SymbolLink Id="i.Id" Text="@i.Symbol" Class="plain" /></div>
+                        <div class="instrument-name">@i.Name</div>
+                    </div>
+                    <EditLock>
+                        <button class="icon-btn" title="Usuń z obserwowanych" @onclick:stopPropagation="true" @onclick="() => UnwatchAsync(i)"><Icon Name="x" Size="15" /></button>
+                    </EditLock>
+                </div>
+                <div class="market-price">@Fmt.Price(i.LastPrice) <span class="muted small">@(i.Type == InstrumentType.Index ? "pkt" : i.Currency)</span></div>
+                <ExtendedPriceLine Instrument="i" Compact="true" />
+                <div class="flex gap-1">
+                    <span class="delta-chip @Fmt.Sign(i.DayChangePercent)">@Fmt.Pct(i.DayChangePercent)</span>
+                    <span class="small @Fmt.Sign(i.DayChange)">@(i.DayChange is null ? "" : (i.DayChange > 0 ? "+" : "") + Fmt.Num(i.DayChange.Value))</span>
+                </div>
+                @if (sparks.TryGetValue(i.Id, out var points) && points.Count >= MinSparkPoints)
+                {
+                    // Wykres i jego kolor - zmiana za miesiąc (plakietka wyżej to zmiana dzienna).
+                    var change = points[0].Y > 0 ? points[^1].Y / points[0].Y - 1 : 0;
+                    var up = change >= 0;
+                    <div class="flex gap-1 spark-caption"><span class="muted small grow">ostatni miesiąc</span><span class="small @Fmt.Sign(change)">@Fmt.Pct(change)</span></div>
+                    @* Osie dokładnie od pierwszego do ostatniego punktu i od najniższego do najwyższego kursu (Radzen zaokrągla zakresy i zostawiał
+                       puste pasy), 5 px odstępu wokół jak w SfSparkline (odstęp na opakowaniu - wykres mierzy się razem z własnym dopełnieniem). *@
+                    <div style="padding:5px">
+                        <RadzenSparkline Style="height:36px;width:100%" class="fm-spark">
+                            <RadzenCategoryAxis Min="0" Max="@(points[^1].X)" Visible="false" />
+                            <RadzenValueAxis Min="@points.Min(p => p.Y)" Max="@points.Max(p => p.Y)" Visible="false" />
+                            <RadzenAreaSeries Data="@points" CategoryProperty="X" ValueProperty="Y" Fill="@ChartColors.Fade(up ? Ctx.Colors.Pos : Ctx.Colors.Neg, 0.18)"
+                                              Stroke="@(up ? Ctx.Colors.Pos : Ctx.Colors.Neg)" StrokeWidth="1.6" />
+                        </RadzenSparkline>
+                    </div>
+                }
+                else
+                {
+                    <div class="spark-empty muted small">@SparkHint(i, points)</div>
+                }
+                <div class="muted small">@(i.LastPriceTimeUtc is { } t ? Fmt.DateTimeShort(t.ToLocalTime()) : "brak notowań")</div>
+            </div>
+        }
+    </div>
+}
+
+@if (!Loading && watched.Count == 0)
+{
+    <div class="card"><EmptyState IconName="globe" Title="Brak obserwowanych instrumentów" Text="Dodaj indeks, walutę lub spółkę polem powyżej." /></div>
+}
+
+@code {
+    private List<Instrument> watched = [];
+    private Dictionary<Guid, List<SparkPoint>> sparks = [];
+    private int refreshMinutes = 15;
+    private int pickerKey;
+
+    public sealed record SparkPoint(int X, double Y, DateOnly Date);
+
+    /// <summary>Mniej punktów nie tworzy czytelnego wykresu (np. indeks z dwoma zapisanymi notowaniami).</summary>
+    private const int MinSparkPoints = 5;
+
+    private static string SparkHint(Instrument i, List<SparkPoint>? points)
+    {
+        var since = points is { Count: > 0 } ? $" - zbierana od {Fmt.Date(points[0].Date)}" : "";
+        return i.Type == InstrumentType.Index && i.QuoteSymbol?.EndsWith(".WA", StringComparison.OrdinalIgnoreCase) == true
+            ? $"Yahoo nie udostępnia historii indeksów GPW; wykres zbuduje się z kolejnych notowań{since}. Pełną historię można wczytać z pliku CSV na stronie indeksu."
+            : $"Za mało historii notowań do wykresu{since}.";
+    }
+
+    private IEnumerable<IGrouping<string, Instrument>> Groups => watched
+        .GroupBy(i => i.Type switch
+        {
+            InstrumentType.Index => "Indeksy giełdowe",
+            InstrumentType.Currency => "Waluty",
+            InstrumentType.Commodity or InstrumentType.Crypto => "Surowce i kryptowaluty",
+            _ => "Spółki i fundusze",
+        })
+        .OrderBy(g => g.Key switch { "Indeksy giełdowe" => 0, "Waluty" => 1, "Surowce i kryptowaluty" => 2, _ => 3 });
+
+    protected override async Task LoadAsync()
+    {
+        refreshMinutes = await Settings.GetQuoteRefreshMinutesAsync();
+        watched = (await Watchlist.GetAsync(Ctx.UserId)).ToList();
+        var from = Clock.Today.AddMonths(-1);
+        // Kursy w widoku użytkownika: jego wersja waloru (inne źródło notowań) i własne kursy - jak na stronie waloru.
+        var histories = await Catalog.GetHistoriesAsync(Ctx.UserId, watched.Select(i => i.Id).ToList(), from);
+        foreach (var i in watched)
+        {
+            var history = histories.GetValueOrDefault(i.Id) ?? [];
+            // Walor bez historii (np. dopiero obserwowany) - pobranie notowań jego źródła, potem odczyt w widoku użytkownika. Walor bez symbolu
+            // notowań (wyceniany ręcznie) nie ma czego pobrać - bez zapytań przy każdym odświeżeniu kursów.
+            if (history.Count < 2 && await Catalog.GetQuoteSourceAsync(Ctx.UserId, i.Id) is { QuoteSymbol: not null } source
+                && (await MarketData.GetHistoryAsync(source.Id, from)).Count >= 2)
+            {
+                history = await Catalog.GetHistoryAsync(Ctx.UserId, i.Id, from);
+            }
+
+            sparks[i.Id] = history.Select((p, idx) => new SparkPoint(idx, (double)p.Close, p.Date)).ToList();
+        }
+    }
+
+    private void Refresh()
+    {
+        Signals.RequestManualQuoteRefresh();
+        Toast.Info("Pobieranie notowań w toku - widok odświeży się automatycznie.");
+    }
+
+    private async Task AddWatchAsync(Guid? id)
+    {
+        if (id is { } value && await RunAsync(() => Watchlist.SetAsync(Ctx.UserId, value, true), "Dodano do obserwowanych."))
+        {
+            pickerKey++;
+            await LoadSafeAsync();
+        }
+    }
+
+    private async Task UnwatchAsync(Instrument i)
+    {
+        if (await RunAsync(() => Watchlist.SetAsync(Ctx.UserId, i.Id, false)))
+        {
+            await LoadSafeAsync();
+        }
+    }
+}

@@ -1,0 +1,47 @@
+@* Ikona brokera przy nazwie konta: favicona jego strony, a gdy jej nie ma - znaczek z inicjałami w kolorze marki. *@
+<span class="broker-icon @CssClass" style="--broker-color:@Brand.Color;--broker-size:@(Size)px" title="@Broker.DisplayName()" aria-hidden="true">
+    @if (Brand.IconName is { } icon)
+    {
+        <Icon Name="@icon" Size="@(Size * 3 / 5)" />
+    }
+    else
+    {
+        <span class="broker-initials">@Brand.Initials</span>
+    }
+    @if (Broker.Website() is not null)
+    {
+        <img src="broker-icon/@((int)Broker)" alt="" loading="lazy" onerror="this.remove()" />
+    }
+</span>
+
+@code {
+    [Parameter] public BrokerKind Broker { get; set; }
+    [Parameter] public int Size { get; set; } = 24;
+    [Parameter] public string? CssClass { get; set; }
+
+    private sealed record BrokerBrand(string Initials, string Color, string? IconName = null);
+
+    private BrokerBrand Brand => Broker switch
+    {
+        BrokerKind.Xtb => new("XTB", "#e1251b"),
+        BrokerKind.InteractiveBrokers => new("IB", "#d81222"),
+        BrokerKind.TradeRepublic => new("TR", "#111111"),
+        BrokerKind.MBank => new("mB", "#d4111b"),
+        BrokerKind.Bossa => new("B", "#00805a"),
+        BrokerKind.PkoBp => new("PKO", "#003574"),
+        BrokerKind.Revolut => new("R", "#191c1f"),
+        BrokerKind.Degiro => new("D", "#00a4e4"),
+        BrokerKind.Exante => new("EX", "#1d2a3a"),
+        BrokerKind.Pekao => new("P", "#c41230"),
+        BrokerKind.Trading212 => new("212", "#0f6fde"),
+        BrokerKind.Schwab => new("CS", "#00a0df"),
+        BrokerKind.Freetrade => new("FT", "#3d3d3d"),
+        BrokerKind.Lightyear => new("LY", "#111111"),
+        BrokerKind.ScalableCapital => new("SC", "#1a1a2e"),
+        BrokerKind.Generali => new("G", "#c21b17"),
+        BrokerKind.TreasuryBonds => new("OS", "#b8860b", "landmark"),
+        BrokerKind.Bank => new("BK", "#475569", "landmark"),
+        BrokerKind.CryptoExchange => new("₿", "#c2410c", "coins"),
+        _ => new("?", "#64748b", "wallet"),
+    };
+}

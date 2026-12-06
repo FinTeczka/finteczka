@@ -1,0 +1,88 @@
+@page "/estates"
+@page "/utilities"
+@inherits FinTeczkaComponentBase
+@inject EstateService Estates
+@using FinTeczka.Domain.Estates
+
+<PageTitle>Nieruchomości · FinTeczka</PageTitle>
+
+<PageHeader Title="Nieruchomości" Subtitle="Dom, mieszkania, działki - media, przeglądy, ubezpieczenia i najem" IconName="building" HelpHref="nieruchomosci.html">
+    <Actions>
+        <EditLock><button class="btn btn-primary" @onclick="() => dialog!.OpenNew()"><Icon Name="plus" Size="18" /> Nowa nieruchomość</button></EditLock>
+    </Actions>
+</PageHeader>
+
+@if (Ctx.IsViewingShared)
+{
+    <div class="alert alert-info mb-2"><Icon Name="info" Size="18" /><span>Nieruchomości są prywatne - tu widzisz własne, nie właściciela udostępnionego portfela.</span></div>
+}
+
+@if (summaries is null)
+{
+    <div class="grid grid-3">@for (var i = 0; i < 3; i++) { <div class="card"><div class="skeleton" style="height:180px"></div></div> }</div>
+}
+else if (summaries.Count == 0)
+{
+    <div class="card">
+        <EmptyState IconName="building" Title="Brak nieruchomości"
+                    Text="Dodaj dom, mieszkanie albo działkę - z licznikami mediów, przeglądami (kominiarski, gazowy, elektryczny), ubezpieczeniem i najmem.">
+            <EditLock><button class="btn btn-primary" @onclick="() => dialog!.OpenNew()"><Icon Name="plus" Size="18" /> Nowa nieruchomość</button></EditLock>
+        </EmptyState>
+    </div>
+}
+else
+{
+    <EstateDeadlinesAlert Deadlines="EstateCalculator.ByUrgency(summaries.SelectMany(s => s.Deadlines))" />
+
+    @* Kafelki dzielą całą szerokość (jedna nieruchomość - cały wiersz, dwie - po połowie); w szerokim kafelku wartość stoi po lewej,
+       a stan (liczniki, ubezpieczenie, terminy, najem) po prawej - zapytanie o kontener w app.css. *@
+    <div class="estate-grid">
+        @foreach (var s in summaries)
+        {
+            var e = s.Estate;
+            <div class="card account-card estate-card" @onclick="@(() => Nav.NavigateTo($"estates/{e.Id}"))">
+                <div class="card-header mb-0">
+                    <div>
+                        <h3><Icon Name="building" Size="22" /> <span class="name">@e.Name</span></h3>
+                        <div class="card-sub">@(e.Address ?? e.Kind.DisplayName())</div>
+                    </div>
+                    <div class="flex gap-1">
+                        <span class="chip">@e.Kind.DisplayName()</span>
+                        @if (e.IsRented) { <span class="chip pos">wynajmowana</span> }
+                    </div>
+                </div>
+                <div class="estate-body">
+                <div class="estate-main">
+                    <div class="kpi-value">@(e.ValueForYield is { } value ? Fmt.Money(value, decimals: 0) : "—")</div>
+                    <div class="kpi-note">@EstateFormat.ValueSource(e)@(EstateFormat.Areas(e) is { } areas ? $" · {areas}" : "")</div>
+                </div>
+                <div class="estate-rows">
+                    <div><span class="muted">Liczniki mediów</span><span class="num">@s.Meters</span></div>
+                    <div><span class="muted">Ubezpieczenie</span><span>@EstateFormat.Coverage(s.Coverage)</span></div>
+                    @if (s.Deadlines.Count > 0)
+                    {
+                        var worst = s.Deadlines.Max(d => d.State);
+                        <div><span class="muted">Wymaga uwagi</span><span class="chip @EstateFormat.Chip(worst)">@Fmt.Count(s.Deadlines.Count, "termin", "terminy", "terminów")</span></div>
+                    }
+                    @if (s.Rental is { } rental)
+                    {
+                        <div><span class="muted">Najem netto (12 mies.)</span><span class="num">@Fmt.Money(rental.Net, decimals: 0)@(s.RentalYield is { } y ? $" · {EstateFormat.Yield(y)}" : "")</span></div>
+                    }
+                </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<EstateDialog @ref="dialog" OnSaved="@(e => Nav.NavigateTo($"estates/{e.Id}"))" />
+
+@code {
+    private EstateDialog? dialog;
+    private IReadOnlyList<EstateSummary>? summaries;
+
+    protected override bool ReloadOnMarketData => false;
+
+    // Nieruchomości są prywatne - zawsze własne, także przy oglądaniu udostępnionego portfela.
+    protected override async Task LoadAsync() => summaries = await Estates.GetSummariesAsync(Ctx.UserId);
+}

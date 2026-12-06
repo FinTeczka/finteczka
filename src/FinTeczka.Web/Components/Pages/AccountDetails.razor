@@ -1,0 +1,217 @@
+@page "/accounts/{Id:guid}"
+@inherits FinTeczkaComponentBase
+@inject PortfolioService Portfolio
+@inject AccountService AccountsService
+
+<PageTitle>@(view?.Account.Name ?? "Konto") · FinTeczka</PageTitle>
+
+@if (view is null)
+{
+    @if (Loading) { <div class="page-loading"><div class="loader"></div></div> }
+    else { <div class="card"><EmptyState IconName="wallet" Title="Konto nie istnieje lub nie jest dostępne" /></div> }
+}
+else
+{
+    <PageHeader Title="@view.Account.Name" Subtitle="@($"{view.Account.InstitutionDisplayName} · {view.Account.Wrapper.DisplayName()} · waluta bazowa {view.Account.BaseCurrency}")" IconName="wallet">
+        <IconContent><BrokerIcon Broker="view.Account.Broker" Size="30" /></IconContent>
+        <Actions>
+            <a class="btn btn-ghost" href="accounts"><Icon Name="arrow-left" Size="18" /> Konta</a>
+            @if (view.CanEdit)
+            {
+                <EditLock>
+                <MenuButton Text="Więcej" ItemSelected="OnMenu" Items="@([new("Edytuj konto", "edit"), new("Dodaj rachunek pieniężny", "plus"), new("Dodaj rachunek papierów", "plus"),
+                                                       new(view.Account.IsArchived ? "Przywróć z archiwum" : "Archiwizuj", "folder"), new("Usuń konto", "trash")])" />
+                <button class="btn btn-primary" @onclick="() => txGrid!.OpenNewAsync()"><Icon Name="plus" Size="18" /> Dodaj operację</button>
+                </EditLock>
+            }
+        </Actions>
+    </PageHeader>
+
+    @if (view.Account.InstitutionContact is not null || view.Account.OpenedOn is not null || view.Account.Description is not null)
+    {
+        <div class="account-info">
+            @if (view.Account.InstitutionContact is not null) { <span><Icon Name="info" Size="15" /> Kontakt: @view.Account.InstitutionContact</span> }
+            @if (view.Account.OpenedOn is not null) { <span><Icon Name="calendar" Size="15" /> Otwarte @Fmt.Date(view.Account.OpenedOn)</span> }
+            @if (view.Account.Description is not null) { <span class="desc">@view.Account.Description</span> }
+        </div>
+    }
+
+    <div class="grid grid-4">
+        <KpiCard Hero="true" Label="Wartość konta" Value="@Amount(view.TotalPln)" SubValue="@Approx(view.TotalPln)" IconName="wallet">
+            <DeltaChip Value="view.DayChangePln" Text="@($"{SignedAmount(view.DayChangePln)} dziś")" />
+        </KpiCard>
+        <KpiCard Label="Papiery wartościowe" Value="@Amount(view.SecuritiesPln)" SubValue="@Approx(view.SecuritiesPln)" IconName="briefcase">
+            <span class="@Fmt.Sign(view.UnrealizedPln)">@Fmt.SignedMoney(view.UnrealizedPln) niezrealizowane</span>
+        </KpiCard>
+        @* Rachunki pieniężne w kafelku (z przyciskiem zmiany nazwy) - bez osobnej karty środków pod papierami. *@
+        <KpiCard Label="Środki finansowe" Value="@Amount(view.CashPln)" SubValue="@Approx(view.CashPln)" IconName="banknote">
+            <Details>
+                @foreach (var c in view.Cash)
+                {
+                    <div class="kpi-cash-row" title="@(Currencies.IsPln(c.Currency) ? c.Name : $"{c.Name} · ≈ {Fmt.Money(c.BalancePln)}")">
+                        <span class="currency-badge sm">@c.Currency</span>
+                        <span class="name">@c.Name</span>
+                        <b class="nowrap @(c.Balance < 0 ? "neg" : "")">@Fmt.Money(c.Balance, c.Currency)</b>
+                        @if (view.CanEdit)
+                        {
+                            <EditLock><button class="icon-btn sm" title="Zmień nazwę rachunku" @onclick="() => StartRename(c.CashAccountId, c.Name)"><Icon Name="edit" Size="14" /></button></EditLock>
+                        }
+                    </div>
+                }
+            </Details>
+        </KpiCard>
+        <KpiCard Label="Zysk całkowity" Value="@Fmt.SignedMoney(view.TotalGainPln)" ValueClass="@Fmt.Sign(view.TotalGainPln)" IconName="trending-up">
+            <span class="muted">wpłaty netto @Fmt.Money(view.NetDepositsPln) · zrealizowany @Fmt.SignedMoney(view.RealizedPln) · przychody @Fmt.Money(view.IncomePln)</span>
+        </KpiCard>
+    </div>
+
+    @* Papiery na pełną szerokość - obok karty środków (2/3 szerokości) tabela kwot wymagała przewijania w bok. *@
+    <div class="card flush mt-2">
+        <div class="card-header"><h3><Icon Name="briefcase" Size="18" /> Papiery wartościowe</h3><span class="card-sub">@string.Join(", ", view.Account.SecuritiesAccounts.Select(s => s.Name))</span></div>
+        @if (view.Holdings.Count == 0)
+        {
+            <EmptyState IconName="briefcase" Title="Brak papierów na rachunku" />
+        }
+        else
+        {
+            <HoldingsGrid Items="view.Holdings" ShowAccount="false" SettingsKey="Konto.Pozycje" />
+        }
+    </div>
+    <div class="card mt-2">
+        <div class="card-header"><h3><Icon Name="list" Size="18" /> Historia operacji</h3></div>
+        <TransactionsGrid @ref="txGrid" BrokerAccountId="Id" ShowAccount="false" PageSize="10" SettingsKey="Konto.Operacje" />
+    </div>
+}
+
+<AccountDialog @ref="dialog" OnSaved="_ => LoadSafeAsync()" />
+<ConfirmDialog @ref="confirm" />
+
+<AppDialog @bind-Visible="subDialogVisible" Width="420px" IsModal="true" ShowCloseIcon="true">
+    <Header>@subDialogTitle</Header>
+    <Content>
+        <div class="form-grid">
+            @if (subDialogMode == "cash")
+            {
+                <div class="field full">
+                    <SelectField TValue="string" TItem="string" DataSource="@Currencies.Common" @bind-Value="subCurrency" Label="Waluta" />
+                </div>
+            }
+            <div class="field full">
+                <TextField @bind-Value="subName" Label="Nazwa" />
+            </div>
+        </div>
+    </Content>
+    <FooterTemplate>
+        <button class="btn" @onclick="() => subDialogVisible = false">Anuluj</button>
+        <button class="btn btn-primary" @onclick="SaveSubAsync">Zapisz</button>
+    </FooterTemplate>
+</AppDialog>
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+
+    protected override object? RouteKey => Id;
+
+    private AccountView? view;
+
+    // Konto w walucie obcej: kwoty w walucie bazowej (jak na wyciągu brokera), pod nimi przeliczenie na PLN.
+    private string Amount(decimal pln) => view!.ShowsBaseCurrency ? Fmt.Money(view.InBaseCurrency(pln), view.Account.BaseCurrency) : Fmt.Money(pln);
+    private string SignedAmount(decimal pln) => view!.ShowsBaseCurrency ? Fmt.SignedMoney(view.InBaseCurrency(pln), view.Account.BaseCurrency) : Fmt.SignedMoney(pln);
+    private string? Approx(decimal pln) => view!.ShowsBaseCurrency ? $"≈ {Fmt.Money(pln)}" : null;
+    private AccountDialog? dialog;
+    private ConfirmDialog? confirm;
+    private TransactionsGrid? txGrid;
+    private bool subDialogVisible;
+    private string subDialogMode = "cash";
+    private string subDialogTitle = "";
+    private string subCurrency = "USD";
+    private string? subName;
+    private Guid? renameId;
+
+    protected override async Task LoadAsync()
+    {
+        var snapshot = await Portfolio.GetSnapshotAsync(Ctx.UserId, Ctx.OwnerId);
+        view = snapshot.Accounts.FirstOrDefault(a => a.Account.Id == Id);
+    }
+
+    private async Task OnMenu(string item)
+    {
+        switch (item)
+        {
+            case "Edytuj konto":
+                dialog!.OpenEdit(view!.Account);
+                break;
+            case "Dodaj rachunek pieniężny":
+                (subDialogMode, subDialogTitle, subName, renameId) = ("cash", "Nowy rachunek pieniężny", null, null);
+                subDialogVisible = true;
+                break;
+            case "Dodaj rachunek papierów":
+                (subDialogMode, subDialogTitle, subName, renameId) = ("securities", "Nowy rachunek papierów wartościowych", "Papiery wartościowe 2", null);
+                subDialogVisible = true;
+                break;
+            case "Archiwizuj" or "Przywróć z archiwum":
+                await RunAsync(() => AccountsService.SetArchivedAsync(Ctx.UserId, Id, !view!.Account.IsArchived), "Zapisano.");
+                break;
+            case "Usuń konto":
+                await DeleteAsync();
+                break;
+        }
+    }
+
+    private void StartRename(Guid id, string name)
+    {
+        (subDialogMode, subDialogTitle, subName, renameId) = ("rename", "Zmiana nazwy rachunku", name, id);
+        subDialogVisible = true;
+    }
+
+    private async Task SaveSubAsync()
+    {
+        var ok = subDialogMode switch
+        {
+            "cash" => await RunAsync(() => AccountsService.AddCashAccountAsync(Ctx.UserId, Id, subCurrency, subName), "Dodano rachunek pieniężny."),
+            "securities" => await RunAsync(() => AccountsService.AddSecuritiesAccountAsync(Ctx.UserId, Id, subName, null), "Dodano rachunek papierów."),
+            _ => await RunAsync(() => AccountsService.RenameSubAccountAsync(Ctx.UserId, Id, renameId!.Value, subName ?? ""), "Zmieniono nazwę."),
+        };
+        if (ok)
+        {
+            subDialogVisible = false;
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        // Konto będące stroną przeniesień: od razu powód i archiwizacja zamiast pytania „Usunąć konto?” zakończonego odmową.
+        string? block = null;
+        if (!await RunAsync(async () => block = await AccountsService.GetDeletionBlockAsync(Ctx.UserId, Id)))
+        {
+            return;
+        }
+
+        if (block is not null)
+        {
+            if (view!.Account.IsArchived)
+            {
+                Toast.Warning(block);
+            }
+            else if (await confirm!.AskAsync("Tego konta nie można usunąć", block, "Zarchiwizuj konto", danger: false))
+            {
+                await RunAsync(() => AccountsService.SetArchivedAsync(Ctx.UserId, Id, true), "Konto zarchiwizowane.");
+            }
+
+            return;
+        }
+
+        var hasData = view!.Holdings.Count > 0 || view.Cash.Any(c => c.Balance != 0);
+        if (!await confirm!.AskAsync("Usunąć konto?", hasData
+                ? $"Konto „{view.Account.Name}” ma pozycje lub saldo. Usunięcie skasuje także całą historię operacji tego konta. Tej operacji nie można cofnąć."
+                : $"Konto „{view.Account.Name}” zostanie usunięte razem z historią operacji.", "Usuń konto"))
+        {
+            return;
+        }
+
+        if (await RunAsync(() => AccountsService.DeleteAsync(Ctx.UserId, Id, deleteTransactions: true), "Konto usunięte."))
+        {
+            Nav.NavigateTo("accounts");
+        }
+    }
+}

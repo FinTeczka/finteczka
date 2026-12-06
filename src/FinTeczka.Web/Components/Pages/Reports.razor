@@ -1,0 +1,148 @@
+@page "/reports"
+@inherits FinTeczkaComponentBase
+@inject ReportService ReportsData
+@inject IFeatureGate Licenses
+@inject IAppClock Clock
+@using FinTeczka.Domain.Licensing
+
+<PageTitle>Eksport i raporty · FinTeczka</PageTitle>
+
+@* Eksport i raporty (Opis.txt pkt 62): wszystkie pliki do pobrania w jednym miejscu - operacje i pozycje do CSV / Excela, roczny raport PDF,
+   zestawienie dla księgowego, rozliczenie PIT-38. *@
+<PageHeader Title="Eksport i raporty" Subtitle="@(Licenses.IsPlusInstalled ? "Operacje i pozycje do CSV i Excela, roczny raport PDF, zestawienie dla księgowego" : "Operacje i pozycje do CSV i Excela")" IconName="download" HelpHref="import.html#eksport">
+    <Actions>
+        <label class="small muted" for="report-year">Rok</label>
+        <select id="report-year" class="input input-sm" value="@year" @onchange="OnYearChanged">
+            @foreach (var option in years)
+            {
+                <option value="@option">@option</option>
+            }
+        </select>
+    </Actions>
+</PageHeader>
+
+@if (Ctx.IsViewingShared)
+{
+    <div class="alert alert-info mb-2"><Icon Name="info" Size="18" /><span>Pliki dotyczą oglądanego, udostępnionego portfela.</span></div>
+}
+
+<div class="goal-grid">
+    @if (Licenses.IsPlusInstalled)
+    {
+        <div class="card @(hasPro ? "" : "pro-gate")">
+            <div class="card-header">
+                <h3><Icon Name="activity" Size="18" /> Raport roczny @year</h3>
+                @if (!hasPro) { <span class="pro-stamp" title="Dostępne w planie FinTeczka Plus">PLUS</span> }
+            </div>
+            <p class="muted small">Podsumowanie roku w PDF: wartość portfela na początku i końcu, wpłaty i wypłaty, wynik, stopy zwrotu (TWR, XIRR) z rozbiciem
+                na miesiące, dochód z dywidend i odsetek, podatki@(year == CurrentYear ? " oraz pozycje na dziś" : "").</p>
+            <div class="goal-actions">
+                @if (hasPro)
+                {
+                    <a class="btn btn-primary" href="@Link("annual-report.pdf", true)" target="_blank"><Icon Name="download" Size="18" /> PDF</a>
+                }
+                else
+                {
+                    <a class="btn" href="/settings#finteczka-pro">Odblokuj w FinTeczka Plus</a>
+                }
+            </div>
+        </div>
+        <div class="card @(hasPro ? "" : "pro-gate")">
+            <div class="card-header">
+                <h3><Icon Name="briefcase" Size="18" /> Zestawienie dla księgowego @year</h3>
+                @if (!hasPro) { <span class="pro-stamp" title="Dostępne w planie FinTeczka Plus">PLUS</span> }
+            </div>
+            <p class="muted small">Jeden skoroszyt Excela: rozpiska PIT-38, sprzedaże z kosztami FIFO i kursami NBP, dywidendy i odsetki z podatkiem u źródła,
+                podział na konta, PIT/ZG, uwagi do weryfikacji i wszystkie operacje roku.</p>
+            <div class="goal-actions">
+                @if (hasPro)
+                {
+                    <a class="btn btn-primary" href="@Link("accountant.xlsx", true)" target="_blank"><Icon Name="download" Size="18" /> Excel</a>
+                }
+                else
+                {
+                    <a class="btn" href="/settings#finteczka-pro">Odblokuj w FinTeczka Plus</a>
+                }
+            </div>
+        </div>
+        <div class="card @(hasPro ? "" : "pro-gate")">
+            <div class="card-header">
+                <h3><Icon Name="receipt" Size="18" /> Rozliczenie PIT-38 za @year</h3>
+                @if (!hasPro) { <span class="pro-stamp" title="Dostępne w planie FinTeczka Plus">PLUS</span> }
+            </div>
+            <p class="muted small">Rozpiska do zeznania z tabelami wyliczeń - do własnego sprawdzenia albo przedstawienia w urzędzie skarbowym.</p>
+            <div class="goal-actions">
+                @if (hasPro)
+                {
+                    <a class="btn" href="@Link("pit38.pdf", true)" target="_blank"><Icon Name="download" Size="18" /> PDF</a>
+                    <a class="btn" href="@Link("pit38.xlsx", true)" target="_blank"><Icon Name="download" Size="18" /> Excel</a>
+                }
+                else
+                {
+                    <a class="btn" href="@Link("pit38-preview.pdf", true)" target="_blank"><Icon Name="download" Size="18" /> Podgląd PDF</a>
+                    <a class="btn btn-ghost" href="/settings#finteczka-pro">FinTeczka Plus</a>
+                }
+            </div>
+        </div>
+    }
+    <div class="card">
+        <div class="card-header"><h3><Icon Name="list" Size="18" /> Operacje</h3></div>
+        <p class="muted small">Wpłaty, wypłaty, kupna, sprzedaże, dywidendy i pozostałe operacje - z wybranego roku albo z całej historii.</p>
+        <div class="goal-actions">
+            <a class="btn" href="@Link("transactions.csv", true)" target="_blank"><Icon Name="download" Size="18" /> CSV @year</a>
+            <a class="btn" href="@Link("transactions.xlsx", true)" target="_blank"><Icon Name="download" Size="18" /> Excel @year</a>
+            <a class="btn" href="@Link("transactions.csv", false)" target="_blank"><Icon Name="download" Size="18" /> CSV - wszystko</a>
+            <a class="btn" href="@Link("transactions.xlsx", false)" target="_blank"><Icon Name="download" Size="18" /> Excel - wszystko</a>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header"><h3><Icon Name="pie" Size="18" /> Pozycje na dziś</h3></div>
+        <p class="muted small">Posiadane papiery i gotówka na kontach: ilość, średnia cena zakupu, kurs, wartość, koszt, wynik i udział w portfelu.</p>
+        <div class="goal-actions">
+            <a class="btn" href="@Link("holdings.csv", false)" target="_blank"><Icon Name="download" Size="18" /> CSV</a>
+            <a class="btn" href="@Link("holdings.xlsx", false)" target="_blank"><Icon Name="download" Size="18" /> Excel</a>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header"><h3><Icon Name="shield" Size="18" /> Pozostałe</h3></div>
+        <p class="muted small">Zużycie mediów pobiera się na stronie nieruchomości, czerwoną teczkę w PDF - na stronie teczki, a kopię zapasową całej
+            instalacji - w Ustawieniach.</p>
+        <div class="goal-actions">
+            <a class="btn" href="estates"><Icon Name="building" Size="18" /> Nieruchomości</a>
+            <a class="btn" href="red-folder"><Icon Name="shield" Size="18" /> Czerwona teczka</a>
+            <a class="btn" href="settings"><Icon Name="settings" Size="18" /> Ustawienia</a>
+        </div>
+    </div>
+</div>
+
+@code {
+    protected override bool ReloadOnMarketData => false;
+
+    private IReadOnlyList<int> years = [];
+    private int year;
+    private bool hasPro = true;
+
+    private int CurrentYear => Clock.Today.Year;
+
+    protected override void OnInitialized()
+    {
+        (years, year) = ([CurrentYear], CurrentYear);
+        base.OnInitialized();
+    }
+
+    protected override async Task LoadAsync()
+    {
+        hasPro = await Licenses.HasProAsync(Ctx.OwnerId, ProFeature.AnnualReportPdf);
+        years = await ReportsData.GetYearsAsync(Ctx.UserId, Ctx.OwnerId);
+        if (!years.Contains(year))
+        {
+            year = years[0];
+        }
+    }
+
+    private void OnYearChanged(Microsoft.AspNetCore.Components.ChangeEventArgs e) =>
+        year = int.TryParse(e.Value as string, out var chosen) ? chosen : year;
+
+    /// <summary>Adres pliku; <paramref name="forYear"/> - dla wybranego roku, inaczej bez ograniczenia okresu.</summary>
+    private string Link(string file, bool forYear) => forYear ? $"export/{file}?year={year}&owner={Ctx.OwnerId}" : $"export/{file}?owner={Ctx.OwnerId}";
+}

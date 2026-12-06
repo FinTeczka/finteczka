@@ -1,0 +1,50 @@
+@* Mała linia trendu bez osi i podpisów (SVG rozciągany do pojemnika): linia i lekko wypełnione pole pod nią, w kolorze tekstu pojemnika.
+   Do tła kafelków z jedną liczbą - pokazuje kierunek, nie wartości. Mniej niż dwa punkty - nic. *@
+@using System.Globalization
+@if (path is not null)
+{
+    <svg class="sparkline" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path class="sparkline-area" d="@(path + " L100 32 L0 32 Z")" />
+        <path class="sparkline-line" d="@path" />
+    </svg>
+}
+
+@code {
+    /// <summary>Wartości od najstarszej do najnowszej; lista porównywana referencją - ta sama nie liczy kształtu od nowa.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<decimal> Values { get; set; } = [];
+
+    private IReadOnlyList<decimal>? drawn;
+    private string? path;
+
+    protected override void OnParametersSet()
+    {
+        if (ReferenceEquals(drawn, Values))
+        {
+            return;
+        }
+
+        drawn = Values;
+        path = Build(Values);
+    }
+
+    /// <summary>Ścieżka w polu 100 × 32 z marginesem 3 u góry i u dołu; płaska seria biegnie środkiem.</summary>
+    public static string? Build(IReadOnlyList<decimal> values)
+    {
+        if (values.Count < 2)
+        {
+            return null;
+        }
+
+        var min = (double)values.Min();
+        var span = (double)values.Max() - min;
+        var parts = new string[values.Count];
+        for (var i = 0; i < values.Count; i++)
+        {
+            var x = i * 100d / (values.Count - 1);
+            var y = span == 0 ? 16 : 29 - ((double)values[i] - min) / span * 26;
+            parts[i] = string.Create(CultureInfo.InvariantCulture, $"{(i == 0 ? "M" : "L")}{x:0.##} {y:0.##}");
+        }
+
+        return string.Join(' ', parts);
+    }
+}

@@ -1,0 +1,69 @@
+<div class="card kpi @(Hero ? "hero" : "")" title="@Title">
+    @if (Backdrop is not null)
+    {
+        <div class="kpi-backdrop" aria-hidden="true">@Backdrop</div>
+    }
+    @if (IconName is not null)
+    {
+        <div class="kpi-icon"><Icon Name="@IconName" /></div>
+    }
+    <div class="kpi-label">
+        <span>@Label</span>
+        @if (!string.IsNullOrWhiteSpace(HelpHref))
+        {
+            <HelpTip Href="@HelpHref" Text="@HelpText" />
+        }
+    </div>
+    @if (ValueHref is not null)
+    {
+        <a class="kpi-value @(Small ? "sm" : "") @(TextValue ? "text" : "") @ValueClass" href="@ValueHref" title="@Value">@Value</a>
+    }
+    else
+    {
+        <div class="kpi-value @(Small ? "sm" : "") @(TextValue ? "text" : "") @ValueClass">@Value</div>
+    }
+    @if (SubValue is not null)
+    {
+        <div class="kpi-sub">@SubValue</div>
+    }
+    @if (!string.IsNullOrEmpty(SubText))
+    {
+        <div class="kpi-note">@SubText</div>
+    }
+    @if (ChildContent is not null)
+    {
+        <div class="kpi-delta">@ChildContent</div>
+    }
+    @if (Details is not null)
+    {
+        <div class="kpi-details">@Details</div>
+    }
+</div>
+
+@code {
+    [Parameter] public string Label { get; set; } = "";
+    [Parameter] public string Value { get; set; } = "";
+    [Parameter] public string? ValueClass { get; set; }
+    /// <summary>Druga kwota pod wartością, np. przeliczenie na PLN dla konta w walucie obcej - krojem liczb, w jednej linii.</summary>
+    [Parameter] public string? SubValue { get; set; }
+    /// <summary>Opis pod wartością (np. „szacowana wartość · 145 m²”) - krojem tekstu, zawijany, żeby nie wychodził poza kartę na telefonie.</summary>
+    [Parameter] public string? SubText { get; set; }
+    /// <summary>Wartość jest słowem, a nie liczbą (np. „brak polisy”) - krojem nagłówków i z zawijaniem zamiast kroju liczb.</summary>
+    [Parameter] public bool TextValue { get; set; }
+    /// <summary>Wartość jest linkiem (np. symbol waloru → jego strona).</summary>
+    [Parameter] public string? ValueHref { get; set; }
+    [Parameter] public string? IconName { get; set; }
+    [Parameter] public bool Hero { get; set; }
+    [Parameter] public bool Small { get; set; }
+    /// <summary>Podpowiedź po najechaniu na kartę - np. jak liczona jest wartość.</summary>
+    [Parameter] public string? Title { get; set; }
+    /// <summary>Ścieżka do hasła w lokalnej instrukcji (np. „slownik.html#twr”) - pokazuje małą ikonę „?” przy etykiecie.</summary>
+    [Parameter] public string? HelpHref { get; set; }
+    /// <summary>Jednozdaniowe objaśnienie w dymku ikony „?”.</summary>
+    [Parameter] public string? HelpText { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    /// <summary>Ozdobnik w tle dolnej części karty, pod treścią - np. mała linia trendu (<see cref="Sparkline"/>).</summary>
+    [Parameter] public RenderFragment? Backdrop { get; set; }
+    /// <summary>Lista pod kartą, np. rachunki pieniężne konta z przyciskiem zmiany nazwy.</summary>
+    [Parameter] public RenderFragment? Details { get; set; }
+}

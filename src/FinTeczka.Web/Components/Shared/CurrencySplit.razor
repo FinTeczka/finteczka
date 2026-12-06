@@ -1,0 +1,28 @@
+@* Wynik pozycji w walucie obcej rozłożony na cenę waloru i kurs waluty (Opis.txt pkt 53); walor w PLN - nic. *@
+@if (Holding.PriceResultPln is { } price && Holding.CurrencyResultPln is { } currency)
+{
+    <div class="flex gap-2 flex-wrap small @Class" title="@Explanation">
+        <span>z kursu waloru <b class="@Fmt.Sign(price)">@Fmt.SignedMoney(price)</b></span>
+        <span>z waluty @Holding.Currency <b class="@Fmt.Sign(currency)">@Fmt.SignedMoney(currency)</b></span>
+        @if (ShowRates)
+        {
+            <span class="muted">średni kurs @Holding.Currency z zakupów @Fmt.Num(Holding.PurchaseFxRate ?? 0, 4) → dziś @Fmt.Num(Holding.CurrentFxRate ?? 0, 4)</span>
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public HoldingView Holding { get; set; } = default!;
+    /// <summary>Kursy waluty z zakupów i dzisiejszy obok kwot.</summary>
+    [Parameter] public bool ShowRates { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    public const string Explanation = "Z kursu waloru: zmiana wartości w walucie waloru, po dzisiejszym kursie waluty. Z waluty: koszt zakupu po dzisiejszym kursie "
+                                      + "minus koszt w złotych z dni zakupu - tyle dałaby sama zmiana kursu waluty przy cenie waloru bez zmian.";
+
+    /// <summary>Podział wyniku jednym zdaniem - podpowiedź komórki tabeli; null - walor w PLN.</summary>
+    public static string? Hint(HoldingView holding) => holding.PriceResultPln is { } price && holding.CurrencyResultPln is { } currency
+        ? $"Z kursu waloru {Fmt.SignedMoney(price)}, z waluty {holding.Currency} {Fmt.SignedMoney(currency)} (średni kurs z zakupów "
+          + $"{Fmt.Num(holding.PurchaseFxRate ?? 0, 4)}, dziś {Fmt.Num(holding.CurrentFxRate ?? 0, 4)})"
+        : null;
+}
