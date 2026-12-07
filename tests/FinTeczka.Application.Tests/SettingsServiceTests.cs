@@ -81,4 +81,23 @@ public class SettingsServiceTests
         await Assert.ThrowsAsync<AccessDeniedException>(() => host.Settings.SetShowUnheldBondsAsync(demo.Id, true));
         Assert.False(await host.Settings.GetShowUnheldBondsAsync(demo.Id));
     }
+
+    [Fact]
+    public async Task Held_only_catalog_filter_is_off_by_default_and_kept_per_user_but_not_for_the_shared_demo_account()
+    {
+        using var host = new TestHost();
+        var admin = await host.RegisterAsync("admin");
+        var jan = await host.RegisterAsync("jan");
+
+        Assert.False(await host.Settings.GetCatalogHeldOnlyAsync(jan.Id));
+        await host.Settings.SetCatalogHeldOnlyAsync(jan.Id, true);
+        Assert.Equal((true, false), (await host.Settings.GetCatalogHeldOnlyAsync(jan.Id), await host.Settings.GetCatalogHeldOnlyAsync(admin.Id)));
+        await host.Settings.SetCatalogHeldOnlyAsync(jan.Id, false);
+        Assert.False(await host.Settings.GetCatalogHeldOnlyAsync(jan.Id));
+
+        await host.Get<DemoAccountService>().SetEnabledAsync(admin.Id, true);
+        var demo = (await host.Users.GetAllAsync()).Single(u => u.IsDemo);
+        await Assert.ThrowsAsync<AccessDeniedException>(() => host.Settings.SetCatalogHeldOnlyAsync(demo.Id, true));
+        Assert.False(await host.Settings.GetCatalogHeldOnlyAsync(demo.Id));
+    }
 }

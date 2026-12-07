@@ -176,6 +176,9 @@
         base.OnParametersSet();
     }
 
+    /// <summary>Powrót na pierwszą stronę po zawężeniu filtrów nad tabelą (bez zapisywania zmiany w zapamiętanym wyglądzie).</summary>
+    public Task GoFirstPageAsync() => GoAsync(0);
+
     private async Task GoAsync(int page)
     {
         page = Math.Clamp(page, 0, PageCount - 1);

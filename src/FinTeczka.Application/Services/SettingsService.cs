@@ -281,6 +281,17 @@ public sealed class SettingsService(ISettingsRepository repository, IUserReposit
         await SetUserSettingAsync(userId, SettingKeys.CatalogTypeFilter, string.Join(',', types.Distinct().Order().Select(t => t.ToString())), ct);
     }
 
+    /// <summary>Katalog instrumentów zawężony wyłącznie do pozycji aktualnie posiadanych w portfelu; domyślnie cały katalog.</summary>
+    public async Task<bool> GetCatalogHeldOnlyAsync(Guid userId, CancellationToken ct = default) =>
+        await GetUserSettingAsync(userId, SettingKeys.CatalogHeldOnly, ct) is "true";
+
+    /// <summary>Konto demonstracyjne jest wspólne - wybór gościa nie zmienia katalogu innym (strona pamięta go tylko do końca wizyty).</summary>
+    public async Task SetCatalogHeldOnlyAsync(Guid userId, bool heldOnly, CancellationToken ct = default)
+    {
+        await DemoGuard.EnsureNotDemoAsync(users, userId, ct);
+        await SetUserSettingAsync(userId, SettingKeys.CatalogHeldOnly, heldOnly ? "true" : "false", ct);
+    }
+
     /// <summary>Docelowe udziały klas aktywów właściciela portfela (klasa → procent); bez planu - puste.</summary>
     public async Task<IReadOnlyDictionary<string, decimal>> GetTargetAllocationAsync(Guid userId, CancellationToken ct = default)
     {

@@ -3,6 +3,7 @@
 @inject CorporateCalendarService CorporateCalendar
 @inject IAppClock Clock
 @inject InstrumentService Instruments
+@inject PortfolioService Portfolio
 @inject WatchlistService Watchlist
 @inject ITransactionRepository TransactionRepository
 @inject UserService UsersService
@@ -21,51 +22,70 @@
     </Actions>
 </PageHeader>
 
+@{
+    var filterOptions = FilterOptions;
+    var filtered = InstrumentsCatalogFilter.Apply(all, filterOptions);
+    var typeCounts = InstrumentsCatalogFilter.CountTypes(all, filterOptions);
+    var heldCount = HeldCount;
+    var expiredCount = ExpiredOptions;
+    var reviewCount = Ctx.IsAdmin ? all.Count(i => i.NeedsReview) : 0;
+}
 <div class="card">
     <div class="grid-toolbar">
-        <TextField Placeholder="Filtruj…" @bind-Value="filter" ShowClearButton="true" Width="260px" />
+        <TextField Placeholder="Filtruj…" Value="@filter" ValueChanged="OnFilterChangedAsync" ShowClearButton="true" Width="260px" />
+        @if (heldCount > 0 || heldOnly)
+        {
+            var heldActive = !reviewOnly && heldOnly;
+            <button class="btn btn-sm @(heldActive ? "btn-primary" : "")" aria-pressed="@(heldActive ? "true" : "false")" @onclick="ToggleHeldOnlyAsync"
+                    title="@(heldActive ? "Pokaż cały katalog instrumentów" : "Pokaż tylko instrumenty, które aktualnie masz w portfelu")">
+                <Icon Name="wallet" Size="15" /> Posiadane (@heldCount)
+            </button>
+        }
         @* Opis.txt pkt 69: rodzaje wybiera się przełącznikami (kilka naraz, np. Akcje i ETF), a wybór jest zapamiętany dla użytkownika. *@
         <div class="toggle-group" role="group" aria-label="Rodzaje instrumentów">
-            @foreach (var t in TypeCounts)
+            @foreach (var t in typeCounts)
             {
-                <button class="btn btn-sm @(typeFilter.Contains(t.Type) ? "btn-primary" : "")" aria-pressed="@(typeFilter.Contains(t.Type) ? "true" : "false")"
-                        @onclick="() => ToggleTypeAsync(t.Type)" title="@(typeFilter.Contains(t.Type) ? "Usuń z wyboru" : "Pokaż ten rodzaj - można zaznaczyć kilka")">
+                var active = !reviewOnly && !expiredOptionsOnly && typeFilter.Contains(t.Type);
+                <button class="btn btn-sm @(active ? "btn-primary" : "")" aria-pressed="@(active ? "true" : "false")"
+                        @onclick="() => ToggleTypeAsync(t.Type)" title="@(active ? "Usuń z wyboru" : "Pokaż ten rodzaj - można zaznaczyć kilka")">
                     @t.Type.DisplayName() (@t.Count)
                 </button>
             }
-            @if (typeFilter.Count > 0)
+            @if (typeFilter.Count > 0 || expiredOptionsOnly || reviewOnly)
             {
                 <button class="btn btn-sm btn-ghost" @onclick="ClearTypesAsync" title="Pokaż wszystkie rodzaje"><Icon Name="x" Size="15" /> Wszystkie</button>
             }
         </div>
-        @if (Ctx.IsAdmin && all.Any(i => i.NeedsReview))
+        @if (reviewCount > 0)
         {
-            <button class="btn btn-sm @(reviewOnly ? "btn-primary" : "")" @onclick="() => reviewOnly = !reviewOnly"
+            <button class="btn btn-sm @(reviewOnly ? "btn-primary" : "")" aria-pressed="@(reviewOnly ? "true" : "false")" @onclick="ToggleReviewOnlyAsync"
                     title="Wpisy dodane ręcznie przez użytkowników - katalog jest wspólny, importy innych mogą się z nimi związać">
-                <Icon Name="alert" Size="15" /> Ręczne do sprawdzenia (@all.Count(i => i.NeedsReview))
+                <Icon Name="alert" Size="15" /> Ręczne do sprawdzenia (@reviewCount)
             </button>
         }
         @* Opis.txt pkt 50: serie obligacji spoza portfela (katalog serii rośnie co miesiąc) są domyślnie ukryte - przełącznik zapamiętany dla użytkownika. *@
-        @if (unheldBonds > 0)
+        @if (!heldOnly && unheldBonds > 0)
         {
-            <button class="btn btn-sm @(showUnheldBonds ? "btn-primary" : "")" @onclick="ToggleUnheldBondsAsync"
-                    title="@(showUnheldBonds ? "Ukryj serie obligacji skarbowych, których nie ma w portfelu" : "Pokaż też serie obligacji skarbowych, których nie ma w portfelu")">
+            var unheldActive = !reviewOnly && !expiredOptionsOnly && showUnheldBonds;
+            <button class="btn btn-sm @(unheldActive ? "btn-primary" : "")" aria-pressed="@(unheldActive ? "true" : "false")" @onclick="ToggleUnheldBondsAsync"
+                    title="@(unheldActive ? "Ukryj serie obligacji skarbowych, których nie ma w portfelu" : "Pokaż też serie obligacji skarbowych, których nie ma w portfelu")">
                 <Icon Name="landmark" Size="15" /> Nieposiadane obligacje (@unheldBonds)
             </button>
         }
-        @* Opcje po terminie nie mają notowań - domyślnie ukryte, jak nieposiadane obligacje. *@
-        @if (ExpiredOptions > 0)
+        @* Opcje po terminie nie mają notowań - domyślnie ukryte; przełącznik zawęża tabelę wyłącznie do wygasłych opcji. *@
+        @if (expiredCount > 0 || expiredOptionsOnly)
         {
-            <button class="btn btn-sm @(showExpiredOptions ? "btn-primary" : "")" @onclick="() => showExpiredOptions = !showExpiredOptions"
-                    title="@(showExpiredOptions ? "Ukryj opcje po terminie wygaśnięcia" : "Pokaż też opcje po terminie wygaśnięcia")">
-                <Icon Name="calendar" Size="15" /> Wygasłe opcje (@ExpiredOptions)
+            var expiredActive = !reviewOnly && expiredOptionsOnly;
+            <button class="btn btn-sm @(expiredActive ? "btn-primary" : "")" aria-pressed="@(expiredActive ? "true" : "false")" @onclick="ToggleExpiredOptionsAsync"
+                    title="@(expiredActive ? "Wróć do aktywnych instrumentów (wygasłe opcje znów ukryte)" : "Pokaż tylko opcje po terminie wygaśnięcia")">
+                <Icon Name="calendar" Size="15" /> Wygasłe opcje (@expiredCount)
             </button>
         }
         <span class="spacer"></span>
-        <span class="muted small">@Fmt.Count(shown.Or(Filtered).Count, "instrument", "instrumenty", "instrumentów")</span>
+        <span class="muted small">@Fmt.Count(shown.Or(filtered).Count, "instrument", "instrumenty", "instrumentów")</span>
     </div>
     @* Filtry w nagłówkach jak w każdej tabeli (GridFilters): instrument - warunek (np. zawiera), rodzaj i giełda - lista, kurs - warunek. *@
-    <AppGrid @ref="grid" TItem="Instrument" Data="@Filtered" SettingsKey="Walory.Katalog" AllowPaging="true" AllowSorting="true" AllowFiltering="true" PageSize="25" WrapHeaders="true" Shown="shown" ShownChanged="StateHasChanged">
+    <AppGrid @ref="grid" TItem="Instrument" Data="@filtered" SettingsKey="Walory.Katalog" AllowPaging="true" AllowSorting="true" AllowFiltering="true" PageSize="25" WrapHeaders="true" Shown="shown" ShownChanged="StateHasChanged">
         @* Nagłówki dwóch linii danych („Giełda / waluta”, „Kurs / zmiana”) zawijają się zamiast ucinać - kolumny zostają wąskie, tabela bez paska. *@
         <Columns>
             <AppColumn Property="@nameof(Instrument.Symbol)" Title="Instrument" Width="216px" Filter="ColumnFilter.Text">
@@ -207,10 +227,13 @@
     private bool reviewOnly;
     private Dictionary<Guid, string> authors = [];
     private HashSet<Guid> versionIds = [];
+    private HashSet<Guid> heldIds = [];
     private HashSet<Guid> heldBondIds = [];
     private IReadOnlyDictionary<Guid, FinTeczka.Domain.Market.CorporateEvents> calendar = new Dictionary<Guid, FinTeczka.Domain.Market.CorporateEvents>();
     private int unheldBonds;
+    private bool heldOnly, heldOnlyLoaded;
     private bool showUnheldBonds, unheldBondsLoaded;
+    private bool expiredOptionsOnly;
     private bool mergeVisible, merging;
     private Instrument? mergeSource;
     private Guid? mergeTargetId;
@@ -230,37 +253,45 @@
 
     private Dictionary<Guid, string> userNames = [];
 
-    /// <summary>Rodzaje obecne w katalogu (po ukryciu nieposiadanych obligacji) z liczbą instrumentów - oraz wybrane, choć już bez instrumentów.</summary>
-    private List<(InstrumentType Type, int Count)> TypeCounts
+    private InstrumentsCatalogFilter.Options FilterOptions => new(
+        Clock.Today, heldIds, heldBondIds, typeFilter, heldOnly, showUnheldBonds, expiredOptionsOnly, reviewOnly, filter);
+
+    private int HeldCount => InstrumentsCatalogFilter.CountHeld(all, heldIds, Clock.Today);
+
+    private int ExpiredOptions => InstrumentsCatalogFilter.CountExpiredOptions(all, heldIds, heldOnly, Clock.Today);
+
+    private Task ResetPageAsync() => grid is not null ? grid.GoFirstPageAsync() : Task.CompletedTask;
+
+    private Task OnFilterChangedAsync(string? value)
     {
-        get
-        {
-            var counts = Listed.GroupBy(i => i.Type).ToDictionary(g => g.Key, g => g.Count());
-            return counts.Keys.Concat(typeFilter).Distinct().Order().Select(t => (t, counts.GetValueOrDefault(t))).ToList();
-        }
+        filter = value;
+        return ResetPageAsync();
     }
-
-    private IEnumerable<Instrument> Listed => all
-        .Where(i => showUnheldBonds || i.Type != InstrumentType.TreasuryBond || heldBondIds.Contains(i.Id))
-        .Where(i => showExpiredOptions || !i.IsExpiredOption(Clock.Today));
-
-    private bool showExpiredOptions;
-    private int ExpiredOptions => all.Count(i => i.IsExpiredOption(Clock.Today));
 
     private async Task ToggleTypeAsync(InstrumentType type)
     {
-        if (!typeFilter.Remove(type))
+        if (reviewOnly || expiredOptionsOnly)
+        {
+            reviewOnly = false;
+            expiredOptionsOnly = false;
+            typeFilter = [type];
+        }
+        else if (!typeFilter.Remove(type))
         {
             typeFilter.Add(type);
         }
 
         await SaveTypesAsync();
+        await ResetPageAsync();
     }
 
     private async Task ClearTypesAsync()
     {
+        reviewOnly = false;
+        expiredOptionsOnly = false;
         typeFilter.Clear();
         await SaveTypesAsync();
+        await ResetPageAsync();
     }
 
     /// <summary>Wybór zapamiętany dla użytkownika (na wspólnym koncie demonstracyjnym tylko do końca wizyty).</summary>
@@ -272,14 +303,54 @@
         }
     }
 
+    private async Task ToggleHeldOnlyAsync()
+    {
+        if (reviewOnly)
+        {
+            reviewOnly = false;
+            heldOnly = true;
+        }
+        else
+        {
+            heldOnly = !heldOnly;
+        }
+
+        if (expiredOptionsOnly && ExpiredOptions == 0)
+        {
+            expiredOptionsOnly = false;
+        }
+
+        if (!Ctx.IsDemo)
+        {
+            await RunAsync(() => Settings.SetCatalogHeldOnlyAsync(Ctx.UserId, heldOnly));
+        }
+
+        await ResetPageAsync();
+    }
+
+    private Task ToggleExpiredOptionsAsync()
+    {
+        if (reviewOnly)
+        {
+            reviewOnly = false;
+            expiredOptionsOnly = true;
+        }
+        else
+        {
+            expiredOptionsOnly = !expiredOptionsOnly;
+        }
+
+        return ResetPageAsync();
+    }
+
+    private Task ToggleReviewOnlyAsync()
+    {
+        reviewOnly = !reviewOnly;
+        return ResetPageAsync();
+    }
+
     private AppGrid<Instrument>? grid;
     private readonly GridShownRows<Instrument> shown = new();
-
-    private IEnumerable<Instrument> Filtered => Listed
-        .Where(i => !reviewOnly || i.NeedsReview)
-        .Where(i => typeFilter.Count == 0 || typeFilter.Contains(i.Type))
-        .Where(i => string.IsNullOrWhiteSpace(filter) || i.Symbol.Contains(filter, StringComparison.OrdinalIgnoreCase)
-                    || i.Name.Contains(filter, StringComparison.OrdinalIgnoreCase) || (i.Isin?.Contains(filter, StringComparison.OrdinalIgnoreCase) ?? false));
 
     /// <summary>
     /// Formularz z danymi zapisanymi w katalogu, a nie z widoku katalogu (z własną wersją użytkownika) - inaczej zapis bazy głównej przeniósłby
@@ -308,21 +379,42 @@
     /// <summary>Wybór zapamiętany dla użytkownika (na wspólnym koncie demonstracyjnym tylko do końca wizyty).</summary>
     private async Task ToggleUnheldBondsAsync()
     {
-        showUnheldBonds = !showUnheldBonds;
+        if (reviewOnly || expiredOptionsOnly)
+        {
+            reviewOnly = false;
+            expiredOptionsOnly = false;
+            showUnheldBonds = true;
+        }
+        else
+        {
+            showUnheldBonds = !showUnheldBonds;
+        }
+
         if (!Ctx.IsDemo)
         {
             await RunAsync(() => Settings.SetShowUnheldBondsAsync(Ctx.UserId, showUnheldBonds));
         }
+
+        await ResetPageAsync();
     }
 
     protected override async Task LoadAsync()
     {
         var visible = await Instruments.GetVisibleAsync(Ctx.UserId);
+        var snapshot = await Portfolio.GetSnapshotAsync(Ctx.UserId, Ctx.OwnerId);
+        heldIds = snapshot.Holdings.Select(h => h.Instrument.Id)
+            .Concat(snapshot.OutsideLots.Select(o => o.Holding.Instrument.Id))
+            .ToHashSet();
         // Obligacje skarbowe: kurs i zmiana wyliczane z listu emisyjnego (dla oglądanego portfela), a nie z notowań.
         var bondQuotes = await BondsService.GetUnitQuotesAsync(Ctx.UserId, Ctx.OwnerId, visible.Where(i => i.Type == InstrumentType.TreasuryBond).ToList());
         all = visible.Select(i => bondQuotes.TryGetValue(i.Id, out var quote) ? quote.ApplyTo(i) : i).ToList();
         heldBondIds = bondQuotes.Where(q => q.Value.Held).Select(q => q.Key).ToHashSet();
         unheldBonds = bondQuotes.Count - heldBondIds.Count;
+        if (!heldOnlyLoaded)
+        {
+            (heldOnly, heldOnlyLoaded) = (await Settings.GetCatalogHeldOnlyAsync(Ctx.UserId), true);
+        }
+
         if (!unheldBondsLoaded)
         {
             (showUnheldBonds, unheldBondsLoaded) = (await Settings.GetShowUnheldBondsAsync(Ctx.UserId), true);
@@ -345,6 +437,7 @@
         }
 
         reviewOnly &= all.Any(i => i.NeedsReview);
+        expiredOptionsOnly &= ExpiredOptions > 0;
     }
 
     private async Task MarkReviewedAsync(Instrument i)

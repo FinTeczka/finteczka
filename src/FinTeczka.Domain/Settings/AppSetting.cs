@@ -163,6 +163,8 @@ public static class SettingKeys
     public const string CatalogUnheldBonds = "Catalog.UnheldBonds";
     /// <summary>Ustawienie użytkownika: rodzaje instrumentów wybrane w filtrze katalogu (nazwy rodzajów po przecinku; puste - wszystkie).</summary>
     public const string CatalogTypeFilter = "Catalog.TypeFilter";
+    /// <summary>Ustawienie użytkownika: katalog instrumentów zawężony wyłącznie do walorów aktualnie posiadanych w portfelu.</summary>
+    public const string CatalogHeldOnly = "Catalog.HeldOnly";
     /// <summary>
     /// Ustawienie użytkownika: wygląd tabel (JSON: klucz tabeli → ustawienia tabeli Radzen - sortowanie, filtry, widoczne kolumny, ich kolejność
     /// i szerokości, grupy, liczba wierszy); obszar profilu - filtry bywają nazwami kont i kwotami.
