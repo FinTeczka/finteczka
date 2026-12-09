@@ -25,6 +25,7 @@
         ["import", "Import, eksport i raporty", "Dane"],
         ["ustawienia", "Ustawienia", "Dane"],
         ["administracja", "Instalacja i administracja", "Dane"],
+        ["nowosci", "Co nowego", "Na koniec"],
         ["slownik", "Słownik pojęć", "Na koniec"],
     ];
 

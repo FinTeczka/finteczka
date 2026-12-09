@@ -100,4 +100,21 @@ public class SettingsServiceTests
         await Assert.ThrowsAsync<AccessDeniedException>(() => host.Settings.SetCatalogHeldOnlyAsync(demo.Id, true));
         Assert.False(await host.Settings.GetCatalogHeldOnlyAsync(demo.Id));
     }
+
+    [Fact]
+    public async Task Last_seen_release_is_kept_per_user_and_blocked_for_the_shared_demo_account()
+    {
+        using var host = new TestHost();
+        var admin = await host.RegisterAsync("admin");
+        var jan = await host.RegisterAsync("jan");
+
+        Assert.Null(await host.Settings.GetLastSeenReleaseAsync(jan.Id));
+        await host.Settings.SetLastSeenReleaseAsync(jan.Id, "v2026-12-09");
+        Assert.Equal(("v2026-12-09", (string?)null), (await host.Settings.GetLastSeenReleaseAsync(jan.Id), await host.Settings.GetLastSeenReleaseAsync(admin.Id)));
+
+        await host.Get<DemoAccountService>().SetEnabledAsync(admin.Id, true);
+        var demo = (await host.Users.GetAllAsync()).Single(u => u.IsDemo);
+        await Assert.ThrowsAsync<AccessDeniedException>(() => host.Settings.SetLastSeenReleaseAsync(demo.Id, "v2026-12-09"));
+        Assert.Null(await host.Settings.GetLastSeenReleaseAsync(demo.Id));
+    }
 }

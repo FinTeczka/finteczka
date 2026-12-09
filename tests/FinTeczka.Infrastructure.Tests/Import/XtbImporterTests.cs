@@ -299,16 +299,18 @@ public class XtbImporterTests
     private readonly XtbImporter _importer = new();
 
     [Fact]
-    public void Reports_of_all_currency_accounts_form_one_broker_account()
+    public void Reports_of_all_currency_accounts_form_separate_mappable_accounts_per_currency()
     {
         var result = _importer.Parse([PlnReport(), UsdReport()]).WithDefaultRules(_importer);
 
-        var account = Assert.Single(result.Accounts);
-        Assert.Equal(BrokerKind.Xtb, account.Broker);
-        Assert.Equal("PLN", account.BaseCurrency);
-        Assert.Equal("1, 2", account.AccountNumber);
-        Assert.Equal(["xtb-cash-PLN", "xtb-cash-USD"], account.CashAccounts.Select(c => c.Key));
-        Assert.Equal(["xtb-sec-PLN", "xtb-sec-USD"], account.SecuritiesAccounts.Select(s => s.Key));
+        Assert.Equal(2, result.Accounts.Count);
+        var (pln, usd) = (result.Accounts[0], result.Accounts[1]);
+        Assert.Equal(("xtb-PLN", "XTB PLN", BrokerKind.Xtb, "PLN", "1"), (pln.Key, pln.Name, pln.Broker, pln.BaseCurrency, pln.AccountNumber));
+        Assert.Equal(["xtb-cash-PLN"], pln.CashAccounts.Select(c => c.Key));
+        Assert.Equal(["xtb-sec-PLN"], pln.SecuritiesAccounts.Select(s => s.Key));
+        Assert.Equal(("xtb-USD", "XTB USD", BrokerKind.Xtb, "USD", "2"), (usd.Key, usd.Name, usd.Broker, usd.BaseCurrency, usd.AccountNumber));
+        Assert.Equal(["xtb-cash-USD"], usd.CashAccounts.Select(c => c.Key));
+        Assert.Equal(["xtb-sec-USD"], usd.SecuritiesAccounts.Select(s => s.Key));
         Assert.Equal(new DateOnly(2025, 1, 1), result.PeriodFrom);
         Assert.Equal(new DateOnly(2025, 3, 31), result.PeriodTo);
         Assert.Equal(result.Transactions.Count, result.Transactions.Select(t => t.ExternalId).Distinct().Count());
@@ -1443,5 +1445,74 @@ public class XtbImporterTests
 
         var empty = XlsxBuilder.Build(("Arkusz1", [["a", "b"]]));
         Assert.Throws<DomainException>(() => _importer.Parse([new ImportFile("y.xlsx", empty)]));
+    }
+
+    [Fact]
+    public void Investment_plan_subaccount_transfers_pair_as_zero_effect_cancellation_without_stealing_nearby_fx_exchange()
+    {
+        // Przewalutowanie PLN → EUR 30 s przed zasileniem Planu Inwestycyjnego w EUR (100 EUR) oraz drugie zasilenie 200 EUR w tej samej sekundzie.
+        var pln = new ImportFile("100001/PLN_100001_2025-05-01_2025-05-15.xlsx", XlsxBuilder.Build(("Cash Operations", [
+            ["Account number", "100001"],
+            ["Cash Operations"],
+            ["Date from (UTC)", U(2025, 5, 1)],
+            ["Date to (UTC)", U(2025, 5, 15, 20)],
+            ["Type", "Instrument", "Ticker", "Category", "Time", "Amount", "ID", "Comment", "Product", "Position ID"],
+            ["Transfer", null, null, null, U(2025, 5, 15, 10, 0, 10), -430m, "1001", "Transfer to EUR", "My Trades", null],
+            ["Total", null, null, null, null, -430m],
+        ])));
+        var eur = new ImportFile("100002/EUR_100002_2025-05-01_2025-05-15.xlsx", XlsxBuilder.Build(("Cash Operations", [
+            ["Account number", "100002"],
+            ["Cash Operations"],
+            ["Date from (UTC)", U(2025, 5, 1)],
+            ["Date to (UTC)", U(2025, 5, 15, 20)],
+            ["Type", "Instrument", "Ticker", "Category", "Time", "Amount", "ID", "Comment", "Product", "Position ID"],
+            ["Transfer", null, null, null, U(2025, 5, 15, 10, 0, 11), 100m, "2001", "Transfer from PLN", "My Trades", null],
+            ["Subaccount transfer", null, null, null, U(2025, 5, 15, 10, 0, 48), -100m, "2002", "Transfer from 100002 to 900001", "My Trades", null],
+            ["Subaccount transfer", null, null, null, U(2025, 5, 15, 10, 0, 48), -200m, "2003", "Transfer from 100002 to 900002", "My Trades", null],
+            ["Subaccount transfer", null, null, null, U(2025, 5, 15, 10, 0, 48), 200m, "2004", "Transfer from 100002 to 900002", "Investment Plans", null],
+            ["Subaccount transfer", null, null, null, U(2025, 5, 15, 10, 0, 48), 100m, "2005", "Transfer from 100002 to 900001", "Investment Plans", null],
+            ["Stock purchase", "Demo Global ETF", "DEMO.DE", "ETF", U(2025, 5, 15, 10, 0, 49), -60m, "2006", "OPEN BUY DEMO.DE 4 @ 15", "Investment Plans", "9000001"],
+            ["Total", null, null, null, null, 40m],
+        ])));
+
+        var result = _importer.Parse([pln, eur]).WithDefaultRules(_importer);
+
+        Assert.DoesNotContain(result.Warnings, AboutSums);
+        var exchange = Assert.Single(result.Transactions, t => t.Type == TransactionType.CurrencyExchange);
+        Assert.Equal(("xtb-cash-PLN", 430m, "xtb-cash-EUR", 100m), (exchange.CashKey, exchange.GrossAmount, exchange.CounterCashKey, exchange.CounterAmount));
+        var planTransfers = result.Transactions.Where(t => t.Type == TransactionType.CashTransfer).OrderBy(t => t.GrossAmount).ToList();
+        Assert.Equal(2, planTransfers.Count);
+        Assert.All(planTransfers, t =>
+        {
+            Assert.True(t.IsCancellation);
+            Assert.Equal(("xtb-cash-EUR", "xtb-cash-EUR", t.GrossAmount), (t.CashKey, t.CounterCashKey, t.CounterAmount));
+            Assert.Contains("planu inwestycyjnego", t.Note!, StringComparison.OrdinalIgnoreCase);
+            Assert.Equal(2, t.Parts!.Count);
+        });
+        Assert.Equal([100m, 200m], planTransfers.Select(t => t.GrossAmount));
+        var buy = Assert.Single(result.Transactions, t => t.Type == TransactionType.Buy);
+        Assert.Equal(("xtb-cash-EUR", "xtb-sec-EUR", "EUR", 60m), (buy.CashKey, buy.SecuritiesKey, buy.Currency, buy.GrossAmount));
+    }
+
+    [Fact]
+    public void Subaccount_transfer_pairs_even_when_earlier_counterpart_row_is_plain_transfer()
+    {
+        var eur = new ImportFile("EUR_100002_2025-05-15.xlsx", XlsxBuilder.Build(("Cash Operations", [
+            ["Account number", "100002"],
+            ["Cash Operations"],
+            ["Date from (UTC)", U(2025, 5, 1)],
+            ["Date to (UTC)", U(2025, 5, 15, 20)],
+            ["Type", "Instrument", "Ticker", "Category", "Time", "Amount", "ID", "Comment", "Product", "Position ID"],
+            ["Transfer", null, null, null, U(2025, 5, 15, 10, 0, 48), -100m, "3001", "Transfer from 100002 to 900001", "My Trades", null],
+            ["Subaccount transfer", null, null, null, U(2025, 5, 15, 10, 0, 49), 100m, "3002", "Transfer from 100002 to 900001", "Investment Plans", null],
+            ["Total", null, null, null, null, 0m],
+        ])));
+
+        var result = _importer.Parse([eur]).WithDefaultRules(_importer);
+
+        var transfer = Assert.Single(result.Transactions);
+        Assert.True(transfer.IsCancellation);
+        Assert.Equal((TransactionType.CashTransfer, 100m, "xtb-cash-EUR", "xtb-cash-EUR"),
+            (transfer.Type, transfer.GrossAmount, transfer.CashKey, transfer.CounterCashKey));
     }
 }

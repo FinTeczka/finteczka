@@ -145,13 +145,18 @@ public static class ImportNumbers
     /// Ten sam numer rachunku mimo innego zapisu liczby (konto założone importem, który czytał numer jako „51234567.0”); kilka numerów
     /// po przecinku (rachunki walutowe jednego konta) porównuje się po kolei.
     /// </summary>
+    /// <summary>
+    /// Te same numery kont w dwóch zapisach (także listy po przecinku jak wielowalutowe XTB, niezależnie od kolejności i zapisu
+    /// liczbowego z „.0”): wspólny co najmniej jeden numer oznacza to samo konto brokera.
+    /// </summary>
     public static bool SameAccountNumber(string? first, string? second)
     {
-        static string[] Parts(string? value) =>
-            (value ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(Canonical).ToArray();
+        static HashSet<string> Parts(string? value) =>
+            (value ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Select(Canonical).Where(p => p.Length > 0).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         var (a, b) = (Parts(first), Parts(second));
-        return a.Length > 0 && a.SequenceEqual(b, StringComparer.OrdinalIgnoreCase);
+        return a.Count > 0 && b.Count > 0 && a.Overlaps(b);
     }
 }
 

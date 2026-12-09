@@ -28,7 +28,7 @@ else
             <label class="dropzone">
                 <Icon Name="upload" Size="32" />
                 <div><b>Wybierz pliki</b> lub przeciągnij je tutaj</div>
-                <div class="muted small">@string.Join(", ", AllExtensions) · max 50 MB · kilka plików jednego źródła naraz (np. raporty walutowe XTB albo roczne IBKR)</div>
+                <div class="muted small">@string.Join(", ", AllExtensions) · max 50 MB · kilka plików jednego źródła naraz albo archiwum ZIP z podkatalogami kont (np. XTB, roczne IBKR)</div>
                 <InputFile OnChange="RecognizeFilesAsync" accept="@string.Join(",", AllExtensions)" multiple />
             </label>
             @if (busy)
@@ -101,11 +101,12 @@ else
             }
             else
             {
+                var step2Extensions = importer.FileExtensions.Append(".zip").Distinct(StringComparer.OrdinalIgnoreCase).ToList();
                 <label class="dropzone">
                     <Icon Name="upload" Size="32" />
-                    <div><b>@(importer.SupportsMultipleFiles ? "Wybierz pliki" : "Wybierz plik")</b> lub przeciągnij @(importer.SupportsMultipleFiles ? "je" : "go") tutaj</div>
-                    <div class="muted small">@string.Join(", ", importer.FileExtensions) · max 50 MB@(importer.SupportsMultipleFiles ? " · można zaznaczyć kilka plików" : "")</div>
-                    <InputFile OnChange="ParseFileAsync" accept="@string.Join(",", importer.FileExtensions)" multiple="@importer.SupportsMultipleFiles" />
+                    <div><b>@(importer.SupportsMultipleFiles ? "Wybierz pliki lub ZIP" : "Wybierz plik")</b> lub przeciągnij @(importer.SupportsMultipleFiles ? "je" : "go") tutaj</div>
+                    <div class="muted small">@string.Join(", ", step2Extensions) · max 50 MB@(importer.SupportsMultipleFiles ? " · można zaznaczyć kilka plików albo wrzucić archiwum ZIP z podkatalogami" : " · także spakowany w ZIP")</div>
+                    <InputFile OnChange="ParseFileAsync" accept="@string.Join(",", step2Extensions)" multiple="@importer.SupportsMultipleFiles" />
                 </label>
                 @if (importer.Key == "csv")
                 {
@@ -159,7 +160,7 @@ else
                 <div class="list-row">
                     <div class="grow">
                         <b>@a.Name</b>
-                        <div class="muted small">@a.Broker.DisplayName() · rachunki: @string.Join(", ", a.CashAccounts.Select(c => c.Currency)) @(a.SecuritiesAccounts.Count > 0 ? "· papiery" : "")</div>
+                        <div class="muted small">@a.Broker.DisplayName()@(string.IsNullOrWhiteSpace(a.AccountNumber) ? "" : $" · nr {a.AccountNumber}") · rachunki: @string.Join(", ", a.CashAccounts.Select(c => c.Currency)) @(a.SecuritiesAccounts.Count > 0 ? "· papiery" : "")</div>
                     </div>
                     <div class="flex gap-1 flex-wrap">
                         @if (mapping.GetValueOrDefault(a.Key) is null)
@@ -376,7 +377,7 @@ else
                     <AppColumn Property="@nameof(HistoryRow.Source)" Title="Źródło" Width="180px">
                         <Template Context="row"><div class="clamp2" title="@row.Source">@row.Source</div></Template>
                     </AppColumn>
-                    <AppColumn Property="@nameof(HistoryRow.Account)" Title="Rachunek" Width="180px">
+                    <AppColumn Property="@nameof(HistoryRow.Account)" Title="Rachunek" Width="220px">
                         <Template Context="row"><div class="clamp2" title="@row.Account">@row.Account</div></Template>
                     </AppColumn>
                     <AppColumn Property="@nameof(HistoryRow.FileName)" Title="Plik" Width="260px" Filter="ColumnFilter.Text">
@@ -440,8 +441,8 @@ else
 
     private IEnumerable<ITransactionImporter> RealImporters => importers.Where(i => !i.IsMock);
 
-    /// <summary>Rozszerzenia plików wszystkich formatów - podpowiedź okna wyboru (przeciągnięty plik z innym i tak przejdzie rozpoznanie).</summary>
-    private List<string> AllExtensions => RealImporters.SelectMany(i => i.FileExtensions).Select(e => e.ToLowerInvariant()).Distinct().Order().ToList();
+    /// <summary>Rozszerzenia plików wszystkich formatów oraz archiwum ZIP - podpowiedź okna wyboru (przeciągnięty plik z innym i tak przejdzie rozpoznanie).</summary>
+    private List<string> AllExtensions => RealImporters.SelectMany(i => i.FileExtensions).Append(".zip").Select(e => e.ToLowerInvariant()).Distinct().Order().ToList();
 
     private List<ImporterRow> ImporterRows => importers
         .Select(i => new ImporterRow(i, i.DisplayName, KindOf(i), string.Join(", ", i.FileExtensions), i.Description))
@@ -639,9 +640,10 @@ else
         // nazywać tak samo na liście wyboru i w historii importów.
         var names = AccountLabels.For(own, includeStandardWrapper: true);
         targets = [new TargetOption(null, "➕ Utwórz nowe konto"), .. accounts.Select(a => new TargetOption(a.Id, names.GetValueOrDefault(a.Id, a.Name)))];
-        historyRows = (await ImportService.GetBatchesAsync(Ctx.UserId))
-            .Select(b => new HistoryRow(b, b.ImportedAtUtc.ToLocalTime(), b.Source, names.GetValueOrDefault(b.BrokerAccountId) ?? "", b.FileName, b.TransactionCount,
-                ImportBatchSnapshot.Read(b).Count))
+        historyRows = (await ImportService.GetBatchHistoryAsync(Ctx.UserId))
+            .Select(h => new HistoryRow(h.Batch, h.Batch.ImportedAtUtc.ToLocalTime(), h.Batch.Source,
+                string.Join(", ", h.AccountIds.Select(id => names.GetValueOrDefault(id)).Where(n => !string.IsNullOrEmpty(n))),
+                h.Batch.FileName, h.Batch.TransactionCount, ImportBatchSnapshot.Read(h.Batch).Count))
             .ToList();
         importers = await ImportService.GetImportersAsync(Ctx.UserId);
     }

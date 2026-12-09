@@ -313,4 +313,35 @@ public static class XtbSamples
             PknClosed(10, 66.50m, U(2024, 3, 1), 70.00m, U(2024, 4, 2), "250"),
         ]),
         PknOpenPositions(U(2024, 12, 31, 23))));
+
+    /// <summary>Trzy raporty jednego konta XTB (PLN, EUR z Planem Inwestycyjnym, USD) - do testu mapowania subkont i paczki ZIP.</summary>
+    public static (ImportFile Pln, ImportFile Eur, ImportFile Usd) MultiCurrencyWithPlan()
+    {
+        var d1 = U(2025, 5, 15, 9, 0, 0);
+        var d2 = U(2025, 5, 15, 10, 0, 0);
+        var pln = new ImportFile("100001/PLN_100001_2025-05-01_2025-05-15.xlsx", XlsxBuilder.Build(("Cash Operations", [
+            .. Period("100001", "Cash Operations", d1, d2),
+            CashHeader,
+            ["Deposit", null, null, null, d1, 1000m, "101", "Wpłata", "My Trades", null],
+            ["Stock purchase", "PKN Orlen", "PKN.PL", "STOCK", d2, -500m, "102", "OPEN BUY PKN.PL 10 @ 50", "My Trades", "1001"],
+            ["Total", null, null, null, null, 500m],
+        ])));
+        var eur = new ImportFile("100002/EUR_100002_2025-05-01_2025-05-15.xlsx", XlsxBuilder.Build(("Cash Operations", [
+            .. Period("100002", "Cash Operations", d1, d2),
+            CashHeader,
+            ["Deposit", null, null, null, d1, 200m, "201", "Wpłata", "My Trades", null],
+            ["Subaccount transfer", null, null, null, d2, -100m, "202", "Transfer from 100002 to 900001", "My Trades", null],
+            ["Subaccount transfer", null, null, null, d2, 100m, "203", "Transfer from 100002 to 900001", "Investment Plans", null],
+            ["Stock purchase", "Demo Global ETF", "DEMO.DE", "ETF", d2, -60m, "204", "OPEN BUY DEMO.DE 4 @ 15", "Investment Plans", "2001"],
+            ["Total", null, null, null, null, 140m],
+        ])));
+        var usd = new ImportFile("100003/USD_100003_2025-05-01_2025-05-15.xlsx", XlsxBuilder.Build(("Cash Operations", [
+            .. Period("100003", "Cash Operations", d1, d2),
+            CashHeader,
+            ["Deposit", null, null, null, d1, 300m, "301", "Wpłata", "My Trades", null],
+            ["Stock purchase", "Apple", "AAPL.US", "STOCK", d2, -200m, "302", "OPEN BUY AAPL.US 1 @ 200", "My Trades", "3001"],
+            ["Total", null, null, null, null, 100m],
+        ])));
+        return (pln, eur, usd);
+    }
 }

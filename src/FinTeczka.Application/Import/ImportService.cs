@@ -49,10 +49,53 @@ public sealed class ImportService(
             ? ownerUserId is { } owner ? await schemas.GetImporterAsync(owner, schemaId, ct) : throw new DomainException("Schemat importu należy do użytkownika.")
             : GetImporter(key);
 
-    /// <summary>Konto w programie dla konta z pliku: ten sam numer rachunku u tego samego brokera albo ta sama nazwa.</summary>
-    public static BrokerAccount? FindExistingAccount(IReadOnlyCollection<BrokerAccount> accounts, ImportedBrokerAccount imported) =>
-        accounts.FirstOrDefault(x => x.Broker == imported.Broker && ImportNumbers.SameAccountNumber(x.AccountNumber, imported.AccountNumber))
-        ?? accounts.FirstOrDefault(x => x.Name.Equals(imported.Name, StringComparison.OrdinalIgnoreCase));
+    /// <summary>
+    /// Konto w programie dla konta z pliku: ten sam numer rachunku u tego samego brokera, ta sama nazwa,
+    /// jedyne konto tego brokera w tej walucie (albo z takim rachunkiem pieniężnym / kodem waluty w nazwie, bez sprzecznego numeru).
+    /// </summary>
+    public static BrokerAccount? FindExistingAccount(IReadOnlyCollection<BrokerAccount> accounts, ImportedBrokerAccount imported)
+    {
+        if (accounts.FirstOrDefault(x => x.Broker == imported.Broker && ImportNumbers.SameAccountNumber(x.AccountNumber, imported.AccountNumber)) is { } byNumber)
+        {
+            return byNumber;
+        }
+
+        if (accounts.FirstOrDefault(x => x.Name.Equals(imported.Name, StringComparison.OrdinalIgnoreCase)) is { } byName)
+        {
+            return byName;
+        }
+
+        if (imported.Broker == BrokerKind.Other)
+        {
+            return null;
+        }
+
+        static bool NumberConflicts(BrokerAccount x, ImportedBrokerAccount imp) =>
+            !string.IsNullOrWhiteSpace(x.AccountNumber) && !string.IsNullOrWhiteSpace(imp.AccountNumber)
+            && !ImportNumbers.SameAccountNumber(x.AccountNumber, imp.AccountNumber);
+
+        var sameBroker = accounts.Where(x => x.Broker == imported.Broker && x.Wrapper == imported.Wrapper && !NumberConflicts(x, imported)).ToList();
+        var baseCurrency = Currencies.Normalize(imported.BaseCurrency);
+        var byCurrency = sameBroker.Where(x => Currencies.Normalize(x.BaseCurrency) == baseCurrency).ToList();
+        if (byCurrency.Count == 1)
+        {
+            return byCurrency[0];
+        }
+
+        var byCash = sameBroker.Where(x => x.CashAccounts.Any(c => !c.IsArchived && Currencies.Normalize(c.Currency) == baseCurrency)).ToList();
+        if (byCash.Count == 1)
+        {
+            return byCash[0];
+        }
+
+        var byNameCurrency = sameBroker.Where(x => ContainsCurrencyToken(x.Name, baseCurrency)).ToList();
+        if (byNameCurrency.Count == 1)
+        {
+            return byNameCurrency[0];
+        }
+
+        return null;
+    }
 
     public async Task<ImportParseResult> ParseAsync(string importerKey, Stream content, string fileName, CancellationToken ct = default)
     {
@@ -89,7 +132,13 @@ public sealed class ImportService(
         try
         {
             var importer = await GetImporterAsync(importerKey, ownerUserId, ct);
-            var parsed = await importer.ParseFilesAsync(files, ct);
+            var expanded = ImportArchive.Expand(files, importer.FileExtensions);
+            if (!importer.SupportsMultipleFiles && expanded.Count > 1)
+            {
+                throw new DomainException($"Format {importer.DisplayName} przyjmuje jeden plik naraz (w archiwum znaleziono: {expanded.Count}).");
+            }
+
+            var parsed = await importer.ParseFilesAsync(expanded, ct);
             ApplyRules(importer, parsed, ownerUserId is { } userId ? (await rules.GetAsync(userId, importer, ct)).Rules : importer.DefaultRules);
             return parsed;
         }
@@ -119,20 +168,40 @@ public sealed class ImportService(
         }
 
         var formats = (await GetImportersAsync(ownerUserId, ct)).Where(i => !i.IsMock).ToList();
-        var byExtension = formats.Where(i => files.All(f => i.FileExtensions.Contains(Path.GetExtension(f.FileName), StringComparer.OrdinalIgnoreCase))).ToList();
+        var allFormats = formats.ToList();
+        var hasZip = files.Any(f => ImportArchive.IsZip(f.FileName));
+        var knownExtensions = formats.SelectMany(i => i.FileExtensions).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        var expanded = ImportArchive.Expand(files, knownExtensions);
+        var byExtension = formats.Where(i => expanded.All(f => i.FileExtensions.Contains(Path.GetExtension(f.FileName), StringComparer.OrdinalIgnoreCase))).ToList();
         var rejections = new List<string>();
-        if (files.Count > 1)
+        if (expanded.Count > 1)
         {
             rejections.AddRange(byExtension.Where(i => !i.SupportsMultipleFiles).Select(i => $"{i.DisplayName}: przyjmuje jeden plik naraz."));
             formats.RemoveAll(i => !i.SupportsMultipleFiles);
             byExtension.RemoveAll(i => !i.SupportsMultipleFiles);
         }
 
-        var candidates = await TryFormatsAsync(byExtension, files, ownerUserId, rejections, ct);
+        var candidates = await TryFormatsAsync(byExtension, expanded, ownerUserId, rejections, ct);
+        // Archiwum ZIP z mieszanymi rozszerzeniami (np. raporty .xlsx z XTB oraz towarzyszący readme.txt): próbujemy każdego formatu
+        // na podzbiorze plików pasującym do jego rozszerzeń, tak jak przy wyborze źródła w kroku 2.
+        if (candidates.Count == 0 && hasZip)
+        {
+            foreach (var format in allFormats.Except(byExtension))
+            {
+                var matching = expanded.Where(f => format.FileExtensions.Contains(Path.GetExtension(f.FileName), StringComparer.OrdinalIgnoreCase)).ToList();
+                if (matching.Count == 0 || matching.Count > 1 && !format.SupportsMultipleFiles)
+                {
+                    continue;
+                }
+
+                candidates.AddRange(await TryFormatsAsync([format], matching, ownerUserId, rejections, ct));
+            }
+        }
+
         if (candidates.Count == 0)
         {
             // Powody odrzucenia tylko z formatów o tym rozszerzeniu - pozostałe nie są tu podpowiedzią.
-            candidates = await TryFormatsAsync(formats.Except(byExtension), files, ownerUserId, null, ct);
+            candidates = await TryFormatsAsync(formats.Except(byExtension), expanded, ownerUserId, null, ct);
         }
 
         return new ImportRecognition(candidates
@@ -414,14 +483,50 @@ public sealed class ImportService(
         // 1) Konta: mapowanie na istniejące lub utworzenie nowych; rachunki dopasowane po walucie.
         var cashMap = new Dictionary<string, (BrokerAccount Account, CashAccount Cash)>();
         var secMap = new Dictionary<string, (BrokerAccount Account, SecuritiesAccount Securities)>();
+        var resolvedAccounts = new Dictionary<Guid, BrokerAccount>();
+        var startedWithoutNumber = new HashSet<Guid>();
+        var changedAccounts = new HashSet<BrokerAccount>();
         // Rachunki ze stanem rejestrów (np. składka podstawowa i dodatkowa PPE) tylko po nazwie - każdy ma swój rachunek papierów.
         var holdingKeys = parsed.Holdings.Select(h => h.SecuritiesKey).ToHashSet(StringComparer.Ordinal);
         foreach (var imported in parsed.Accounts)
         {
             BrokerAccount account;
+            var changed = false;
             if (request.AccountMapping.TryGetValue(imported.Key, out var targetId) && targetId is { } id)
             {
-                account = await access.GetEditableAsync(request.OwnerUserId, id, ct);
+                if (!resolvedAccounts.TryGetValue(id, out account!))
+                {
+                    account = await access.GetEditableAsync(request.OwnerUserId, id, ct);
+                    resolvedAccounts[id] = account;
+                    if (string.IsNullOrWhiteSpace(account.AccountNumber))
+                    {
+                        startedWithoutNumber.Add(id);
+                    }
+                }
+
+                // Konto założone bez numeru dostaje numer z importu; wspólne konto XTB dopisuje także numery kolejnych subkont walutowych.
+                if ((startedWithoutNumber.Contains(id) || imported.Broker == BrokerKind.Xtb && account.Broker == BrokerKind.Xtb)
+                    && !string.IsNullOrWhiteSpace(imported.AccountNumber))
+                {
+                    var currentNumbers = (account.AccountNumber ?? string.Empty)
+                        .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                        .ToList();
+                    var incomingNumbers = imported.AccountNumber
+                        .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                    foreach (var n in incomingNumbers)
+                    {
+                        if (!currentNumbers.Any(c => ImportNumbers.SameAccountNumber(c, n)))
+                        {
+                            currentNumbers.Add(n);
+                            changed = true;
+                        }
+                    }
+
+                    if (changed)
+                    {
+                        account.AccountNumber = string.Join(", ", currentNumbers);
+                    }
+                }
             }
             else
             {
@@ -435,7 +540,6 @@ public sealed class ImportService(
                 createdAccounts++;
             }
 
-            var changed = false;
             foreach (var c in imported.CashAccounts)
             {
                 var cash = account.CashAccounts.FirstOrDefault(x => x.Currency == Currencies.Normalize(c.Currency) && !x.IsArchived);
@@ -448,12 +552,34 @@ public sealed class ImportService(
                 cashMap[c.Key] = (account, cash);
             }
 
+            var refCashBySecKey = imported.SecuritiesAccounts.ToDictionary(
+                s => s.Key,
+                s => s.ReferenceCashKey is { } rk && cashMap.TryGetValue(rk, out var rc) ? rc.Cash : null,
+                StringComparer.Ordinal);
             foreach (var s in imported.SecuritiesAccounts)
             {
-                var sec = account.SecuritiesAccounts.FirstOrDefault(x => x.Name == s.Name) ?? (holdingKeys.Contains(s.Key) ? null : account.SecuritiesAccounts.FirstOrDefault());
+                var refCash = refCashBySecKey[s.Key];
+                var refCashId = refCash?.Id;
+                var refCurrency = refCash?.Currency;
+                var exactNameOnly = holdingKeys.Contains(s.Key)
+                    || imported.SecuritiesAccounts.Count(other => refCashBySecKey[other.Key]?.Id == refCashId) > 1;
+                var sec = account.SecuritiesAccounts.FirstOrDefault(x => x.Name.Equals(s.Name, StringComparison.OrdinalIgnoreCase))
+                    ?? (exactNameOnly
+                        ? null
+                        : (refCashId is not null
+                            ? account.SecuritiesAccounts.FirstOrDefault(x => x.DefaultCashAccountId == refCashId && !MentionsOtherCurrency(x.Name, refCurrency))
+                            : null)
+                        ?? (refCurrency is not null
+                            ? account.SecuritiesAccounts.FirstOrDefault(x => ContainsCurrencyToken(x.Name, refCurrency))
+                            : null)
+                        ?? (imported.SecuritiesAccounts.Count > 1
+                            ? null
+                            : account.SecuritiesAccounts.FirstOrDefault(x =>
+                                (refCashId is null || x.DefaultCashAccountId is null || x.DefaultCashAccountId == refCashId)
+                                && (refCurrency is null || !MentionsOtherCurrency(x.Name, refCurrency)))));
                 if (sec is null)
                 {
-                    sec = account.AddSecuritiesAccount(s.Name, s.ReferenceCashKey is { } rk && cashMap.TryGetValue(rk, out var rc) ? rc.Cash.Id : null);
+                    sec = account.AddSecuritiesAccount(s.Name, refCashId);
                     changed = true;
                 }
 
@@ -462,8 +588,13 @@ public sealed class ImportService(
 
             if (changed)
             {
-                await accounts.UpdateAsync(account, ct);
+                changedAccounts.Add(account);
             }
+        }
+
+        foreach (var modified in changedAccounts)
+        {
+            await accounts.UpdateAsync(modified, ct);
         }
 
         if (parsed.Holdings.Count > 0)
@@ -1929,6 +2060,54 @@ public sealed class ImportService(
 
     public Task<IReadOnlyList<ImportBatch>> GetBatchesAsync(Guid userId, CancellationToken ct = default) => batches.GetByOwnerAsync(userId, ct);
 
+    public sealed record ImportBatchSummary(ImportBatch Batch, IReadOnlyList<Guid> AccountIds);
+
+    /// <summary>Historia paczek importu użytkownika ze wszystkimi kontami, na których paczka zapisała lub zmieniła operacje.</summary>
+    public async Task<IReadOnlyList<ImportBatchSummary>> GetBatchHistoryAsync(Guid userId, CancellationToken ct = default)
+    {
+        var list = await batches.GetByOwnerAsync(userId, ct);
+        if (list.Count == 0)
+        {
+            return [];
+        }
+
+        var ownAccounts = await accounts.GetByOwnerAsync(userId, ct);
+        var accountOrder = ownAccounts.Select((a, i) => (a.Id, Index: i)).ToDictionary(x => x.Id, x => x.Index);
+        var txs = ownAccounts.Count == 0
+            ? []
+            : await transactions.GetByBrokerAccountsAsync(ownAccounts.Select(a => a.Id).ToList(), ct);
+        var byBatch = txs.Where(t => t.ImportBatchId is not null)
+            .GroupBy(t => t.ImportBatchId!.Value)
+            .ToDictionary(g => g.Key, g => g.Select(t => t.BrokerAccountId)
+                .Concat(g.Where(t => t.CounterBrokerAccountId is not null).Select(t => t.CounterBrokerAccountId!.Value))
+                .ToHashSet());
+
+        var result = new List<ImportBatchSummary>(list.Count);
+        foreach (var batch in list)
+        {
+            var ids = byBatch.TryGetValue(batch.Id, out var fromTx) ? new HashSet<Guid>(fromTx) : [];
+            var snapshot = ImportBatchSnapshot.Read(batch);
+            foreach (var t in snapshot.Deleted.Concat(snapshot.Updated))
+            {
+                ids.Add(t.BrokerAccountId);
+                if (t.CounterBrokerAccountId is { } counter)
+                {
+                    ids.Add(counter);
+                }
+            }
+
+            if (ids.Count == 0 && batch.BrokerAccountId != Guid.Empty)
+            {
+                ids.Add(batch.BrokerAccountId);
+            }
+
+            var ordered = ids.OrderBy(id => accountOrder.GetValueOrDefault(id, int.MaxValue)).ToList();
+            result.Add(new ImportBatchSummary(batch, ordered));
+        }
+
+        return result;
+    }
+
     public async Task<int> UndoAsync(Guid userId, Guid batchId, CancellationToken ct = default)
     {
         await access.EnsureCanModifyAsync(userId, ct);
@@ -2017,4 +2196,32 @@ public sealed class ImportService(
             .Select(t => byId[t.ImportBatchId!.Value])
             .MaxBy(b => b.ImportedAtUtc);
     }
+
+    private static IEnumerable<string> CurrencyTokens(string name)
+    {
+        var start = -1;
+        for (var i = 0; i <= name.Length; i++)
+        {
+            var letter = i < name.Length && char.IsLetter(name[i]);
+            if (letter && start < 0)
+            {
+                start = i;
+            }
+            else if (!letter && start >= 0)
+            {
+                if (i - start == 3)
+                {
+                    yield return name[start..i];
+                }
+
+                start = -1;
+            }
+        }
+    }
+
+    private static bool ContainsCurrencyToken(string name, string currency) =>
+        CurrencyTokens(name).Any(t => t.Equals(currency, StringComparison.OrdinalIgnoreCase));
+
+    private static bool MentionsOtherCurrency(string name, string? currency) =>
+        currency is not null && CurrencyTokens(name).Any(t => Currencies.Common.Contains(t.ToUpperInvariant()) && !t.Equals(currency, StringComparison.OrdinalIgnoreCase));
 }

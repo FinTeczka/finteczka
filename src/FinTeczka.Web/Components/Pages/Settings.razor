@@ -14,6 +14,7 @@
 @inject ServerSecretsService Secrets
 @inject FinTeczka.Application.Security.TwoFactorService TwoFactorSvc
 @inject TimeProvider Time
+@inject ManualHelpState HelpState
 @using FinTeczka.Application.Security
 @using FinTeczka.Domain.Settings
 @using FinTeczka.Domain.Tax
@@ -436,7 +437,7 @@
     <div class="grid grid-2">
         <div class="card">
             <div class="card-header"><h3><Icon Name="info" Size="18" /> System</h3></div>
-            <div class="stat-line"><span>Wersja</span><span>@AppVersion.Display</span></div>
+            <div class="stat-line"><span>Wersja</span><span>@AppVersion.Display · <button type="button" class="link-btn" @onclick='() => HelpState.Open("nowosci.html")'>Co nowego</button></span></div>
             <div class="stat-line"><span>Katalog danych</span><span class="small wrap">@Configuration["DataDirectory"]</span></div>
             <div class="stat-line"><span>Dostawca notowań</span><span>@(Configuration["MarketData:Provider"] ?? "Yahoo")</span></div>
             <div class="stat-line"><span>Środowisko</span><span>@(Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Production")</span></div>

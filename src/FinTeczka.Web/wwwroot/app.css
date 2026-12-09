@@ -543,6 +543,23 @@ html.navigating main.content { opacity: .6; pointer-events: none; transition: op
     border-bottom: 1px solid var(--border);
 }
 .topbar-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.release-pill {
+    display: inline-flex; align-items: center; height: 30px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+    overflow: hidden; font-size: .8rem; font-weight: 600;
+}
+.release-pill-btn {
+    display: inline-flex; align-items: center; gap: 5px; height: 100%; padding: 0 8px 0 10px;
+    border: 0; background: transparent; color: inherit; cursor: pointer; font: inherit; white-space: nowrap;
+}
+.release-pill-btn:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.release-pill-close {
+    display: inline-grid; place-items: center; width: 24px; height: 100%;
+    border: 0; border-left: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+    background: transparent; color: inherit; cursor: pointer; opacity: .75;
+}
+.release-pill-close:hover { opacity: 1; background: color-mix(in srgb, var(--accent) 14%, transparent); }
+@media (max-width: 640px) { .release-pill-btn span { display: none; } .release-pill-btn { padding: 0 8px; } }
 .inline-form { display: inline; margin: 0; }
 
 .content { padding: 24px; max-width: 1600px; width: 100%; margin: 0 auto; }

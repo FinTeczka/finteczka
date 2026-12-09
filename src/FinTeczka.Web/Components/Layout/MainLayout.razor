@@ -49,6 +49,17 @@ else
                             title="@(Ctx.WideLayout ? "Szerokość strony: pełna - kliknij, by wrócić do standardowej" : "Szerokość strony: standardowa - kliknij, by wykorzystać cały ekran")">
                         <span class="when-standard"><Icon Name="width-full" /></span><span class="when-wide"><Icon Name="width-standard" /></span>
                     </button>
+                    @if (unseenRelease is { } release)
+                    {
+                        <span class="release-pill">
+                            <button type="button" class="release-pill-btn" @onclick="OpenReleaseNotesAsync" title="@($"Nowości w wydaniu: {release.Title}")">
+                                <Icon Name="sparkles" Size="14" /><span>Co nowego</span>
+                            </button>
+                            <button type="button" class="release-pill-close" @onclick="DismissReleaseNotesAsync" title="Ukryj powiadomienie" aria-label="Ukryj powiadomienie">
+                                <Icon Name="x" Size="12" />
+                            </button>
+                        </span>
+                    }
                     <a class="icon-btn" href="instrukcja/index.html" target="_blank" rel="noopener" title="Instrukcja użytkownika (lokalna)"><Icon Name="help" /></a>
                     <button class="icon-btn" title="Motyw: @ThemeLabel" @onclick="CycleTheme"><Icon Name="@ThemeIcon" /></button>
                     <form method="post" action="account/logout" class="inline-form">
@@ -137,6 +148,10 @@ else
     private string ThemeLabel => Ctx.Theme switch { "light" => "jasny", "dark" => "ciemny", _ => "systemowy" };
 
     [Inject] private UserService Users { get; set; } = default!;
+    [Inject] private SettingsService Settings { get; set; } = default!;
+    [Inject] private LocalManualService Manual { get; set; } = default!;
+    [Inject] private ManualHelpState HelpState { get; set; } = default!;
+    [Inject] private IAppClock Clock { get; set; } = default!;
     [Inject] private FinTeczka.Application.Security.UserKeyService Keys { get; set; } = default!;
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
     private bool authChecked;
@@ -144,6 +159,7 @@ else
     private bool themeDetected;
     private bool layoutReady;
     private string? keyClaim;
+    private ManualRelease? unseenRelease;
 
     private enum KeyBannerKind { PendingCode, NeedsRecovery, Unavailable, Locked }
 
@@ -171,6 +187,85 @@ else
         if (authenticated)
         {
             await Ctx.InitializeAsync();
+            await LoadReleaseNoticeAsync();
+        }
+    }
+
+    /// <summary>
+    /// Jednorazowe powiadomienie o nowym wydaniu (z lokalnego rozdziału „Co nowego”). Świeżo założone konta zapisują bieżące
+    /// wydanie po cichu, żeby nie pokazywać listy zmian przy pierwszym uruchomieniu programu.
+    /// </summary>
+    private async Task LoadReleaseNoticeAsync()
+    {
+        if (!Ctx.IsInitialized || Ctx.IsDemo || Keys.IsEnabled(Ctx.UserId) && !Keys.IsUnlocked(Ctx.UserId))
+        {
+            return;
+        }
+
+        var latest = Manual.GetLatestRelease();
+        if (latest is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var seen = await Settings.GetLastSeenReleaseAsync(Ctx.UserId);
+            if (string.Equals(seen, latest.Id, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            if (seen is null && Clock.UtcNow - Ctx.CreatedAtUtc < TimeSpan.FromHours(1))
+            {
+                await Settings.SetLastSeenReleaseAsync(Ctx.UserId, latest.Id);
+                return;
+            }
+
+            unseenRelease = latest;
+        }
+        catch
+        {
+            // Brak odczytu ustawienia nie może zatrzymać załadowania układu strony.
+        }
+    }
+
+    private async Task OpenReleaseNotesAsync()
+    {
+        if (unseenRelease is not { } release)
+        {
+            return;
+        }
+
+        unseenRelease = null;
+        HelpState.Open(release.Href, release.Title);
+        await MarkReleaseSeenAsync(release.Id);
+    }
+
+    private async Task DismissReleaseNotesAsync()
+    {
+        if (unseenRelease is not { } release)
+        {
+            return;
+        }
+
+        unseenRelease = null;
+        await MarkReleaseSeenAsync(release.Id);
+    }
+
+    private async Task MarkReleaseSeenAsync(string releaseId)
+    {
+        if (Ctx.IsDemo)
+        {
+            return;
+        }
+
+        try
+        {
+            await Settings.SetLastSeenReleaseAsync(Ctx.UserId, releaseId);
+        }
+        catch
+        {
         }
     }
 

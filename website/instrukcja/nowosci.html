@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Co nowego - Instrukcja FinTeczki</title>
+<meta name="description" content="Lista nowości, usprawnień i poprawek w kolejnych wydaniach FinTeczki.">
+<link rel="canonical" href="https://finteczka.pl/instrukcja/nowosci.html">
+<link rel="license" href="./#prawa">
+<meta name="color-scheme" content="dark light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="icon" href="../img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/manual.css">
+<script src="../js/manual.js" defer></script>
+</head>
+<body data-chapter="nowosci">
+<a class="skip" href="#tresc">Przejdź do treści</a>
+<header class="m-top">
+    <a class="m-brand" href="../" aria-label="FinTeczka - strona programu"><img src="../img/logo.svg" width="30" height="30" alt=""><span>Fin<b>Teczka</b></span></a>
+    <a class="m-title" href="./">Instrukcja</a>
+    <div class="m-tools"><a class="m-btn" href="../">Strona programu</a></div>
+</header>
+<div class="m-layout">
+<nav class="m-side" aria-label="Rozdziały"><a href="./">Początek</a><div class="g">Na start</div><a href="pierwsze-kroki.html">Pierwsze kroki</a><a href="bezpieczenstwo.html">Logowanie i ochrona danych</a><div class="g">Przegląd</div><a href="pulpit.html">Pulpit i kalendarz</a><a href="konta.html">Konta i instytucje</a><a href="majatek-i-cele.html">Majątek i cele</a><div class="g">Inwestycje</div><a href="portfel.html">Portfel i transakcje</a><a href="obligacje.html">Obligacje skarbowe</a><div class="g">Rynek</div><a href="rynek.html">Notowania i instrumenty</a><div class="g">Analiza</div><a href="wskazniki.html">Wskaźniki: wyniki i ryzyko</a><a href="wskazniki-struktura.html">Wskaźniki: struktura i dochód</a><a href="podatki.html">Podatki i symulator podatkowy</a><div class="g">Dom i budżet</div><a href="wydatki.html">Wydatki</a><a href="nieruchomosci.html">Nieruchomości</a><a href="media.html">Media i fotowoltaika</a><div class="g">Dla bliskich</div><a href="dla-bliskich.html">Czerwona teczka i udostępnianie</a><div class="g">Dane</div><a href="import.html">Import, eksport i raporty</a><a href="ustawienia.html">Ustawienia</a><a href="administracja.html">Instalacja i administracja</a><div class="g">Na koniec</div><a href="nowosci.html" aria-current="page">Co nowego</a><a href="slownik.html">Słownik pojęć</a></nav>
+<main class="m-doc" id="tresc">
+    <p class="m-crumb">Instrukcja · Na koniec</p>
+    <h1>Co nowego w FinTeczce</h1>
+    <p class="lead">Najważniejsze nowości, usprawnienia i poprawki w kolejnych wydaniach programu - od najnowszego w dół. Każdy wpis podaje od razu miejsce w instrukcji, gdzie opisano daną funkcję.</p>
+
+    <section id="v2026-12-09">
+        <h2>2026.12.09 · Paczki ZIP z XTB, Plany Inwestycyjne i Historia importów</h2>
+        <ul>
+            <li><b>Import całych paczek ZIP z podkatalogami kont</b> - zamiast rozpakowywać archiwum i wybierać osobne pliki, możesz przeciągnąć jeden plik <code>.zip</code> (np. eksport XTB z podkatalogami numerów kont). Szczegóły: <a href="import.html#lista-zrodel">Import → Lista źródeł</a>.</li>
+            <li><b>Osobne przypisanie rachunków walutowych XTB</b> - przy wczytywaniu raportów PLN, EUR i USD naraz każdy rachunek pojawia się w kroku przypisania kont osobno z numerem konta, więc można je podpiąć pod 3 osobne konta (<code>XTB PLN</code>, <code>XTB EUR</code>, <code>XTB USD</code>) albo wszystkie pod jedno wspólne konto XTB. Program dopasowuje istniejące konta automatycznie po numerze i walucie.</li>
+            <li><b>Plany Inwestycyjne XTB</b> - wewnętrzne przelewy na subkonto planu (<code>Subaccount transfer</code>) parują się jako zero-saldowy ślad bez wpływu na gotówkę, wpłaty netto i podatki oraz bez mylącego ostrzeżenia o zmianie numeru konta.</li>
+            <li><b>Historia importów dla paczek wielokontowych</b> - kolumna <span class="ui">Rachunek</span> pokazuje wszystkie konta objęte danym importem, a nie tylko pierwsze.</li>
+            <li><b>Nowości po aktualizacji</b> - ten rozdział instrukcji oraz jednorazowy przycisk <span class="ui">Co nowego</span> w górnym pasku po zainstalowaniu nowej wersji.</li>
+        </ul>
+    </section>
+
+    <section id="v2026-12-07">
+        <h2>2026.12.07 · Katalog instrumentów: „Posiadane” i poprawka „Wygasłe opcje”</h2>
+        <ul>
+            <li><b>Przełącznik „Posiadane” w katalogu instrumentów</b> - zawęża tabelę na stronie <span class="ui">Rynek → Instrumenty</span> wyłącznie do walorów aktualnie posiadanych w portfelu, przelicza liczniki rodzajów i pamięta wybór między wizytami. Szczegóły: <a href="rynek.html#katalog-filtry">Notowania i instrumenty → Filtry</a>.</li>
+            <li><b>Poprawiony filtr „Wygasłe opcje”</b> - kliknięcie przycisku zawęża teraz tabelę wyłącznie do opcji po terminie wygaśnięcia (niezależnie od zapamiętanego filtra rodzajów) i cofa stronicowanie na pierwszą stronę.</li>
+            <li><b>Spójniejsze filtry administratora i wyszukiwania</b> - przycisk <span class="ui">Ręczne do sprawdzenia</span> pokazuje wszystkie ręczne wpisy bez blokowania przez pozostałe filtry, a pole <span class="ui">Filtruj…</span> cofa tabelę na pierwszą stronę.</li>
+        </ul>
+    </section>
+
+    <section id="v2026-12-06">
+        <h2>2026.12.06 · Otwarty kod edycji Podstawowej (AGPL-3.0) i pełny Core</h2>
+        <ul>
+            <li><b>Otwarty kod edycji Podstawowej (Core)</b> - cała darmowa wersja programu (portfel, obligacje skarbowe, OKI, spadek w USA, powiadomienia e-mail i Pushover, wydatki, nieruchomości, fotowoltaika, czerwona teczka, importy i eksporty) jest dostępna jako otwarty kod na licencji GNU AGPL-3.0. Szczegóły: <a href="administracja.html">Instalacja i administracja</a>.</li>
+            <li><b>Powiadomienia oraz kalkulatory OKI i spadku w USA w wersji Podstawowej</b> - alerty i raporty okresowe oraz estymacja podatku OKI i progu podatku spadkowego w USA są dostępne bez licencji Plus.</li>
+            <li><b>Prostsze pobieranie notowań i fundamentów</b> - bez zewnętrznej usługi pośredniczącej; program pobiera dane bezpośrednio ze źródeł skonfigurowanych w <a href="ustawienia.html#zrodla-danych">Ustawienia → Źródła danych</a>.</li>
+        </ul>
+    </section>
+</main>
+<aside class="m-toc" aria-label="Na tej stronie"></aside>
+</div>
+<footer class="m-foot">
+    <p>FinTeczka nie jest doradztwem inwestycyjnym ani podatkowym - wyliczenia są pomocnicze, a za decyzje i treść zeznań odpowiada użytkownik.</p>
+    <p>Instrukcja, jej rysunki i zrzuty ekranu są chronione prawem autorskim. Wolno je czytać i podawać do nich odnośniki; kopiowanie i publikowanie w innym miejscu wymaga zgody - <a href="./#prawa">zasady korzystania</a>.</p>
+    <p>Ta strona nie używa ciasteczek, statystyk ani zewnętrznych skryptów. © 2026 FinTeczka</p>
+</footer>
+</body>
+</html>

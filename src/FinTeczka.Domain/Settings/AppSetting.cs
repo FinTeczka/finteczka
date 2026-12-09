@@ -165,6 +165,8 @@ public static class SettingKeys
     public const string CatalogTypeFilter = "Catalog.TypeFilter";
     /// <summary>Ustawienie użytkownika: katalog instrumentów zawężony wyłącznie do walorów aktualnie posiadanych w portfelu.</summary>
     public const string CatalogHeldOnly = "Catalog.HeldOnly";
+    /// <summary>Ustawienie użytkownika: identyfikator ostatnio widzianego wydania z rozdziału „Co nowego” (np. „v2026-12-09”).</summary>
+    public const string LastSeenRelease = "Ui.LastSeenRelease";
     /// <summary>
     /// Ustawienie użytkownika: wygląd tabel (JSON: klucz tabeli → ustawienia tabeli Radzen - sortowanie, filtry, widoczne kolumny, ich kolejność
     /// i szerokości, grupy, liczba wierszy); obszar profilu - filtry bywają nazwami kont i kwotami.

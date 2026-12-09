@@ -8,6 +8,9 @@ namespace FinTeczka.Web.Services;
 /// <summary>Wycięty fragment lokalnej instrukcji użytkownika do pokazania w oknie podpowiedzi („?”).</summary>
 public sealed record ManualSnippet(string Title, string BodyHtml, string FullUrl);
 
+/// <summary>Najnowsze wydanie opisane w lokalnym rozdziale „Co nowego” (<c>nowosci.html</c>).</summary>
+public sealed record ManualRelease(string Id, string Title, string Href);
+
 /// <summary>
 /// Czyta lokalne pliki instrukcji z katalogu <c>manual/instrukcja/</c> obok programu i wyciąga samo kliknięte hasło
 /// (<c>&lt;div class="ind" id="…"&gt;</c>, sekcję, rozdział albo definicję ze słownika) do szybkiego podglądu w oknie
@@ -17,13 +20,18 @@ public sealed partial class LocalManualService
 {
     private readonly string manualDir;
     private readonly ConcurrentDictionary<string, ManualSnippet?> cache = new(StringComparer.Ordinal);
+    private readonly Lazy<ManualRelease?> latestRelease;
 
     public LocalManualService()
         : this(Path.Combine(AppContext.BaseDirectory, "manual", "instrukcja"))
     {
     }
 
-    public LocalManualService(string manualDirectory) => manualDir = manualDirectory;
+    public LocalManualService(string manualDirectory)
+    {
+        manualDir = manualDirectory;
+        latestRelease = new Lazy<ManualRelease?>(LoadLatestRelease);
+    }
 
     [GeneratedRegex(@"^[a-z0-9-]+\.html$", RegexOptions.Compiled)]
     private static partial Regex SafeFileName();
@@ -54,6 +62,31 @@ public sealed partial class LocalManualService
 
     [GeneratedRegex(@"src=""\.\./img/", RegexOptions.Compiled)]
     private static partial Regex RelativeImgSrc();
+
+    [GeneratedRegex(@"<section\b[^>]*\bid=""([a-z0-9-]+)""[^>]*>\s*<h2(?:\s[^>]*)?>(.*?)</h2>", RegexOptions.Compiled | RegexOptions.Singleline | RegexOptions.IgnoreCase)]
+    private static partial Regex FirstReleaseSection();
+
+    /// <summary>Najnowsze (pierwsze od góry) wydanie z lokalnego pliku <c>nowosci.html</c>, albo null gdy plik nie istnieje.</summary>
+    public ManualRelease? GetLatestRelease() => latestRelease.Value;
+
+    private ManualRelease? LoadLatestRelease()
+    {
+        var path = Path.Combine(manualDir, "nowosci.html");
+        if (!File.Exists(path))
+        {
+            return null;
+        }
+
+        var html = File.ReadAllText(path, Encoding.UTF8);
+        var match = FirstReleaseSection().Match(html);
+        if (!match.Success)
+        {
+            return null;
+        }
+
+        var id = match.Groups[1].Value;
+        return new ManualRelease(id, CleanText(match.Groups[2].Value), $"nowosci.html#{id}");
+    }
 
     /// <summary>Zwraca tytuł, treść HTML i pełny adres lokalny dla ścieżki typu „wskazniki.html#realny-xirr” lub „podatki.html”.</summary>
     public ManualSnippet? GetSnippet(string rawHref, string? fallbackText = null)

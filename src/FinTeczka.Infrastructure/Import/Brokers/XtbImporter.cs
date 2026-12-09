@@ -12,17 +12,17 @@ namespace FinTeczka.Infrastructure.Import.Brokers;
 
 /// <summary>
 /// Import raportów XTB (xStation → Historia → eksport XLSX). Jeden plik na rachunek walutowy
-/// (np. PLN_2_…xlsx, EUR_1_…xlsx, USD_3_…xlsx) - wszystkie trafiają do jednego konta XTB
-/// z osobnymi rachunkami pieniężnymi i papierów dla każdej waluty.
+/// (np. PLN_2_…xlsx, EUR_1_…xlsx, USD_3_…xlsx) - każdy rachunek walutowy pojawia się w kroku przypisania kont osobno
+/// (z numerem konta), więc można go podpiąć pod osobne konta (XTB PLN / XTB EUR / XTB USD) albo wszystkie pod jedno wspólne konto XTB.
 /// Arkusze: Cash Operations (operacje), Closed Positions i Open Positions (partie nabyte przed okresem raportu).
 /// </summary>
 public sealed partial class XtbImporter : ITransactionImporter
 {
-    public const string AccountKey = "xtb";
+    public static string AccountKeyFor(string currency) => $"xtb-{currency}";
 
     public string Key => "xtb";
     public string DisplayName => "XTB";
-    public string Description => "Raport z xStation (Historia konta → Eksport → XLSX). Zaznacz od razu pliki wszystkich rachunków walutowych (PLN, EUR, USD). Importuj raporty od najstarszego.";
+    public string Description => "Raport z xStation (Historia konta → Eksport → XLSX). Zaznacz od razu pliki wszystkich rachunków walutowych (PLN, EUR, USD) albo wrzuć całą paczkę ZIP z podkatalogami kont - w podglądzie każdy rachunek przypiszesz osobno albo do jednego konta. Importuj raporty od najstarszego.";
     public BrokerKind Broker => BrokerKind.Xtb;
     public IReadOnlyList<string> FileExtensions => [".xlsx"];
     public bool IsMock => false;
@@ -187,12 +187,15 @@ public sealed partial class XtbImporter : ITransactionImporter
         }
         var currencies = state.Currencies.OrderBy(c => c == "PLN" ? 0 : 1).ThenBy(c => c).ToList();
         var result = state.Result;
-        result.Accounts.Add(new ImportedBrokerAccount(AccountKey, "XTB", BrokerKind.Xtb, currencies.FirstOrDefault() ?? "PLN",
-            currencies.Select(c => new ImportedCashAccount(CashKey(c), $"XTB {c}", c)).ToList(),
-            currencies.Select(c => new ImportedSecuritiesAccount(SecKey(c), $"Papiery ({c})", CashKey(c))).ToList())
+        foreach (var c in currencies)
         {
-            AccountNumber = string.Join(", ", state.AccountNumbers.Distinct()),
-        });
+            result.Accounts.Add(new ImportedBrokerAccount(AccountKeyFor(c), $"XTB {c}", BrokerKind.Xtb, c,
+                [new ImportedCashAccount(CashKey(c), $"XTB {c}", c)],
+                [new ImportedSecuritiesAccount(SecKey(c), $"Papiery ({c})", CashKey(c))])
+            {
+                AccountNumber = state.AccountByCurrency.GetValueOrDefault(c),
+            });
+        }
         result.Instruments.AddRange(state.Instruments.Values);
         return result;
     }
@@ -207,7 +210,7 @@ public sealed partial class XtbImporter : ITransactionImporter
         /// <summary>Numer wczytywanego pliku - do rozróżnienia powtórzeń z nakładających się raportów od identycznych wierszy jednego pliku.</summary>
         public int FileIndex { get; set; }
         public Dictionary<string, ImportedInstrument> Instruments { get; } = new(StringComparer.OrdinalIgnoreCase);
-        public List<(DateTime Time, string Currency, decimal Amount, string Id, string Comment)> Transfers { get; } = [];
+        public List<TransferRow> Transfers { get; } = [];
 
         /// <summary>Okresy (UTC) objęte arkuszami Cash Operations - zakupy i sprzedaże z tych okresów są w operacjach gotówkowych.</summary>
         public Dictionary<string, List<(DateTime From, DateTime To)>> Coverage { get; } = [];
@@ -267,7 +270,9 @@ public sealed partial class XtbImporter : ITransactionImporter
 
     /// <summary>Wiersz arkusza Cash Operations: plik (numer, nazwa, z kiedy jest raport) i pola operacji.</summary>
     private sealed record CashRow(int File, string FileName, ReportStamp Report, string Type, string Instrument, string Ticker, string Category,
-        DateTime TimeUtc, decimal Amount, string Id, string Comment, string PositionId);
+        DateTime TimeUtc, decimal Amount, string Id, string Comment, string Product, string PositionId);
+
+    private sealed record TransferRow(DateTime Time, string Currency, decimal Amount, string Id, string Comment, string Type, string Product);
 
     /// <summary>
     /// Plik, którego wiersz Total nie jest sumą wierszy arkusza: suma z pliku, suma wierszy (<paramref name="RowsSum"/> - wszystkich z kwotą,
@@ -406,7 +411,7 @@ public sealed partial class XtbImporter : ITransactionImporter
         var h = rows[header];
         int cType = Col(h, "Type", "Typ"), cInstrument = Col(h, "Instrument"), cTicker = Col(h, "Ticker"), cCategory = Col(h, "Category", "Kategoria"),
             cTime = Col(h, "Time", "Czas"), cAmount = Col(h, "Amount", "Kwota"), cId = Col(h, "ID"), cComment = Col(h, "Comment", "Komentarz"),
-            cPosition = Col(h, "Position ID", "ID pozycji");
+            cProduct = Col(h, "Product", "Produkt"), cPosition = Col(h, "Position ID", "ID pozycji");
 
         var list = state.CashRows.TryGetValue(currency, out var known) ? known : state.CashRows[currency] = [];
         var totals = new List<(decimal? Amount, bool AfterTotal)>();
@@ -475,7 +480,7 @@ public sealed partial class XtbImporter : ITransactionImporter
 
             lastRowUtc = lastRowUtc is { } last && last > timeUtc.Value ? last : timeUtc.Value;
             var cashRow = new CashRow(state.FileIndex, fileName, report, type, At(row, cInstrument), At(row, cTicker).Trim(), At(row, cCategory).Trim(),
-                timeUtc.Value, amount.Value, id, At(row, cComment).Trim(), PositionId(state, At(row, cPosition)));
+                timeUtc.Value, amount.Value, id, At(row, cComment).Trim(), At(row, cProduct).Trim(), PositionId(state, At(row, cPosition)));
             if (id.Length > 0)
             {
                 var seenRows = seen.TryGetValue(id, out var existing) ? existing : seen[id] = [];
@@ -735,7 +740,7 @@ public sealed partial class XtbImporter : ITransactionImporter
             }
             else if (t.Contains("transfer") || t.Contains("przelew"))
             {
-                state.Transfers.Add((time, currency, amount, id, comment));
+                state.Transfers.Add(new TransferRow(time, currency, amount, id, comment, type, row.Product));
             }
             else if (IsOption(category, type))
             {
@@ -1714,33 +1719,92 @@ public sealed partial class XtbImporter : ITransactionImporter
         Note = $"Partia z raportu XTB (pozycja {positionId}, zakup przed okresem raportu)",
     };
 
-    /// <summary>Przelewy między rachunkami walutowymi XTB: para ujemny/dodatni w ciągu 2 minut → wymiana walut.</summary>
+    private static bool IsSubaccountTransfer(TransferRow row) =>
+        row.Type.Contains("subaccount", StringComparison.OrdinalIgnoreCase)
+        || row.Type.Contains("subkont", StringComparison.OrdinalIgnoreCase)
+        || row.Product.Contains("plan", StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsInvestmentPlan(TransferRow a, TransferRow b) =>
+        a.Product.Contains("plan", StringComparison.OrdinalIgnoreCase) || b.Product.Contains("plan", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Przelewy między rachunkami XTB: najpierw bliźniacze przelewy wewnętrzne na subkonto (np. Plany Inwestycyjne: ta sama waluta i kwota)
+    /// jako zero-saldowy ślad z oboma identyfikatorami, potem pary między rachunkami walutowymi w ciągu 2 minut → wymiana walut.
+    /// </summary>
     private static void PairTransfers(State state)
     {
         // Powtórzenia z nakładających się raportów odsiało już CollectCashRows - tu zostają wszystkie różne przelewy (także bez ID albo ze wspólnym ID).
         var pending = state.Transfers.OrderBy(t => t.Time).ToList();
+
+        // 1) Przelewy między głównym rachunkiem a subkontem (np. My Trades ↔ Investment Plans): ta sama waluta i dokładnie przeciwna kwota.
+        //    Parowane przed wymianami walut, żeby przelew na plan inwestycyjny nie zabrał strony pobliskiego przewalutowania ani drugiego planu.
+        for (var i = 0; i < pending.Count;)
+        {
+            var current = pending[i];
+            if (!IsSubaccountTransfer(current))
+            {
+                i++;
+                continue;
+            }
+
+            var matchIndex = pending
+                .Select((p, idx) => (Row: p, Index: idx))
+                .Where(x => x.Index != i && x.Row.Currency == current.Currency && x.Row.Amount == -current.Amount
+                            && Math.Abs((x.Row.Time - current.Time).TotalSeconds) <= 120)
+                .OrderBy(x => IsSubaccountTransfer(x.Row) ? 0 : 1)
+                .ThenBy(x => !string.IsNullOrEmpty(current.Comment) && string.Equals(x.Row.Comment, current.Comment, StringComparison.OrdinalIgnoreCase) ? 0 : 1)
+                .ThenBy(x => Math.Abs((x.Row.Time - current.Time).TotalMilliseconds))
+                .Select(x => (int?)x.Index)
+                .FirstOrDefault();
+            if (matchIndex is not { } matched)
+            {
+                i++;
+                continue;
+            }
+
+            var match = pending[matched];
+            pending.RemoveAt(Math.Max(i, matched));
+            pending.RemoveAt(Math.Min(i, matched));
+            if (matched < i)
+            {
+                i--;
+            }
+
+            var (outgoing, incoming) = current.Amount < 0 ? (current, match) : (match, current);
+            var label = IsInvestmentPlan(outgoing, incoming) ? "Przelew na subkonto planu inwestycyjnego XTB" : "Przelew na subkonto XTB";
+            var note = outgoing.Comment.Length > 0 ? $"{label}: {outgoing.Comment}" : label;
+            state.Result.Transactions.Add(Cancellation(outgoing.Currency, outgoing.Time, Math.Abs(outgoing.Amount),
+                [new ImportedPart($"xtb:op:{outgoing.Id}", outgoing.Amount, false), new ImportedPart($"xtb:op:{incoming.Id}", incoming.Amount, false)],
+                note));
+        }
+
+        // 2) Pozostałe przelewy (wymiana walut między rachunkami XTB albo para w jednej walucie o tej samej kwocie).
         while (pending.Count > 0)
         {
             var current = pending[0];
             pending.RemoveAt(0);
-            var match = pending.Where(p => Math.Sign(p.Amount) == -Math.Sign(current.Amount) && Math.Abs((p.Time - current.Time).TotalSeconds) <= 120)
-                .Cast<(DateTime, string, decimal, string, string)?>().FirstOrDefault();
-            if (match is { } m)
+            var match = pending
+                .Where(p => Math.Sign(p.Amount) == -Math.Sign(current.Amount) && Math.Abs((p.Time - current.Time).TotalSeconds) <= 120
+                            && (p.Currency != current.Currency || p.Amount == -current.Amount))
+                .OrderBy(p => p.Currency != current.Currency ? 0 : 1)
+                .ThenBy(p => Math.Abs((p.Time - current.Time).TotalMilliseconds))
+                .FirstOrDefault();
+            if (match is not null)
             {
-                pending.Remove(m);
-                var (outgoing, incoming) = current.Amount < 0 ? (current, ((DateTime, string, decimal, string, string))m) : (((DateTime, string, decimal, string, string))m, current);
+                pending.Remove(match);
+                var (outgoing, incoming) = current.Amount < 0 ? (current, match) : (match, current);
                 state.Result.Transactions.Add(new ImportedTransaction
                 {
                     // Obie strony: zapisana wcześniej sama strona przychodząca (wpłata) zostanie zastąpiona, a późniejsza - pominięta.
-                    ExternalId = ImportedTransaction.CombineIds($"xtb:op:{outgoing.Item4}", $"xtb:op:{incoming.Item4}"),
-                    Type = outgoing.Item2 == incoming.Item2 ? TransactionType.CashTransfer : TransactionType.CurrencyExchange,
-                    Date = outgoing.Item1,
-                    CashKey = CashKey(outgoing.Item2),
-                    CounterCashKey = CashKey(incoming.Item2),
-                    GrossAmount = Math.Abs(outgoing.Item3),
-                    CounterAmount = Math.Abs(incoming.Item3),
-                    Currency = outgoing.Item2,
-                    CounterCurrency = incoming.Item2,
+                    ExternalId = ImportedTransaction.CombineIds($"xtb:op:{outgoing.Id}", $"xtb:op:{incoming.Id}"),
+                    Type = outgoing.Currency == incoming.Currency ? TransactionType.CashTransfer : TransactionType.CurrencyExchange,
+                    Date = outgoing.Time,
+                    CashKey = CashKey(outgoing.Currency),
+                    CounterCashKey = CashKey(incoming.Currency),
+                    GrossAmount = Math.Abs(outgoing.Amount),
+                    CounterAmount = Math.Abs(incoming.Amount),
+                    Currency = outgoing.Currency,
+                    CounterCurrency = incoming.Currency,
                     Note = "Przelew między rachunkami XTB",
                 });
                 continue;
@@ -1857,8 +1921,10 @@ public sealed partial class XtbImporter : ITransactionImporter
             return m.Groups["cur"].Value;
         }
 
-        // Podsumowanie arkusza Open Positions: "Open position value | kwota | WALUTA".
-        return openSheet.Where(r => r.Length >= 4 && r[1].Contains("position value", StringComparison.OrdinalIgnoreCase))
+        // Podsumowanie arkusza Open Positions: "Open position value | kwota | WALUTA" (albo po polsku „Wartość otwartych pozycji”).
+        return openSheet.Where(r => r.Length >= 4
+                && (r[1].Contains("position value", StringComparison.OrdinalIgnoreCase)
+                    || r[1].Contains("otwartych pozycji", StringComparison.OrdinalIgnoreCase)))
             .Select(r => r[3].Trim().ToUpperInvariant()).FirstOrDefault(c => c.Length == 3);
     }
 

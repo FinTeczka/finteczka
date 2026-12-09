@@ -19,6 +19,7 @@ public sealed class UserContext(AuthenticationStateProvider auth, UserService us
     public bool IsAdmin { get; private set; }
     /// <summary>Konto demonstracyjne - wszystko tylko do podglądu (jak udostępniony portfel).</summary>
     public bool IsDemo { get; private set; }
+    public DateTime CreatedAtUtc { get; private set; }
     public string Theme { get; private set; } = "auto";
 
     /// <summary>
@@ -89,6 +90,7 @@ public sealed class UserContext(AuthenticationStateProvider auth, UserService us
             DisplayName = string.IsNullOrWhiteSpace(user.DisplayName) ? user.UserName : user.DisplayName;
             IsAdmin = user.IsAdmin;
             IsDemo = user.IsDemo;
+            CreatedAtUtc = user.CreatedAtUtc;
             Theme = UserService.NormalizeTheme(user.Theme);
             IsDark = Theme == "dark" || (Theme == "auto" && _initialDark == true);
             OwnerId = user.Id;

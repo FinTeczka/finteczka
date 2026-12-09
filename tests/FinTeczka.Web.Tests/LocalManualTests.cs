@@ -27,19 +27,34 @@ public sealed class LocalManualTests
         Assert.NotNull(glossary);
         Assert.Contains("TWR", glossary.Title, StringComparison.Ordinal);
         Assert.Null(manual.GetSnippet("../index.html"));
+
+        // Rozdział „Co nowego” i odczyt najnowszego wydania do pigułki po aktualizacji.
+        var latest = manual.GetLatestRelease();
+        Assert.NotNull(latest);
+        Assert.StartsWith("v20", latest.Id, StringComparison.Ordinal);
+        Assert.Equal($"nowosci.html#{latest.Id}", latest.Href);
+        var releaseSnippet = manual.GetSnippet(latest.Href);
+        Assert.NotNull(releaseSnippet);
+        Assert.Contains("ZIP", releaseSnippet.BodyHtml, StringComparison.OrdinalIgnoreCase);
+        Assert.NotNull(manual.GetSnippet("nowosci.html"));
     }
 
     [Fact]
     public void Embedded_manual_assets_are_copied_to_web_output_for_local_serving()
     {
-        var webBin = Path.Combine(RepoPaths.Root(), "src", "FinTeczka.Web", "bin", "Release", "net10.0");
+#if DEBUG
+        const string configuration = "Debug";
+#else
+        const string configuration = "Release";
+#endif
+        var webBin = Path.Combine(RepoPaths.Root(), "src", "FinTeczka.Web", "bin", configuration, "net10.0");
         if (!Directory.Exists(webBin))
         {
-            webBin = Path.Combine(RepoPaths.Root(), "src", "FinTeczka.Web", "bin", "Debug", "net10.0");
+            webBin = Path.Combine(RepoPaths.Root(), "src", "FinTeczka.Web", "bin", configuration == "Debug" ? "Release" : "Debug", "net10.0");
         }
 
         var manualRoot = Path.Combine(webBin, "manual");
-        foreach (var rel in new[] { "instrukcja/index.html", "instrukcja/slownik.html", "regulamin.html", "prywatnosc.html", "css/manual.css", "js/manual.js", "js/manual-index.js", "img/logo.svg" })
+        foreach (var rel in new[] { "instrukcja/index.html", "instrukcja/nowosci.html", "instrukcja/slownik.html", "regulamin.html", "prywatnosc.html", "css/manual.css", "js/manual.js", "js/manual-index.js", "img/logo.svg" })
         {
             var full = Path.Combine(manualRoot, rel);
             Assert.True(File.Exists(full), $"Brak pliku lokalnej instrukcji w wyjściu: manual/{rel}");

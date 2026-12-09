@@ -292,6 +292,17 @@ public sealed class SettingsService(ISettingsRepository repository, IUserReposit
         await SetUserSettingAsync(userId, SettingKeys.CatalogHeldOnly, heldOnly ? "true" : "false", ct);
     }
 
+    /// <summary>Ostatnie wydanie z rozdziału „Co nowego”, które użytkownik widział albo zamknął (null - jeszcze nie zapisano).</summary>
+    public Task<string?> GetLastSeenReleaseAsync(Guid userId, CancellationToken ct = default) =>
+        GetUserSettingAsync(userId, SettingKeys.LastSeenRelease, ct);
+
+    /// <summary>Zapisuje ostatnio widziane wydanie użytkownika (na wspólnym koncie demonstracyjnym pomijane).</summary>
+    public async Task SetLastSeenReleaseAsync(Guid userId, string releaseId, CancellationToken ct = default)
+    {
+        await DemoGuard.EnsureNotDemoAsync(users, userId, ct);
+        await SetUserSettingAsync(userId, SettingKeys.LastSeenRelease, releaseId.Trim(), ct);
+    }
+
     /// <summary>Docelowe udziały klas aktywów właściciela portfela (klasa → procent); bez planu - puste.</summary>
     public async Task<IReadOnlyDictionary<string, decimal>> GetTargetAllocationAsync(Guid userId, CancellationToken ct = default)
     {

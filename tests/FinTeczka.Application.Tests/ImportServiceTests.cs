@@ -1146,7 +1146,7 @@ public class ImportServiceTests
         return await host.Import.CommitAsync(new ImportCommitRequest
         {
             OwnerUserId = userId, FileName = fileName, Parsed = parsed, ResolveInstrumentsOnline = false,
-            AccountMapping = account is null ? [] : new() { [Infrastructure.Import.Brokers.XtbImporter.AccountKey] = account.Id },
+            AccountMapping = account is null ? [] : parsed.Accounts.ToDictionary(a => a.Key, _ => (Guid?)account.Id),
         });
     }
 
@@ -1353,10 +1353,11 @@ public class ImportServiceTests
         foreach (var file in files)
         {
             var account = (await host.Access.GetOwnAccountsAsync(user.Id)).SingleOrDefault();
+            var parsedFile = await host.Import.ParseAsync("xtb", [file], user.Id);
             results.Add(await host.Import.CommitAsync(new ImportCommitRequest
             {
-                OwnerUserId = user.Id, FileName = file.FileName, Parsed = await host.Import.ParseAsync("xtb", [file], user.Id), ResolveInstrumentsOnline = false,
-                AccountMapping = account is null ? [] : new() { [Infrastructure.Import.Brokers.XtbImporter.AccountKey] = account.Id },
+                OwnerUserId = user.Id, FileName = file.FileName, Parsed = parsedFile, ResolveInstrumentsOnline = false,
+                AccountMapping = account is null ? [] : parsedFile.Accounts.ToDictionary(a => a.Key, _ => (Guid?)account.Id),
             }));
         }
 
@@ -2248,5 +2249,197 @@ public class ImportServiceTests
         Assert.Equal(("xtb:pos:1800000001.0", true, "Córka"), (restored.ExternalId, restored.OutsidePortfolio, restored.HolderLabel));
     }
 
+    [Fact]
+    public async Task Multi_currency_xtb_import_binds_pln_eur_and_usd_trades_to_separate_securities_accounts_and_works_from_zip_with_subdirectories()
+    {
+        using var host = new TestHost();
+        var user = await host.RegisterAsync("jan");
+        var txRepo = host.Get<ITransactionRepository>();
+        var (pln, eur, usd) = Infrastructure.Tests.Import.XtbSamples.MultiCurrencyWithPlan();
+
+        // Paczka ZIP ze strukturą podkatalogów numerów kont (jak eksport XTB) oraz śmieciami systemowymi i obcym PDF-em.
+        byte[] zipBytes;
+        using (var ms = new MemoryStream())
+        {
+            using (var archive = new System.IO.Compression.ZipArchive(ms, System.IO.Compression.ZipArchiveMode.Create, leaveOpen: true))
+            {
+                void Add(string entryPath, byte[] data)
+                {
+                    using var s = archive.CreateEntry(entryPath).Open();
+                    s.Write(data);
+                }
+
+                Add(eur.FileName, eur.Content);
+                Add(pln.FileName, pln.Content);
+                Add(usd.FileName, usd.Content);
+                Add("__MACOSX/100002/._EUR_100002_2025-05-01_2025-05-15.xlsx", [1, 2, 3]);
+                Add("100002/podsumowanie.pdf", [0x25, 0x50, 0x44, 0x46]);
+                Add("readme.txt", "Notatka z eksportu"u8.ToArray());
+            }
+
+            zipBytes = ms.ToArray();
+        }
+
+        // 1) Automatyczne rozpoznanie z jednego archiwum ZIP: 3 osobne rachunki XTB (PLN, EUR, USD) z numerami kont.
+        var recognized = await host.Import.RecognizeAsync([new ImportFile("xtb-paczka.zip", zipBytes)], user.Id);
+        var candidate = Assert.Single(recognized.Candidates);
+        Assert.Equal("xtb", candidate.Importer.Key);
+        Assert.Equal(["PLN", "EUR", "USD"], candidate.Parsed.Accounts.Select(a => a.BaseCurrency));
+        Assert.Equal(["100001", "100002", "100003"], candidate.Parsed.Accounts.Select(a => a.AccountNumber));
+
+        // 1a) Scenariusz 3 osobnych kont maklerskich w FinTeczce (XTB PLN, XTB EUR, XTB USD - założonych ręcznie bez numeru konta):
+        //     każdy plik z paczki dopasowuje się automatycznie do właściwego konta i trafiają na niego wyłącznie jego transakcje.
+        var accPln = await host.Accounts.CreateAsync(user.Id, new AccountInput { Name = "XTB złotówki", Broker = BrokerKind.Xtb, BaseCurrency = "PLN" });
+        var accEur = await host.Accounts.CreateAsync(user.Id, new AccountInput { Name = "XTB euro", Broker = BrokerKind.Xtb, BaseCurrency = "EUR" });
+        var accUsd = await host.Accounts.CreateAsync(user.Id, new AccountInput { Name = "XTB dolary", Broker = BrokerKind.Xtb, BaseCurrency = "USD" });
+        var autoMapping = candidate.Parsed.Accounts.ToDictionary(a => a.Key, a => ImportService.FindExistingAccount([accPln, accEur, accUsd], a)?.Id);
+        Assert.Equal(accPln.Id, autoMapping["xtb-PLN"]);
+        Assert.Equal(accEur.Id, autoMapping["xtb-EUR"]);
+        Assert.Equal(accUsd.Id, autoMapping["xtb-USD"]);
+
+        var commit = await host.Import.CommitAsync(new ImportCommitRequest
+        {
+            OwnerUserId = user.Id,
+            FileName = "xtb-paczka.zip",
+            Parsed = candidate.Parsed,
+            AccountMapping = autoMapping,
+            ResolveInstrumentsOnline = false,
+        });
+        Assert.DoesNotContain(commit.Warnings, w => w.Contains("przeniesień w obrębie jednego konta", StringComparison.OrdinalIgnoreCase));
+
+        // Historia importów pokazuje wszystkie 3 konta objęte paczką ZIP, a nie tylko pierwsze.
+        var historyEntry = Assert.Single(await host.Import.GetBatchHistoryAsync(user.Id));
+        Assert.Equal([accPln.Id, accEur.Id, accUsd.Id], historyEntry.AccountIds);
+
+        Assert.Equal(["PKN"], (await txRepo.GetByBrokerAccountsAsync([accPln.Id])).Where(t => t.Type == TransactionType.Buy)
+            .Select(t => host.Get<IInstrumentRepository>().GetByIdAsync(t.InstrumentId!.Value).Result!.Symbol));
+        Assert.Equal(["DEMO"], (await txRepo.GetByBrokerAccountsAsync([accEur.Id])).Where(t => t.Type == TransactionType.Buy)
+            .Select(t => host.Get<IInstrumentRepository>().GetByIdAsync(t.InstrumentId!.Value).Result!.Symbol));
+        Assert.Equal(["AAPL"], (await txRepo.GetByBrokerAccountsAsync([accUsd.Id])).Where(t => t.Type == TransactionType.Buy)
+            .Select(t => host.Get<IInstrumentRepository>().GetByIdAsync(t.InstrumentId!.Value).Result!.Symbol));
+
+        // Numery kont uzupełnione z pierwszego importu, a przelew na subkonto Planu Inwestycyjnego nie zmienia salda EUR (200 - 60 = 140 EUR).
+        var reloadedAccounts = (await host.Access.GetOwnAccountsAsync(user.Id)).ToDictionary(a => a.Id);
+        Assert.Equal(("100001", "100002", "100003"),
+            (reloadedAccounts[accPln.Id].AccountNumber, reloadedAccounts[accEur.Id].AccountNumber, reloadedAccounts[accUsd.Id].AccountNumber));
+        var snapshot = await host.Portfolio.GetSnapshotAsync(user.Id, user.Id);
+        Assert.Equal(140m, snapshot.Accounts.Single(a => a.Account.Id == accEur.Id).Cash.Single(c => c.Currency == "EUR").Balance);
+
+        // 1b) Scenariusz jednego wspólnego konta XTB (z numerami wszystkich subkont i osobnymi rachunkami papierów PLN/EUR/USD):
+        //     wszystkie 3 wiersze dopasowują się do wspólnego konta, a każdy trafia na właściwy rachunek papierów.
+        var combined = await host.Accounts.CreateAsync(user.Id, new AccountInput
+            { Name = "Mój XTB", Broker = BrokerKind.Xtb, BaseCurrency = "PLN", AdditionalCurrencies = ["EUR", "USD"], AccountNumber = "100001, 100002, 100003" });
+        var ownEur = await host.Accounts.AddSecuritiesAccountAsync(user.Id, combined.Id, "Rachunek EUR", combined.CashAccounts.Single(c => c.Currency == "EUR").Id);
+        var ownUsd = await host.Accounts.AddSecuritiesAccountAsync(user.Id, combined.Id, "Rachunek USD", combined.CashAccounts.Single(c => c.Currency == "USD").Id);
+
+        var singleEurParsed = await host.Import.ParseAsync("xtb", [new ImportFile("EUR_100002_2025-05-01_2025-05-15.xlsx", eur.Content)], user.Id);
+        Assert.Same(combined, ImportService.FindExistingAccount([combined], singleEurParsed.Accounts.Single()));
+
+        var reParsed = await host.Import.ParseAsync("xtb", [new ImportFile("xtb-paczka.zip", zipBytes)], user.Id);
+        Assert.All(reParsed.Accounts, a => Assert.Same(combined, ImportService.FindExistingAccount([combined], a)));
+
+        await host.Import.CommitAsync(new ImportCommitRequest
+        {
+            OwnerUserId = user.Id,
+            FileName = "xtb-paczka.zip",
+            Parsed = reParsed,
+            AccountMapping = reParsed.Accounts.ToDictionary(a => a.Key, _ => (Guid?)combined.Id),
+            SkipDuplicates = false,
+            ResolveInstrumentsOnline = false,
+        });
+        var combinedBuys = (await txRepo.GetByBrokerAccountsAsync([combined.Id])).Where(t => t.Type == TransactionType.Buy).ToDictionary(t => t.Currency);
+        Assert.Equal(ownEur.Id, combinedBuys["EUR"].SecuritiesAccountId);
+        Assert.Equal(ownUsd.Id, combinedBuys["USD"].SecuritiesAccountId);
+        Assert.NotEqual(ownEur.Id, combinedBuys["PLN"].SecuritiesAccountId);
+    }
+
+    [Fact]
+    public void Import_archive_rejects_corrupt_empty_and_unsupported_zips()
+    {
+        Assert.Throws<DomainException>(() => ImportArchive.Expand([new ImportFile("uszkodzony.zip", "nie zip"u8.ToArray())]));
+
+        byte[] emptyZip;
+        using (var ms = new MemoryStream())
+        {
+            using (new System.IO.Compression.ZipArchive(ms, System.IO.Compression.ZipArchiveMode.Create, leaveOpen: true)) { }
+            emptyZip = ms.ToArray();
+        }
+
+        Assert.Throws<DomainException>(() => ImportArchive.Expand([new ImportFile("pusty.zip", emptyZip)]));
+
+        byte[] pdfOnlyZip;
+        using (var ms = new MemoryStream())
+        {
+            using (var z = new System.IO.Compression.ZipArchive(ms, System.IO.Compression.ZipArchiveMode.Create, leaveOpen: true))
+            {
+                using var s = z.CreateEntry("100002/raport.pdf").Open();
+                s.Write([1, 2, 3]);
+            }
+
+            pdfOnlyZip = ms.ToArray();
+        }
+
+        var ex = Assert.Throws<DomainException>(() => ImportArchive.Expand([new ImportFile("tylko-pdf.zip", pdfOnlyZip)], [".xlsx"]));
+        Assert.Contains(".xlsx", ex.Message, StringComparison.Ordinal);
+
+        // Poprawny nagłówek ZIP, ale uszkodzone bajty strumienia deflate w środku wpisu (offset = 30 + długość nazwy) - czysty DomainException.
+        const string entryName = "100002/EUR_100002.xlsx";
+        byte[] badEntryZip;
+        using (var ms = new MemoryStream())
+        {
+            using (var z = new System.IO.Compression.ZipArchive(ms, System.IO.Compression.ZipArchiveMode.Create, leaveOpen: true))
+            {
+                using var s = z.CreateEntry(entryName, System.IO.Compression.CompressionLevel.Optimal).Open();
+                var payload = new byte[4096];
+                for (var i = 0; i < payload.Length; i++)
+                {
+                    payload[i] = (byte)(i * 31 % 251);
+                }
+
+                s.Write(payload);
+            }
+
+            badEntryZip = ms.ToArray();
+            var dataOffset = 30 + entryName.Length;
+            badEntryZip[dataOffset] ^= 0xFF;
+            badEntryZip[dataOffset + 1] ^= 0xFF;
+        }
+
+        var corruptEx = Assert.Throws<DomainException>(() => ImportArchive.Expand([new ImportFile("uszkodzony-wpis.zip", badEntryZip)], [".xlsx"]));
+        Assert.Contains("uszkodzony-wpis.zip", corruptEx.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Auto_account_matching_respects_wrapper_ignores_other_broker_and_appends_new_xtb_subaccount_numbers()
+    {
+        var standardBossa = new BrokerAccount { Name = "BOSSA zwykłe", Broker = BrokerKind.Bossa, Wrapper = AccountWrapper.Standard, BaseCurrency = "PLN" };
+        var importedBossaIke = new ImportedBrokerAccount("bossa-ike", "BOSSA IKE", BrokerKind.Bossa, "PLN", [], []) { Wrapper = AccountWrapper.Ike, AccountNumber = "12345" };
+        Assert.Null(ImportService.FindExistingAccount([standardBossa], importedBossaIke));
+
+        var otherExisting = new BrokerAccount { Name = "Inny broker A", Broker = BrokerKind.Other, Wrapper = AccountWrapper.Standard, BaseCurrency = "PLN" };
+        var otherImported = new ImportedBrokerAccount("schema-b", "Inny broker B", BrokerKind.Other, "PLN", [], []);
+        Assert.Null(ImportService.FindExistingAccount([otherExisting], otherImported));
+
+        // Wspólne konto XTB z zapisanym dotąd numerem PLN dopisuje numer EUR przy jawnym mapowaniu, więc kolejny import dopasuje EUR automatycznie.
+        using var host = new TestHost();
+        var user = await host.RegisterAsync("jan");
+        var combined = await host.Accounts.CreateAsync(user.Id, new AccountInput
+            { Name = "XTB wspólne", Broker = BrokerKind.Xtb, BaseCurrency = "PLN", AccountNumber = "100001" });
+        var (_, eur, _) = Infrastructure.Tests.Import.XtbSamples.MultiCurrencyWithPlan();
+        var eurParsed = await host.Import.ParseAsync("xtb", [eur], user.Id);
+        await host.Import.CommitAsync(new ImportCommitRequest
+        {
+            OwnerUserId = user.Id,
+            FileName = eur.FileName,
+            Parsed = eurParsed,
+            AccountMapping = new() { ["xtb-EUR"] = combined.Id },
+            ResolveInstrumentsOnline = false,
+        });
+
+        var reloaded = Assert.Single(await host.Access.GetOwnAccountsAsync(user.Id));
+        Assert.Contains("100001", reloaded.AccountNumber!, StringComparison.Ordinal);
+        Assert.Contains("100002", reloaded.AccountNumber!, StringComparison.Ordinal);
+        Assert.Same(reloaded, ImportService.FindExistingAccount([reloaded], eurParsed.Accounts.Single()));
+    }
 }
 
