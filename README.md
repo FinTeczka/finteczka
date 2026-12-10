@@ -4,6 +4,7 @@
 [![Licencja Core](https://img.shields.io/badge/Core-AGPL--3.0-165B3F?style=flat-square&labelColor=141B26)](LICENSE)
 [![Pobrania](https://img.shields.io/github/downloads/finteczka/finteczka/total?style=flat-square&label=Downloads&color=165B3F&labelColor=141B26)](https://github.com/finteczka/finteczka/releases)
 [![Linux x64 / ARM64](https://img.shields.io/badge/Linux-x64%20%7C%20ARM64-164B70?style=flat-square&logo=linux&logoColor=white&labelColor=141B26)](#2-debian--ubuntu--istniejący-kontener-lxc--mały-vps-x64-oraz-arm64)
+[![Windows x64](https://img.shields.io/badge/Windows-x64-1D3B6E?style=flat-square&logo=windows&logoColor=white&labelColor=141B26)](#4-windows-x64---gotowa-paczka-zip-bez-instalacji-net)
 [![Proxmox VE LXC](https://img.shields.io/badge/Proxmox%20VE-LXC-2B549A?style=flat-square&logo=proxmox&logoColor=white&labelColor=141B26)](#1-proxmox-ve---kontener-lxc-zalecane-jedno-polecenie-na-hoście)
 [![Docker / Podman](https://img.shields.io/badge/Docker%20%2F%20Podman-amd64%20%7C%20arm64-164B70?style=flat-square&logo=docker&logoColor=white&labelColor=141B26)](#3-docker--podman-multi-arch-linuxamd64-linuxarm64)
 
@@ -68,9 +69,21 @@ docker compose pull && docker compose up -d
 
 ---
 
-### Ręczne pobranie paczki
+### 4. Windows (x64 - gotowa paczka ZIP, bez instalacji .NET)
 
-Paczki dla Linuksa (`finteczka-linux-x64.tar.gz`, `finteczka-linux-arm64.tar.gz`) oraz plik sum kontrolnych `SHA256SUMS` znajdziesz na stronie [Releases](https://github.com/finteczka/finteczka/releases/latest).
+Jeśli chcesz szybko przetestować FinTeczkę albo korzystać z niej lokalnie na swoim komputerze z Windows 10/11 bez stawiania serwera:
+
+1. Pobierz [`finteczka-win-x64.zip`](https://github.com/finteczka/finteczka/releases/latest/download/finteczka-win-x64.zip) z [Releases](https://github.com/finteczka/finteczka/releases/latest) i rozpakuj do wybranego folderu (np. `C:\FinTeczka`).
+2. Kliknij dwukrotnie `Uruchom-FinTeczke.bat` — program uruchomi się lokalnie i otworzy przeglądarkę pod adresem `http://localhost:8080`.
+3. Wszystkie dane zapisują się w podfolderze `data\` obok programu (później możesz je w każdej chwili przenieść na serwer plikiem kopii `.ftkopia`).
+
+> **Ostrzeżenie Windows SmartScreen:** przy pierwszym uruchomieniu Windows może wyświetlić komunikat *„System Windows ochronił ten komputer”* (nieznany wydawca), ponieważ paczka nie jest podpisana płatnym certyfikatem wydawcy. Kliknij **Więcej informacji → Uruchom mimo to** (sumę SHA-256 paczki możesz porównać z plikiem `SHA256SUMS` w wydaniu). Jeśli wolisz nie uruchamiać gotowego `.exe`, możesz skompilować otwartą wersję Podstawową samodzielnie ze źródeł poniżej.
+
+---
+
+### Ręczne pobranie paczki (Linux i Windows)
+
+Paczki dla Linuksa (`finteczka-linux-x64.tar.gz`, `finteczka-linux-arm64.tar.gz`), paczkę dla Windows (`finteczka-win-x64.zip`) oraz plik sum kontrolnych `SHA256SUMS` znajdziesz na stronie [Releases](https://github.com/finteczka/finteczka/releases/latest).
 
 ```bash
 tar xzf finteczka-linux-x64.tar.gz
@@ -87,12 +100,24 @@ To repozytorium zawiera **pełny, samodzielny kod źródłowy edycji Podstawowej
 
 Możesz zweryfikować działanie szyfrowania, importerów, kopii zapasowych i braku telemetrii, a także samodzielnie zbudować oraz uruchomić edycję Podstawową bez żadnych zamkniętych zależności:
 
-### Uruchomienie i testy z .NET 10 SDK
+### Uruchomienie, testy i własna paczka z .NET 10 SDK (Linux / Windows / macOS)
 
 ```bash
+git clone https://github.com/finteczka/finteczka.git
+cd finteczka
 dotnet test FinTeczka.slnx
 FINTECZKA_TEST_ENCRYPTION=1 dotnet test FinTeczka.slnx
 dotnet run --project src/FinTeczka.Web
+```
+
+Zbudowanie samodzielnej paczki dla Windows (bez konieczności posiadania .NET na docelowym komputerze):
+```powershell
+# PowerShell na Windows:
+.\deploy\publish-windows.ps1
+```
+```bash
+# albo cross-publish z Linuksa:
+./deploy/publish-windows.sh win-x64 core
 ```
 
 ### Zbudowanie własnego obrazu Dockera (edycja Podstawowa)

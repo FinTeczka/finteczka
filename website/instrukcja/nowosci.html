@@ -27,6 +27,14 @@
     <h1>Co nowego w FinTeczce</h1>
     <p class="lead">Najważniejsze nowości, usprawnienia i poprawki w kolejnych wydaniach programu - od najnowszego w dół. Każdy wpis podaje od razu miejsce w instrukcji, gdzie opisano daną funkcję.</p>
 
+    <section id="v2026-12-10">
+        <h2>2026.12.10 · Gotowa paczka dla Windows (x64) i instrukcja własnej kompilacji</h2>
+        <ul>
+            <li><b>Samodzielna paczka dla systemu Windows (x64)</b> - od teraz w każdym wydaniu na GitHubie obok paczek dla Linuksa i obrazu Dockera dostępny jest plik <code>finteczka-win-x64.zip</code> niewymagający instalowania .NET. Wystarczy rozpakować archiwum i uruchomić <code>Uruchom-FinTeczke.bat</code> (otwiera program pod adresem <code>http://localhost:8080</code>). Szczegóły i wyjaśnienie ostrzeżenia Windows SmartScreen: <a href="administracja.html#windows">Instalacja i administracja → Windows</a>.</li>
+            <li><b>Skrypty do samodzielnego zbudowania paczki Windows ze źródeł</b> - w publicznym repozytorium edycji Podstawowej pojawił się skrypt <code>deploy\publish-windows.ps1</code> oraz instrukcja kompilacji i uruchomienia przez <code>dotnet run --project src/FinTeczka.Web</code>.</li>
+        </ul>
+    </section>
+
     <section id="v2026-12-09">
         <h2>2026.12.09 · Paczki ZIP z XTB, Plany Inwestycyjne i Historia importów</h2>
         <ul>

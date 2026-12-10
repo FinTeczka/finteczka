@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Instalacja i administracja - Instrukcja FinTeczki</title>
-<meta name="description" content="Jak uruchomić FinTeczkę na własnym serwerze (Docker, LXC, VPS), jak ją skonfigurować, aktualizować, robić kopie zapasowe i skąd program bierze dane.">
+<meta name="description" content="Jak uruchomić FinTeczkę na własnym serwerze (Docker, LXC, VPS) albo na komputerze z Windows, jak ją skonfigurować, aktualizować, robić kopie zapasowe i skąd program bierze dane.">
 <link rel="canonical" href="https://finteczka.pl/instrukcja/administracja.html">
 <link rel="license" href="./#prawa">
 <meta name="color-scheme" content="dark light">
@@ -82,28 +82,34 @@
                 i HTTPS</a>).</li>
         </ul>
 
-        <h3 id="wybor-drogi">Docker czy LXC - którą drogę wybrać</h3>
-        <p>Program jest rozpowszechniany jako gotowe paczki w dwóch wersjach. Obie pobierzesz w sekcji
-            <a href="../#pobierz">„Pobierz” na stronie programu</a>.</p>
+        <h3 id="wybor-drogi">Docker, LXC czy Windows - którą drogę wybrać</h3>
+        <p>Program jest rozpowszechniany jako gotowe paczki w trzech wersjach (a kod wersji Podstawowej możesz też skompilować samodzielnie).
+            Wszystkie pobierzesz w sekcji <a href="../#pobierz">„Pobierz” na stronie programu</a>.</p>
         <div class="tbl"><table>
-            <thead><tr><th></th><th>Wersja Docker</th><th>Wersja LXC (bez Dockera)</th></tr></thead>
+            <thead><tr><th></th><th>Wersja Docker</th><th>Wersja LXC (bez Dockera)</th><th>Wersja Windows</th></tr></thead>
             <tbody>
                 <tr><td><b>Dla kogo</b></td><td>Masz już Dockera albo Podmana i prowadzisz w nim inne programy.</td>
-                    <td>Masz Proxmoxa albo zwykły serwer z Debianem. To wersja zalecana - lżejsza, bo nie potrzebuje Dockera.</td></tr>
+                    <td>Masz Proxmoxa albo zwykły serwer z Debianem. To wersja zalecana na serwer - lżejsza, bo nie potrzebuje Dockera.</td>
+                    <td>Chcesz szybko obejrzeć program u siebie albo korzystać z niego na komputerze z Windows bez stawiania serwera.</td></tr>
                 <tr><td><b>Co dostajesz</b></td><td>Gotowy obraz z programem i wszystkim, czego potrzebuje.</td>
                     <td>Paczkę dla Linuksa (x64 albo ARM64) ze skryptem, który zakłada usługę systemową. Niczego więcej nie trzeba
-                        doinstalowywać.</td></tr>
+                        doinstalowywać.</td>
+                    <td>Samodzielną paczkę ZIP (x64) bez potrzeby instalowania .NET. Działa po rozpakowaniu.</td></tr>
                 <tr><td><b>Uruchomienie</b></td><td>Jedno polecenie: <code>docker compose up -d</code>.</td>
-                    <td>Rozpakowanie paczki i skrypt <code>./install.sh</code>.</td></tr>
+                    <td>Rozpakowanie paczki i skrypt <code>./install.sh</code>.</td>
+                    <td>Rozpakowanie ZIP i dwuklik w <code>Uruchom-FinTeczke.bat</code> (otwiera <code>http://localhost:8080</code>).</td></tr>
                 <tr><td><b>Gdzie są dane</b></td><td>W magazynie Dockera o nazwie <code>finteczka-data</code>.</td>
-                    <td>W katalogu <code>/var/lib/finteczka</code>.</td></tr>
+                    <td>W katalogu <code>/var/lib/finteczka</code>.</td>
+                    <td>W podfolderze <code>data\</code> obok programu.</td></tr>
                 <tr><td><b>Aktualizacja</b></td><td>Nowy obraz i ponowne uruchomienie.</td>
-                    <td>Skrypt <code>./update.sh</code>: sam robi kopię danych, a gdy nowa wersja nie ruszy, wraca do poprzedniej.</td></tr>
+                    <td>Polecenie <code>sudo finteczka-update</code>: samo robi kopię danych, a gdy nowa wersja nie ruszy, wraca do poprzedniej.</td>
+                    <td>Rozpakowanie nowej paczki i przeniesienie swojego folderu <code>data\</code> (albo wgranie kopii <code>.ftkopia</code>).</td></tr>
                 <tr><td><b>Sejf kluczy</b></td><td>Możliwy - plik klucza podpina się do kontenera tylko do odczytu.</td>
-                    <td>Opisany krok po kroku dla Proxmoxa (<a href="#sejf-kluczy">Sejf kluczy</a>).</td></tr>
+                    <td>Opisany krok po kroku dla Proxmoxa (<a href="#sejf-kluczy">Sejf kluczy</a>).</td>
+                    <td>Opcjonalny (na komputerze osobistym zwykle wystarczy szyfrowanie danych Twoim hasłem).</td></tr>
             </tbody>
         </table></div>
-        <p>Na Proxmoxie możliwa jest też trzecia droga: Docker uruchomiony wewnątrz kontenera LXC. Taki kontener musi mieć włączoną opcję
+        <p>Na Proxmoxie możliwa jest też czwarta droga: Docker uruchomiony wewnątrz kontenera LXC. Taki kontener musi mieć włączoną opcję
             <code>nesting=1</code>, a kontener nieuprzywilejowany (czyli taki, w którym nawet główny użytkownik nie ma władzy nad całym
             serwerem) - także <code>keyctl=1</code>.</p>
     </section>
@@ -221,7 +227,7 @@ pct exec 120 -- bash -c 'apt-get update &amp;&amp; DEBIAN_FRONTEND=noninteractiv
         <p>W sekcji <a href="../#pobierz">„Pobierz”</a> wybierz paczkę dla swojego procesora:
             <code>finteczka-linux-x64.tar.gz</code> albo <code>finteczka-linux-arm64.tar.gz</code>. Plik pobrany na własny komputer
             przeniesiesz na serwer poleceniem <code>scp</code>, które kopiuje pliki między komputerami przez sieć:</p>
-        <pre><code>scp finteczka-linux-x64.tar.gz root@192.168.1.50:/root/</code></pre>
+        <!--email_off--><pre><code>scp finteczka-linux-x64.tar.gz root@192.168.1.50:/root/</code></pre><!--/email_off-->
         <p>Na Proxmoxie, gdy do kontenera nie ma bezpośredniego dostępu, skopiuj paczkę na serwer Proxmox, a potem „wepchnij” ją do
             kontenera - polecenie <code>pct push</code> kopiuje plik z serwera do wnętrza kontenera:</p>
         <pre><code>pct push 120 /root/finteczka-linux-x64.tar.gz /root/finteczka-linux-x64.tar.gz</code></pre>
@@ -320,6 +326,60 @@ cd finteczka-linux-x64
                 serwera nie odczyta kwot ani nazw kont. Po założeniu konta administratora i kont domowników od razu wyłącz
                 <span class="ui">Rejestrację nowych użytkowników</span>, włącz <a href="bezpieczenstwo.html#dwuskladnikowe">logowanie
                 dwuskładnikowe</a> i regularnie pobieraj plik kopii zapasowej (<code>.ftkopia</code>) na własny komputer poza VPS-em.</p></div>
+    </section>
+
+    <section id="windows">
+        <h2>Instalacja na komputerze z Windows</h2>
+        <p>Jeśli chcesz najpierw spokojnie obejrzeć FinTeczkę u siebie albo korzystać z niej wyłącznie na własnym komputerze bez
+            stawiania serwera, możesz pobrać gotową paczkę dla Windows 10/11 (x64) albo skompilować otwartą wersję Podstawową samodzielnie
+            z kodu źródłowego.</p>
+
+        <h3 id="windows-paczka">Gotowa paczka ZIP (bez instalowania .NET)</h3>
+        <ol class="steps">
+            <li>Pobierz plik <code>finteczka-win-x64.zip</code> ze strony wydań na GitHubie (przycisk <span class="ui">Paczka Windows x64 (.zip)</span>
+                w sekcji <a href="../#pobierz">„Pobierz”</a>).</li>
+            <li>Rozpakuj całe archiwum do zwykłego folderu, na przykład <code>C:\FinTeczka</code>. Nie uruchamiaj programu bezpośrednio
+                z podglądu spakowanego pliku ZIP.</li>
+            <li>Kliknij dwukrotnie <code>Uruchom-FinTeczke.bat</code>. Po chwili otworzy się okno wiersza poleceń i Twoja przeglądarka
+                pod adresem <code>http://localhost:8080</code>.</li>
+            <li>Gdy skończysz pracę, zamknij okno wiersza poleceń (albo naciśnij <kbd>Ctrl</kbd>+<kbd>C</kbd>). Program nie zostawia
+                w tle żadnych usług ani wpisów w autostarcie.</li>
+        </ol>
+
+        <h3 id="windows-smartscreen">Ostrzeżenie Windows SmartScreen przy pierwszym uruchomieniu</h3>
+        <div class="box warn"><p class="box-title">Dlaczego Windows pokazuje ostrzeżenie</p>
+            <p>Przy pierwszym uruchomieniu pobranego z internetu pliku <code>Uruchom-FinTeczke.bat</code> albo pliku <code>.exe</code>
+                system może wyświetlić niebieskie okno <em>„System Windows ochronił ten komputer”</em> (nieznany wydawca).
+                Nie oznacza to wirusa - FinTeczka jest niekomercyjnym projektem hobbystycznym i paczka nie jest podpisana płatnym
+                certyfikatem wydawcy. Aby uruchomić program, kliknij <span class="ui">Więcej informacji</span>, a potem
+                <span class="ui">Uruchom mimo to</span>.</p></div>
+        <p>Przed uruchomieniem możesz także sprawdzić sumę kontrolną pobranego pliku ZIP z listą <code>SHA256SUMS</code> w tym samym
+            wydaniu na GitHubie, albo pominąć gotową paczkę i zbudować program samodzielnie ze źródeł poniżej.</p>
+
+        <h3 id="windows-zrodla">Samodzielna kompilacja i uruchomienie ze źródeł</h3>
+        <p>Kod źródłowy wersji Podstawowej (GNU AGPL-3.0) jest jawny na GitHubie. Jeśli wolisz uruchomić program bez pobierania gotowego
+            pliku <code>.exe</code>, zainstaluj bezpłatny pakiet <b>.NET 10 SDK</b> ze strony Microsoftu i uruchom w PowerShell albo
+            wierszu poleceń:</p>
+        <pre><code>git clone https://github.com/FinTeczka/finteczka.git
+cd finteczka
+dotnet run --project src/FinTeczka.Web</code></pre>
+        <p>Program wypisze w konsoli lokalny adres (np. <code>http://localhost:5000</code>), który wystarczy otworzyć w przeglądarce.
+            Jeśli chcesz od razu zbudować własną samodzielną paczkę ZIP w folderze <code>deploy\out\</code>, uruchom w PowerShell:</p>
+        <pre><code>.\deploy\publish-windows.ps1</code></pre>
+
+        <h3 id="windows-dane">Dane, aktualizacja i późniejsze przeniesienie na serwer</h3>
+        <ul>
+            <li><b>Gdzie są dane:</b> baza programu, klucze i kopie zapisują się w podfolderze <code>data\</code> obok programu
+                (np. <code>C:\FinTeczka\data\</code>).</li>
+            <li><b>Inny port:</b> domyślnie program nasłuchuje wyłącznie na tym komputerze pod adresem <code>http://localhost:8080</code>.
+                Jeśli port 8080 jest zajęty, ustaw przed uruchomieniem zmienną środowiskową, np.
+                <code>set ASPNETCORE_URLS=http://localhost:8090</code>.</li>
+            <li><b>Aktualizacja:</b> zamknij program, rozpakuj nową paczkę do nowego folderu i skopiuj do niego swój dotychczasowy folder
+                <code>data\</code> (albo zrób kopię <code>.ftkopia</code> w Ustawieniach i wczytaj ją w nowej wersji).</li>
+            <li><b>Przeniesienie na domowy serwer albo VPS:</b> w każdej chwili możesz pobrać plik kopii <code>.ftkopia</code> w
+                <span class="ui">Ustawieniach</span> i wgrać go przy pierwszym uruchomieniu na serwerze z Dockerem lub LXC - przeniesiesz
+                cały portfel, obligacje, wydatki i czerwoną teczkę bez utraty historii.</li>
+        </ul>
     </section>
 
     <section id="pierwsze-uruchomienie">

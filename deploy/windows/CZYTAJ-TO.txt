@@ -1,0 +1,46 @@
+FinTeczka - wersja dla systemu Windows (x64)
+=============================================
+
+1. JAK URUCHOMIĆ
+   - Rozpakuj całe archiwum ZIP do wybranego folderu (np. C:\FinTeczka).
+     Nie uruchamiaj programu bezpośrednio z podglądu pliku ZIP.
+   - Kliknij dwukrotnie plik: Uruchom-FinTeczke.bat
+   - Po chwili otworzy się przeglądarka pod adresem: http://localhost:8080
+   - Nie trzeba instalować .NET ani żadnych dodatkowych składników.
+   - Aby wyłączyć program, zamknij okno wiersza poleceń lub naciśnij Ctrl+C.
+
+2. OSTRZEŻENIE SYSTEMU WINDOWS (SMARTSCREEN)
+   Przy pierwszym uruchomieniu Windows może wyświetlić komunikat
+   „System Windows ochronił ten komputer” (nieznany wydawca).
+   Wynika to wyłącznie z faktu, że paczka nie jest podpisana płatnym
+   certyfikatem wydawcy.
+
+   Aby uruchomić program:
+     kliknij „Więcej informacji” -> „Uruchom mimo to”.
+
+   Jeśli wolisz nie uruchamiać gotowego pliku .exe, możesz pobrać otwarty
+   kod źródłowy wersji Podstawowej (GNU AGPL-3.0) z GitHuba i skompilować
+   program samodzielnie u siebie (.NET 10 SDK):
+     https://github.com/FinTeczka/finteczka
+     dotnet run --project src/FinTeczka.Web
+
+3. GDZIE SĄ TWOJE DANE I JAK ZAKTUALIZOWAĆ PROGRAM
+   - Wszystkie dane programu (baza SQLite, klucze i kopie zapasowe)
+     zapisują się w podfolderze data\ obok pliku uruchomieniowego.
+   - Przy aktualizacji do nowszej wersji:
+       1) zamknij FinTeczkę (albo zrób kopię .ftkopia w Ustawieniach),
+       2) rozpakuj nową paczkę do nowego folderu,
+       3) skopiuj swój folder data\ do folderu nowej wersji.
+   - Gdy zechcesz przenieść FinTeczkę na domowy serwer (Docker / LXC / VPS),
+     wystarczy pobrać kopię .ftkopia w Ustawieniach i wgrać ją na serwerze.
+
+4. INNY PORT LUB DOSTĘP Z INNYCH URZĄDZEŃ W SIECI DOMOWEJ
+   Domyślnie program nasłuchuje wyłącznie na tym komputerze (http://localhost:8080).
+   Jeśli port 8080 jest zajęty, przed uruchomieniem ustaw inną wartość, np.:
+     set ASPNETCORE_URLS=http://localhost:8090
+     Uruchom-FinTeczke.bat
+
+5. INSTRUKCJA OFFLINE I POMOC
+   Pełna instrukcja działa lokalnie bez internetu - kliknij ikonę „?”
+   w górnym pasku programu albo otwórz http://localhost:8080/instrukcja/
+   Strona programu: https://finteczka.pl
