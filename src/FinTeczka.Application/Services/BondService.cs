@@ -161,6 +161,8 @@ public sealed class BondPurchaseInput
     /// <summary>Zakup poza portfelem (np. dla dziecka, Opis.txt pkt 37) z etykietą <see cref="HolderLabel"/>.</summary>
     public bool OutsidePortfolio { get; set; }
     public string? HolderLabel { get; set; }
+    /// <summary>Dopisuje przed zakupem wpłatę brakujących środków PLN na tym samym rachunku pieniężnym i z tą samą datą, żeby saldo nie zeszło na minus.</summary>
+    public bool AddMissingCashDeposit { get; set; }
     /// <summary>Parametry serii spoza katalogu - podaje je tylko administrator (u pozostałych seria z obligacjeskarbowe.pl).</summary>
     public decimal? FirstPeriodRate { get; set; }
     public decimal? Margin { get; set; }
@@ -642,6 +644,43 @@ public sealed class BondService(
         return list.Distinct().Order().ToList();
     }
 
+    /// <summary>Bieżące salda domyślnych rachunków pieniężnych PLN własnych kont użytkownika (do wykrywania niedoboru środków w oknie zakupu obligacji).</summary>
+    public async Task<IReadOnlyDictionary<Guid, decimal>> GetPlnCashBalancesAsync(Guid userId, CancellationToken ct = default)
+    {
+        var owned = await access.GetOwnAccountsAsync(userId, ct);
+        if (owned.Count == 0)
+        {
+            return new Dictionary<Guid, decimal>();
+        }
+
+        var ledger = await RunCashLedgerAsync(owned, ct);
+        var balances = new Dictionary<Guid, decimal>();
+        foreach (var account in owned.Where(a => !a.IsArchived))
+        {
+            if (DefaultPlnCashAccount(account) is { } cash)
+            {
+                balances[account.Id] = ledger.CashBalance(cash.Id);
+            }
+        }
+
+        return balances;
+    }
+
+    private static CashAccount? DefaultPlnCashAccount(BrokerAccount account) =>
+        account.CashAccounts.FirstOrDefault(c => c.Currency == Currencies.Pln && !c.IsArchived)
+        ?? account.CashAccounts.FirstOrDefault(c => c.Currency == Currencies.Pln);
+
+    private async Task<LedgerResult> RunCashLedgerAsync(IReadOnlyCollection<BrokerAccount> owned, CancellationToken ct)
+    {
+        var catalog = new AccountCatalog(owned);
+        var txs = await transactions.GetByBrokerAccountsAsync(owned.Select(a => a.Id).ToList(), ct);
+        var instrumentIds = txs.Where(t => t.InstrumentId is not null).Select(t => t.InstrumentId!.Value).Distinct().ToList();
+        var instrumentMap = instrumentIds.Count == 0
+            ? new Dictionary<Guid, Instrument>()
+            : (await instruments.GetByIdsAsync(instrumentIds, ct)).ToDictionary(i => i.Id);
+        return new FifoEngine(catalog, instrumentMap, FxRateTable.Empty, ConversionMode.Valuation).Process(txs);
+    }
+
     public async Task<OperationResult<Transaction>> PurchaseAsync(Guid userId, BondPurchaseInput input, CancellationToken ct = default)
     {
         if (input.Quantity <= 0)
@@ -700,10 +739,20 @@ public sealed class BondService(
         }
 
         var instrument = await EnsureInstrumentAsync(series, ct);
-        var cash = input.CashAccountId ?? account.CashAccounts.FirstOrDefault(c => c.Currency == Currencies.Pln)?.Id
+        var cash = input.CashAccountId ?? DefaultPlnCashAccount(account)?.Id
             ?? throw new DomainException("Konto nie ma rachunku pieniężnego w PLN.");
+        if (!account.CashAccounts.Any(c => c.Id == cash))
+        {
+            throw new DomainException("Wskazany rachunek pieniężny nie należy do wybranego konta.");
+        }
+
         var securities = input.SecuritiesAccountId ?? account.SecuritiesAccounts.FirstOrDefault()?.Id
             ?? throw new DomainException("Konto nie ma rachunku papierów wartościowych.");
+        if (!account.SecuritiesAccounts.Any(s => s.Id == securities))
+        {
+            throw new DomainException("Wskazany rachunek papierów wartościowych nie należy do wybranego konta.");
+        }
+
         if (input.IsRollover && input.RolloverPrice is { } offered && (offered <= 0 || offered > series.Nominal))
         {
             throw new DomainException($"Cena przy zamianie musi być większa od zera i nie większa niż wartość nominalna ({series.Nominal:0.##} zł).");
@@ -711,21 +760,59 @@ public sealed class BondService(
 
         var price = input.IsRollover ? Math.Round(input.RolloverPrice ?? series.RolloverPrice, 2) : series.Nominal;
 
-        var result = await transactionService.CreateAsync(userId, new TransactionInput
+        Guid? createdDepositId = null;
+        if (input.AddMissingCashDeposit)
         {
-            Type = TransactionType.Buy,
-            BrokerAccountId = account.Id,
-            CashAccountId = cash,
-            SecuritiesAccountId = securities,
-            InstrumentId = instrument.Id,
-            Date = input.PurchaseDate.ToDateTime(TimeOnly.MinValue),
-            Quantity = input.Quantity,
-            Price = price,
-            Note = input.IsRollover ? "Zakup w drodze zamiany" : null,
-        }, ct);
-        if (input.OutsidePortfolio)
+            var owned = await access.GetOwnAccountsAsync(account.OwnerUserId, ct);
+            var currentBalance = (await RunCashLedgerAsync(owned, ct)).CashBalance(cash);
+            var missing = MoneyMath.Round2(input.Quantity * price - Math.Max(0m, currentBalance));
+            if (missing > 0)
+            {
+                var deposit = await transactionService.CreateAsync(userId, new TransactionInput
+                {
+                    Type = TransactionType.Deposit,
+                    BrokerAccountId = account.Id,
+                    CashAccountId = cash,
+                    Date = input.PurchaseDate.ToDateTime(TimeOnly.MinValue),
+                    GrossAmount = missing,
+                    Note = $"Wpłata na zakup obligacji {code}",
+                }, ct);
+                createdDepositId = deposit.Value.Id;
+            }
+        }
+
+        OperationResult<Transaction> result;
+        try
         {
-            await transactionService.SetOutsidePortfolioAsync(userId, result.Value.Id, true, holderLabel, ct);
+            result = await transactionService.CreateAsync(userId, new TransactionInput
+            {
+                Type = TransactionType.Buy,
+                BrokerAccountId = account.Id,
+                CashAccountId = cash,
+                SecuritiesAccountId = securities,
+                InstrumentId = instrument.Id,
+                Date = input.PurchaseDate.ToDateTime(TimeOnly.MinValue),
+                Quantity = input.Quantity,
+                Price = price,
+                Note = input.IsRollover ? "Zakup w drodze zamiany" : null,
+            }, ct);
+            if (input.OutsidePortfolio)
+            {
+                await transactionService.SetOutsidePortfolioAsync(userId, result.Value.Id, true, holderLabel, ct);
+            }
+        }
+        catch when (createdDepositId is { } depId)
+        {
+            try
+            {
+                await transactionService.DeleteAsync(userId, depId, ct: CancellationToken.None);
+            }
+            catch (Exception cleanupEx)
+            {
+                logger.LogWarning(cleanupEx, "Nie udało się cofnąć pomocniczej wpłaty {DepositId} po błędzie zakupu obligacji", depId);
+            }
+
+            throw;
         }
 
         return warning is null ? result : result with { Warnings = [.. result.Warnings, warning] };

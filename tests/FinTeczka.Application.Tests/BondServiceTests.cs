@@ -852,4 +852,77 @@ public class BondServiceTests
         Assert.Equal((BondChartGrouping.Type, 21), (byType.Grouping, byType.SeriesCount));
         Assert.Equal(["COI", "EDO"], byType.Series.Select(s => s.Name));
     }
+
+    [Fact]
+    public async Task Purchase_can_add_missing_cash_deposit_before_buying_bonds()
+    {
+        using var host = new TestHost();
+        var user = await host.RegisterAsync("jan");
+        var userId = user.Id;
+        var account = await host.CreateAccountAsync(userId, "Obligacje", BrokerKind.TreasuryBonds);
+        await host.Bonds.SaveSeriesAsync(userId, new TreasuryBondSeries { Series = "EDO1035", FirstPeriodRate = 6.25m, Margin = 1.50m, EarlyRedemptionFee = 2.00m });
+
+        // 1) Puste konto (0 zł): dopisuje dokładnie kwotę zakupu (1000 zł), brak ostrzeżenia o ujemnym saldzie.
+        Assert.Equal(0m, (await host.Bonds.GetPlnCashBalancesAsync(userId))[account.Id]);
+        var first = await host.Bonds.PurchaseAsync(userId, new BondPurchaseInput
+        {
+            BrokerAccountId = account.Id, Series = "EDO1035", Quantity = 10, PurchaseDate = new DateOnly(2025, 10, 10),
+            AddMissingCashDeposit = true,
+        });
+        Assert.Empty(first.Warnings);
+        Assert.Equal(0m, (await host.Bonds.GetPlnCashBalancesAsync(userId))[account.Id]);
+        var deposits = await host.Transactions.GetAsync(userId, userId, new TransactionFilter { BrokerAccountId = account.Id, Type = TransactionType.Deposit });
+        Assert.Equal(1000m, Assert.Single(deposits).Transaction.GrossAmount);
+
+        // 2) Częściowe saldo (300 zł) + zakup w drodze zamiany (10 × 99,90 = 999 zł): dopisuje wyłącznie brakujące 699 zł.
+        await host.DepositAsync(userId, account, 300m, new DateTime(2025, 10, 11));
+        var second = await host.Bonds.PurchaseAsync(userId, new BondPurchaseInput
+        {
+            BrokerAccountId = account.Id, Series = "EDO1035", Quantity = 10, PurchaseDate = new DateOnly(2025, 10, 12),
+            IsRollover = true, RolloverPrice = 99.90m, AddMissingCashDeposit = true,
+        });
+        Assert.Empty(second.Warnings);
+        Assert.Equal(0m, (await host.Bonds.GetPlnCashBalancesAsync(userId))[account.Id]);
+        deposits = await host.Transactions.GetAsync(userId, userId, new TransactionFilter { BrokerAccountId = account.Id, Type = TransactionType.Deposit });
+        Assert.Contains(deposits, d => d.Transaction.GrossAmount == 699m && d.Date == new DateTime(2025, 10, 12));
+
+        // 3) Wystarczające saldo (1500 zł): nie dopisuje żadnej dodatkowej wpłaty.
+        await host.DepositAsync(userId, account, 1500m, new DateTime(2025, 10, 13));
+        var depositCountBefore = (await host.Transactions.GetAsync(userId, userId, new TransactionFilter { BrokerAccountId = account.Id, Type = TransactionType.Deposit })).Count;
+        var third = await host.Bonds.PurchaseAsync(userId, new BondPurchaseInput
+        {
+            BrokerAccountId = account.Id, Series = "EDO1035", Quantity = 10, PurchaseDate = new DateOnly(2025, 10, 14),
+            AddMissingCashDeposit = true,
+        });
+        Assert.Empty(third.Warnings);
+        Assert.Equal(500m, (await host.Bonds.GetPlnCashBalancesAsync(userId))[account.Id]);
+        Assert.Equal(depositCountBefore, (await host.Transactions.GetAsync(userId, userId, new TransactionFilter { BrokerAccountId = account.Id, Type = TransactionType.Deposit })).Count);
+
+        // 4) Saldo już ujemne (-200 zł po zakupie bez wpłaty): kolejny zakup z AddMissingCashDeposit dopisuje tylko koszt bieżącego zakupu (500 zł).
+        var withoutDeposit = await host.Bonds.PurchaseAsync(userId, new BondPurchaseInput
+        {
+            BrokerAccountId = account.Id, Series = "EDO1035", Quantity = 7, PurchaseDate = new DateOnly(2025, 10, 14),
+            AddMissingCashDeposit = false,
+        });
+        Assert.NotEmpty(withoutDeposit.Warnings);
+        Assert.Equal(-200m, (await host.Bonds.GetPlnCashBalancesAsync(userId))[account.Id]);
+
+        await host.Bonds.PurchaseAsync(userId, new BondPurchaseInput
+        {
+            BrokerAccountId = account.Id, Series = "EDO1035", Quantity = 5, PurchaseDate = new DateOnly(2025, 10, 15),
+            AddMissingCashDeposit = true,
+        });
+        Assert.Equal(-200m, (await host.Bonds.GetPlnCashBalancesAsync(userId))[account.Id]);
+        deposits = await host.Transactions.GetAsync(userId, userId, new TransactionFilter { BrokerAccountId = account.Id, Type = TransactionType.Deposit });
+        Assert.Contains(deposits, d => d.Transaction.GrossAmount == 500m && d.Date == new DateTime(2025, 10, 15));
+
+        // 5) Odrzucony zakup (np. obcy rachunek papierów): nie zostawia osieroconej wpłaty w bazie.
+        var depositsBeforeInvalid = deposits.Count;
+        await Assert.ThrowsAsync<DomainException>(() => host.Bonds.PurchaseAsync(userId, new BondPurchaseInput
+        {
+            BrokerAccountId = account.Id, SecuritiesAccountId = Guid.NewGuid(), Series = "EDO1035", Quantity = 10, PurchaseDate = new DateOnly(2025, 10, 15),
+            AddMissingCashDeposit = true,
+        }));
+        Assert.Equal(depositsBeforeInvalid, (await host.Transactions.GetAsync(userId, userId, new TransactionFilter { BrokerAccountId = account.Id, Type = TransactionType.Deposit })).Count);
+    }
 }

@@ -358,6 +358,43 @@ window.finteczka = {
     // wstrzymane, a po zamknięciu fokus wraca tam, skąd okno otwarto.
     dialog: {
         openCount: 0,
+        viewportHandler: null,
+        lastViewportHeight: 0,
+        syncViewport() {
+            // Na telefonach 100vh obejmuje ukryty dolny pasek przeglądarki i klawiaturę ekranową - visualViewport daje dokładnie widoczny
+            // obszar, więc nagłówek (X), przewijana treść i stopka z przyciskami zawsze mieszczą się nad paskiem przeglądarki.
+            const vv = window.visualViewport;
+            const h = Math.round(vv ? vv.height : window.innerHeight);
+            const top = Math.round(vv ? Math.max(0, vv.offsetTop) : 0);
+            const root = document.documentElement;
+            root.style.setProperty("--app-dialog-vh", `${h}px`);
+            root.style.setProperty("--app-dialog-top", `${top}px`);
+            const shrank = this.lastViewportHeight > 0 && h < this.lastViewportHeight - 80;
+            this.lastViewportHeight = h;
+            if (shrank && document.activeElement?.closest?.(".app-dialog-content")) {
+                document.activeElement.scrollIntoView({ block: "nearest" });
+            }
+        },
+        bindViewport() {
+            if (this.viewportHandler) return;
+            this.lastViewportHeight = 0;
+            this.viewportHandler = () => this.syncViewport();
+            this.syncViewport();
+            window.addEventListener("resize", this.viewportHandler);
+            window.visualViewport?.addEventListener("resize", this.viewportHandler);
+            window.visualViewport?.addEventListener("scroll", this.viewportHandler);
+        },
+        unbindViewport() {
+            if (!this.viewportHandler) return;
+            window.removeEventListener("resize", this.viewportHandler);
+            window.visualViewport?.removeEventListener("resize", this.viewportHandler);
+            window.visualViewport?.removeEventListener("scroll", this.viewportHandler);
+            this.viewportHandler = null;
+            this.lastViewportHeight = 0;
+            const root = document.documentElement;
+            root.style.removeProperty("--app-dialog-vh");
+            root.style.removeProperty("--app-dialog-top");
+        },
         focusables(el) {
             return [...el.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
                 .filter(x => x.offsetParent !== null);
@@ -368,7 +405,9 @@ window.finteczka = {
             el.__fmPrev = document.activeElement;
             el.style.transform = "";
             this.openCount++;
+            document.documentElement.classList.add("app-dialog-open");
             document.body.classList.add("app-dialog-open");
+            this.bindViewport();
             el.__fmKey = e => {
                 if (e.key === "Escape" && closeOnEscape) {
                     // Otwarta lista albo filtr kolumny tabeli zamykają się same - Esc nie zamyka całego okna.
@@ -386,8 +425,12 @@ window.finteczka = {
             };
             el.addEventListener("keydown", el.__fmKey);
             const content = el.querySelector(".app-dialog-content");
+            if (content) content.scrollTop = 0;
             // Pierwsze widoczne pole - ukryte pole filtra zwiniętej listy Radzen nie przyjęłoby fokusu (zostałby pod oknem).
-            const target = [...(content?.querySelectorAll('input:not([disabled]):not([type="hidden"]):not([readonly]), select:not([disabled]), textarea:not([disabled])') ?? [])]
+            // Na ekranie dotykowym fokus dostaje samo okno, żeby klawiatura ekranowa nie zasłaniała formularza od razu przy otwarciu.
+            const coarse = window.matchMedia?.("(pointer: coarse)")?.matches;
+            const target = coarse ? el
+                : [...(content?.querySelectorAll('input:not([disabled]):not([type="hidden"]):not([readonly]), select:not([disabled]), textarea:not([disabled])') ?? [])]
                     .find(x => x.offsetParent !== null && !x.closest(".rz-popup, .rz-dropdown-panel, .rz-overlaypanel"))
                 ?? this.focusables(el).find(x => !x.classList.contains("app-dialog-close")) ?? el;
             requestAnimationFrame(() => target.focus({ preventScroll: true }));
@@ -411,7 +454,11 @@ window.finteczka = {
             el.removeEventListener("keydown", el.__fmKey);
             el.querySelector(".app-dialog-header")?.removeEventListener("pointerdown", el.__fmDrag);
             this.openCount = Math.max(0, this.openCount - 1);
-            if (this.openCount === 0) document.body.classList.remove("app-dialog-open");
+            if (this.openCount === 0) {
+                document.documentElement.classList.remove("app-dialog-open");
+                document.body.classList.remove("app-dialog-open");
+                this.unbindViewport();
+            }
             if (el.__fmPrev && document.contains(el.__fmPrev)) el.__fmPrev.focus({ preventScroll: true });
         }
     }

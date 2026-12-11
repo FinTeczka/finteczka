@@ -35,7 +35,8 @@ public sealed class LocalManualTests
         Assert.Equal($"nowosci.html#{latest.Id}", latest.Href);
         var releaseSnippet = manual.GetSnippet(latest.Href);
         Assert.NotNull(releaseSnippet);
-        Assert.Contains("ZIP", releaseSnippet.BodyHtml, StringComparison.OrdinalIgnoreCase);
+        Assert.False(string.IsNullOrWhiteSpace(releaseSnippet.BodyHtml));
+        Assert.Contains("ZIP", manual.GetSnippet("nowosci.html#v2026-12-09")!.BodyHtml, StringComparison.OrdinalIgnoreCase);
         Assert.NotNull(manual.GetSnippet("nowosci.html"));
     }
 

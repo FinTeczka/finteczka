@@ -19,7 +19,7 @@
         {
             <EditLock>
                 <button class="btn" @onclick="BookCouponsAsync" disabled="@busy"><Icon Name="coins" Size="18" /> Zaksięguj kupony</button>
-                <button class="btn btn-primary" @onclick="OpenPurchase"><Icon Name="plus" Size="18" /> Kup obligacje</button>
+                <button class="btn btn-primary" @onclick="OpenPurchaseAsync"><Icon Name="plus" Size="18" /> Kup obligacje</button>
             </EditLock>
         }
     </Actions>
@@ -98,7 +98,7 @@
         @if (holdings.Count == 0)
         {
             <EmptyState IconName="landmark" Title="Brak obligacji" Text="Dodaj zakup obligacji - wartość będzie przeliczana codziennie wg wskaźników CPI z GUS.">
-                @if (Ctx.ShowEditControls) { <EditLock><button class="btn btn-primary" @onclick="OpenPurchase">Kup obligacje</button></EditLock> }
+                @if (Ctx.ShowEditControls) { <EditLock><button class="btn btn-primary" @onclick="OpenPurchaseAsync">Kup obligacje</button></EditLock> }
             </EmptyState>
         }
         else
@@ -330,7 +330,7 @@ else if (PlusUi.BondSwitchComparisonComponent is { } switchComponent)
     <DynamicComponent Type="switchComponent" Parameters="@SwitchParameters" />
 }
 
-<AppDialog @bind-Visible="purchaseVisible" Width="560px" IsModal="true" ShowCloseIcon="true">
+<AppDialog @bind-Visible="purchaseVisible" OnClose="() => confirmShortfall = false" Width="560px" IsModal="true" ShowCloseIcon="true">
     <Header>Zakup obligacji</Header>
     <Content>
         <div class="form-grid">
@@ -347,7 +347,7 @@ else if (PlusUi.BondSwitchComparisonComponent is { } switchComponent)
                                     : "Seria spoza katalogu - parametry z obligacjeskarbowe.pl (brakujące uzupełnia administrator).")</div>
             </div>
             <div class="field">
-                <NumberField TValue="int" @bind-Value="purchase.Quantity" Min="1" Format="n0" Label="Liczba obligacji (po 100 zł)" />
+                <NumberField TValue="int" @bind-Value="purchase.Quantity" @bind-Value:after="() => confirmShortfall = false" Min="1" Format="n0" Label="Liczba obligacji (po 100 zł)" />
             </div>
             @if (KnownSeries is null && Ctx.IsAdmin)
             {
@@ -355,14 +355,14 @@ else if (PlusUi.BondSwitchComparisonComponent is { } switchComponent)
                 <div class="field"><NumberField TValue="decimal?" @bind-Value="purchase.Margin" Decimals="2" Format="n2" Label="Marża %" /></div>
             }
             <div class="field">
-                <SelectField TValue="Guid" TItem="BrokerAccount" DataSource="@ownAccounts" @bind-Value="purchase.BrokerAccountId" Label="Konto" Text="Name" ValueField="Id" />
+                <SelectField TValue="Guid" TItem="BrokerAccount" DataSource="@ownAccounts" @bind-Value="purchase.BrokerAccountId" @bind-Value:after="() => confirmShortfall = false" Label="Konto" Text="Name" ValueField="Id" />
             </div>
-            <div class="field"><CheckField @bind-Checked="purchase.IsRollover" Label="Zakup w drodze zamiany" /></div>
+            <div class="field"><CheckField @bind-Checked="purchase.IsRollover" @bind-Checked:after="() => confirmShortfall = false" Label="Zakup w drodze zamiany" /></div>
             @if (purchase.IsRollover)
             {
                 @* Opis.txt pkt 85: cena zamiany bywa w ofercie niższa niż zwykła (np. 99,80 zł) - do wpisania, domyślnie z katalogu serii. *@
                 <div class="field">
-                    <NumberField TValue="decimal?" Value="@PurchasePrice" ValueChanged="v => purchase.RolloverPrice = v" Decimals="2" Format="n2" Min="0" Max="100"
+                    <NumberField TValue="decimal?" Value="@PurchasePrice" ValueChanged="OnRolloverPriceChanged" Decimals="2" Format="n2" Min="0" Max="100"
                                  Step="0.01" Label="Cena przy zamianie (zł)" />
                     <div class="hint">Cena jednej obligacji z oferty zamiany@(KnownSeries is not null ? $" - w katalogu serii {Fmt.Num(KnownSeries.RolloverPrice)} zł" : "").</div>
                 </div>
@@ -374,13 +374,40 @@ else if (PlusUi.BondSwitchComparisonComponent is { } switchComponent)
             }
         </div>
         <div class="summary-box mt-2">
-            <div class="stat-line"><span>Kwota zakupu</span><span>@Fmt.Money(purchase.Quantity * PurchasePrice)</span></div>
+            <div class="stat-line"><span>Kwota zakupu</span><span>@Fmt.Money(PurchaseTotal)</span></div>
+            @if (SelectedCashPln is { } cashPln)
+            {
+                <div class="stat-line"><span>Dostępne środki (PLN)</span><span class="@(MissingCashPln > 0 ? "neg" : null)">@Fmt.Money(cashPln)</span></div>
+            }
             <div class="stat-line"><span>Wykup</span><span>@Fmt.Date(TreasuryBondCalculator.MaturityDate(purchaseType, purchase.PurchaseDate))</span></div>
         </div>
+        @if (MissingCashPln > 0)
+        {
+            <div class="field mt-2">
+                <CheckField @bind-Checked="purchase.AddMissingCashDeposit" @bind-Checked:after="() => confirmShortfall = false"
+                            Label="@($"Dodaj wpłatę {Fmt.Money(MissingCashPln)} przed zakupem")" />
+                <div class="hint">@(SelectedCashPln >= 0
+                    ? $"Na koncie zabraknie {Fmt.Money(MissingCashPln)} - zaznacz, aby zaksięgować wpłatę z datą {Fmt.Date(purchase.PurchaseDate)} i uniknąć ujemnego salda."
+                    : $"Saldo rachunku jest już ujemne - zaznacz, aby zaksięgować wpłatę {Fmt.Money(MissingCashPln)} pokrywającą ten zakup.")</div>
+            </div>
+        }
     </Content>
     <FooterTemplate>
-        <button class="btn" @onclick="() => purchaseVisible = false">Anuluj</button>
-        <button class="btn btn-primary" @onclick="PurchaseAsync" disabled="@busy">Zapisz zakup</button>
+        @if (confirmShortfall && MissingCashPln > 0)
+        {
+            <div class="alert alert-warn dialog-footer-note">
+                <b>Brakuje środków na koncie.</b> Po zakupie saldo zejdzie na minus (dostępne: @Fmt.Money(SelectedCashPln!.Value), zakup: @Fmt.Money(PurchaseTotal)).
+                Czy dodać wpłatę <b>@Fmt.Money(MissingCashPln)</b> z datą @Fmt.Date(purchase.PurchaseDate) przed zakupem obligacji?
+            </div>
+            <button class="btn" @onclick="() => confirmShortfall = false" disabled="@busy">Wróć</button>
+            <button class="btn" @onclick="() => SavePurchaseAsync(false)" disabled="@busy">Kup bez wpłaty</button>
+            <button class="btn btn-primary" @onclick="() => SavePurchaseAsync(true)" disabled="@busy">Dodaj wpłatę i kup</button>
+        }
+        else
+        {
+            <button class="btn" @onclick="() => { purchaseVisible = false; confirmShortfall = false; }">Anuluj</button>
+            <button class="btn btn-primary" @onclick="PurchaseAsync" disabled="@busy">Zapisz zakup</button>
+        }
     </FooterTemplate>
 </AppDialog>
 
@@ -535,11 +562,13 @@ else if (PlusUi.BondSwitchComparisonComponent is { } switchComponent)
     private List<TreasuryBondSeries> series = [];
     private List<InflationRate> cpi = [];
     private List<BrokerAccount> ownAccounts = [];
+    private IReadOnlyDictionary<Guid, decimal> plnBalances = new Dictionary<Guid, decimal>();
     private string cpiStatus = "";
     private bool refreshing;
     private ConfirmDialog? confirm;
 
     private bool purchaseVisible;
+    private bool confirmShortfall;
     private TreasuryBondType purchaseType = TreasuryBondType.Edo;
     private BondPurchaseInput purchase = new();
 
@@ -565,6 +594,9 @@ else if (PlusUi.BondSwitchComparisonComponent is { } switchComponent)
 
     /// <summary>Cena jednej obligacji w oknie zakupu: nominał albo przy zamianie cena wpisana, a bez niej - z katalogu serii (zwykle 99,90 zł).</summary>
     private decimal PurchasePrice => purchase.IsRollover ? purchase.RolloverPrice ?? KnownSeries?.RolloverPrice ?? new TreasuryBondSeries().RolloverPrice : 100m;
+    private decimal PurchaseTotal => MoneyMath.Round2(purchase.Quantity * PurchasePrice);
+    private decimal? SelectedCashPln => plnBalances.TryGetValue(purchase.BrokerAccountId, out var bal) ? bal : null;
+    private decimal MissingCashPln => SelectedCashPln is { } bal && PurchaseTotal > bal ? MoneyMath.Round2(PurchaseTotal - Math.Max(0m, bal)) : 0m;
     /// <summary>Szerokość słupka CPI: około 600 pikseli wykresu na widoczne miesiące, z odstępem (2-24 px).</summary>
     private static double CpiColumnWidth(int months) => Math.Clamp(600.0 / Math.Max(months, 1) * 0.7, 2, 24);
 
@@ -611,6 +643,7 @@ else if (PlusUi.BondSwitchComparisonComponent is { } switchComponent)
         if (Ctx.ShowEditControls)
         {
             ownAccounts = (await Access.GetOwnAccountsAsync(Ctx.UserId)).Where(a => !a.IsArchived).ToList();
+            plnBalances = await BondsService.GetPlnCashBalancesAsync(Ctx.UserId);
         }
     }
 
@@ -642,7 +675,7 @@ else if (PlusUi.BondSwitchComparisonComponent is { } switchComponent)
             ? h.Lot.OpenTransactionId
             : null;
 
-    private void OpenPurchase()
+    private async Task OpenPurchaseAsync()
     {
         if (ownAccounts.Count == 0)
         {
@@ -650,6 +683,7 @@ else if (PlusUi.BondSwitchComparisonComponent is { } switchComponent)
             return;
         }
 
+        plnBalances = await BondsService.GetPlnCashBalancesAsync(Ctx.UserId);
         purchaseType = TreasuryBondType.Edo;
         var today = Clock.Today;
         purchase = new BondPurchaseInput
@@ -659,6 +693,7 @@ else if (PlusUi.BondSwitchComparisonComponent is { } switchComponent)
             Series = TreasuryBondSeries.SeriesCodeFor(purchaseType, today),
             BrokerAccountId = (ownAccounts.FirstOrDefault(a => a.Broker == BrokerKind.TreasuryBonds) ?? ownAccounts[0]).Id,
         };
+        confirmShortfall = false;
         purchaseVisible = true;
     }
 
@@ -666,12 +701,20 @@ else if (PlusUi.BondSwitchComparisonComponent is { } switchComponent)
     {
         purchaseType = type;
         purchase.Series = TreasuryBondSeries.SeriesCodeFor(type, purchase.PurchaseDate);
+        confirmShortfall = false;
     }
 
     private void OnPurchaseDateChanged(DateOnly date)
     {
         purchase.PurchaseDate = date;
         purchase.Series = TreasuryBondSeries.SeriesCodeFor(purchaseType, date);
+        confirmShortfall = false;
+    }
+
+    private void OnRolloverPriceChanged(decimal? value)
+    {
+        purchase.RolloverPrice = value;
+        confirmShortfall = false;
     }
 
     private bool busy;
@@ -695,18 +738,41 @@ else if (PlusUi.BondSwitchComparisonComponent is { } switchComponent)
         }
     }
 
-    private Task PurchaseAsync() => OnceAsync(async () =>
+    private Task PurchaseAsync()
     {
+        if (MissingCashPln > 0 && !purchase.AddMissingCashDeposit)
+        {
+            confirmShortfall = true;
+            return Task.CompletedTask;
+        }
+
+        return SavePurchaseAsync(purchase.AddMissingCashDeposit);
+    }
+
+    private Task SavePurchaseAsync(bool addMissingDeposit) => OnceAsync(async () =>
+    {
+        var previousDepositChoice = purchase.AddMissingCashDeposit;
+        var deposited = addMissingDeposit ? MissingCashPln : 0m;
+        purchase.AddMissingCashDeposit = addMissingDeposit;
         OperationResult<Transaction>? result = null;
-        if (await RunAsync(async () => result = await BondsService.PurchaseAsync(Ctx.UserId, purchase), "Zapisano zakup obligacji."))
+        var okMessage = deposited > 0
+            ? $"Dodano wpłatę {Fmt.Money(deposited)} i zapisano zakup obligacji."
+            : "Zapisano zakup obligacji.";
+        if (await RunAsync(async () => result = await BondsService.PurchaseAsync(Ctx.UserId, purchase), okMessage))
         {
             foreach (var warning in result!.Warnings)
             {
                 Toast.Warning(warning);
             }
 
+            confirmShortfall = false;
             purchaseVisible = false;
             await LoadSafeAsync();
+        }
+        else
+        {
+            purchase.AddMissingCashDeposit = previousDepositChoice;
+            confirmShortfall = false;
         }
     });
 

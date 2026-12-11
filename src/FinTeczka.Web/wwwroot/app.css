@@ -1341,20 +1341,23 @@ details.howto ul { margin: 4px 0 0 18px; }
 
 /* Okno (Components/Ui/AppDialog) jak SfDialog: nagłówek z kreską, treść 16 px odstępu, stopka na tle alt1 z przyciskami do prawej. */
 .app-dialog-overlay {
-    position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center;
-    background: var(--ui-overlay-bg-color); animation: fm-fade .15s linear;
+    position: fixed; left: 0; right: 0; top: 0; height: 100%;
+    top: var(--app-dialog-top, 0px);
+    height: var(--app-dialog-vh, 100dvh);
+    z-index: 1000; display: flex; align-items: center; justify-content: center;
+    background: var(--ui-overlay-bg-color); overscroll-behavior: contain; animation: fm-fade .15s linear;
 }
 .app-dialog-overlay.app-dialog-modeless { background: transparent; pointer-events: none; }
 .app-dialog-overlay.app-dialog-modeless .app-dialog { pointer-events: auto; }
 .app-dialog {
-    display: flex; flex-direction: column; max-width: 96vw; max-height: 98%; min-width: 240px; overflow: hidden;
+    display: flex; flex-direction: column; max-width: 96vw; max-height: 96%; min-width: 240px; overflow: hidden;
     background: var(--ui-content-bg-color); color: var(--ui-content-text-color);
     border: 1px solid var(--ui-dialog-border); border-radius: var(--radius);
     box-shadow: 0 0 4px 0 rgb(0 0 0 / 10%), 0 4px 6px -4px rgb(0 0 0 / 10%), 0 10px 15px -3px rgb(0 0 0 / 10%);
     font-size: 12px; line-height: 18.6px;
 }
 .app-dialog-header {
-    display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-bottom: 1px solid var(--border);
+    flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-bottom: 1px solid var(--border);
     font-family: var(--font-heading); line-height: 18px;
 }
 .app-dialog.app-dialog-draggable .app-dialog-header { cursor: move; user-select: none; }
@@ -1367,13 +1370,15 @@ details.howto ul { margin: 4px 0 0 18px; }
 }
 .app-dialog-close:hover, .app-dialog-close:focus-visible { color: var(--ui-icon-color-hover); }
 .app-dialog-content {
-    flex: 1 1 auto; overflow: auto; overflow-x: hidden; padding: 16px; font-size: 14px; line-height: 1.5;
-    color: var(--ui-content-text-color-alt2);
+    flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+    padding: 16px; font-size: 14px; line-height: 1.5; color: var(--ui-content-text-color-alt2);
 }
 .app-dialog-footer {
-    display: flex; justify-content: flex-end; gap: 8px; padding: 8px 16px; background: var(--ui-content-bg-color-alt1);
+    flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 8px 16px;
+    border-top: 1px solid var(--border); background: var(--ui-content-bg-color-alt1);
 }
-body.app-dialog-open { overflow: hidden; }
+.app-dialog-footer > .dialog-footer-note { flex: 1 0 100%; margin: 0 0 4px; font-size: .88rem; }
+html.app-dialog-open, body.app-dialog-open { overflow: hidden; }
 @keyframes fm-fade { from { opacity: 0; } to { opacity: 1; } }
 
 /* Menu przycisku (Components/Ui/MenuButton) jak SfDropDownButton: pozycje 32 px z ikoną 14 px, panel z ramką i cieniem pod przyciskiem. */
@@ -1979,7 +1984,28 @@ textarea.input.mono { width: 100%; font-family: var(--font-mono); font-size: .8r
     .advice { flex-direction: column; }
     .advice-effect { text-align: left; }
     .account-section-totals > div { align-items: flex-start; }
-    .app-dialog-overlay > .app-dialog { width: 100vw !important; max-width: 100vw; height: 100vh; max-height: 100vh; border-radius: 0; transform: none !important; }
+    .app-dialog-overlay { align-items: stretch; }
+    .app-dialog-overlay > .app-dialog {
+        width: 100% !important; max-width: 100%; height: 100%; max-height: 100%;
+        border: 0; border-radius: 0; transform: none !important;
+    }
+    .app-dialog-header {
+        padding: calc(10px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) 10px calc(14px + env(safe-area-inset-left, 0px));
+    }
+    .app-dialog-close { width: 32px; height: 32px; }
+    .app-dialog-content {
+        padding: 14px calc(14px + env(safe-area-inset-right, 0px)) 20px calc(14px + env(safe-area-inset-left, 0px));
+    }
+    .app-dialog-footer {
+        padding: 10px calc(14px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px));
+    }
+}
+
+/* Telefon trzymany poziomo (niski ekran przy szerokości ponad 680 px): okno zajmuje pełną wysokość widocznego obszaru. */
+@media (max-height: 540px) {
+    .app-dialog-overlay { align-items: stretch; }
+    .app-dialog-overlay > .app-dialog { height: 100%; max-height: 100%; border-radius: 0; transform: none !important; }
+    .app-dialog-footer { padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
 }
 
 @media print {
