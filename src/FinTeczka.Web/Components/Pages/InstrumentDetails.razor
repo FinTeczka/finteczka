@@ -139,8 +139,9 @@ else
         }
         else
         {
+            var instrumentDayChange = DayChangeLabel.ForInstrument(instrument, Clock);
             <KpiCard Hero="true" Label="@(instrument.QuoteSource is { } source ? $"Kurs ({source})" : "Kurs")" Value="@($"{Fmt.Price(instrument.LastPrice)} {instrument.Currency}")" IconName="activity">
-                <DeltaChip Value="instrument.DayChangePercent" Text="@($"{Fmt.Pct(instrument.DayChangePercent)} dziś")" />
+                <DeltaChip Value="instrument.DayChangePercent" Text="@($"{Fmt.Pct(instrument.DayChangePercent)} {instrumentDayChange.Label}")" Title="@instrumentDayChange.Tooltip" />
                 <ExtendedPriceLine Instrument="instrument" />
             </KpiCard>
             <KpiCard Label="Zakres dzienny" Small="true" Value="@($"{Fmt.Price(instrument.DayLow)} – {Fmt.Price(instrument.DayHigh)}")" IconName="trending-up">

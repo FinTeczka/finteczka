@@ -1,4 +1,5 @@
 using FinTeczka.Application.Abstractions;
+using FinTeczka.Application.Services;
 using FinTeczka.Domain.Accounts;
 using FinTeczka.Domain.Bonds;
 using FinTeczka.Domain.Budget;
@@ -185,7 +186,7 @@ public sealed class EfBrokerAccountRepository(IDbContextFactory<FinTeczkaDbConte
     }
 }
 
-public sealed class EfTransactionRepository(IDbContextFactory<FinTeczkaDbContext> f) : EfRepositoryBase(f), ITransactionRepository
+public sealed class EfTransactionRepository(IDbContextFactory<FinTeczkaDbContext> f, TransactionReadCache? readCache = null) : EfRepositoryBase(f), ITransactionRepository
 {
     public Task<Transaction?> GetByIdAsync(Guid id, CancellationToken ct = default) => Read(db => db.Transactions.FirstOrDefaultAsync(t => t.Id == id, ct), ct);
 
@@ -193,6 +194,17 @@ public sealed class EfTransactionRepository(IDbContextFactory<FinTeczkaDbContext
         Read<IReadOnlyList<Transaction>>(async db => await db.Transactions
             .Where(t => brokerAccountIds.Contains(t.BrokerAccountId) || (t.CounterBrokerAccountId != null && brokerAccountIds.Contains(t.CounterBrokerAccountId.Value)))
             .ToListAsync(ct), ct);
+
+    public Task<IReadOnlyList<Transaction>> GetRecentByBrokerAccountsAsync(IReadOnlyCollection<Guid> brokerAccountIds, int limit, CancellationToken ct = default) =>
+        brokerAccountIds.Count == 0 || limit <= 0
+            ? Task.FromResult<IReadOnlyList<Transaction>>([])
+            : Read<IReadOnlyList<Transaction>>(async db => await db.Transactions
+                .Where(t => brokerAccountIds.Contains(t.BrokerAccountId) || (t.CounterBrokerAccountId != null && brokerAccountIds.Contains(t.CounterBrokerAccountId.Value)))
+                .OrderByDescending(t => t.Date)
+                .ThenByDescending(t => t.CreatedAtUtc)
+                .ThenByDescending(t => t.Id)
+                .Take(limit)
+                .ToListAsync(ct), ct);
 
     // Odciski są w zaszyfrowanych pakietach - zbiór powstaje w pamięci, po odszyfrowaniu.
     public Task<IReadOnlySet<string>> GetExternalIdsAsync(Guid brokerAccountId, CancellationToken ct = default) =>
@@ -216,31 +228,61 @@ public sealed class EfTransactionRepository(IDbContextFactory<FinTeczkaDbContext
     public Task<IReadOnlyList<Transaction>> GetByInstrumentAsync(Guid instrumentId, CancellationToken ct = default) =>
         Read<IReadOnlyList<Transaction>>(async db => await db.Transactions.Where(t => t.InstrumentId == instrumentId).ToListAsync(ct), ct);
 
-    public Task AddAsync(Transaction transaction, CancellationToken ct = default) => Write(db => { db.Transactions.Add(transaction); return Task.CompletedTask; }, ct);
-    public Task AddRangeAsync(IReadOnlyCollection<Transaction> transactions, CancellationToken ct = default) =>
-        Write(db => { db.Transactions.AddRange(transactions); return Task.CompletedTask; }, ct);
-    public Task UpdateAsync(Transaction transaction, CancellationToken ct = default) => Write(db => { db.Transactions.Update(transaction); return Task.CompletedTask; }, ct);
-    public Task DeleteAsync(Guid id, CancellationToken ct = default) => Write(db => db.Transactions.Where(t => t.Id == id).ExecuteDeleteAsync(ct), ct);
+    public async Task AddAsync(Transaction transaction, CancellationToken ct = default)
+    {
+        await Write(db => { db.Transactions.Add(transaction); return Task.CompletedTask; }, ct);
+        readCache?.MarkMutated();
+    }
+
+    public async Task AddRangeAsync(IReadOnlyCollection<Transaction> transactions, CancellationToken ct = default)
+    {
+        await Write(db => { db.Transactions.AddRange(transactions); return Task.CompletedTask; }, ct);
+        readCache?.MarkMutated();
+    }
+
+    public async Task UpdateAsync(Transaction transaction, CancellationToken ct = default)
+    {
+        await Write(db => { db.Transactions.Update(transaction); return Task.CompletedTask; }, ct);
+        readCache?.MarkMutated();
+    }
+
+    public async Task DeleteAsync(Guid id, CancellationToken ct = default)
+    {
+        await Write(db => db.Transactions.Where(t => t.Id == id).ExecuteDeleteAsync(ct), ct);
+        readCache?.MarkMutated();
+    }
 
     // Jedno SaveChanges = jedna transakcja bazy danych (bez ExecuteDelete, który wykonuje się od razu, poza nią).
-    public Task ApplyChangesAsync(IReadOnlyCollection<Guid> delete, IReadOnlyCollection<Transaction> update, IReadOnlyCollection<Transaction> add,
-        CancellationToken ct = default) => Write(async db =>
+    public async Task ApplyChangesAsync(IReadOnlyCollection<Guid> delete, IReadOnlyCollection<Transaction> update, IReadOnlyCollection<Transaction> add,
+        CancellationToken ct = default)
     {
-        if (delete.Count > 0)
+        await Write(async db =>
         {
-            var ids = delete.ToList();
-            db.Transactions.RemoveRange(await db.Transactions.Where(t => ids.Contains(t.Id)).ToListAsync(ct));
-        }
+            if (delete.Count > 0)
+            {
+                var ids = delete.ToList();
+                db.Transactions.RemoveRange(await db.Transactions.Where(t => ids.Contains(t.Id)).ToListAsync(ct));
+            }
 
-        db.Transactions.UpdateRange(update);
-        db.Transactions.AddRange(add);
-    }, ct);
+            db.Transactions.UpdateRange(update);
+            db.Transactions.AddRange(add);
+        }, ct);
+        readCache?.MarkMutated();
+    }
 
-    public Task<int> DeleteByImportBatchAsync(Guid importBatchId, CancellationToken ct = default) =>
-        Read(db => db.Transactions.Where(t => t.ImportBatchId == importBatchId).ExecuteDeleteAsync(ct), ct);
+    public async Task<int> DeleteByImportBatchAsync(Guid importBatchId, CancellationToken ct = default)
+    {
+        var deleted = await Read(db => db.Transactions.Where(t => t.ImportBatchId == importBatchId).ExecuteDeleteAsync(ct), ct);
+        readCache?.MarkMutated();
+        return deleted;
+    }
 
-    public Task<int> DeleteByBrokerAccountAsync(Guid brokerAccountId, CancellationToken ct = default) =>
-        Read(db => db.Transactions.Where(t => t.BrokerAccountId == brokerAccountId).ExecuteDeleteAsync(ct), ct);
+    public async Task<int> DeleteByBrokerAccountAsync(Guid brokerAccountId, CancellationToken ct = default)
+    {
+        var deleted = await Read(db => db.Transactions.Where(t => t.BrokerAccountId == brokerAccountId).ExecuteDeleteAsync(ct), ct);
+        readCache?.MarkMutated();
+        return deleted;
+    }
 
     public async Task<int> ReassignInstrumentAsync(Guid fromInstrumentId, Guid toInstrumentId, CancellationToken ct = default)
     {
@@ -264,6 +306,7 @@ public sealed class EfTransactionRepository(IDbContextFactory<FinTeczkaDbContext
                 db.InstrumentAliases.Add(new InstrumentAlias { Id = fromInstrumentId, TargetInstrumentId = toInstrumentId });
             }
         }, ct);
+        readCache?.MarkMutated();
         return moved;
     }
 
@@ -472,7 +515,7 @@ public sealed class EfPriceHistoryRepository(IDbContextFactory<FinTeczkaDbContex
         Write(db => db.Prices.Where(p => p.InstrumentId == instrumentId).ExecuteDeleteAsync(ct), ct);
 }
 
-public sealed class EfFxRateRepository(IDbContextFactory<FinTeczkaDbContext> f) : EfRepositoryBase(f), IFxRateRepository
+public sealed class EfFxRateRepository(IDbContextFactory<FinTeczkaDbContext> f, FxDownloadState? fxState = null) : EfRepositoryBase(f), IFxRateRepository
 {
     public Task<IReadOnlyList<FxRate>> GetAsync(IReadOnlyCollection<string> currencies, DateOnly from, DateOnly to, CancellationToken ct = default) =>
         Read<IReadOnlyList<FxRate>>(async db => await db.FxRates.Where(r => currencies.Contains(r.Currency) && r.Date >= from && r.Date <= to).ToListAsync(ct), ct);
@@ -506,27 +549,31 @@ public sealed class EfFxRateRepository(IDbContextFactory<FinTeczkaDbContext> f) 
             return (await q.MinAsync(r => r.Date, ct), await q.MaxAsync(r => r.Date, ct));
         }, ct);
 
-    public Task UpsertAsync(IReadOnlyCollection<FxRate> rates, CancellationToken ct = default) => Upsert(async db =>
+    public async Task UpsertAsync(IReadOnlyCollection<FxRate> rates, CancellationToken ct = default)
     {
-        foreach (var group in rates.GroupBy(r => r.Currency))
+        await Upsert(async db =>
         {
-            var min = group.Min(r => r.Date);
-            var max = group.Max(r => r.Date);
-            var existing = await db.FxRates.Where(r => r.Currency == group.Key && r.Date >= min && r.Date <= max).ToDictionaryAsync(r => r.Date, ct);
-            foreach (var rate in group.GroupBy(r => r.Date).Select(g => g.Last()))
+            foreach (var group in rates.GroupBy(r => r.Currency))
             {
-                if (existing.TryGetValue(rate.Date, out var current))
+                var min = group.Min(r => r.Date);
+                var max = group.Max(r => r.Date);
+                var existing = await db.FxRates.Where(r => r.Currency == group.Key && r.Date >= min && r.Date <= max).ToDictionaryAsync(r => r.Date, ct);
+                foreach (var rate in group.GroupBy(r => r.Date).Select(g => g.Last()))
                 {
-                    current.Rate = rate.Rate;
-                    current.TableNumber = rate.TableNumber;
-                }
-                else
-                {
-                    db.FxRates.Add(rate);
+                    if (existing.TryGetValue(rate.Date, out var current))
+                    {
+                        current.Rate = rate.Rate;
+                        current.TableNumber = rate.TableNumber;
+                    }
+                    else
+                    {
+                        db.FxRates.Add(rate);
+                    }
                 }
             }
-        }
-    }, ct);
+        }, ct);
+        fxState?.MarkRatesChanged();
+    }
 }
 
 public sealed class EfInflationRepository(IDbContextFactory<FinTeczkaDbContext> f) : EfRepositoryBase(f), IInflationRepository

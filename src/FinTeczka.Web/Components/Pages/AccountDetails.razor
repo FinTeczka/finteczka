@@ -2,6 +2,7 @@
 @inherits FinTeczkaComponentBase
 @inject PortfolioService Portfolio
 @inject AccountService AccountsService
+@inject IAppClock Clock
 
 <PageTitle>@(view?.Account.Name ?? "Konto") · FinTeczka</PageTitle>
 
@@ -36,9 +37,10 @@ else
         </div>
     }
 
+    var accountDayChange = DayChangeLabel.ForHoldings(view.Holdings, Clock);
     <div class="grid grid-4">
         <KpiCard Hero="true" Label="Wartość konta" Value="@Amount(view.TotalPln)" SubValue="@Approx(view.TotalPln)" IconName="wallet">
-            <DeltaChip Value="view.DayChangePln" Text="@($"{SignedAmount(view.DayChangePln)} dziś")" />
+            <DeltaChip Value="view.DayChangePln" Text="@($"{SignedAmount(view.DayChangePln)} {accountDayChange.Label}")" Title="@accountDayChange.Tooltip" />
         </KpiCard>
         <KpiCard Label="Papiery wartościowe" Value="@Amount(view.SecuritiesPln)" SubValue="@Approx(view.SecuritiesPln)" IconName="briefcase">
             <span class="@Fmt.Sign(view.UnrealizedPln)">@Fmt.SignedMoney(view.UnrealizedPln) niezrealizowane</span>

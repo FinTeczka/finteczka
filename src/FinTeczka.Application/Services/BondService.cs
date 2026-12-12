@@ -181,6 +181,7 @@ public sealed class BondService(
     IBondOfferProvider offerProvider,
     IInstrumentRepository instruments,
     ITransactionRepository transactions,
+    TransactionReadCache txCache,
     IUserRepository users,
     AccessService access,
     TransactionService transactionService,
@@ -457,7 +458,7 @@ public sealed class BondService(
         }
 
         var catalog = new AccountCatalog(accounts);
-        var txs = await transactions.GetByBrokerAccountsAsync(accounts.Select(a => a.Id).ToList(), ct);
+        var txs = await txCache.GetByBrokerAccountsAsync(viewerId, ownerId, accounts.Select(a => a.Id).ToList(), transactions, ct);
         var instrumentIds = txs.Where(t => t.InstrumentId is not null).Select(t => t.InstrumentId!.Value).Distinct().ToList();
         var instrumentMap = (await instruments.GetByIdsAsync(instrumentIds, ct)).ToDictionary(i => i.Id);
         var bondIds = instrumentMap.Values.Where(i => i.Type == InstrumentType.TreasuryBond).Select(i => i.Id).ToHashSet();

@@ -192,4 +192,46 @@ public class NetWorthServiceTests
         await Assert.ThrowsAsync<AccessDeniedException>(() => service.SaveLoanAsync(anna.Id, null, input));
         await Assert.ThrowsAsync<AccessDeniedException>(() => service.SetBankBalanceAsync(anna.Id, account.Id, null));
     }
+
+    [Fact]
+    public async Task GetSummaryAsync_matches_full_view_caches_and_invalidates_on_changes()
+    {
+        using var host = new TestHost();
+        var jan = await host.RegisterAsync("jan");
+        var service = Service(host);
+        var cache = host.Get<NetWorthSummaryCache>();
+        var broker = await host.CreateAccountAsync(jan.Id, "XTB");
+        await host.DepositAsync(jan.Id, broker, 10_000m, new DateTime(2025, 1, 10));
+        var bankAccount = await host.Bank.SaveAccountAsync(jan.Id, null, new BankAccountInput("Osobiste", BankKind.MBank, "PLN", null));
+        await service.SetBankBalanceAsync(jan.Id, bankAccount.Id, new BalanceAnchor(new DateOnly(2025, 9, 1), 5_000m));
+        var estate = await host.Estates.SaveEstateAsync(jan.Id, null, new EstateInput(
+            "Mieszkanie", EstateKind.Apartment, PurchaseDate: new DateOnly(2022, 5, 1), PurchasePrice: 400_000m, EstimatedValue: 500_000m));
+        await service.SaveLoanAsync(jan.Id, null, new LoanInput("Hipoteka", LoanKind.Mortgage, 200_000m, new DateOnly(2025, 1, 10), 240, 7m));
+
+        var snapshot = await host.Portfolio.GetSnapshotAsync(jan.Id, jan.Id);
+        var summary = await service.GetSummaryAsync(jan.Id, snapshot.TotalPln);
+        var full = await service.GetAsync(jan.Id, snapshot.TotalPln, []);
+
+        Assert.Equal((full.Assets, full.LoansPln, full.Net), (summary.Assets, summary.LoansPln, summary.Net));
+        Assert.Equal(1, cache.Count(jan.Id));
+
+        // Zmiana stanu konta bankowego, nieruchomości oraz operacji bankowej natychmiast odświeża wynik skrótu.
+        await service.SetBankBalanceAsync(jan.Id, bankAccount.Id, new BalanceAnchor(new DateOnly(2025, 9, 1), 7_500m));
+        var afterBank = await service.GetSummaryAsync(jan.Id, snapshot.TotalPln);
+        Assert.Equal(summary.Net + 2_500m, afterBank.Net);
+
+        await host.Estates.SaveEstateAsync(jan.Id, estate.Id, new EstateInput(
+            "Mieszkanie", EstateKind.Apartment, PurchaseDate: new DateOnly(2022, 5, 1), PurchasePrice: 400_000m, EstimatedValue: 520_000m));
+        var afterEstate = await service.GetSummaryAsync(jan.Id, snapshot.TotalPln);
+        Assert.Equal(afterBank.Net + 20_000m, afterEstate.Net);
+
+        await host.Bank.SaveManualTransactionAsync(jan.Id, null, new ManualBankTransactionInput(
+            bankAccount.Id, new DateOnly(2025, 9, 5), -500m, BankTransactionKind.Expense, "Zakupy"));
+        var afterExpense = await service.GetSummaryAsync(jan.Id, snapshot.TotalPln);
+        Assert.Equal(afterEstate.Net - 500m, afterExpense.Net);
+
+        // Zapomnienie użytkownika czyści wpis z pamięci podręcznej.
+        cache.Forget(jan.Id);
+        Assert.Equal(0, cache.Count(jan.Id));
+    }
 }

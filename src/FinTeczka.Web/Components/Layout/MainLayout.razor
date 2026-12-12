@@ -158,6 +158,7 @@ else
     private bool authenticated;
     private bool themeDetected;
     private bool layoutReady;
+    private bool disposed;
     private string? keyClaim;
     private ManualRelease? unseenRelease;
 
@@ -187,7 +188,6 @@ else
         if (authenticated)
         {
             await Ctx.InitializeAsync();
-            await LoadReleaseNoticeAsync();
         }
     }
 
@@ -223,6 +223,10 @@ else
             }
 
             unseenRelease = latest;
+            if (!disposed)
+            {
+                await InvokeAsync(StateHasChanged);
+            }
         }
         catch
         {
@@ -275,17 +279,19 @@ else
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        // Najpierw pokazujemy ramkę aplikacji (pasek boczny i górny) i sprawdzamy motyw przeglądarki, dopiero potem montujemy @Body:
-        // synchroniczne zapytania SQLite strony nie wstrzymują pierwszego rysowania układu, a wykresy od razu dostają właściwe kolory.
+        // Najpierw pokazujemy ramkę aplikacji (pasek boczny i górny), a od razu po pierwszym rysowaniu montujemy @Body:
+        // wstępny motyw i szerokość przyszły już z ciasteczek (App.razor -> Routes), więc sprawdzenie w przeglądarce i baner nowości
+        // działają równolegle w tle bez wstrzymywania otwarcia strony dwoma wywołaniami JS.
         if (authenticated && Ctx.IsInitialized && !layoutReady)
         {
+            layoutReady = true;
             if (!themeDetected)
             {
                 themeDetected = true;
-                await DetectThemeAsync();
+                _ = DetectThemeAsync();
+                _ = LoadReleaseNoticeAsync();
             }
 
-            layoutReady = true;
             StateHasChanged();
             return;
         }
@@ -309,10 +315,18 @@ else
         try
         {
             // Motyw „auto” przy ciemnym systemie - tylko ponowny render z ciemnymi wykresami, bez przeładowania danych strony.
-            Ctx.SetTheme(null, await JS.InvokeAsync<bool>("finteczka.isDark"));
-            Ctx.SetWideLayout(await JS.InvokeAsync<bool>("finteczka.isWide"));
+            var darkTask = JS.InvokeAsync<bool>("finteczka.isDark").AsTask();
+            var wideTask = JS.InvokeAsync<bool>("finteczka.isWide").AsTask();
+            await Task.WhenAll(darkTask, wideTask);
+            if (disposed)
+            {
+                return;
+            }
+
+            Ctx.SetTheme(null, darkTask.Result);
+            Ctx.SetWideLayout(wideTask.Result);
         }
-        catch (JSDisconnectedException)
+        catch (Exception ex) when (ex is JSDisconnectedException or JSException or ObjectDisposedException or TaskCanceledException)
         {
         }
     }
@@ -342,6 +356,7 @@ else
 
     public void Dispose()
     {
+        disposed = true;
         Ctx.Changed -= OnContextChanged;
         Ctx.ThemeChanged -= OnContextChanged;
         Nav.LocationChanged -= OnLocationChanged;

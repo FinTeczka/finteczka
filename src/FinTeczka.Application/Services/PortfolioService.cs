@@ -14,6 +14,7 @@ namespace FinTeczka.Application.Services;
 public sealed class PortfolioService(
     AccessService access,
     ITransactionRepository transactions,
+    TransactionReadCache txCache,
     InstrumentCatalog catalog,
     FxService fx,
     BondService bonds,
@@ -31,6 +32,20 @@ public sealed class PortfolioService(
         {
             Cache.TryRemove(key, out _);
         }
+    }
+
+    /// <summary>Zwraca bieżącą migawkę z pamięci podręcznej, jeśli jest świeża - pozwala Pulpitowi wyrenderować się od razu bez mignięcia szkieletu.</summary>
+    public bool TryGetCachedSnapshot(Guid viewerId, Guid ownerId, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out PortfolioSnapshot? snapshot)
+    {
+        var key = $"{viewerId:N}:{ownerId:N}:{events.DataVersion}:{events.MarketVersion}";
+        if (Cache.TryGetValue(key, out var hit) && clock.UtcNow - hit.At < CacheTtl)
+        {
+            snapshot = hit.Snapshot;
+            return true;
+        }
+
+        snapshot = null;
+        return false;
     }
 
     public async Task<PortfolioSnapshot> GetSnapshotAsync(Guid viewerId, Guid ownerId, CancellationToken ct = default)
@@ -62,7 +77,7 @@ public sealed class PortfolioService(
         }
 
         var catalog = new AccountCatalog(accounts);
-        var allTxs = await transactions.GetByBrokerAccountsAsync(accounts.Select(a => a.Id).ToList(), ct);
+        var allTxs = await txCache.GetByBrokerAccountsAsync(viewerId, ownerId, accounts.Select(a => a.Id).ToList(), transactions, ct);
         var instrumentMap = await LoadInstrumentsAsync(allTxs, ownerId, ct); // w widoku właściciela portfela (jego wersje walorów)
         var currencies = accounts.SelectMany(a => a.CashAccounts).Select(c => c.Currency)
             .Concat(instrumentMap.Values.Select(i => i.Currency)).Distinct().ToList();

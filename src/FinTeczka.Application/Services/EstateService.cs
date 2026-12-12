@@ -64,7 +64,7 @@ public sealed record RentalTaxView(RentalTaxSettings Settings, int Year, IReadOn
 /// Nieruchomości (Opis.txt pkt 48): dane podstawowe, liczniki mediów (<see cref="UtilityService"/>), przeglądy z terminami następnych,
 /// ubezpieczenia i najem (przychody, koszty, podatek - netto trafia do Wskaźników → Dochód pasywny). Dane prywatne - każdy widzi tylko swoje.
 /// </summary>
-public sealed class EstateService(IEstateRepository repository, IUtilityRepository utilities, IUserRepository users, SettingsService settings, IAppClock clock)
+public sealed class EstateService(IEstateRepository repository, IUtilityRepository utilities, IUserRepository users, SettingsService settings, AppEvents events, IAppClock clock)
 {
     /// <summary>Największa powierzchnia działki w m² (10 tys. ha) - chroni przed literówką.</summary>
     private const decimal MaxPlotArea = 100_000_000m;
@@ -286,6 +286,7 @@ public sealed class EstateService(IEstateRepository repository, IUtilityReposito
         estate.IsRented = input.IsRented;
         estate.Notes = Text(input.Notes, "Notatki", 2000);
         await repository.UpsertEstateAsync(estate, ct);
+        events.RaiseNetWorthChanged(userId);
         return estate;
     }
 
@@ -295,6 +296,7 @@ public sealed class EstateService(IEstateRepository repository, IUtilityReposito
         await DemoGuard.EnsureNotDemoAsync(users, userId, ct);
         await OwnEstateAsync(userId, estateId, ct);
         await repository.DeleteEstateAsync(userId, estateId, ct);
+        events.RaiseNetWorthChanged(userId);
         foreach (var key in new[] { SettingKeys.PvInstallationOf(estateId), SettingKeys.PvStorageOf(estateId) })
         {
             if (await settings.GetUserSettingAsync(userId, key, ct) is { Length: > 0 })

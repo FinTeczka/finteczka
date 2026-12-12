@@ -22,15 +22,19 @@ public static class DependencyInjection
 
         // Szyfrowanie danych użytkowników (docs/szyfrowanie-danych.md, etap 2): klucze w pamięci są wspólne dla całego procesu.
         services.TryAddSingleton(new UserKeyOptions());
+        services.AddSingleton<TransactionReadCache>();
         services.AddSingleton<PerformanceHistoryCache>();
+        services.AddSingleton<NetWorthSummaryCache>();
         services.AddSingleton(sp =>
         {
             var store = new UserKeyStore(sp.GetRequiredService<TimeProvider>());
-            // Migawki portfela i historia wyników trzymają dane odszyfrowane (albo zbudowane bez kluczy) - przy zmianie kluczy znikają.
+            // Migawki portfela, listy transakcji, historia wyników i skrót majątku trzymają dane odszyfrowane (albo zbudowane bez kluczy) - przy zmianie kluczy znikają.
             store.KeysChanged += userId =>
             {
                 PortfolioService.Forget(userId);
+                sp.GetRequiredService<TransactionReadCache>().Forget(userId);
                 sp.GetRequiredService<PerformanceHistoryCache>().Forget(userId);
+                sp.GetRequiredService<NetWorthSummaryCache>().Forget(userId);
                 foreach (var listener in sp.GetServices<IUserKeyChangeListener>())
                 {
                     listener.OnKeysChanged(userId);

@@ -9,6 +9,8 @@ public sealed class AppEvents
     private long _dataVersion;
     private long _marketVersion;
     private long _catalogVersion;
+    private long _expensesVersion;
+    private long _netWorthVersion;
 
     public event Action? MarketDataUpdated;
     public event Action<Guid>? PortfolioChanged;
@@ -18,6 +20,10 @@ public sealed class AppEvents
 
     public long DataVersion => Interlocked.Read(ref _dataVersion);
     public long MarketVersion => Interlocked.Read(ref _marketVersion);
+    /// <summary>Wersja operacji i kont bankowych (wydatki, przelewy, salda) - unieważnia pamięć podręczną majątku netto.</summary>
+    public long ExpensesVersion => Interlocked.Read(ref _expensesVersion);
+    /// <summary>Wersja składników majątku poza portfelem (nieruchomości, ruchomości, kredyty, wpisane stany kont bankowych).</summary>
+    public long NetWorthVersion => Interlocked.Read(ref _netWorthVersion);
 
     /// <summary>
     /// Wersja danych rynkowych poza samymi kursami: walory (nazwa, sektor, kraj, ISIN), serie obligacji, stawki z umów. Rośnie przy każdym
@@ -49,7 +55,14 @@ public sealed class AppEvents
         PortfolioChanged?.Invoke(ownerUserId);
     }
 
-    public void RaiseExpensesChanged(Guid ownerUserId) => ExpensesChanged?.Invoke(ownerUserId);
+    public void RaiseExpensesChanged(Guid ownerUserId)
+    {
+        Interlocked.Increment(ref _expensesVersion);
+        ExpensesChanged?.Invoke(ownerUserId);
+    }
+
+    /// <summary>Zmiana składników majątku poza portfelem (nieruchomości, ruchomości, kredyty, wpisane stany kont) - unieważnia skrót majątku na Pulpicie.</summary>
+    public void RaiseNetWorthChanged(Guid ownerUserId) => Interlocked.Increment(ref _netWorthVersion);
 
     public void RaiseSettingsChanged() => SettingsChanged?.Invoke();
 }

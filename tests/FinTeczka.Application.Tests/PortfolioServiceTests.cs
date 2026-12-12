@@ -213,4 +213,42 @@ public class PortfolioServiceTests
         await host.DepositAsync(user.Id, account, 500m, new DateTime(2025, 9, 2));
         Assert.Equal(1500m, (await host.Portfolio.GetSnapshotAsync(user.Id, user.Id)).CashPln);
     }
+
+    [Fact]
+    public async Task TransactionReadCache_reuses_decrypted_list_across_services_and_invalidates_on_writes_and_forget()
+    {
+        using var host = new TestHost();
+        var user = await host.RegisterAsync("jan");
+        var account = await host.CreateAccountAsync(user.Id);
+        var pko = await host.AddInstrumentAsync("PKO.WA", 60m, "PLN", exchange: "WSE");
+        await host.DepositAsync(user.Id, account, 1000m, new DateTime(2025, 9, 1));
+        await host.TradeAsync(user.Id, account, pko, TransactionType.Buy, 5, 50m, new DateTime(2025, 9, 2));
+
+        var txCache = host.Get<TransactionReadCache>();
+        var repo = host.Get<FinTeczka.Application.Abstractions.ITransactionRepository>();
+
+        var first = await txCache.GetByBrokerAccountsAsync(user.Id, user.Id, [account.Id], repo);
+        Assert.Equal(1, txCache.Count(user.Id, user.Id));
+
+        // Odświeżenie samych kursów nie unieważnia zapamiętanej listy transakcji.
+        host.Get<FinTeczka.Application.Common.AppEvents>().RaiseMarketDataUpdated(quotesOnly: true);
+        var afterQuotes = await txCache.GetByBrokerAccountsAsync(user.Id, user.Id, [account.Id], repo);
+        Assert.Same(first, afterQuotes);
+
+        // Bezpośredni zapis w repozytorium (bez PortfolioChanged) od razu unieważnia pamięć.
+        var direct = new Transaction
+        {
+            OwnerUserId = user.Id, BrokerAccountId = account.Id, CashAccountId = account.CashAccounts[0].Id,
+            Type = TransactionType.Deposit, Date = new DateTime(2025, 9, 5), GrossAmount = 250m, Currency = "PLN",
+            CreatedAtUtc = TestHost.DefaultNow.UtcDateTime,
+        };
+        await repo.AddAsync(direct);
+        var afterDirect = await txCache.GetByBrokerAccountsAsync(user.Id, user.Id, [account.Id], repo);
+        Assert.NotSame(first, afterDirect);
+        Assert.Equal(first.Count + 1, afterDirect.Count);
+
+        // Zamknięcie kluczy / wylogowanie czyści wpis użytkownika.
+        txCache.Forget(user.Id);
+        Assert.Equal(0, txCache.Count(user.Id, user.Id));
+    }
 }

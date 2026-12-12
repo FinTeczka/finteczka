@@ -21,10 +21,11 @@
 }
 else
 {
+    var dayChange = DayChangeLabel.ForHoldings(snapshot.Holdings, Clock);
     <div class="grid grid-4">
         <KpiCard Hero="true" Label="Wartość papierów" Value="@Fmt.Money(snapshot.SecuritiesPln)" IconName="briefcase"
                  HelpHref="portfel.html#strona-portfel" HelpText="Bieżąca wycena posiadanych papierów wartościowych (bez wolnej gotówki)">
-            <DeltaChip Value="snapshot.DayChangePln" Text="@($"{Fmt.SignedMoney(snapshot.DayChangePln)} dziś")" />
+            <DeltaChip Value="snapshot.DayChangePln" Text="@($"{Fmt.SignedMoney(snapshot.DayChangePln)} {dayChange.Label}")" Title="@dayChange.Tooltip" />
         </KpiCard>
         <KpiCard Label="Koszt nabycia" Value="@Fmt.Money(snapshot.CostPln)" IconName="coins" />
         <KpiCard Label="Wynik niezrealizowany" Value="@Fmt.SignedMoney(snapshot.UnrealizedPln)" ValueClass="@Fmt.Sign(snapshot.UnrealizedPln)" IconName="activity"
@@ -62,6 +63,7 @@ else
     {
         @foreach (var account in snapshot.Accounts.Where(a => a.Holdings.Count > 0))
         {
+            var accountDay = DayChangeLabel.ForHoldings(account.Holdings, Clock);
             <div class="card flush mt-2 account-section" style="--account-color:@(account.Account.Color ?? "#2B549A")">
                 <div class="card-header">
                     <div>
@@ -72,8 +74,8 @@ else
                         <div><span class="muted small">Wartość</span><b>@Fmt.Money(account.SecuritiesPln)</b></div>
                         <div><span class="muted small">Wynik</span><b class="@Fmt.Sign(account.UnrealizedPln)">@Fmt.SignedMoney(account.UnrealizedPln)</b></div>
                         <div><span class="muted small">Wynik %</span><b class="@Fmt.Sign(account.UnrealizedPln)">@Fmt.Pct(account.UnrealizedPercent)</b></div>
-                        <div><span class="muted small">Dziś</span><b class="@Fmt.Sign(account.DayChangePln)">@Fmt.SignedMoney(account.DayChangePln)</b></div>
-                        <div><span class="muted small">Dziś %</span><b class="@Fmt.Sign(account.DayChangePln)">@Fmt.Pct(account.DayChangePercent)</b></div>
+                        <div title="@accountDay.Tooltip"><span class="muted small">@accountDay.ShortHeader</span><b class="@Fmt.Sign(account.DayChangePln)">@Fmt.SignedMoney(account.DayChangePln)</b></div>
+                        <div title="@accountDay.Tooltip"><span class="muted small">@accountDay.ShortHeader %</span><b class="@Fmt.Sign(account.DayChangePln)">@Fmt.Pct(account.DayChangePercent)</b></div>
                         <div><span class="muted small">Udział</span><b>@Fmt.Num(snapshot.TotalPln == 0 ? 0 : account.SecuritiesPln / snapshot.TotalPln * 100, 1)%</b></div>
                     </div>
                 </div>
@@ -87,6 +89,7 @@ else
         @* Opis.txt pkt 37: partie poza portfelem (np. obligacje dzieci) pogrupowane wg etykiety „Dla kogo” - do wglądu, poza sumami i wskaźnikami portfela. *@
         @foreach (var group in snapshot.OutsideGroups)
         {
+            var groupDay = DayChangeLabel.ForHoldings(group.Lots.Select(l => l.Holding), Clock);
             <div class="card flush mt-2 account-section" style="--account-color:var(--text-3)">
                 <div class="card-header">
                     <div>
@@ -97,8 +100,8 @@ else
                         <div><span class="muted small">Wartość</span><b>@Fmt.Money(group.ValuePln)</b></div>
                         <div><span class="muted small">Wynik</span><b class="@Fmt.Sign(group.ResultPln)">@Fmt.SignedMoney(group.ResultPln)</b></div>
                         <div><span class="muted small">Wynik %</span><b class="@Fmt.Sign(group.ResultPln)">@Fmt.Pct(group.ResultPercent)</b></div>
-                        <div><span class="muted small">Dziś</span><b class="@Fmt.Sign(group.DayChangePln)">@Fmt.SignedMoney(group.DayChangePln)</b></div>
-                        <div><span class="muted small">Dziś %</span><b class="@Fmt.Sign(group.DayChangePln)">@Fmt.Pct(group.DayChangePercent)</b></div>
+                        <div title="@groupDay.Tooltip"><span class="muted small">@groupDay.ShortHeader</span><b class="@Fmt.Sign(group.DayChangePln)">@Fmt.SignedMoney(group.DayChangePln)</b></div>
+                        <div title="@groupDay.Tooltip"><span class="muted small">@groupDay.ShortHeader %</span><b class="@Fmt.Sign(group.DayChangePln)">@Fmt.Pct(group.DayChangePercent)</b></div>
                     </div>
                 </div>
                 <AppGrid @key="group.Label" TItem="OutsideLotView" Data="@group.Lots" SettingsKey="Portfel.PozaPortfelem.Grupa" AllowSorting="true" AllowColumnResize="true" AllowFiltering="true">

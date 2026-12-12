@@ -127,4 +127,36 @@ public class FxServiceTests
         Assert.Equal(calls, host.Nbp.Calls);
         Assert.DoesNotContain(D(2025, 10, 10), await StoredDatesAsync(host, D(2025, 9, 1), TestHost.Today));
     }
+
+    [Fact]
+    public async Task Fx_table_cache_invalidates_immediately_after_rate_upsert()
+    {
+        using var host = new TestHost();
+        var fx = host.Get<FxService>();
+        var repo = host.Get<IFxRateRepository>();
+        var date = D(2025, 9, 15);
+        await repo.UpsertAsync([new Domain.Market.FxRate { Currency = "USD", Date = date, Rate = 4.00m }]);
+
+        var before = await fx.GetTableAsync(["USD"], date, date, ensure: false);
+        Assert.Equal(4.00m, before.GetRateOnOrBefore("USD", date)!.Value.Rate);
+
+        // Korekta / dopisanie kursu w repozytorium natychmiast odświeża zapamiętaną tablicę.
+        await repo.UpsertAsync([new Domain.Market.FxRate { Currency = "USD", Date = date, Rate = 4.12m }]);
+        var after = await fx.GetTableAsync(["USD"], date, date, ensure: false);
+        Assert.Equal(4.12m, after.GetRateOnOrBefore("USD", date)!.Value.Rate);
+    }
+
+    [Fact]
+    public async Task Disjoint_ensured_ranges_do_not_skip_unchecked_gap_between_them()
+    {
+        using var host = new TestHost();
+        var fx = host.Get<FxService>();
+
+        // Dwa rozłączne zakresy: styczeń 2024 i wrzesień 2025 - środek (czerwiec 2024) nie może zostać uznany za sprawdzony.
+        await fx.EnsureRatesAsync(["USD"], D(2024, 1, 15), D(2024, 1, 31));
+        await fx.EnsureRatesAsync(["USD"], D(2025, 9, 15), D(2025, 9, 30));
+
+        await fx.EnsureRatesAsync(["USD"], D(2024, 6, 10), D(2024, 6, 14));
+        Assert.Contains(D(2024, 6, 12), await StoredDatesAsync(host, D(2024, 6, 10), D(2024, 6, 14)));
+    }
 }

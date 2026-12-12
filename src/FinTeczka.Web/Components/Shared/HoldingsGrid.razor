@@ -1,6 +1,7 @@
 @inject UserContext Ctx
 @inject TransactionService TransactionsService
 @inject ToastService Toast
+@inject IAppClock Clock
 
 @* Filtry w nagłówkach jak w każdej tabeli (GridFilters). *@
 <AppGrid TItem="HoldingView" Data="@Items" SettingsKey="@SettingsKey" AllowSorting="true" AllowColumnResize="true" AllowFiltering="true">
@@ -86,8 +87,10 @@
         </AppColumn>
         <AppColumn Property="@nameof(HoldingView.DayChangePln)" Filter="ColumnFilter.Condition" Title="Dziś" Width="120px" Align="ColumnAlign.Right">
             <Template Context="h">
-                <div class="@Fmt.Sign(h.DayChangePln)">@Fmt.SignedMoney(h.DayChangePln)</div>
-                <div class="small @Fmt.Sign(h.DayChangePln)">@Fmt.Pct(h.DayChangePercent)</div>
+                <div title="@DayChangeLabel.ForInstrument(h.Instrument, Clock).Tooltip">
+                    <div class="@Fmt.Sign(h.DayChangePln)">@Fmt.SignedMoney(h.DayChangePln)</div>
+                    <div class="small @Fmt.Sign(h.DayChangePln)">@Fmt.Pct(h.DayChangePercent)</div>
+                </div>
             </Template>
         </AppColumn>
         <AppColumn Property="@nameof(HoldingView.Price)" Filter="ColumnFilter.Condition" Title="Kurs" Width="150px" Align="ColumnAlign.Right">

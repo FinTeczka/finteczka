@@ -65,6 +65,8 @@ public interface ITransactionRepository
     Task<Transaction?> GetByIdAsync(Guid id, CancellationToken ct = default);
     /// <summary>Transakcje kont (także te, w których konto jest stroną przeciwną przelewu).</summary>
     Task<IReadOnlyList<Transaction>> GetByBrokerAccountsAsync(IReadOnlyCollection<Guid> brokerAccountIds, CancellationToken ct = default);
+    /// <summary>Najnowsze transakcje kont (od najnowszej daty) - np. lista ostatnich operacji na Pulpicie bez wczytywania całej historii.</summary>
+    Task<IReadOnlyList<Transaction>> GetRecentByBrokerAccountsAsync(IReadOnlyCollection<Guid> brokerAccountIds, int limit, CancellationToken ct = default);
     Task<IReadOnlySet<string>> GetExternalIdsAsync(Guid brokerAccountId, CancellationToken ct = default);
     Task<IReadOnlyList<Guid>> GetInstrumentIdsInUseAsync(CancellationToken ct = default);
     /// <summary>Walory w operacjach właściciela (także powiązane) - z jawnych kolumn, bez jego kluczy.</summary>

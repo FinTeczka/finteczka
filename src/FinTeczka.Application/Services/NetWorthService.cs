@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Text.Json;
 using FinTeczka.Application.Abstractions;
 using FinTeczka.Application.Common;
@@ -59,6 +60,13 @@ public sealed record NetWorthView(
     public decimal? YearChange => History.LastOrDefault(p => p.Date <= Today.AddYears(-1)) is { } before ? Net - before.Net : null;
 }
 
+/// <summary>Skrót dzisiejszego majątku netto (kafelek na Pulpicie) - bez liczenia wieloletniej historii.</summary>
+public sealed record NetWorthSummary(decimal Investments, decimal BankPln, decimal EstatesPln, decimal MovablesPln, decimal LoansPln)
+{
+    public decimal Assets => Investments + BankPln + EstatesPln + MovablesPln;
+    public decimal Net => Assets - LoansPln;
+}
+
 /// <param name="FirstInstallment">Dzień pierwszej raty; null - miesiąc po <paramref name="StartDate"/>.</param>
 public sealed record LoanInput(string Name, LoanKind Kind, decimal Principal, DateOnly StartDate, int Installments, decimal RatePercent,
     InstallmentKind Installment = InstallmentKind.Equal, DateOnly? FirstInstallment = null, string? Lender = null, Guid? EstateId = null, string? Notes = null);
@@ -89,12 +97,53 @@ public sealed class NetWorthService(
     IInstrumentRepository instruments,
     InstrumentCatalog catalog,
     IUserRepository users,
+    AppEvents events,
+    NetWorthSummaryCache summaryCache,
     IAppClock clock)
 {
     public const int MaxLoans = 30;
     public const int MaxLoanEvents = 300;
     public const int MaxBankStates = 600;
     public const int MaxMovables = 200;
+    private static readonly TimeSpan SummaryCacheTtl = TimeSpan.FromMinutes(5);
+
+    private sealed record TodayParts(
+        IReadOnlyDictionary<Guid, IReadOnlyList<BalanceAnchor>> States,
+        IReadOnlyDictionary<string, decimal> Rates,
+        ILookup<Guid, (DateOnly Date, decimal Amount)> Operations,
+        ILookup<Guid, BankDeposit> Deposits,
+        HashSet<Guid> OkiBankIds,
+        IReadOnlyList<BankAccount> Accounts,
+        IReadOnlyList<(BankAccount Account, IReadOnlyList<BalanceAnchor> States)> Tracked,
+        IReadOnlyList<BankBalanceView> BankViews,
+        IReadOnlyList<Estate> Owned,
+        IReadOnlyList<MovableView> Movables,
+        IReadOnlyList<LoanView> Loans)
+    {
+        public decimal BankPln => BankViews.Sum(b => b.TotalPln ?? 0m);
+        public decimal EstatesPln => Owned.Sum(e => e.ValueForYield ?? 0m);
+        public decimal MovablesPln => Movables.Sum(m => m.Value.Pln ?? 0m);
+        public decimal LoansPln => Loans.Sum(l => l.Balance);
+    }
+
+    /// <summary>
+    /// Dzisiejsze sumy majątku netto (kafelek na Pulpicie): bez budowania historii majątku i bez przeliczania historii portfela.
+    /// Wynik (składniki poza portfelem) jest zapamiętywany w pamięci podręcznej do zmiany danych, wydatków, notowań albo dnia.
+    /// </summary>
+    public async Task<NetWorthSummary> GetSummaryAsync(Guid userId, decimal? investmentsPln = null, CancellationToken ct = default)
+    {
+        var today = clock.Today;
+        var investments = investmentsPln ?? (await portfolio.GetSnapshotAsync(userId, userId, ct)).TotalPln;
+        var version = SummaryVersion(today);
+        if (summaryCache.Entries.TryGetValue(userId, out var hit) && hit.Version == version && clock.UtcNow - hit.At < SummaryCacheTtl)
+        {
+            return new NetWorthSummary(investments, hit.BankPln, hit.EstatesPln, hit.MovablesPln, hit.LoansPln);
+        }
+
+        var parts = await LoadTodayPartsAsync(userId, today, ct);
+        RememberSummary(userId, version, parts);
+        return new NetWorthSummary(investments, parts.BankPln, parts.EstatesPln, parts.MovablesPln, parts.LoansPln);
+    }
 
     public async Task<NetWorthView> GetAsync(Guid userId, CancellationToken ct = default) =>
         await GetAsync(userId, null, null, ct);
@@ -104,9 +153,75 @@ public sealed class NetWorthService(
         CancellationToken ct = default)
     {
         var today = clock.Today;
+        var version = SummaryVersion(today);
         var investments = investmentsPln ?? (await portfolio.GetSnapshotAsync(userId, userId, ct)).TotalPln;
         var history = portfolioHistory ?? await performance.GetHistoryAsync(userId, userId, null, ct);
+        var parts = await LoadTodayPartsAsync(userId, today, ct);
+        RememberSummary(userId, version, parts);
 
+        decimal? Pln(decimal amount, string currency) => parts.Rates.TryGetValue(currency, out var rate) ? MoneyMath.Round2(amount * rate) : null;
+        // Konto bez operacji (same wpisane stany) dostaje przelewy na lokaty i ich zwroty z lokat - NetWorthCalculator.AccountOperations.
+        IEnumerable<(DateOnly Date, decimal Amount)> OperationsOf(Guid accountId) =>
+            NetWorthCalculator.AccountOperations(parts.Operations[accountId], parts.Deposits[accountId], taxFree: parts.OkiBankIds.Contains(accountId));
+        // Konto na koniec dnia: saldo z wpisanych stanów i operacji plus lokaty trwające tego dnia.
+        decimal ValueOn((BankAccount Account, IReadOnlyList<BalanceAnchor> States) t, DateOnly date) =>
+            NetWorthCalculator.BalanceOn(t.States, OperationsOf(t.Account.Id), date) + parts.Deposits[t.Account.Id].Where(d => d.IsActiveOn(date)).Sum(d => d.Amount);
+        // Wszystkie konta w złotych - waluty po dzisiejszym kursie, konto bez kursu pominięte.
+        decimal BankOn(DateOnly date) => parts.Tracked.Sum(t => Pln(ValueOn(t, date), t.Account.Currency) ?? 0m);
+
+        // Historia od najstarszej znanej daty: pierwszego dnia portfela, zakupu nieruchomości albo ruchomości, uruchomienia kredytu, pierwszej
+        // operacji bankowej (pierwszego stanu konta bez operacji) albo założenia lokaty.
+        var starts = new List<DateOnly>();
+        starts.AddRange(history.Take(1).Select(h => h.Date));
+        starts.AddRange(parts.Owned.Where(e => e.ValueForYield is not null).Select(e => e.PurchaseDate).OfType<DateOnly>());
+        starts.AddRange(parts.Movables.Where(m => m.Value.Pln is not null).Select(m => m.Movable.PurchaseDate).OfType<DateOnly>());
+        starts.AddRange(parts.Loans.Select(l => l.Loan.StartDate));
+        // Konto z operacjami - od pierwszej operacji (saldo liczy się od stanu także wstecz), bez operacji - od pierwszego wpisanego stanu.
+        starts.AddRange(parts.Tracked.Select(t => parts.Operations[t.Account.Id].Select(o => o.Date).DefaultIfEmpty(t.States[0].Date)
+            .Concat(parts.Deposits[t.Account.Id].Select(d => d.StartDate)).Min()));
+        var points = new List<NetWorthPoint>();
+        if (starts.Count > 0)
+        {
+            var index = 0;
+            foreach (var date in NetWorthCalculator.HistoryDates(starts.Min(), today))
+            {
+                while (index < history.Count && history[index].Date <= date)
+                {
+                    index++;
+                }
+
+                // Dzisiejszy punkt - z bieżących wartości (historia portfela bywa o dzień starsza od migawki).
+                points.Add(date == today
+                    ? new NetWorthPoint(date, investments, parts.BankPln, parts.EstatesPln, parts.MovablesPln, parts.LoansPln)
+                    : new NetWorthPoint(date, index > 0 ? history[index - 1].Value : 0m, BankOn(date),
+                        parts.Owned.Sum(e => NetWorthCalculator.EstateValueOn(e, date, today)),
+                        parts.Movables.Sum(m => NetWorthCalculator.MovableValueOn(m.Movable, m.Value.Pln, date, today)), parts.Loans.Sum(l => l.Schedule.BalanceOn(date))));
+            }
+        }
+
+        return new NetWorthView(investments, parts.BankViews, parts.Accounts.Where(a => !parts.States.ContainsKey(a.Id)).ToList(),
+            parts.Owned, parts.Movables, parts.Loans, points, today);
+    }
+
+    private string SummaryVersion(DateOnly today) =>
+        $"{events.DataVersion}:{events.ExpensesVersion}:{events.NetWorthVersion}:{events.MarketVersion}:{today}";
+
+    private void RememberSummary(Guid userId, string version, TodayParts parts)
+    {
+        var now = clock.UtcNow;
+        foreach (var entry in summaryCache.Entries)
+        {
+            if (now - entry.Value.At >= SummaryCacheTtl)
+            {
+                summaryCache.Entries.TryRemove(entry);
+            }
+        }
+
+        summaryCache.Entries[userId] = (version, now, parts.BankPln, parts.EstatesPln, parts.MovablesPln, parts.LoansPln);
+    }
+
+    private async Task<TodayParts> LoadTodayPartsAsync(Guid userId, DateOnly today, CancellationToken ct)
+    {
         await ConvertManualAccountsAsync(userId, ct);
         var states = await GetBankStatesAsync(userId, ct);
         var rates = await fx.GetCurrentRatesAsync(ct);
@@ -120,19 +235,13 @@ public sealed class NetWorthService(
         if (states.Keys.Where(id => all.All(a => a.Id != id)).ToList() is { Count: > 0 } orphans)
         {
             var kept = states.Where(s => !orphans.Contains(s.Key)).ToDictionary(s => s.Key, s => s.Value);
-            await WriteBankStatesAsync(userId, kept, ct);
+            await WriteBankStatesAsync(userId, kept, ct, notify: false);
             states = kept;
         }
         var tracked = accounts.Where(a => states.ContainsKey(a.Id)).Select(a => (Account: a, States: states[a.Id])).ToList();
         decimal? Pln(decimal amount, string currency) => rates.TryGetValue(currency, out var rate) ? MoneyMath.Round2(amount * rate) : null;
-        // Konto bez operacji (same wpisane stany) dostaje przelewy na lokaty i ich zwroty z lokat - NetWorthCalculator.AccountOperations.
         IEnumerable<(DateOnly Date, decimal Amount)> OperationsOf(Guid accountId) =>
             NetWorthCalculator.AccountOperations(operations[accountId], deposits[accountId], taxFree: okiBankIds.Contains(accountId));
-        // Konto na koniec dnia: saldo z wpisanych stanów i operacji plus lokaty trwające tego dnia.
-        decimal ValueOn((BankAccount Account, IReadOnlyList<BalanceAnchor> States) t, DateOnly date) =>
-            NetWorthCalculator.BalanceOn(t.States, OperationsOf(t.Account.Id), date) + deposits[t.Account.Id].Where(d => d.IsActiveOn(date)).Sum(d => d.Amount);
-        // Wszystkie konta w złotych - waluty po dzisiejszym kursie, konto bez kursu pominięte.
-        decimal BankOn(DateOnly date) => tracked.Sum(t => Pln(ValueOn(t, date), t.Account.Currency) ?? 0m);
         var bankViews = tracked.Select(t =>
         {
             var balance = NetWorthCalculator.BalanceOn(t.States, OperationsOf(t.Account.Id), today);
@@ -150,38 +259,7 @@ public sealed class NetWorthService(
                 l.EstateId is { } estateId ? names.GetValueOrDefault(estateId) : null);
         }).ToList();
 
-        // Historia od najstarszej znanej daty: pierwszego dnia portfela, zakupu nieruchomości albo ruchomości, uruchomienia kredytu, pierwszej
-        // operacji bankowej (pierwszego stanu konta bez operacji) albo założenia lokaty.
-        var starts = new List<DateOnly>();
-        starts.AddRange(history.Take(1).Select(h => h.Date));
-        starts.AddRange(owned.Where(e => e.ValueForYield is not null).Select(e => e.PurchaseDate).OfType<DateOnly>());
-        starts.AddRange(movables.Where(m => m.Value.Pln is not null).Select(m => m.Movable.PurchaseDate).OfType<DateOnly>());
-        starts.AddRange(loans.Select(l => l.Loan.StartDate));
-        // Konto z operacjami - od pierwszej operacji (saldo liczy się od stanu także wstecz), bez operacji - od pierwszego wpisanego stanu.
-        starts.AddRange(tracked.Select(t => operations[t.Account.Id].Select(o => o.Date).DefaultIfEmpty(t.States[0].Date)
-            .Concat(deposits[t.Account.Id].Select(d => d.StartDate)).Min()));
-        var points = new List<NetWorthPoint>();
-        if (starts.Count > 0)
-        {
-            var index = 0;
-            foreach (var date in NetWorthCalculator.HistoryDates(starts.Min(), today))
-            {
-                while (index < history.Count && history[index].Date <= date)
-                {
-                    index++;
-                }
-
-                // Dzisiejszy punkt - z bieżących wartości (historia portfela bywa o dzień starsza od migawki).
-                points.Add(date == today
-                    ? new NetWorthPoint(date, investments, bankViews.Sum(b => b.TotalPln ?? 0m), owned.Sum(e => e.ValueForYield ?? 0m),
-                        movables.Sum(m => m.Value.Pln ?? 0m), loans.Sum(l => l.Balance))
-                    : new NetWorthPoint(date, index > 0 ? history[index - 1].Value : 0m, BankOn(date),
-                        owned.Sum(e => NetWorthCalculator.EstateValueOn(e, date, today)),
-                        movables.Sum(m => NetWorthCalculator.MovableValueOn(m.Movable, m.Value.Pln, date, today)), loans.Sum(l => l.Schedule.BalanceOn(date))));
-            }
-        }
-
-        return new NetWorthView(investments, bankViews, accounts.Where(a => !states.ContainsKey(a.Id)).ToList(), owned, movables, loans, points, today);
+        return new TodayParts(states, rates, operations, deposits, okiBankIds, accounts, tracked, bankViews, owned, movables, loans);
     }
 
     // ---------------------------------------------------------------- ruchomości
@@ -529,8 +607,14 @@ public sealed class NetWorthService(
         await WriteBankStatesAsync(userId, states, ct);
     }
 
-    private Task WriteBankStatesAsync(Guid userId, Dictionary<Guid, IReadOnlyList<BalanceAnchor>> states, CancellationToken ct) =>
-        BankStatesStore.WriteAsync(settings, userId, states, ct);
+    private async Task WriteBankStatesAsync(Guid userId, Dictionary<Guid, IReadOnlyList<BalanceAnchor>> states, CancellationToken ct, bool notify = true)
+    {
+        await BankStatesStore.WriteAsync(settings, userId, states, ct);
+        if (notify)
+        {
+            events.RaiseNetWorthChanged(userId);
+        }
+    }
 
     /// <summary>Konto wpisane ręcznie w majątku według starszego zapisu (przed wspólną listą kont bankowych).</summary>
     private sealed record LegacyManualAccount(string? Name, string? Currency, List<BalanceAnchor>? States);
@@ -553,7 +637,7 @@ public sealed class NetWorthService(
             states[account.Id] = manual.States!.OrderBy(s => s.Date).ToList();
         }
 
-        await WriteBankStatesAsync(userId, states, ct);
+        await WriteBankStatesAsync(userId, states, ct, notify: false);
         await settings.SetUserSettingAsync(userId, SettingKeys.NetWorthManualAccounts, string.Empty, ct);
     }
 
@@ -582,6 +666,24 @@ public sealed class NetWorthService(
         }
     }
 
-    private Task WriteAsync<T>(Guid userId, string key, T value, CancellationToken ct) =>
-        settings.SetUserSettingAsync(userId, key, JsonSerializer.Serialize(value), ct);
+    private async Task WriteAsync<T>(Guid userId, string key, T value, CancellationToken ct)
+    {
+        await settings.SetUserSettingAsync(userId, key, JsonSerializer.Serialize(value), ct);
+        events.RaiseNetWorthChanged(userId);
+    }
+}
+
+/// <summary>
+/// Pamięć podręczna skrótu majątku netto (<see cref="NetWorthService.GetSummaryAsync"/>) - jedna na proces (singleton),
+/// unieważniana przy zmianie danych portfela, wydatków, składników majątku, notowań, dnia oraz przy zmianie kluczy użytkownika.
+/// </summary>
+public sealed class NetWorthSummaryCache
+{
+    internal ConcurrentDictionary<Guid, (string Version, DateTime At, decimal BankPln, decimal EstatesPln, decimal MovablesPln, decimal LoansPln)> Entries { get; } = new();
+
+    /// <summary>Usuwa zapamiętany skrót użytkownika (wylogowanie, zmiana lub zamknięcie kluczy danych).</summary>
+    public void Forget(Guid userId) => Entries.TryRemove(userId, out _);
+
+    /// <summary>Czy w pamięci jest skrót użytkownika - do testów.</summary>
+    internal int Count(Guid userId) => Entries.ContainsKey(userId) ? 1 : 0;
 }

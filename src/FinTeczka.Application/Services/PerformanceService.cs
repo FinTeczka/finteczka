@@ -43,6 +43,7 @@ public sealed class PerformanceRequest
 public sealed class PerformanceService(
     AccessService access,
     ITransactionRepository transactions,
+    TransactionReadCache txCache,
     IInstrumentRepository instruments,
     IPriceHistoryRepository prices,
     InstrumentCatalog instrumentCatalog,
@@ -105,7 +106,7 @@ public sealed class PerformanceService(
         // Operacje wszystkich kont, a nie tylko z zakresu: papiery przeniesione na konto z zakresu (np. migracja U75 → U15) niosą koszt
         // i datę zakupu z konta źródłowego - bez jego zakupów FIFO zgubiłoby te partie. Zakres zawężają dopiero kalkulatory
         // (historia wartości, atrybucja, struktura, dochód, podatek).
-        var txs = await transactions.GetByBrokerAccountsAsync(visible.Select(a => a.Id).ToList(), ct);
+        var txs = await txCache.GetByBrokerAccountsAsync(viewerId, ownerId, visible.Select(a => a.Id).ToList(), transactions, ct);
         if (!txs.Any(t => scope.Contains(t.BrokerAccountId) || t.CounterBrokerAccountId is { } c && scope.Contains(c)))
         {
             return EmptyContext;

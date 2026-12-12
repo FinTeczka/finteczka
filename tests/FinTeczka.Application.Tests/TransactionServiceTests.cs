@@ -850,4 +850,27 @@ public class TransactionServiceTests
         Assert.Equal(1, changes);
         Assert.All(new[] { first.Id, second.Id, sale.Id }, id => Assert.Null(repository.GetByIdAsync(id).GetAwaiter().GetResult()));
     }
+
+    [Fact]
+    public async Task GetRecentAsync_returns_latest_operations_up_to_limit_without_running_balances()
+    {
+        var (host, user, account, aapl) = await CreateAsync();
+        using var disposeHost = host;
+        for (var i = 1; i <= 9; i++)
+        {
+            await host.TradeAsync(user.Id, account, aapl, TransactionType.Buy, i, 100m, TradeDate.AddDays(i));
+        }
+
+        Assert.Empty(await host.Transactions.GetRecentAsync(user.Id, user.Id, 0));
+
+        var recent = await host.Transactions.GetRecentAsync(user.Id, user.Id, 7);
+        Assert.Equal(7, recent.Count);
+        Assert.Equal([9m, 8m, 7m, 6m, 5m, 4m, 3m], recent.Select(t => t.Quantity));
+        Assert.All(recent, t =>
+        {
+            Assert.Equal("AAPL", t.Symbol);
+            Assert.Equal(account.Name, t.BrokerAccountName);
+            Assert.Null(t.BalanceAfter);
+        });
+    }
 }

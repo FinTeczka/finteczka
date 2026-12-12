@@ -473,35 +473,72 @@ public sealed class TransactionService(
             .Where(t => filter.From is null || t.TradeDate >= filter.From)
             .Where(t => filter.To is null || t.TradeDate <= filter.To)
             .OrderByDescending(t => sequence[t.Id])
-            .Select(t =>
-            {
-                var incoming = !scopeIds.Contains(t.BrokerAccountId);
-                var balance = balances.GetValueOrDefault(t.Id);
-                var balanceAccount = balance is not null ? catalog.CashAccounts.GetValueOrDefault(balance.Account) : null;
-                return new TransactionView(
-                    t,
-                    catalog.BrokerAccounts.TryGetValue(t.BrokerAccountId, out var ba) ? ba.Name : "(konto niedostępne)",
-                    t.CashAccountId is { } c && catalog.CashAccounts.TryGetValue(c, out var ca) ? ca.Name : null,
-                    t.SecuritiesAccountId is { } s && catalog.SecuritiesAccounts.TryGetValue(s, out var sa) ? sa.Name : null,
-                    t.InstrumentId is { } i ? instrumentMap.GetValueOrDefault(i) : null,
-                    t.CounterCashAccountId is { } cc && catalog.CashAccounts.TryGetValue(cc, out var cca)
-                        ? $"{catalog.BrokerAccounts.GetValueOrDefault(cca.BrokerAccountId)?.Name} / {cca.Name}"
-                        : t.CounterSecuritiesAccountId is { } cs && catalog.SecuritiesAccounts.TryGetValue(cs, out var csa)
-                            ? $"{catalog.BrokerAccounts.GetValueOrDefault(csa.BrokerAccountId)?.Name} / {csa.Name}"
-                            : null,
-                    incoming ? t.CounterCashEffect : t.CashEffect)
-                {
-                    Broker = ba?.Broker ?? BrokerKind.Other,
-                    Wrapper = ba?.Wrapper ?? AccountWrapper.Standard,
-                    AccountLabel = catalog.Labels.GetValueOrDefault(t.BrokerAccountId, "(konto niedostępne)"),
-                    BalanceAfter = balance?.Balance,
-                    Sequence = sequence[t.Id],
-                    BalanceCurrency = balanceAccount?.Currency,
-                    BalanceAccountName = balanceAccount?.Name,
-                    OtherBalances = balance?.Others ?? [],
-                };
-            })
+            .Select(t => ToView(t, scopeIds, catalog, instrumentMap, balances.GetValueOrDefault(t.Id), sequence[t.Id]))
             .ToList();
+    }
+
+    /// <summary>
+    /// Ostatnie operacje bez liczenia salda narastająco - dla Pulpitu, gdzie potrzebnych jest kilka najnowszych wierszy
+    /// bez wczytywania i odszyfrowywania całej historii transakcji.
+    /// </summary>
+    public async Task<IReadOnlyList<TransactionView>> GetRecentAsync(Guid viewerId, Guid ownerId, int limit, CancellationToken ct = default)
+    {
+        if (limit <= 0)
+        {
+            return [];
+        }
+
+        var visible = await access.GetVisibleAccountsAsync(viewerId, ownerId, ct);
+        if (visible.Count == 0)
+        {
+            return [];
+        }
+
+        var catalog = new AccountCatalog(visible);
+        var scopeIds = visible.Select(a => a.Id).ToHashSet();
+        var list = await transactions.GetRecentByBrokerAccountsAsync(scopeIds, limit, ct);
+        if (list.Count == 0)
+        {
+            return [];
+        }
+
+        var instrumentIds = list.Where(t => t.InstrumentId is not null).Select(t => t.InstrumentId!.Value).Distinct().ToList();
+        var instrumentMap = (await instrumentCatalog.GetAsync(ownerId, instrumentIds, ct)).ToDictionary(i => i.Id);
+        return list.Select((t, i) => ToView(t, scopeIds, catalog, instrumentMap, balance: null, sequence: list.Count - 1 - i)).ToList();
+    }
+
+    private static TransactionView ToView(
+        Transaction t,
+        IReadOnlySet<Guid> scopeIds,
+        AccountCatalog catalog,
+        IReadOnlyDictionary<Guid, Instrument> instrumentMap,
+        BalanceAfterOperation? balance,
+        int sequence)
+    {
+        var incoming = !scopeIds.Contains(t.BrokerAccountId);
+        var balanceAccount = balance is not null ? catalog.CashAccounts.GetValueOrDefault(balance.Account) : null;
+        return new TransactionView(
+            t,
+            catalog.BrokerAccounts.TryGetValue(t.BrokerAccountId, out var ba) ? ba.Name : "(konto niedostępne)",
+            t.CashAccountId is { } c && catalog.CashAccounts.TryGetValue(c, out var ca) ? ca.Name : null,
+            t.SecuritiesAccountId is { } s && catalog.SecuritiesAccounts.TryGetValue(s, out var sa) ? sa.Name : null,
+            t.InstrumentId is { } i ? instrumentMap.GetValueOrDefault(i) : null,
+            t.CounterCashAccountId is { } cc && catalog.CashAccounts.TryGetValue(cc, out var cca)
+                ? $"{catalog.BrokerAccounts.GetValueOrDefault(cca.BrokerAccountId)?.Name} / {cca.Name}"
+                : t.CounterSecuritiesAccountId is { } cs && catalog.SecuritiesAccounts.TryGetValue(cs, out var csa)
+                    ? $"{catalog.BrokerAccounts.GetValueOrDefault(csa.BrokerAccountId)?.Name} / {csa.Name}"
+                    : null,
+            incoming ? t.CounterCashEffect : t.CashEffect)
+        {
+            Broker = ba?.Broker ?? BrokerKind.Other,
+            Wrapper = ba?.Wrapper ?? AccountWrapper.Standard,
+            AccountLabel = catalog.Labels.GetValueOrDefault(t.BrokerAccountId, "(konto niedostępne)"),
+            BalanceAfter = balance?.Balance,
+            Sequence = sequence,
+            BalanceCurrency = balanceAccount?.Currency,
+            BalanceAccountName = balanceAccount?.Name,
+            OtherBalances = balance?.Others ?? [],
+        };
     }
 
     private sealed record BalanceAfterOperation(Guid Account, decimal Balance, IReadOnlyList<CashBalanceAfter> Others);

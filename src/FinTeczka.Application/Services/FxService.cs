@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using FinTeczka.Application.Abstractions;
+using FinTeczka.Application.Common;
 using FinTeczka.Domain.Calendar;
 using FinTeczka.Domain.Common;
 using FinTeczka.Domain.Instruments;
@@ -14,6 +15,7 @@ public sealed class FxService(
     IExchangeRateProvider nbp,
     IInstrumentRepository instruments,
     FxDownloadState state,
+    AppEvents events,
     IAppClock clock,
     ILogger<FxService> logger)
 {
@@ -22,6 +24,7 @@ public sealed class FxService(
     /// <summary>Braki odległe najwyżej o tyle dni pobierane są jednym zapytaniem (zamiast osobnego dla każdej luki).</summary>
     private const int MergeGapDays = 31;
     private static readonly DateOnly NbpHistoryStart = new(2002, 1, 2);
+    private static readonly DateOnly MaxRateDate = new(9999, 12, 31);
 
     /// <summary>
     /// Uzupełnia brakujące kursy NBP w repozytorium dla walut i zakresu dat. Braki wyznacza kalendarz dni publikacji NBP,
@@ -44,6 +47,7 @@ public sealed class FxService(
         }
 
         var now = clock.UtcNow;
+        var version = CurrentRatesVersion();
         foreach (var currency in currencies.Select(Currencies.Normalize).Where(c => c != Currencies.Pln).Distinct())
         {
             // Po błędzie (brak sieci, awaria NBP) każde wyliczenie czekałoby na ponawiane zapytania - kolejna próba za kilka minut.
@@ -52,12 +56,25 @@ public sealed class FxService(
                 continue;
             }
 
+            if (IsRangeAlreadyEnsured(currency, version, from, to, today, now))
+            {
+                continue;
+            }
+
             var gate = state.Gate(currency);
             await gate.WaitAsync(ct);
             try
             {
-                var stored = (await repository.GetAsync([currency], from, to, ct)).Select(r => r.Date).ToHashSet();
+                version = CurrentRatesVersion();
+                if (IsRangeAlreadyEnsured(currency, version, from, to, today, now))
+                {
+                    continue;
+                }
+
+                var allRates = await GetCurrencyRatesAsync(currency, ct);
+                var stored = allRates.Where(r => r.Date >= from && r.Date <= to).Select(r => r.Date).ToHashSet();
                 var unpublished = state.Unpublished(currency);
+                var failed = false;
                 foreach (var (start, end) in MissingRanges(from, to, d => stored.Contains(d) || unpublished.Contains(d)))
                 {
                     // Dzisiejsza tabela przed publikacją (ok. 12:15) - nie przy każdym wyliczeniu, najwyżej co pół godziny.
@@ -69,6 +86,7 @@ public sealed class FxService(
                     if (!await DownloadAsync(currency, start, end, unpublished, today, ct))
                     {
                         state.MarkFailed(currency, now);
+                        failed = true;
                         break; // pozostałe braki przy następnym wywołaniu
                     }
 
@@ -77,11 +95,69 @@ public sealed class FxService(
                         state.MarkTodayChecked(currency, now);
                     }
                 }
+
+                if (!failed)
+                {
+                    state.MarkRangeEnsured(currency, CurrentRatesVersion(), from, to, today);
+                }
             }
             finally
             {
                 gate.Release();
             }
+        }
+    }
+
+    private string CurrentRatesVersion() => $"{state.RatesVersion}:{events.CatalogVersion}";
+
+    private bool IsRangeAlreadyEnsured(string currency, string version, DateOnly from, DateOnly to, DateOnly today, DateTime nowUtc)
+    {
+        if (!state.IsRangeEnsured(currency, version, from, to, today))
+        {
+            return false;
+        }
+
+        if (to < today || !HolidayCalendars.IsNbpPublicationDay(today) || state.TodayCheckedRecently(currency, nowUtc))
+        {
+            return true;
+        }
+
+        return state.TryGetCachedRates(currency, version, out var cached) && cached.Any(r => r.Date == today);
+    }
+
+    private async Task<IReadOnlyList<FxRate>> GetCurrencyRatesAsync(string currency, CancellationToken ct)
+    {
+        var version = CurrentRatesVersion();
+        if (state.TryGetCachedRates(currency, version, out var hit))
+        {
+            return hit;
+        }
+
+        var flightKey = $"{currency}#{version}";
+        var lazy = state.InFlightRates.GetOrAdd(flightKey, _ =>
+        {
+            Lazy<Task<IReadOnlyList<FxRate>>> entry = null!;
+            entry = new Lazy<Task<IReadOnlyList<FxRate>>>(() => LoadCurrencyRatesAsync(flightKey, currency, version, entry));
+            return entry;
+        });
+        return await lazy.Value.WaitAsync(ct);
+    }
+
+    private async Task<IReadOnlyList<FxRate>> LoadCurrencyRatesAsync(string flightKey, string currency, string version, Lazy<Task<IReadOnlyList<FxRate>>> self)
+    {
+        try
+        {
+            var loaded = await repository.GetAsync([currency], NbpHistoryStart, MaxRateDate, CancellationToken.None);
+            if (CurrentRatesVersion() == version)
+            {
+                state.SetCachedRates(currency, version, loaded);
+            }
+
+            return loaded;
+        }
+        finally
+        {
+            state.InFlightRates.TryRemove(new KeyValuePair<string, Lazy<Task<IReadOnlyList<FxRate>>>>(flightKey, self));
         }
     }
 
@@ -131,6 +207,7 @@ public sealed class FxService(
                 if (rates.Count > 0)
                 {
                     await repository.UpsertAsync(rates, ct);
+                    state.MarkRatesChanged();
                 }
 
                 var published = rates.Select(r => r.Date).ToHashSet();
@@ -182,8 +259,21 @@ public sealed class FxService(
             await EnsureRatesAsync(list, from, to, ct);
         }
 
-        var rates = await repository.GetAsync(list, from.AddDays(-30), to, ct);
-        return new FxRateTable(rates);
+        var effectiveFrom = from.AddDays(-30);
+        var selected = new List<FxRate>();
+        foreach (var currency in list)
+        {
+            var all = await GetCurrencyRatesAsync(currency, ct);
+            foreach (var rate in all)
+            {
+                if (rate.Date >= effectiveFrom && rate.Date <= to)
+                {
+                    selected.Add(rate);
+                }
+            }
+        }
+
+        return new FxRateTable(selected);
     }
 
     /// <summary>
@@ -219,6 +309,7 @@ public sealed class FxService(
             if (table.Count > 0)
             {
                 await repository.UpsertAsync(table, ct);
+                state.MarkRatesChanged();
             }
         }
         catch (Exception ex) when (!ct.IsCancellationRequested)
@@ -241,6 +332,57 @@ public sealed class FxDownloadState
     private readonly ConcurrentDictionary<string, HashSet<DateOnly>> _unpublished = new();
     private readonly ConcurrentDictionary<string, DateTime> _failedAtUtc = new();
     private readonly ConcurrentDictionary<string, DateTime> _todayCheckedAtUtc = new();
+    private readonly ConcurrentDictionary<string, (string Version, IReadOnlyList<FxRate> Rates)> _cachedRates = new();
+    private readonly ConcurrentDictionary<string, (string Version, DateOnly From, DateOnly To, DateOnly Today)> _ensuredRanges = new();
+    private long _ratesVersion;
+
+    internal ConcurrentDictionary<string, Lazy<Task<IReadOnlyList<FxRate>>>> InFlightRates { get; } = new();
+
+    public long RatesVersion => Interlocked.Read(ref _ratesVersion);
+
+    /// <summary>Wywoływane po zapisie nowych kursów (NBP lub bezpośredni zapis do repozytorium) - unieważnia pamięć podręczną kursów.</summary>
+    public void MarkRatesChanged() => Interlocked.Increment(ref _ratesVersion);
+
+    internal bool TryGetCachedRates(string currency, string version, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out IReadOnlyList<FxRate>? rates)
+    {
+        if (_cachedRates.TryGetValue(currency, out var hit) && hit.Version == version)
+        {
+            rates = hit.Rates;
+            return true;
+        }
+
+        rates = null;
+        return false;
+    }
+
+    internal void SetCachedRates(string currency, string version, IReadOnlyList<FxRate> rates) =>
+        _cachedRates[currency] = (version, rates);
+
+    internal bool IsRangeEnsured(string currency, string version, DateOnly from, DateOnly to, DateOnly today) =>
+        _ensuredRanges.TryGetValue(currency, out var hit) && hit.Version == version && hit.Today == today && hit.From <= from && hit.To >= to;
+
+    internal void MarkRangeEnsured(string currency, string version, DateOnly from, DateOnly to, DateOnly today)
+    {
+        _ensuredRanges.AddOrUpdate(currency,
+            _ => (version, from, to, today),
+            (_, existing) =>
+            {
+                if (existing.Version != version || existing.Today != today)
+                {
+                    return (version, from, to, today);
+                }
+
+                // Łączymy wyłącznie zakresy stykające się lub nachodzące na siebie - rozłącznych nie sklejamy, żeby nie pominąć luki między nimi.
+                if (from <= existing.To.AddDays(1) && to >= existing.From.AddDays(-1))
+                {
+                    return (version, from < existing.From ? from : existing.From, to > existing.To ? to : existing.To, today);
+                }
+
+                return to.DayNumber - from.DayNumber >= existing.To.DayNumber - existing.From.DayNumber
+                    ? (version, from, to, today)
+                    : existing;
+            });
+    }
 
     public SemaphoreSlim Gate(string currency) => _locks.GetOrAdd(currency, _ => new SemaphoreSlim(1, 1));
 
