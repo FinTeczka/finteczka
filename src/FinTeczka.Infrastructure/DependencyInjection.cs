@@ -199,7 +199,7 @@ public static class DependencyInjection
             services.AddTransient<MarketData.Funds.IFundBreakdownSource, MarketData.Funds.EulerpoolFundSource>();
             services.AddTransient<IBackupMarketData, MarketData.Eulerpool.EulerpoolMarketData>();
             services.AddTransient<IEulerpoolInsightsProvider, MarketData.Eulerpool.EulerpoolInsightsProvider>();
-            services.AddTransient<ILogoSource, MarketData.Eulerpool.EulerpoolLogoSource>();
+            // EulerpoolLogoSource nie jest rejestrowane w automatycznym łańcuchu logotypów - szkoda miesięcznego limitu 100 zapytań na ikonki.
             services.AddSingleton<MarketData.Funds.FundSourceCache>();
             services.AddTransient<IFundProfileProvider, MarketData.Funds.FundProfileProvider>();
             // Własne źródła notowań administratora (Opis.txt pkt 86): adres podaje administrator - połączenie nie trafi do usług metadanych chmury

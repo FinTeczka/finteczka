@@ -177,6 +177,31 @@ public sealed class SettingsService(ISettingsRepository repository, IUserReposit
         await repository.SetAsync(SettingKeys.EulerpoolApiKey, string.IsNullOrEmpty(key) ? string.Empty : protector.Protect(EulerpoolPurpose, key), ct);
     }
 
+    /// <summary>Domyślny miesięczny limit zapytań darmowego klucza Eulerpool (można podnieść w Ustawieniach przy wyższym planie).</summary>
+    public const int DefaultEulerpoolMonthlyLimit = 100;
+    public const int MinEulerpoolMonthlyLimit = 10;
+    public const int MaxEulerpoolMonthlyLimit = 1_000_000;
+
+    /// <summary>Miesięczny limit zapytań do Eulerpool (domyślnie <see cref="DefaultEulerpoolMonthlyLimit"/> dla darmowego klucza).</summary>
+    public async Task<int> GetEulerpoolMonthlyLimitAsync(CancellationToken ct = default) =>
+        int.TryParse(await repository.GetAsync(SettingKeys.EulerpoolMonthlyLimit, ct), NumberStyles.Integer, CultureInfo.InvariantCulture, out var limit)
+        && limit is >= MinEulerpoolMonthlyLimit and <= MaxEulerpoolMonthlyLimit
+            ? limit
+            : DefaultEulerpoolMonthlyLimit;
+
+    /// <summary>Ustawia miesięczny limit zapytań do Eulerpool (null - przywraca domyślne 100); tylko administrator.</summary>
+    public async Task SetEulerpoolMonthlyLimitAsync(Guid adminId, int? limit, CancellationToken ct = default)
+    {
+        await AdminGuard.EnsureAsync(users, adminId, ct);
+        if (limit is { } value && value is < MinEulerpoolMonthlyLimit or > MaxEulerpoolMonthlyLimit)
+        {
+            throw new DomainException($"Miesięczny limit Eulerpool musi mieścić się między {MinEulerpoolMonthlyLimit:N0} a {MaxEulerpoolMonthlyLimit:N0}.");
+        }
+
+        await repository.SetAsync(SettingKeys.EulerpoolMonthlyLimit,
+            limit is { } v ? v.ToString(CultureInfo.InvariantCulture) : string.Empty, ct);
+    }
+
     /// <summary>Zapytania do Eulerpool wykonane w miesiącu dnia <paramref name="day"/> (miesiąc kalendarzowy UTC - wtedy odnawia się limit).</summary>
     public async Task<int> GetEulerpoolUsageAsync(DateOnly day, CancellationToken ct = default) =>
         (await repository.GetAsync(SettingKeys.EulerpoolUsage, ct))?.Split(';') is [var month, var count]
@@ -197,6 +222,53 @@ public sealed class SettingsService(ISettingsRepository repository, IUserReposit
             await repository.SetAsync(SettingKeys.EulerpoolUsage,
                 $"{day.ToString("yyyy-MM", CultureInfo.InvariantCulture)};{total.ToString(CultureInfo.InvariantCulture)}", ct);
             return total;
+        }
+        finally
+        {
+            EulerpoolUsageGate.Release();
+        }
+    }
+
+    /// <summary>
+    /// Atomowo sprawdza, czy licznik miesiąca dnia <paramref name="day"/> jest poniżej <paramref name="budget"/>, i od razu rezerwuje jedno
+    /// zapytanie. Zapobiega przekroczeniu progu przy równoległych żądaniach (zwłaszcza przy niskich limitach bez bufora).
+    /// </summary>
+    public async Task<bool> TryReserveEulerpoolUsageAsync(DateOnly day, int budget, CancellationToken ct = default)
+    {
+        await EulerpoolUsageGate.WaitAsync(ct);
+        try
+        {
+            var current = await GetEulerpoolUsageAsync(day, ct);
+            if (current >= budget)
+            {
+                return false;
+            }
+
+            await repository.SetAsync(SettingKeys.EulerpoolUsage,
+                $"{day.ToString("yyyy-MM", CultureInfo.InvariantCulture)};{(current + 1).ToString(CultureInfo.InvariantCulture)}", ct);
+            return true;
+        }
+        finally
+        {
+            EulerpoolUsageGate.Release();
+        }
+    }
+
+    /// <summary>
+    /// Podnosi licznik miesiąca co najmniej do <paramref name="minimumCount"/> (np. gdy API Eulerpool zgłosiło wyczerpany limit
+    /// <c>monthly_quota_exceeded</c>) - wstrzymuje dalsze zapytania do 1. dnia kolejnego miesiąca.
+    /// </summary>
+    public async Task MarkEulerpoolQuotaExhaustedAsync(DateOnly day, int minimumCount, CancellationToken ct = default)
+    {
+        await EulerpoolUsageGate.WaitAsync(ct);
+        try
+        {
+            var current = await GetEulerpoolUsageAsync(day, ct);
+            if (current < minimumCount)
+            {
+                await repository.SetAsync(SettingKeys.EulerpoolUsage,
+                    $"{day.ToString("yyyy-MM", CultureInfo.InvariantCulture)};{minimumCount.ToString(CultureInfo.InvariantCulture)}", ct);
+            }
         }
         finally
         {

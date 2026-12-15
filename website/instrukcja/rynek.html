@@ -184,7 +184,7 @@
         <div class="ind" id="puls-rynku-sentyment">
             <h3>Karta „Sentyment rynku (Fear &amp; Greed)”</h3>
             <p class="plain"><b>Prostymi słowami:</b> termometr nastrojów inwestorów — czy na rynkach rządzi dziś panika (strach), czy euforia (chciwość).</p>
-            <p>Karta pojawia się u góry strony <span class="ui">Notowania</span>, gdy administrator wpisał darmowy klucz Eulerpool w <a href="ustawienia.html#eulerpool">Ustawieniach → Źródła danych</a>. Pokazuje bieżący odczyt w skali od 0 do 100, barwny pasek położenia oraz wykres zmian z ostatnich 90 dni.</p>
+            <p>Karta pojawia się u góry strony <span class="ui">Notowania</span>, gdy administrator wpisał klucz Eulerpool w <a href="ustawienia.html#eulerpool">Ustawieniach → Źródła danych</a>. Ze względu na niski limit miesięczny darmowego klucza odczyt pobiera się wyłącznie na ręczne kliknięcie (<span class="ui">Pobierz puls rynku</span> / ikona odświeżania - 2 zapytania) i zostaje zapisany w bazie. Pokazuje bieżący odczyt w skali od 0 do 100, barwny pasek położenia oraz wykres zmian z ostatnich 90 dni.</p>
             <p class="read"><b>Jak czytać:</b> wartości poniżej 25 oznaczają <b>skrajny strach</b>, 25–44 — <b>strach</b>, 45–55 — <b>neutralnie</b>, 56–75 — <b>chciwość</b>, a powyżej 75 — <b>skrajną chciwość</b>. Wskaźnik odświeża się automatycznie co 4 godziny (oraz po kliknięciu ikony odświeżania w rogu karty).</p>
         </div>
 
@@ -450,7 +450,7 @@
                 <li><b>Aktywa (AUM)</b> — łączna wartość pieniędzy zarządzanych przez fundusz (większe fundusze mają zwykle wyższą płynność i mniejsze ryzyko zamknięcia).</li>
                 <li><b>Emitent, domicyl, stopa dywidendy, data uruchomienia i śledzony indeks</b> — oraz ostrzeżenie, jeśli fundusz jest lewarowany albo odwrotny (short).</li>
             </ul>
-            <p class="read"><b>Jak czytać:</b> parametry pobierają się automatycznie razem ze składem funduszu (raz w tygodniu) albo od razu po kliknięciu przycisku <span class="ui">Odśwież</span> w nagłówku karty.</p>
+            <p class="read"><b>Jak czytać:</b> ze względu na niski limit darmowego klucza Eulerpool parametry ETF-ów obsługiwanych przez emitenta lub Yahoo nie pobierają się automatycznie w tle — pobiera się je ręcznie przyciskiem <span class="ui">Odśwież</span> w nagłówku karty (1 zapytanie z miesięcznego limitu). Raz pobrane parametry zostają zapisane w bazie i nie znikają przy kolejnych tygodniowych odświeżeniach składu funduszu.</p>
         </div>
     </section>
 
@@ -517,7 +517,7 @@
                 <li><b>panel „Potencjał”</b> pod wykresem (gdy jest historia konsensusu) - potencjał w procentach dzień po dniu: średnia cena docelowa obowiązująca danego dnia wobec kursu z tego dnia. Wysoki potencjał oznacza, że analitycy byli dużo powyżej rynku; spadający - że kurs ich doganiał albo obniżali ceny docelowe;</li>
                 <li><b>legendę pod wykresem</b> z dokładnymi kwotami, liczbą analityków (gdy źródło ją podaje) oraz nazwą źródła danych.</li>
             </ul>
-            <p>Znacznik jest widoczny, gdy wykres sięga do dziś; po przesunięciu albo przybliżeniu okna w przeszłość zostaje sam konsensus w czasie. Gdy administrator wpisał bezpłatny klucz serwisu Eulerpool w <a href="ustawienia.html#eulerpool">Ustawieniach</a>, ceny docelowe i ich historia pochodzą z Eulerpool (odświeżane raz dziennie). Bez klucza albo dla spółek, których Eulerpool nie zna, są ceny docelowe z Yahoo Finance. Eulerpool podaje tylko kilka ostatnich zmian konsensusu, a Yahoo żadnej, dlatego program sam zapisuje historię: przy każdym odświeżeniu dopisuje ceny docelowe, które się zmieniły, i nie kasuje punktów, których źródło już nie podaje. Konsensus w czasie wydłuża się więc z każdą zmianą; przy cenach z Yahoo pojawia się po pierwszej zmianie od włączenia tej funkcji. Nakładka działa na wykresie historii (nie ma jej na „1D” i „1T”).</p>
+            <p>Znacznik jest widoczny, gdy wykres sięga do dziś; po przesunięciu albo przybliżeniu okna w przeszłość zostaje sam konsensus w czasie. Pierwszeństwo mają zawsze ceny docelowe z Yahoo Finance. Gdy Yahoo nie podaje celu analityków (np. dla części spółek z GPW albo podczas przerwy w Yahoo), a administrator wpisał klucz serwisu Eulerpool w <a href="ustawienia.html#eulerpool">Ustawieniach</a>, program pobiera konsensus zapasowo z Eulerpool. Program sam zapisuje historię: przy każdym odświeżeniu dopisuje ceny docelowe, które się zmieniły, i nie kasuje starszych punktów. Konsensus w czasie wydłuża się więc z każdą zmianą; przy cenach z Yahoo pojawia się po pierwszej zmianie od włączenia tej funkcji. Nakładka działa na wykresie historii (nie ma jej na „1D” i „1T”).</p>
             <div class="box warn"><p class="box-title">Uwaga</p><p>Przewidywania analityków to materiał orientacyjny, nie rekomendacja inwestycyjna. Cele cenowe często zmieniają się po publikacji wyników i nie gwarantują przyszłego kursu.</p></div>
         </div>
 
@@ -736,7 +736,7 @@
         <h2>Jakość, fundamenty i rynek (Eulerpool)</h2>
         <p class="path"><b>Gdzie</b> strona akcji, karta <span class="ui">Jakość, fundamenty i rynek (Eulerpool)</span> (wymaga darmowego klucza Eulerpool i numeru ISIN waloru)</p>
         <p class="plain"><b>Prostymi słowami:</b> pełna karta fundamentalna spółki — ocena jakości biznesu, wycena, do 10 lat wyników finansowych, zaskoczenia kwartalne, ruchy analityków, transakcje zarządu i główni akcjonariusze.</p>
-        <p>Karta pojawia się na stronie każdej akcji, gdy administrator wpisał darmowy klucz Eulerpool w <a href="ustawienia.html#eulerpool">Ustawieniach → Źródła danych</a> (spółka potrzebuje numeru <a class="term" href="slownik.html#isin">ISIN</a>). Dane są pamiętane przez 7 dni i automatycznie dołączane do zestawu wysyłanego do <a href="#analiza-ai">Analizy AI</a>.</p>
+        <p>Karta pojawia się na stronie każdej akcji, gdy administrator wpisał klucz Eulerpool w <a href="ustawienia.html#eulerpool">Ustawieniach → Źródła danych</a> (spółka potrzebuje numeru <a class="term" href="slownik.html#isin">ISIN</a>). Dane pobierają się <b>wyłącznie na ręczne kliknięcie</b> <span class="ui">Pobierz dane</span> / <span class="ui">Odśwież</span> (do 11 zapytań z miesięcznego limitu), zostają zapisane w bazie i są automatycznie dołączane do zestawu wysyłanego do <a href="#analiza-ai">Analizy AI</a>.</p>
 
         <div class="ind" id="jakosc-aaqs">
             <h3>Kafelek „Jakość AAQS”</h3>
@@ -1015,7 +1015,7 @@
             <tbody>
                 <tr><td>Yahoo Finance</td><td>Główne źródło: bieżące kursy, historia dzienna, kursy z ciągu dnia do wykresów „1D” i „1T”, wyszukiwarka walorów, terminy wyników, dywidendy i przewidywania analityków na wykresie.</td><td>działa od razu, bez klucza</td></tr>
                 <tr><td>Własne źródła notowań</td><td>Pliki z kursami wielu walorów naraz (np. udostępniane przez dom maklerski albo giełdę), które program odczytuje spod adresu podanego przez administratora. Mogą mieć pierwszeństwo przed Yahoo albo służyć jako zapas. Z nich pochodzą m.in. kursy obligacji giełdowych.</td><td>administrator</td></tr>
-                <tr><td>Eulerpool</td><td>Zapas: kursy walorów, których Yahoo nie zwróciło, brakujące dni historii, terminy wyników, dywidendy i cele analityków (z historią) spółek nieznanych Yahoo, dane do ceny docelowej, składy funduszy, logotypy.</td><td>administrator (darmowy klucz)</td></tr>
+                <tr><td>Eulerpool</td><td>Zapas po Yahoo (kursy brakujących walorów najwyżej raz na dobę, brakująca historia/sektor raz na tydzień, cele analityków i składy ETF tylko gdy brak ich u emitenta i w Yahoo) oraz pobierane na żądanie fundamenty spółek, dane do ceny docelowej i puls rynku.</td><td>administrator (klucz API, domyślny limit 100/mc)</td></tr>
                 <tr><td>Alpha Vantage</td><td>Wyniki i prognozy spółek z USA do karty ceny docelowej.</td><td>administrator (darmowy klucz)</td></tr>
                 <tr><td>Arkusz zapasowy Google</td><td>Ostatnia deska ratunku dla walorów, którym nikt inny nie dał kursu.</td><td>administrator</td></tr>
                 <tr><td>Kursy wpisane ręcznie</td><td><a href="#kurs-recznie">Kurs ręcznie</a>, <a href="#kursy-na-dzis">Kursy na dziś</a>, <a href="#historia-z-pliku">historia z pliku</a>.</td><td>każdy u siebie; administrator dla wszystkich</td></tr>

@@ -27,6 +27,15 @@
     <h1>Co nowego w FinTeczce</h1>
     <p class="lead">Najważniejsze nowości, usprawnienia i poprawki w kolejnych wydaniach programu - od najnowszego w dół. Każdy wpis podaje od razu miejsce w instrukcji, gdzie opisano daną funkcję.</p>
 
+    <section id="v2026-12-15">
+        <h2>2026.12.15 · Tryb oszczędny dla Eulerpool (limit 100 zapytań/mc) i pierwszeństwo Yahoo</h2>
+        <ul>
+            <li><b>Bezwzględne pierwszeństwo Yahoo Finance przed Eulerpool</b> - po obniżeniu darmowego limitu Eulerpool do 100 zapytań miesięcznie Yahoo (oraz emitenci ETF-ów) ma pierwszeństwo również w cenach docelowych analityków oraz składach funduszy ETF. Eulerpool działa wyłącznie jako zapas (notowania brakujących walorów najwyżej raz na dobę, nieznane symbole raz na tydzień, brakująca historia i sektory raz na tydzień), bez zużywania limitu na logotypy.</li>
+            <li><b>Fundamenty spółek i puls rynku wyłącznie na żądanie</b> - usunięto automatyczne odświeżanie danych fundamentalnych i pulsu rynku w zadaniach dziennych oraz przy samym otwieraniu strony akcji lub Notowań; pobranie odbywa się dopiero po kliknięciu <span class="ui">Pobierz dane</span> / <span class="ui">Pobierz puls rynku</span>.</li>
+            <li><b>Konfigurowalny limit miesięczny i blokada po komunikacie z API</b> - domyślny limit w karcie <span class="ui">Ustawienia → Źródła danych → Eulerpool</span> wynosi 100 zapytań (próg zatrzymania: 95) i można go ręcznie zwiększyć dla wyższych planów. Komunikat API o przekroczeniu limitu miesięcznego natychmiast wstrzymuje kolejne zapytania do 1. dnia następnego miesiąca. Szczegóły: <a href="ustawienia.html#eulerpool">Ustawienia → Eulerpool</a>.</li>
+        </ul>
+    </section>
+
     <section id="v2026-12-12">
         <h2>2026.12.12 · Szybszy Pulpit i czytelniejszy opis zmiany dziennej w weekend</h2>
         <ul>

@@ -40,6 +40,9 @@ public sealed class LocalMarketDataSource(
     /// <summary>Po pustej odpowiedzi (indeksy GPW, spółki wycofane, błędny symbol) kolejne pobranie historii najwcześniej po tym czasie.</summary>
     public static readonly TimeSpan EmptyHistoryRetry = TimeSpan.FromHours(12);
 
+    /// <summary>Najwyżej raz na tyle czasu pytanie zapasowego źródła (Eulerpool) o historię albo sektor waloru (oszczędzanie limitu miesięcznego).</summary>
+    public static readonly TimeSpan BackupHistoryRetry = TimeSpan.FromDays(7);
+
     /// <summary>Po chwilowej niedostępności dostawcy (ograniczenie ruchu, błąd serwera, sieć) - kolejna próba historii waloru po tym czasie.</summary>
     public static readonly TimeSpan FailedHistoryRetry = TimeSpan.FromMinutes(30);
 
@@ -69,6 +72,9 @@ public sealed class LocalMarketDataSource(
 
     /// <summary>Walor → chwila ostatniego pytania o sektor (najwyżej raz na <see cref="SectorRetry"/>).</summary>
     private static readonly ConcurrentDictionary<Guid, DateTime> SectorCheckedAt = new();
+
+    /// <summary>Walor → chwila ostatniego pytania źródła zapasowego o sektor (najwyżej raz na <see cref="BackupHistoryRetry"/>).</summary>
+    private static readonly ConcurrentDictionary<Guid, DateTime> BackupSectorCheckedAt = new();
 
     public async Task<QuoteBatch> GetQuotesAsync(IReadOnlyList<Instrument> instruments, CancellationToken ct = default)
     {
@@ -447,7 +453,7 @@ public sealed class LocalMarketDataSource(
         var backupAsked = false;
         Exception? backupError = null;
         if (allowBackup && CanUseBackupHistory(instrument)
-            && !(BackupHistoryAt.TryGetValue(instrument.Id, out var askedAt) && clock.UtcNow - askedAt < EmptyHistoryRetry)
+            && !(BackupHistoryAt.TryGetValue(instrument.Id, out var askedAt) && clock.UtcNow - askedAt < BackupHistoryRetry)
             && await backupData.IsEnabledAsync(ct))
         {
             BackupHistoryAt[instrument.Id] = clock.UtcNow;
@@ -618,9 +624,11 @@ public sealed class LocalMarketDataSource(
                 }
             }
 
-            // Dostawca podstawowy nie zna sektora albo nie odpowiada - drugie źródło (Eulerpool, po ISIN).
-            if (string.IsNullOrWhiteSpace(sector) && backupEnabled && backupError is null)
+            // Dostawca podstawowy nie zna sektora albo nie odpowiada - drugie źródło (Eulerpool, po ISIN), najwyżej raz na tydzień.
+            if (string.IsNullOrWhiteSpace(sector) && backupEnabled && backupError is null
+                && !(BackupSectorCheckedAt.TryGetValue(instrument.Id, out var backupSectorAt) && now - backupSectorAt < BackupHistoryRetry))
             {
+                BackupSectorCheckedAt[instrument.Id] = now;
                 try
                 {
                     sector = (await backupData.GetProfileAsync(instrument, ct))?.Sector;
@@ -629,6 +637,7 @@ public sealed class LocalMarketDataSource(
                 catch (Exception ex) when (!ct.IsCancellationRequested)
                 {
                     logger.LogWarning(ex, "Błąd pobierania sektora {Symbol} z {Source}", instrument.QuoteSymbol, backupData.Name);
+                    BackupSectorCheckedAt.TryRemove(instrument.Id, out _);
                     backupError = ex;
                 }
             }
@@ -748,26 +757,38 @@ public sealed class LocalMarketDataSource(
                 }
             }
 
-            // Źródło zapasowe (tylko akcje): przy braku danych albo najbliższych wyników u źródła podstawowego uzupełnia to, czego brakuje,
-            // i - jak przy pobraniu z karty waloru - daje ceny docelowe analityków z historią konsensusu.
+            // Źródło zapasowe (tylko akcje): czysto zapasowo po Yahoo - pytane tylko wtedy, gdy źródło podstawowe nie podało najbliższych
+            // wyników albo ceny docelowej analityków (oszczędzanie miesięcznego limitu darmowego klucza Eulerpool).
             if (backupEnabled && backupError is null && !backupLimited && instrument.Type == InstrumentType.Stock)
             {
                 try
                 {
                     if (events?.HasEarnings(clock.Today) != true)
                     {
-                        if (await backupData.GetEventsAsync(instrument, ct) is { } extra)
+                        var extra = await backupData.GetEventsAsync(instrument, needDividends: events is not { Dividends.Count: > 0 }, ct);
+                        if (extra is not null)
                         {
                             events = events?.Supplement(extra, clock.Today) ?? extra;
                         }
 
-                        backupAsked = true;
+                        if (extra is not null || instrument.Isin is { Length: 12 })
+                        {
+                            backupAsked = true;
+                        }
                     }
 
-                    if (await backupData.GetAnalystTargetAsync(instrument, ct) is { } consensus)
+                    if (events?.HasAnalystTarget != true)
                     {
-                        events = WithBackupTargets(events, consensus, instrument);
-                        backupAsked = true;
+                        var consensus = await backupData.GetAnalystTargetAsync(instrument, ct);
+                        if (consensus is not null)
+                        {
+                            events = WithBackupTargets(events, consensus, instrument);
+                        }
+
+                        if (consensus is not null || instrument.Isin is { Length: 12 })
+                        {
+                            backupAsked = true;
+                        }
                     }
                 }
                 catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.TooManyRequests)
@@ -836,12 +857,13 @@ public sealed class LocalMarketDataSource(
             logger.LogInformation(ex, "Kalendarz spółek: brak danych dla {Symbol}", instrument.QuoteSymbol);
         }
 
+        var backupEnabled = instrument.Type == InstrumentType.Stock && await backupData.IsEnabledAsync(ct);
         var backupBlocked = false;
-        if (instrument.Type == InstrumentType.Stock && events?.HasEarnings(clock.Today) != true)
+        if (backupEnabled && events?.HasEarnings(clock.Today) != true)
         {
             try
             {
-                if (await backupData.GetEventsAsync(instrument, ct) is { } extra)
+                if (await backupData.GetEventsAsync(instrument, needDividends: events is not { Dividends.Count: > 0 }, ct) is { } extra)
                 {
                     events = events?.Supplement(extra, clock.Today) ?? extra;
                 }
@@ -857,7 +879,7 @@ public sealed class LocalMarketDataSource(
             }
         }
 
-        if (!backupBlocked && instrument.Type == InstrumentType.Stock && await backupData.IsEnabledAsync(ct))
+        if (backupEnabled && !backupBlocked && events?.HasAnalystTarget != true)
         {
             try
             {
@@ -882,9 +904,8 @@ public sealed class LocalMarketDataSource(
         events is { AnalystTargetCurrency.Length: > 0 } && !events.AnalystTargetsIn(instrument.Currency) ? events.WithoutAnalystTargets() : events;
 
     /// <summary>
-    /// Ceny docelowe analityków: przy włączonym Eulerpool - z niego, z historią konsensusu do wykresu waloru (Yahoo podaje tylko dzisiejsze);
-    /// Yahoo zostaje, gdy Eulerpool spółki nie zna. Jedno zapytanie na spółkę dziennie (świeżość kalendarza spółek) - tak samo z karty waloru
-    /// i w zadaniach dziennych, żeby dzienne odświeżenie nie przywracało cen docelowych ze źródła podstawowego.
+    /// Ceny docelowe analityków ze źródła zapasowego (Eulerpool) - używane wyłącznie wtedy, gdy źródło podstawowe (Yahoo) nie podało
+    /// żadnego celu analityków (np. spółki z GPW albo awaria Yahoo).
     /// </summary>
     private CorporateEvents WithBackupTargets(CorporateEvents? events, AnalystTargetConsensus consensus, Instrument instrument)
     {

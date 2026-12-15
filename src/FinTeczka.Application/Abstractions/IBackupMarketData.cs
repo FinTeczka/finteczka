@@ -36,8 +36,8 @@ public interface IBackupMarketData
     /// <summary>Dzienne zamknięcia waloru (bez otwarcia, maksimum i minimum); pusto - źródło nie zna waloru albo jego notowania.</summary>
     Task<IReadOnlyList<PriceBar>> GetHistoryAsync(Instrument instrument, DateOnly from, DateOnly to, CancellationToken ct = default);
 
-    /// <summary>Najbliższe wyniki z prognozami i dywidendy akcji; null - źródło nie zna spółki.</summary>
-    Task<CorporateEvents?> GetEventsAsync(Instrument instrument, CancellationToken ct = default);
+    /// <summary>Najbliższe wyniki z prognozami i (gdy <paramref name="needDividends"/>) dywidendy akcji; null - źródło nie zna spółki.</summary>
+    Task<CorporateEvents?> GetEventsAsync(Instrument instrument, bool needDividends = true, CancellationToken ct = default);
 
     /// <summary>Sektor i branża spółki; null - brak profilu.</summary>
     Task<InstrumentProfile?> GetProfileAsync(Instrument instrument, CancellationToken ct = default);

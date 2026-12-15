@@ -128,7 +128,7 @@ public sealed partial class FundProfileService(
     {
         await DemoGuard.EnsureNotDemoAsync(users, userId, ct);
         var targets = (await instruments.GetAllAsync(ct)).Where(i => i.Id == instrumentId && Supports(i)).ToList();
-        var fetched = await FetchAsync(targets, ct);
+        var fetched = await FetchAsync(targets, ct, includeMetadata: true);
         if (fetched.Count > 0)
         {
             await SaveAsync(all => Merged(all, fetched), ct);
@@ -166,24 +166,28 @@ public sealed partial class FundProfileService(
 
     /// <summary>
     /// Zapisane składy z nowo pobranymi; pusty wynik (źródła nie znalazły funduszu - np. chwilowo) nie zastępuje dobrego składu dla tego samego
-    /// ISIN-u - zostaje on z dawną datą, więc kolejny przebieg spróbuje znowu.
+    /// ISIN-u - zostaje on z dawną datą, więc kolejny przebieg spróbuje znowu. Wcześniej pobrane metadane ETF (TER, AUM…) zostają zachowane,
+    /// gdy odświeżenie automatyczne pobrało sam skład od emitenta albo z Yahoo (bez zużywania limitu Eulerpool).
     /// </summary>
     private static Dictionary<Guid, FundProfile> Merged(IEnumerable<KeyValuePair<Guid, FundProfile>> stored, IReadOnlyDictionary<Guid, FundProfile> fetched)
     {
         var result = stored.ToDictionary(e => e.Key, e => e.Value);
         foreach (var (id, profile) in fetched)
         {
-            if (!(profile.IsEmpty && result.GetValueOrDefault(id) is { IsEmpty: false } known
-                  && string.Equals(known.QueriedIsin, profile.QueriedIsin, StringComparison.OrdinalIgnoreCase)))
+            var known = result.GetValueOrDefault(id);
+            var sameIsin = known is not null && string.Equals(known.QueriedIsin, profile.QueriedIsin, StringComparison.OrdinalIgnoreCase);
+            if (profile.IsEmpty && sameIsin && !known!.IsEmpty)
             {
-                result[id] = profile;
+                continue;
             }
+
+            result[id] = sameIsin && known!.HasMetadata && !profile.HasMetadata ? profile.WithMetadata(known) : profile;
         }
 
         return result;
     }
 
-    private async Task<Dictionary<Guid, FundProfile>> FetchAsync(IReadOnlyList<Instrument> funds, CancellationToken ct)
+    private async Task<Dictionary<Guid, FundProfile>> FetchAsync(IReadOnlyList<Instrument> funds, CancellationToken ct, bool includeMetadata = false)
     {
         var fetched = new Dictionary<Guid, FundProfile>();
         foreach (var fund in funds)
@@ -191,7 +195,7 @@ public sealed partial class FundProfileService(
             ct.ThrowIfCancellationRequested();
             try
             {
-                var profile = await source.GetFundProfileAsync(new FundQuery(fund.Isin, fund.QuoteSymbol, fund.Name), ct);
+                var profile = await source.GetFundProfileAsync(new FundQuery(fund.Isin, fund.QuoteSymbol, fund.Name, includeMetadata), ct);
                 fetched[fund.Id] = (profile ?? new FundProfile()) with { UpdatedAtUtc = clock.UtcNow, QueriedIsin = fund.Isin };
             }
             catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.TooManyRequests)

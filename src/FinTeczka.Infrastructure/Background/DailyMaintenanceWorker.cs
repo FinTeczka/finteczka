@@ -127,14 +127,7 @@ public sealed class DailyMaintenanceWorker(
                 status.Add($"Wyniki i dywidendy spółek: {await sp.GetRequiredService<CorporateCalendarService>().RefreshAsync(ct)}"));
             await Step("Składy funduszy", async () =>
                 status.Add($"Składy funduszy i ETF-ów: {await sp.GetRequiredService<FundProfileService>().RefreshAsync(ct)}"));
-            await Step("Dane spółek i sentyment (Eulerpool)", async () =>
-            {
-                var (companies, pulse) = await sp.GetRequiredService<EulerpoolInsightsService>().RefreshDueAsync(ct);
-                if (companies > 0 || pulse)
-                {
-                    status.Add($"Eulerpool: {companies} spółek{(pulse ? ", puls rynku" : "")}");
-                }
-            });
+            // Dane analityczne spółek i puls rynku z Eulerpool pobierane są wyłącznie na żądanie z karty waloru / Notowań - bez zużywania limitu w tle.
             await Step("Logotypy", async () => status.Add($"Nowe logotypy: {await sp.GetRequiredService<LogoService>().EnsureMissingLogosAsync(100, false, ct)}"));
             await sp.GetRequiredService<SettingsService>().SetTimestampAsync(SettingKeys.LastDailyRefreshUtc, clock.UtcNow, ct);
             sp.GetRequiredService<AppEvents>().RaiseMarketDataUpdated();

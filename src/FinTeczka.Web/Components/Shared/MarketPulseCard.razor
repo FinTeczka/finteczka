@@ -15,7 +15,7 @@
                         <h3><Icon Name="activity" Size="18" /> Sentyment rynku (Fear &amp; Greed) <HelpTip Href="rynek.html#puls-rynku-sentyment" Text="Wskaźnik nastrojów rynkowych Fear &amp; Greed w skali 0 (skrajny strach) – 100 (skrajna chciwość) i historia 90 dni" /></h3>
                         <div class="card-sub">Odczyt z @Fmt.DateTimeShort(fg.UpdatedAtUtc.ToLocalTime()) · Eulerpool</div>
                     </div>
-                    <button class="icon-btn" disabled="@loading" @onclick="() => LoadAsync(force: true)" title="Odśwież puls rynku">
+                    <button class="icon-btn" disabled="@loading" @onclick="() => LoadAsync(force: true)" title="Odśwież puls rynku z Eulerpool (2 zapytania z miesięcznego limitu)">
                         <Icon Name="refresh" Size="16" />
                     </button>
                 </div>
@@ -80,15 +80,35 @@
         }
     </div>
 }
+else if (enabled)
+{
+    <div class="card mt-2 mb-2">
+        <div class="card-header">
+            <div>
+                <h3><Icon Name="activity" Size="18" /> Puls rynku (Fear &amp; Greed i kalendarz makro) <HelpTip Href="rynek.html#puls-rynku-sentyment" Text="Wskaźnik nastrojów rynkowych Fear &amp; Greed oraz najbliższe publikacje makroekonomiczne z Eulerpool (pobierane na żądanie)" /></h3>
+                <div class="card-sub">Eulerpool · pobierane wyłącznie na żądanie (2 zapytania z miesięcznego limitu)</div>
+            </div>
+            <button class="btn btn-sm" disabled="@loading" @onclick="() => LoadAsync(force: true)">
+                <Icon Name="refresh" Size="15" /> @(loading ? "Pobieram…" : "Pobierz puls rynku")
+            </button>
+        </div>
+    </div>
+}
 
 @code {
     private MarketPulse? pulse;
+    private bool enabled;
     private bool loading;
     private string filter = string.Empty;
 
     private sealed record FgChartPoint(string Date, double Value);
 
-    protected override async Task OnInitializedAsync() => await LoadAsync(force: false);
+    protected override async Task OnInitializedAsync()
+    {
+        enabled = await Insights.IsEnabledAsync();
+        // Bez automatycznego pobierania przy wejściu na Notowania - pokazuje ostatni zapisany odczyt; świeży po kliknięciu przycisku.
+        pulse = await Insights.GetCachedMarketPulseAsync();
+    }
 
     private async Task LoadAsync(bool force)
     {
@@ -97,6 +117,10 @@
         try
         {
             pulse = await Insights.GetMarketPulseAsync(force);
+            if (pulse is not { HasAnyData: true } && force)
+            {
+                Toast.Info("Eulerpool nie zwrócił danych pulsu rynku.");
+            }
         }
         catch (Exception ex) when (ex is ApiQuotaExhaustedException or ApiKeyRejectedException)
         {

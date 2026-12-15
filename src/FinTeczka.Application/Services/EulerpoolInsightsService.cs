@@ -181,6 +181,10 @@ public sealed class EulerpoolInsightsService(
         return null;
     }
 
+    /// <summary>Zwraca zapisany w pamięci podręcznej puls rynku bez wykonywania zapytań sieciowych.</summary>
+    public async Task<MarketPulse?> GetCachedMarketPulseAsync(CancellationToken ct = default) =>
+        cache.Pulse ??= await LoadPulseAsync(ct);
+
     /// <summary>Pobiera puls rynku (Fear &amp; Greed + kalendarz makro) z pamięci podręcznej (4 h) albo świeży z Eulerpool.</summary>
     public async Task<MarketPulse?> GetMarketPulseAsync(bool force = false, CancellationToken ct = default)
     {

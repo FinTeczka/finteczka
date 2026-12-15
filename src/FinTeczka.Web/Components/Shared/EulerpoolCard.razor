@@ -1,27 +1,26 @@
 @inherits FinTeczkaComponentBase
 @inject SettingsService SettingsService
 @inject IBackupMarketData Backup
-@inject FundProfileService FundProfiles
 @inject IAppClock Clock
 @using FinTeczka.Infrastructure.MarketData.Eulerpool
 
-@* Klucz Eulerpool - kraje i sektory funduszy spoza obsługiwanych emitentów (Opis.txt pkt 72) i zapasowe dane po Yahoo; tylko dla administratora. *@
+@* Klucz Eulerpool - zapasowe dane po Yahoo i pobierane na żądanie fundamenty / puls rynku; tylko dla administratora. *@
 <div class="card">
     <div class="card-header">
-        <h3><Icon Name="globe" Size="18" /> Eulerpool - składy i zapas po Yahoo <HelpTip Href="ustawienia.html#eulerpool" Text="Składy i koszt TER ETF-ów, fundamenty spółek (AAQS, finanse 10 lat, EPS, insiderzy), puls rynku i zapas notowań" /></h3>
+        <h3><Icon Name="globe" Size="18" /> Eulerpool - zapas po Yahoo i fundamenty na żądanie <HelpTip Href="ustawienia.html#eulerpool" Text="Zapasowe notowania i składy ETF po Yahoo oraz pobierane na żądanie fundamenty spółek (AAQS, finanse 10 lat, EPS) i puls rynku" /></h3>
         <span class="chip @(keySet ? "pos" : "")">@(keySet ? "klucz zapisany" : "wyłączone")</span>
     </div>
     <p class="muted small">
-        Z kluczem program pobiera z Eulerpool: składy i parametry ETF-ów (w tym koszt roczny TER, AUM, emitenta i indeks), kartę fundamentalną spółek
-        (jakość AAQS, rating, Fair Value, sprawozdania 10 lat, zaskoczenia EPS, rekomendacje, insiderów i akcjonariat — odświeżane co 7 dni i dołączane do Asystenta AI),
-        puls rynku na stronie Notowania (Fear &amp; Greed oraz kalendarz makro — co 4 godziny), a gdy Yahoo zawiedzie - zapasowe notowania, terminy wyników,
-        dywidendy, sektor, podziały, historię, średni cel analityków i logo spółek. Darmowy klucz ma limit zapytań w miesiącu -
-        program zatrzymuje się na @EulerpoolClient.MonthlyBudget.ToString("N0", Fmt.Pl) zapytaniach.
+        Pierwszeństwo wszędzie ma Yahoo Finance (oraz emitenci ETF-ów). Eulerpool działa wyłącznie jako zapas, gdy Yahoo nie poda kursu,
+        historii, terminu wyników, ceny docelowej analityków albo składu ETF-u (notowania zapasowe najwyżej raz na dobę, historia/sektor raz na tydzień).
+        Karta fundamentalna spółki (do 11 zapytań) oraz puls rynku (2 zapytania) pobierają się wyłącznie na ręczne kliknięcie „Pobierz / Odśwież” -
+        bez automatycznego zużywania limitu w tle. Darmowy plan ma niski limit miesięczny (domyślnie @SettingsService.DefaultEulerpoolMonthlyLimit.ToString("N0", Fmt.Pl) zapytań) -
+        program zatrzymuje się na @EulerpoolClient.BudgetFor(monthlyLimit).ToString("N0", Fmt.Pl) zapytaniach (albo natychmiast po sygnale wyczerpania limitu z API).
     </p>
     <ol class="small steps-list">
-        <li>Załóż własne, darmowe konto na <a href="https://eulerpool.com/developers" target="_blank" rel="noopener noreferrer">eulerpool.com</a> i skopiuj klucz API (każda instalacja powinna używać własnego klucza na użytek prywatny, żeby nie wyczerpywać cudzego limitu).</li>
+        <li>Załóż własne konto na <a href="https://eulerpool.com/developers" target="_blank" rel="noopener noreferrer">eulerpool.com</a> i skopiuj klucz API (każda instalacja powinna używać własnego klucza na użytek prywatny).</li>
         <li>Wklej go poniżej i zapisz. Klucz trafia tylko do zapytań do Eulerpool i nie jest tu później wyświetlany. Po zapisaniu program
-            sprawdza go próbnym zapytaniem i od razu pobiera kraje funduszy, które ich nie mają; zapas po Yahoo działa sam.</li>
+            sprawdza go jednym próbnym zapytaniem.</li>
     </ol>
     <div class="field mt-2">
         <TextField @bind-Value="key" Password="true" Label="@(keySet ? "Nowy klucz (zastąpi zapisany)" : "Klucz API Eulerpool")" />
@@ -30,7 +29,7 @@
         <button class="btn btn-primary" @onclick="SaveAsync" disabled="@(busy || string.IsNullOrWhiteSpace(key))">Zapisz</button>
         @if (keySet)
         {
-            <button class="btn" @onclick="CheckAsync" disabled="@busy"><Icon Name="check" Size="16" /> @(busy ? "Sprawdzam…" : "Sprawdź klucz")</button>
+            <button class="btn" @onclick="CheckAsync" disabled="@busy"><Icon Name="check" Size="16" /> @(busy ? "Sprawdzam…" : "Sprawdź klucz (1 zap.)")</button>
             <button class="btn" @onclick="RemoveAsync" disabled="@busy"><Icon Name="trash" Size="16" /> Usuń klucz</button>
         }
     </div>
@@ -41,7 +40,13 @@
     @if (keySet)
     {
         <hr />
-        <div class="stat-line"><span>Zapytania w tym miesiącu</span><span>@usage.ToString("N0", Fmt.Pl) z @EulerpoolClient.MonthlyLimit.ToString("N0", Fmt.Pl)</span></div>
+        <div class="stat-line"><span>Zapytania w tym miesiącu</span><span>@usage.ToString("N0", Fmt.Pl) z @monthlyLimit.ToString("N0", Fmt.Pl) (próg: @EulerpoolClient.BudgetFor(monthlyLimit).ToString("N0", Fmt.Pl))</span></div>
+        <div class="flex gap-1 flex-wrap mt-1" style="align-items:flex-end">
+            <div class="field mb-0" style="min-width:190px">
+                <NumberField TValue="int" @bind-Value="limitDraft" Label="Miesięczny limit zapytań" Min="@SettingsService.MinEulerpoolMonthlyLimit" Max="@SettingsService.MaxEulerpoolMonthlyLimit" Decimals="0" />
+            </div>
+            <button class="btn" @onclick="SaveLimitAsync" disabled="@(busy || limitDraft == monthlyLimit)">Zapisz limit</button>
+        </div>
     }
     <p class="muted small mt-1">Odrzucony klucz, wyczerpany zapas albo awaria Eulerpool widać w karcie „Źródła danych” (i w powiadomieniach o awariach).</p>
 </div>
@@ -53,6 +58,8 @@
     private string? key;
     private bool keySet, busy, checkOk;
     private int usage;
+    private int monthlyLimit = SettingsService.DefaultEulerpoolMonthlyLimit;
+    private int limitDraft = SettingsService.DefaultEulerpoolMonthlyLimit;
     /// <summary>Wynik ostatniego sprawdzenia klucza w tej karcie (null - nie sprawdzano).</summary>
     private string? check;
 
@@ -60,6 +67,8 @@
     {
         keySet = await SettingsService.GetEulerpoolKeyAsync() is not null;
         usage = await SettingsService.GetEulerpoolUsageAsync(DateOnly.FromDateTime(Clock.UtcNow));
+        monthlyLimit = await SettingsService.GetEulerpoolMonthlyLimitAsync();
+        limitDraft = monthlyLimit;
     }
 
     private async Task SaveAsync()
@@ -72,10 +81,16 @@
         }
     }
 
-    /// <summary>
-    /// Próbne zapytanie do Eulerpool, a gdy klucz działa - kraje funduszy, które ich nie mają (bez czekania na zadania dzienne).
-    /// Wynik zostaje w karcie, licznik zapytań się odświeża.
-    /// </summary>
+    private async Task SaveLimitAsync()
+    {
+        if (await RunAsync(() => SettingsService.SetEulerpoolMonthlyLimitAsync(Ctx.UserId, limitDraft),
+            $"Zapisano miesięczny limit Eulerpool: {limitDraft.ToString("N0", Fmt.Pl)} (próg zatrzymania: {EulerpoolClient.BudgetFor(limitDraft).ToString("N0", Fmt.Pl)})."))
+        {
+            monthlyLimit = limitDraft;
+        }
+    }
+
+    /// <summary>Jedno próbne zapytanie do Eulerpool, bez uruchamiania masowych pobrań składów. Wynik zostaje w karcie, licznik zapytań się odświeża.</summary>
     private async Task CheckAsync()
     {
         busy = true;
@@ -84,11 +99,13 @@
         try
         {
             await Backup.CheckAsync();
-            var withCountries = await FundProfiles.RefetchWithoutCountriesAsync(Ctx.UserId);
-            (checkOk, check) = (true, withCountries > 0
-                ? $"Klucz działa. Kraje pobrane dla funduszy: {withCountries} - widać je w zakładce Wskaźniki → Struktura."
-                : "Klucz działa - Eulerpool odpowiada. Wszystkie fundusze w użyciu mają już kraje albo Eulerpool ich nie zna.");
+            (checkOk, check) = (true, "Klucz działa - Eulerpool odpowiada.");
             Toast.Success(check);
+        }
+        catch (ApiQuotaExhaustedException ex)
+        {
+            (checkOk, check) = (false, $"Wyczerpany miesięczny limit zapytań Eulerpool: {ex.Message}");
+            Toast.Error(check);
         }
         catch (ApiKeyRejectedException)
         {

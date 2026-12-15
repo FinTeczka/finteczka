@@ -6,9 +6,10 @@ using Microsoft.Extensions.Logging;
 namespace FinTeczka.Infrastructure.MarketData.Funds;
 
 /// <summary>
-/// Skład funduszu „na wskroś”: pełna lista pozycji od emitenta (po ISIN albo po nazwie funduszu); gdy emitent nie jest obsługiwany - gotowe podziały
-/// krajów i sektorów po ISIN (Eulerpool, o ile administrator podał klucz); a gdy i tego brak albo fundusz jest syntetyczny - sektory, klasy
-/// i największe pozycje ze źródła notowań (bez krajów). Fundusz w składzie innego funduszu jest rozwijany na własne pozycje.
+/// Skład funduszu „na wskroś”: najpierw pełna lista pozycji od emitenta (po ISIN albo po nazwie funduszu), potem sektory, klasy
+/// i największe pozycje ze źródła notowań (Yahoo), a dopiero gdy ani emitent, ani źródło notowań nic nie podały - gotowe podziały
+/// krajów i sektorów po ISIN z Eulerpool (zapas po Yahoo, żeby oszczędzać miesięczny limit darmowego klucza).
+/// Fundusz w składzie innego funduszu jest rozwijany na własne pozycje.
 /// </summary>
 public sealed class FundProfileProvider(
     IEnumerable<IFundIssuerSource> issuers,
@@ -29,35 +30,27 @@ public sealed class FundProfileProvider(
             profile = FundProfile.FromHoldings(holdings.Source, holdings.AsOf, holdings.Items, (time ?? TimeProvider.System).GetUtcNow().UtcDateTime);
         }
 
-        // Emitent nieobsługiwany - kraje i sektory z gotowych podziałów po ISIN (fundusz syntetyczny pomijany jak u emitentów).
+        // Emitent nie podał pełnych sektorów (albo nic nie podał) - pierwszeństwo źródła notowań (Yahoo) przed Eulerpool.
+        if (!(profile is { HasSectors: true, UnassignedSectorShare: < 0.01m }) && !string.IsNullOrWhiteSpace(fund.QuoteSymbol))
+        {
+            var fallback = await quotes.GetFundBreakdownAsync(fund.QuoteSymbol, ct);
+            profile = profile is null || fallback is null ? profile ?? fallback : WithEquitySectors(profile, fallback);
+        }
+
+        // Eulerpool wyłącznie jako zapas, gdy ani emitent, ani źródło notowań nie podały żadnego składu (fundusz syntetyczny pomijany).
         if (profile is null && !synthetic && breakdowns is not null && fund.Isin is { Length: 12 } isin)
         {
             profile = await breakdowns.GetAsync(isin, ct);
         }
-        else if (profile is { HasMetadata: false } && breakdowns is not null && fund.Isin is { Length: 12 } metaIsin)
+
+        // Parametry ETF (TER, AUM, emitent, indeks) z Eulerpool wyłącznie na ręczne żądanie (oszczędzanie limitu miesięcznego).
+        if (fund.IncludeMetadata && profile is not { HasMetadata: true } && breakdowns is not null && fund.Isin is { Length: 12 } metaIsin
+            && await breakdowns.GetMetadataAsync(metaIsin, ct) is { } meta)
         {
-            // Fundusze ze składem od emitenta (Vanguard, iShares…) uzupełniamy o parametry ETF-u (TER, AUM, indeks) z Eulerpool.
-            if (await breakdowns.GetMetadataAsync(metaIsin, ct) is { } meta)
-            {
-                profile = profile.WithMetadata(meta);
-            }
+            profile = profile is null ? meta : profile.WithMetadata(meta);
         }
 
-        // Źródło podało sektory akcji (albo fundusz ich nie ma) - źródło notowań niepotrzebne.
-        if (profile is { HasSectors: true, UnassignedSectorShare: < 0.01m } || string.IsNullOrWhiteSpace(fund.QuoteSymbol))
-        {
-            return profile;
-        }
-
-        var fallback = await quotes.GetFundBreakdownAsync(fund.QuoteSymbol, ct);
-        var result = profile is null || fallback is null ? profile ?? fallback : WithEquitySectors(profile, fallback);
-        if (result is { HasMetadata: false } && breakdowns is not null && fund.Isin is { Length: 12 } fallbackIsin
-            && await breakdowns.GetMetadataAsync(fallbackIsin, ct) is { } fallbackMeta)
-        {
-            result = result.WithMetadata(fallbackMeta);
-        }
-
-        return result;
+        return profile;
     }
 
     /// <summary>

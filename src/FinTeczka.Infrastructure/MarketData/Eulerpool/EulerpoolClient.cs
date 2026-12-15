@@ -19,11 +19,15 @@ public sealed class EulerpoolClient(HttpClient http, SettingsService settings, I
 {
     public const string HttpClientName = "Eulerpool";
     public const string Provider = "Eulerpool";
-    /// <summary>Miesięczny limit darmowego klucza (odnawia się 1. dnia miesiąca, UTC).</summary>
-    public const int MonthlyLimit = 100_000;
-    /// <summary>Po tylu zapytaniach w miesiącu program przestaje pytać - zapas na niedokładność licznika i zapytania spoza programu.</summary>
-    public const int MonthlyBudget = 95_000;
+    /// <summary>Domyślny miesięczny limit darmowego klucza (odnawia się 1. dnia miesiąca, UTC; można go zmienić w Ustawieniach).</summary>
+    public const int MonthlyLimit = SettingsService.DefaultEulerpoolMonthlyLimit;
+    /// <summary>Domyślny bezpieczny zapas dla darmowego klucza - przy tylu zapytaniach w miesiącu klient przestaje pytać.</summary>
+    public const int MonthlyBudget = 95;
     private const string Api = "https://api.eulerpool.com/api/1/";
+
+    /// <summary>Bezpieczny próg zatrzymania dla danego limitu miesięcznego (5% zapasu, min. 5 zapytań dla limitów &gt; 20).</summary>
+    public static int BudgetFor(int limit) =>
+        limit <= 20 ? limit : limit - Math.Max(5, limit / 20);
 
     private string? _key;
 
@@ -47,13 +51,14 @@ public sealed class EulerpoolClient(HttpClient http, SettingsService settings, I
     {
         var key = await KeyAsync(ct) ?? throw new InvalidOperationException("Eulerpool: brak klucza - sprawdź IsEnabledAsync przed zapytaniem.");
         var day = DateOnly.FromDateTime(clock.UtcNow);
-        if (await settings.GetEulerpoolUsageAsync(day, ct) >= MonthlyBudget)
+        var limit = await settings.GetEulerpoolMonthlyLimitAsync(ct);
+        var budget = BudgetFor(limit);
+        if (!await settings.TryReserveEulerpoolUsageAsync(day, budget, ct))
         {
-            throw new ApiQuotaExhaustedException(string.Create(Fmt, $"wyczerpany zapas zapytań w tym miesiącu ({MonthlyBudget:N0} z {MonthlyLimit:N0} darmowego klucza) - pobieranie wróci 1. dnia kolejnego miesiąca"));
+            throw new ApiQuotaExhaustedException(string.Create(Fmt, $"wyczerpany zapas zapytań w tym miesiącu ({budget:N0} z {limit:N0} w limicie) - pobieranie wróci 1. dnia kolejnego miesiąca"));
         }
 
         await Task.Delay(Pause, ct);
-        await settings.AddEulerpoolUsageAsync(day, 1, ct);
         using var request = new HttpRequestMessage(HttpMethod.Get, Api + pathAndQuery);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key);
         using var response = await http.SendAsync(request, ct);
@@ -62,17 +67,37 @@ public sealed class EulerpoolClient(HttpClient http, SettingsService settings, I
             return null;
         }
 
-        if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
-        {
-            throw new ApiKeyRejectedException(Provider, response.StatusCode);
-        }
-
         if (!response.IsSuccessStatusCode)
         {
+            var body = await response.Content.ReadAsStringAsync(ct);
+            if (IsMonthlyQuotaExceeded(body))
+            {
+                await settings.MarkEulerpoolQuotaExhaustedAsync(day, budget, ct);
+                throw new ApiQuotaExhaustedException(string.Create(Fmt, $"Eulerpool zgłosił wyczerpany limit zapytań w tym miesiącu ({limit:N0}) - pobieranie wróci 1. dnia kolejnego miesiąca"));
+            }
+
+            if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
+            {
+                throw new ApiKeyRejectedException(Provider, response.StatusCode);
+            }
+
             throw new HttpRequestException($"{Provider}: odpowiedź {(int)response.StatusCode}.", null, response.StatusCode);
         }
 
         return (await response.Content.ReadAsByteArrayAsync(ct), response.Content.Headers.ContentType?.MediaType);
+    }
+
+    /// <summary>Rozpoznaje odpowiedź API o przekroczeniu miesięcznego limitu (<c>monthly_quota_exceeded</c> / <c>request limit exceeded</c>).</summary>
+    internal static bool IsMonthlyQuotaExceeded(string? body)
+    {
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            return false;
+        }
+
+        return body.Contains("monthly_quota_exceeded", StringComparison.OrdinalIgnoreCase)
+            || body.Contains("monthly request limit exceeded", StringComparison.OrdinalIgnoreCase)
+            || body.Contains("request limit exceeded", StringComparison.OrdinalIgnoreCase);
     }
 
     private static readonly CultureInfo Fmt = CultureInfo.GetCultureInfo("pl-PL");

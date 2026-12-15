@@ -439,9 +439,10 @@ public class FundSourcesTests
         Assert.Throws<JsonException>(() => EulerpoolFundSource.Parse(Utf8("""{"error":"x"}"""), null, null, DateTime.UtcNow));
     }
 
-    private sealed class StubBreakdowns(Dictionary<string, FundProfile> funds) : IFundBreakdownSource
+    private sealed class StubBreakdowns(Dictionary<string, FundProfile> funds, Dictionary<string, FundProfile>? metadata = null) : IFundBreakdownSource
     {
         public List<string> Asked { get; } = [];
+        public List<string> MetadataAsked { get; } = [];
         public string Name => "Eulerpool";
 
         public Task<FundProfile?> GetAsync(string isin, CancellationToken ct = default)
@@ -449,35 +450,68 @@ public class FundSourcesTests
             Asked.Add(isin);
             return Task.FromResult(funds.GetValueOrDefault(isin));
         }
+
+        public Task<FundProfile?> GetMetadataAsync(string isin, CancellationToken ct = default)
+        {
+            MetadataAsked.Add(isin);
+            return Task.FromResult(metadata?.GetValueOrDefault(isin));
+        }
     }
 
     [Fact]
-    public async Task Ready_breakdowns_are_asked_only_for_funds_unknown_to_issuers_and_sectors_they_lack_come_from_the_quote_source()
+    public async Task Ready_breakdowns_are_asked_only_when_neither_issuers_nor_yahoo_have_the_fund()
     {
         var alfa = new StubIssuer("Alfa", new() { ["IE00AAAAAAA1"] = new("Alfa", null, [new FundPosition("Spółka", 1m) { Country = "US", Sector = "Finanse" }]) });
         var breakdowns = new StubBreakdowns(new()
         {
             ["IE00BBBBBBB2"] = new() { Source = "Eulerpool", Countries = new Dictionary<string, decimal> { ["US"] = 1m }, Sectors = new Dictionary<string, decimal> { ["Przemysł"] = 1m } },
-            ["IE00CCCCCCC3"] = new() { Source = "Eulerpool", Countries = new Dictionary<string, decimal> { ["KR"] = 1m } },
         });
         var quotes = new StubQuotes(QuoteBreakdown);
-        var provider = new FundProfileProvider([alfa], quotes, NullLogger<FundProfileProvider>.Instance, breakdowns);
+        var noQuotes = new StubQuotes(null);
+        var withYahoo = new FundProfileProvider([alfa], quotes, NullLogger<FundProfileProvider>.Instance, breakdowns);
+        var withoutYahoo = new FundProfileProvider([alfa], noQuotes, NullLogger<FundProfileProvider>.Instance, breakdowns);
 
-        var issuer = await provider.GetAsync(new FundQuery("IE00AAAAAAA1", "AAA.DE", "Alfa Świat UCITS ETF"));
-        var full = await provider.GetAsync(new FundQuery("IE00BBBBBBB2", "BBB.DE", "Obronność UCITS ETF"));
-        var countriesOnly = await provider.GetAsync(new FundQuery("IE00CCCCCCC3", "CCC.DE", "Korea UCITS ETF"));
-        var synthetic = await provider.GetAsync(new FundQuery("IE00BBBBBBB2", "SWP.DE", "Obronność Swap UCITS ETF"));
-        var unknown = await provider.GetAsync(new FundQuery("IE00DDDDDDD4", "DDD.DE", "Inny UCITS ETF"));
-        var noIsin = await provider.GetAsync(new FundQuery(null, "EEE.DE", "Bez ISIN UCITS ETF"));
+        var issuer = await withYahoo.GetAsync(new FundQuery("IE00AAAAAAA1", "AAA.DE", "Alfa Świat UCITS ETF"));
+        var fromYahoo = await withYahoo.GetAsync(new FundQuery("IE00BBBBBBB2", "BBB.DE", "Obronność UCITS ETF"));
+        var fromEulerpool = await withoutYahoo.GetAsync(new FundQuery("IE00BBBBBBB2", "BBB.DE", "Obronność UCITS ETF"));
+        var synthetic = await withoutYahoo.GetAsync(new FundQuery("IE00BBBBBBB2", "SWP.DE", "Obronność Swap UCITS ETF"));
+        var noIsin = await withoutYahoo.GetAsync(new FundQuery(null, "EEE.DE", "Bez ISIN UCITS ETF"));
 
         Assert.Equal("Alfa", issuer!.Source);
-        Assert.Equal(("Eulerpool", 1m, 1m), (full!.Source, full.Countries["US"], full.Sectors["Przemysł"]));
-        // Same kraje - sektory i pozycje ze źródła notowań, co widać w nazwie źródła.
-        Assert.Equal(("Eulerpool + Yahoo", 1m, 0.6m, "Alfa"), (countriesOnly!.Source, countriesOnly.Countries["KR"], countriesOnly.Sectors["Technologia"], countriesOnly.Top.Single().Name));
-        Assert.All(new[] { synthetic, unknown, noIsin }, p => Assert.Equal(("Yahoo", false), (p!.Source, p.HasCountries)));
-        // Fundusz emitenta, syntetyczny i bez ISIN nie idą do Eulerpool; fundusz z pełnymi sektorami nie idzie do źródła notowań.
-        Assert.Equal(["IE00BBBBBBB2", "IE00CCCCCCC3", "IE00DDDDDDD4"], breakdowns.Asked);
-        Assert.Equal(["CCC.DE", "SWP.DE", "DDD.DE", "EEE.DE"], quotes.Asked);
+        // Pierwszeństwo Yahoo przed Eulerpool - fundusz znany Yahoo nie zużywa limitu Eulerpool.
+        Assert.Equal(("Yahoo", false), (fromYahoo!.Source, fromYahoo.HasCountries));
+        // Dopiero gdy ani emitent, ani Yahoo nic nie podały, wchodzi Eulerpool (po ISIN, z pominięciem syntetycznych i bez ISIN).
+        Assert.Equal(("Eulerpool", 1m, 1m), (fromEulerpool!.Source, fromEulerpool.Countries["US"], fromEulerpool.Sectors["Przemysł"]));
+        Assert.Null(synthetic);
+        Assert.Null(noIsin);
+        Assert.Equal(["IE00BBBBBBB2"], breakdowns.Asked);
+        Assert.Equal(["BBB.DE"], quotes.Asked);
+    }
+
+    [Fact]
+    public async Task Etf_metadata_from_eulerpool_is_fetched_only_on_manual_request()
+    {
+        var alfa = new StubIssuer("Alfa", new() { ["IE00AAAAAAA1"] = new("Alfa", null, [new FundPosition("Spółka", 1m) { Country = "US", Sector = "Finanse" }]) });
+        var breakdowns = new StubBreakdowns([], new()
+        {
+            ["IE00AAAAAAA1"] = new() { Source = "Eulerpool", ExpenseRatioPercent = 0.22m, Aum = 15_000_000_000m, AumCurrency = "USD" },
+            ["IE00BBBBBBB2"] = new() { Source = "Eulerpool", ExpenseRatioPercent = 0.15m, Issuer = "Beta" },
+        });
+        var provider = new FundProfileProvider([alfa], new StubQuotes(QuoteBreakdown), NullLogger<FundProfileProvider>.Instance, breakdowns);
+
+        // Automatyczne odświeżanie (IncludeMetadata = false): brak zapytań o metadane dla funduszu emitenta i Yahoo.
+        var autoIssuer = await provider.GetAsync(new FundQuery("IE00AAAAAAA1", "AAA.DE", "Alfa Świat UCITS ETF"));
+        var autoYahoo = await provider.GetAsync(new FundQuery("IE00BBBBBBB2", "BBB.DE", "Inny UCITS ETF"));
+        Assert.False(autoIssuer!.HasMetadata);
+        Assert.False(autoYahoo!.HasMetadata);
+        Assert.Empty(breakdowns.MetadataAsked);
+
+        // Ręczne kliknięcie „Odśwież” (IncludeMetadata = true): dokleja TER/AUM 1 zapytaniem z Eulerpool.
+        var manualIssuer = await provider.GetAsync(new FundQuery("IE00AAAAAAA1", "AAA.DE", "Alfa Świat UCITS ETF", IncludeMetadata: true));
+        var manualYahoo = await provider.GetAsync(new FundQuery("IE00BBBBBBB2", "BBB.DE", "Inny UCITS ETF", IncludeMetadata: true));
+        Assert.Equal(("Alfa", 0.22m, 15_000_000_000m), (manualIssuer!.Source, manualIssuer.ExpenseRatioPercent, manualIssuer.Aum));
+        Assert.Equal(("Yahoo", 0.15m, "Beta"), (manualYahoo!.Source, manualYahoo.ExpenseRatioPercent, manualYahoo.Issuer));
+        Assert.Equal(["IE00AAAAAAA1", "IE00BBBBBBB2"], breakdowns.MetadataAsked);
     }
 
     /// <summary>Emitent, który na każdy ISIN odpowiada błędem serwera (jak Xtrackers na ISIN spoza swojej oferty).</summary>
@@ -503,9 +537,9 @@ public class FundSourcesTests
         {
             ["IE00DFNS0001"] = new() { Source = "Eulerpool", Countries = new Dictionary<string, decimal> { ["US"] = 1m }, Sectors = new Dictionary<string, decimal> { ["Przemysł"] = 1m } },
         });
-        var provider = new FundProfileProvider([xtrackers, alfa], new StubQuotes(QuoteBreakdown), NullLogger<FundProfileProvider>.Instance, breakdowns);
+        var provider = new FundProfileProvider([xtrackers, alfa], new StubQuotes(null), NullLogger<FundProfileProvider>.Instance, breakdowns);
 
-        // Fundusz innego emitenta: błąd Xtrackers to „nie wiem” - szukanie trwa u pozostałych i kończy się w Eulerpool.
+        // Fundusz innego emitenta: błąd Xtrackers to „nie wiem” - szukanie trwa u pozostałych i kończy się w Eulerpool, gdy Yahoo też nic nie ma.
         var profile = await provider.GetAsync(new FundQuery("IE00DFNS0001", "DFNS.DE", "Obronność UCITS ETF"));
         Assert.Equal(("Eulerpool", 1m), (profile!.Source, profile.Countries["US"]));
         Assert.Equal(["IE00DFNS0001"], alfa.Asked);

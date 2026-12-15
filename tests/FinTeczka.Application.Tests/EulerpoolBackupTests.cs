@@ -62,7 +62,7 @@ public class EulerpoolBackupTests
     }
 
     private static EulerpoolMarketData Source(TestHost host, Site site) =>
-        new(EulerpoolFundSourceTests.Client(host, site), new FundSourceCache(), host.Get<IAppClock>());
+        new(EulerpoolFundSourceTests.Client(host, site), new FundSourceCache(host.Time), host.Get<IAppClock>());
 
     [Fact]
     public async Task Stock_comes_from_its_exchange_in_its_currency_and_an_etf_only_from_its_main_listing_with_each_request_counted()
@@ -181,9 +181,22 @@ public class EulerpoolBackupTests
         var exhausted = await Assert.ThrowsAsync<ApiQuotaExhaustedException>(() => Source(host, site).GetQuotesAsync([alfa]));
         Assert.Empty(site.Requests); // zapas wyczerpany - bez zapytania
         Assert.Equal(HttpStatusCode.TooManyRequests, exhausted.StatusCode);
-        Assert.Contains("wyczerpany zapas zapytań w tym miesiącu (95\u00A0000 z 100\u00A0000", DataSourceMonitor.Describe(exhausted), StringComparison.Ordinal);
+        Assert.Contains("wyczerpany zapas zapytań w tym miesiącu (95 z 100", DataSourceMonitor.Describe(exhausted), StringComparison.Ordinal);
 
-        // Nowy miesiąc - licznik od zera; odrzucony klucz to osobna podpowiedź, a walor nie czeka godziny na kolejną próbę.
+        // Podniesienie limitu w Ustawieniach (np. wyższy plan) odblokowuje zapytania do nowego progu.
+        var admin = (await host.Get<IUserRepository>().GetAllAsync()).Single();
+        await host.Settings.SetEulerpoolMonthlyLimitAsync(admin.Id, 1_000);
+        Assert.Equal(1_000, await host.Settings.GetEulerpoolMonthlyLimitAsync());
+        Assert.Equal(950, EulerpoolClient.BudgetFor(1_000));
+
+        // Odpowiedź serwera monthly_quota_exceeded (np. 429 albo 403) natychmiast blokuje dalsze zapytania do końca miesiąca.
+        var quotaSite = new Site(_ => Json("""{"error": "Monthly request limit exceeded", "code": "monthly_quota_exceeded", "message": "You used 1,577 of 100 requests on the Free plan this month."}""", HttpStatusCode.TooManyRequests));
+        await Assert.ThrowsAsync<ApiQuotaExhaustedException>(() => Source(host, quotaSite).GetQuotesAsync([alfa]));
+        Assert.Single(quotaSite.Requests);
+        await Assert.ThrowsAsync<ApiQuotaExhaustedException>(() => Source(host, quotaSite).GetQuotesAsync([alfa]));
+        Assert.Single(quotaSite.Requests); // drugie wywołanie nie wysyła już żądania HTTP
+
+        // Nowy miesiąc - licznik od zera; odrzucony klucz to osobna podpowiedź, a walor nie czeka doby na kolejną próbę.
         host.Time.Advance(TimeSpan.FromDays(20));
         var refusing = new Site(_ => Json("""{"error": "Token not valid"}""", HttpStatusCode.Unauthorized));
         var source = Source(host, refusing);
@@ -488,7 +501,7 @@ public class EulerpoolBackupTests
     }
 
     [Fact]
-    public async Task Analyst_targets_come_from_eulerpool_with_the_consensus_history_and_from_yahoo_when_eulerpool_does_not_know_the_company()
+    public async Task Analyst_targets_come_from_yahoo_first_and_from_eulerpool_only_when_yahoo_has_none_or_fails()
     {
         using var host = new TestHost();
         var alfa = await host.AddInstrumentAsync("ALF.WA", 86m, "PLN", exchange: "WSE");
@@ -496,33 +509,31 @@ public class EulerpoolBackupTests
         var gamma = await host.AddInstrumentAsync("GAM.US", 50m, "USD", exchange: "NASDAQ");
 
         host.BackupData.Enabled = true;
-        host.BackupData.Targets["ALF.WA"] = new AnalystTargetConsensus(112m, new DateOnly(2025, 10, 14), Low: 95m, High: 130m);
-        host.BackupData.Targets["BET.US"] = new AnalystTargetConsensus(140m, new DateOnly(2025, 10, 14), Low: 110m, High: 165m,
-            History: [new(new DateOnly(2025, 9, 1), 130m, 100m, 160m), new(new DateOnly(2025, 10, 1), 138m)]);
+        host.BackupData.Targets["ALF.WA"] = new AnalystTargetConsensus(112m, new DateOnly(2025, 10, 14), Low: 95m, High: 130m,
+            History: [new(new DateOnly(2025, 9, 1), 105m, 90m, 120m), new(new DateOnly(2025, 10, 1), 110m)]);
+        host.BackupData.Targets["BET.US"] = new AnalystTargetConsensus(140m, new DateOnly(2025, 10, 14), Low: 110m, High: 165m);
 
-        // ALF.WA: Yahoo nie podało celów analityków - z Eulerpool.
+        // ALF.WA: Yahoo nie podało celów analityków - z Eulerpool (wraz z historią konsensusu).
         host.Calendar.Set("ALF.WA", new CorporateEvents { EarningsDate = new DateOnly(2025, 11, 20) });
-        // BET.US: Yahoo podało własne cele (bez historii) - przy włączonym Eulerpool cele z niego, z historią konsensusu do wykresu waloru;
-        // liczba analityków Yahoo dotyczyła innego konsensusu i nie zostaje.
+        // BET.US: Yahoo podało własne cele - pierwszeństwo Yahoo, Eulerpool nie jest w ogóle pytany.
         host.Calendar.Set("BET.US", new CorporateEvents { EarningsDate = new DateOnly(2025, 11, 20), AnalystTargetMean = 125m, AnalystTargetLow = 105m, AnalystTargetHigh = 150m, AnalystCount = 12 });
-        // GAM.US: Eulerpool spółki nie zna - zostają cele z Yahoo.
+        // GAM.US: Yahoo podało cel, Eulerpool nie zna spółki - zostają cele z Yahoo.
         host.Calendar.Set("GAM.US", new CorporateEvents { EarningsDate = new DateOnly(2025, 11, 20), AnalystTargetMean = 60m, AnalystCount = 7 });
 
         var service = host.Get<CorporateCalendarService>();
         var alfaEvents = await service.EnsureAsync(alfa);
         Assert.Equal((95m, 112m, 130m, "Eulerpool"), (alfaEvents!.AnalystTargetLow, alfaEvents.AnalystTargetMean, alfaEvents.AnalystTargetHigh, alfaEvents.AnalystTargetSource));
+        Assert.Equal([(105m, (decimal?)90m, (decimal?)120m), (110m, null, null), (112m, 95m, 130m)], alfaEvents.AnalystTargetHistory.Select(p => (p.Price, p.Low, p.High)));
 
         var betaEvents = await service.EnsureAsync(beta);
-        Assert.Equal((110m, 140m, 165m, "Eulerpool", (int?)null), (betaEvents!.AnalystTargetLow, betaEvents.AnalystTargetMean, betaEvents.AnalystTargetHigh,
+        Assert.Equal((105m, 125m, 150m, (string?)null, (int?)12), (betaEvents!.AnalystTargetLow, betaEvents.AnalystTargetMean, betaEvents.AnalystTargetHigh,
             betaEvents.AnalystTargetSource, betaEvents.AnalystCount));
-        // Historia z Eulerpool i dzisiejsze ceny docelowe (inne niż ostatni punkt historii) jako punkt z dziś.
-        Assert.Equal([(130m, (decimal?)100m, (decimal?)160m), (138m, null, null), (140m, 110m, 165m)], betaEvents.AnalystTargetHistory.Select(p => (p.Price, p.Low, p.High)));
-        Assert.Equal(new DateOnly(2025, 11, 20), betaEvents.EarningsDate); // reszta wydarzeń - z Yahoo
+        Assert.Equal(new DateOnly(2025, 11, 20), betaEvents.EarningsDate);
 
         var gammaEvents = await service.EnsureAsync(gamma);
         Assert.Equal((60m, (string?)null, (int?)7), (gammaEvents!.AnalystTargetMean, gammaEvents.AnalystTargetSource, gammaEvents.AnalystCount));
 
-        // Awaria Yahoo - Eulerpool dostarcza cele analityków samodzielnie.
+        // Awaria Yahoo - Eulerpool dostarcza cele analityków jako zapas.
         host.Time.Advance(TimeSpan.FromDays(2));
         host.Calendar.Failure = new HttpRequestException("Down", null, HttpStatusCode.ServiceUnavailable);
         var betaAfterOutage = await service.EnsureAsync(beta);
@@ -530,7 +541,7 @@ public class EulerpoolBackupTests
     }
 
     [Fact]
-    public async Task Daily_refresh_takes_analyst_targets_from_eulerpool_like_the_instrument_card()
+    public async Task Daily_refresh_keeps_yahoo_analyst_targets_and_uses_eulerpool_only_as_backup()
     {
         using var host = new TestHost();
         var user = await host.RegisterAsync("anna");
@@ -540,21 +551,23 @@ public class EulerpoolBackupTests
         await watchlist.SetAsync(user.Id, alfa.Id, true);
         await watchlist.SetAsync(user.Id, beta.Id, true);
         host.BackupData.Enabled = true;
-        host.BackupData.Targets["BET.US"] = new AnalystTargetConsensus(140m, new DateOnly(2025, 10, 14), Low: 110m, High: 165m,
-            History: [new(new DateOnly(2025, 9, 1), 130m), new(new DateOnly(2025, 10, 1), 138m)]);
-        // Yahoo podaje własne cele BET.US (bez historii), a dla ALF.WA - cele przekierowanego symbolu w USD przy walorze w PLN.
+        host.BackupData.Targets["ALF.WA"] = new AnalystTargetConsensus(112m, new DateOnly(2025, 10, 14), Low: 95m, High: 130m,
+            History: [new(new DateOnly(2025, 9, 1), 105m), new(new DateOnly(2025, 10, 1), 110m)]);
+        host.BackupData.Targets["BET.US"] = new AnalystTargetConsensus(140m, new DateOnly(2025, 10, 14), Low: 110m, High: 165m);
+        // Yahoo podaje własne cele BET.US, a dla ALF.WA - cele przekierowanego symbolu w USD przy walorze w PLN (odrzucane -> zapas z Eulerpool).
         host.Calendar.Set("BET.US", new CorporateEvents { EarningsDate = new DateOnly(2025, 11, 20), AnalystTargetMean = 125m, AnalystCount = 12 });
         host.Calendar.Set("ALF.WA", new CorporateEvents { EarningsDate = new DateOnly(2025, 11, 20), AnalystTargetMean = 30m, AnalystTargetCurrency = "USD" });
         var service = host.Get<CorporateCalendarService>();
 
         Assert.Equal(2, await service.RefreshAsync());
 
-        // Zadanie dzienne nie przywraca cen docelowych z Yahoo: cele i historia konsensusu z Eulerpool, ceny w obcej walucie odrzucone.
+        // BET.US zostaje na Yahoo (oszczędzanie limitu Eulerpool), a ALF.WA (po odrzuceniu obcej waluty) bierze zapas z Eulerpool.
         var betaEvents = await service.GetAsync(beta.Id);
-        Assert.Equal((140m, "Eulerpool", 3, new DateOnly(2025, 11, 20)),
-            (betaEvents!.AnalystTargetMean, betaEvents.AnalystTargetSource, betaEvents.AnalystTargetHistory.Count, betaEvents.EarningsDate));
+        Assert.Equal((125m, (string?)null, new DateOnly(2025, 11, 20)),
+            (betaEvents!.AnalystTargetMean, betaEvents.AnalystTargetSource, betaEvents.EarningsDate));
         var alfaEvents = await service.GetAsync(alfa.Id);
-        Assert.Equal((false, new DateOnly(2025, 11, 20)), (alfaEvents!.HasAnalystTarget, alfaEvents.EarningsDate));
+        Assert.Equal((112m, "Eulerpool", 3, new DateOnly(2025, 11, 20)),
+            (alfaEvents!.AnalystTargetMean, alfaEvents.AnalystTargetSource, alfaEvents.AnalystTargetHistory.Count, alfaEvents.EarningsDate));
     }
 
     [Fact]
@@ -580,22 +593,79 @@ public class EulerpoolBackupTests
     }
 
     [Fact]
-    public async Task An_entry_saved_by_an_older_version_is_fetched_again_at_once_to_get_the_consensus_history()
+    public async Task An_entry_saved_by_an_older_version_is_fetched_again_at_once_with_yahoo_priority()
     {
         using var host = new TestHost();
-        var beta = await host.AddInstrumentAsync("BET.US", 100m, "USD", exchange: "NASDAQ");
-        host.Calendar.Set("BET.US", new CorporateEvents { AnalystTargetMean = 125m });
+        var alfa = await host.AddInstrumentAsync("ALF.WA", 86m, "PLN", exchange: "WSE");
+        host.Calendar.Set("ALF.WA", new CorporateEvents { EarningsDate = new DateOnly(2025, 11, 20) });
         var service = host.Get<CorporateCalendarService>();
-        await service.EnsureAsync(beta);
+        await service.EnsureAsync(alfa);
 
-        // Wpis zapisany przez wersję sprzed zapisywania symbolu notowań (bez historii konsensusu) - nie czeka doby na kolejne pobranie.
+        // Wpis zapisany przez wersję sprzed zapisywania symbolu notowań - nie czeka doby na kolejne pobranie; brak celu na Yahoo uzupełnia Eulerpool.
         await host.Get<ISettingsRepository>().SetAsync(Domain.Settings.SettingKeys.CorporateCalendar,
-            System.Text.Json.JsonSerializer.Serialize(new Dictionary<Guid, CorporateEvents> { [beta.Id] = new() { AnalystTargetMean = 125m, UpdatedAtUtc = host.Time.GetUtcNow().UtcDateTime } }));
+            System.Text.Json.JsonSerializer.Serialize(new Dictionary<Guid, CorporateEvents> { [alfa.Id] = new() { UpdatedAtUtc = host.Time.GetUtcNow().UtcDateTime } }));
         host.BackupData.Enabled = true;
-        host.BackupData.Targets["BET.US"] = new AnalystTargetConsensus(140m, new DateOnly(2025, 10, 14), History: [new(new DateOnly(2025, 9, 1), 130m), new(new DateOnly(2025, 10, 1), 138m)]);
+        host.BackupData.Targets["ALF.WA"] = new AnalystTargetConsensus(140m, new DateOnly(2025, 10, 14), History: [new(new DateOnly(2025, 9, 1), 130m), new(new DateOnly(2025, 10, 1), 138m)]);
 
-        var events = await service.EnsureAsync(beta);
+        var events = await service.EnsureAsync(alfa);
 
-        Assert.Equal((140m, 3, "BET.US"), (events!.AnalystTargetMean, events.AnalystTargetHistory.Count, events.QuoteSymbol)); // 2 punkty źródła i dzisiejszy
+        Assert.Equal((140m, 3, "ALF.WA"), (events!.AnalystTargetMean, events.AnalystTargetHistory.Count, events.QuoteSymbol)); // 2 punkty źródła i dzisiejszy
+    }
+
+    [Fact]
+    public async Task Events_and_analyst_targets_are_cached_for_a_week_and_skip_dividends_when_yahoo_already_gave_them()
+    {
+        using var host = await HostWithKeyAsync();
+        var alfa = Stock("ALF.WA", "PLALFA000001", "PLN");
+        var site = new Site(path => path switch
+        {
+            "calendar/earnings-by-symbol/ALF.WA" => Json("""[{"date":"2025-11-24","epsEstimate":1.5,"revenueEstimate":2000000}]"""),
+            "equity/profile/PLALFA000001" => Json("""{"sector":"Technology","industry":"Software","currency":"PLN"}"""),
+            "equity/dividends/PLALFA000001" => Json("""[{"period":"2025-06-17","payDate":"2025-06-25","dividend":6.0}]"""),
+            "equity/price-target-consensus/PLALFA000001" => Json("""{"latest":{"date":"2025-10-14","target_consensus":112.0,"target_low":95.0,"target_high":130.0}}"""),
+            _ => Json("""{"error":"Not found"}""", HttpStatusCode.NotFound),
+        });
+        var source = Source(host, site);
+
+        // Gdy Yahoo podało już dywidendy (needDividends: false), Eulerpool pyta wyłącznie o wyniki (1 zapytanie).
+        var earningsOnly = await source.GetEventsAsync(alfa, needDividends: false);
+        Assert.Equal(new DateOnly(2025, 11, 24), earningsOnly!.EarningsDate);
+        Assert.Empty(earningsOnly.Dividends);
+        Assert.Equal(["calendar/earnings-by-symbol/ALF.WA"], site.Requests);
+
+        // Następnego dnia w ciągu 7 dni: wynik z pamięci podręcznej (0 zapytań HTTP); przy needDividends: true dopytuje tylko o profil i dywidendy.
+        host.Time.Advance(TimeSpan.FromDays(1));
+        _ = await source.GetEventsAsync(alfa, needDividends: false);
+        Assert.Single(site.Requests);
+
+        var withDividends = await source.GetEventsAsync(alfa, needDividends: true);
+        Assert.Single(withDividends!.Dividends);
+        Assert.Equal(["calendar/earnings-by-symbol/ALF.WA", "equity/profile/PLALFA000001", "equity/dividends/PLALFA000001"], site.Requests);
+
+        // Konsensus analityków pamiętany przez 7 dni - kolejne zapytanie w tygodniu bez HTTP, po 8 dniach świeże.
+        var target1 = await source.GetAnalystTargetAsync(alfa);
+        Assert.Equal(112m, target1!.Price);
+        var countAfterTarget = site.Requests.Count;
+        host.Time.Advance(TimeSpan.FromDays(3));
+        var target2 = await source.GetAnalystTargetAsync(alfa);
+        Assert.Equal(112m, target2!.Price);
+        Assert.Equal(countAfterTarget, site.Requests.Count);
+
+        host.Time.Advance(TimeSpan.FromDays(5)); // łącznie 8 dni od pobrania celu
+        _ = await source.GetAnalystTargetAsync(alfa);
+        Assert.Equal(countAfterTarget + 1, site.Requests.Count);
+    }
+
+    [Fact]
+    public async Task Atomic_usage_reservation_never_exceeds_budget_under_parallel_calls()
+    {
+        using var host = await HostWithKeyAsync();
+        const int budget = 15;
+        Assert.Equal(15, EulerpoolClient.BudgetFor(budget));
+
+        var results = await Task.WhenAll(Enumerable.Range(0, 30).Select(_ => host.Settings.TryReserveEulerpoolUsageAsync(TestHost.Today, budget)));
+
+        Assert.Equal(budget, results.Count(ok => ok));
+        Assert.Equal(budget, await host.Settings.GetEulerpoolUsageAsync(TestHost.Today));
     }
 }

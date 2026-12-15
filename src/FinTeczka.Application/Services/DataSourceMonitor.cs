@@ -28,7 +28,7 @@ public enum DataSource
     BackupHistory = 6,
     /// <summary>Własne źródła notowań administratora (Opis.txt pkt 86) - pliki z kursami wielu walorów, pobierane według harmonogramu.</summary>
     CustomQuotes = 7,
-    /// <summary>Analizy spółek (ocena jakości, wskaźniki, sprawozdania, rekomendacje) i puls rynku z Eulerpool - na żądanie i w zadaniach dziennych.</summary>
+    /// <summary>Analizy spółek (ocena jakości, wskaźniki, sprawozdania, rekomendacje) i puls rynku z Eulerpool - pobierane na żądanie.</summary>
     CompanyInsights = 8,
 }
 

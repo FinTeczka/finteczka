@@ -644,7 +644,7 @@ public sealed class FakeBackupMarketData : IBackupMarketData
             ? bars.Where(b => b.Date >= from && b.Date <= to).ToList() : []);
     }
 
-    public Task<CorporateEvents?> GetEventsAsync(Domain.Instruments.Instrument instrument, CancellationToken ct = default)
+    public Task<CorporateEvents?> GetEventsAsync(Domain.Instruments.Instrument instrument, bool needDividends = true, CancellationToken ct = default)
     {
         Ask("wydarzenia", instrument);
         return Task.FromResult(Events.GetValueOrDefault(instrument.QuoteSymbol ?? string.Empty));

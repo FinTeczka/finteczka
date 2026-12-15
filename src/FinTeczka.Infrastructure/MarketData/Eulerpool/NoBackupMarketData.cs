@@ -22,7 +22,7 @@ public sealed class NoBackupMarketData : IBackupMarketData
     public Task<IReadOnlyList<PriceBar>> GetHistoryAsync(Instrument instrument, DateOnly from, DateOnly to, CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<PriceBar>>([]);
 
-    public Task<CorporateEvents?> GetEventsAsync(Instrument instrument, CancellationToken ct = default) => Task.FromResult<CorporateEvents?>(null);
+    public Task<CorporateEvents?> GetEventsAsync(Instrument instrument, bool needDividends = true, CancellationToken ct = default) => Task.FromResult<CorporateEvents?>(null);
 
     public Task<InstrumentProfile?> GetProfileAsync(Instrument instrument, CancellationToken ct = default) => Task.FromResult<InstrumentProfile?>(null);
 

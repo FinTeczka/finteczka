@@ -13,7 +13,7 @@
             </div>
             @if (!Ctx.IsReadOnly)
             {
-                <button class="btn btn-sm" disabled="@refreshing" @onclick="RefreshAsync" title="Pobierz aktualne parametry i skład funduszu">
+                <button class="btn btn-sm" disabled="@refreshing" @onclick="RefreshAsync" title="Pobierz na żądanie parametry ETF (TER, AUM - 1 zapytanie Eulerpool) i skład funduszu">
                     <Icon Name="refresh" Size="15" /> @(refreshing ? "Pobieram…" : "Odśwież")
                 </button>
             }
@@ -36,7 +36,7 @@
         }
         else
         {
-            <p class="muted small">Brak pobranych parametrów ETF (TER, AUM). Kliknij „Odśwież” powyżej (wymagany darmowy klucz Eulerpool w Ustawieniach).</p>
+            <p class="muted small">Brak pobranych parametrów ETF (TER, AUM). Kliknij „Odśwież” powyżej, aby pobrać je na żądanie z Eulerpool (1 zapytanie z miesięcznego limitu; wymagany klucz w Ustawieniach).</p>
         }
     </div>
 }

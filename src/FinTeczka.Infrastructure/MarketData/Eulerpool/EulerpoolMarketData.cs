@@ -29,8 +29,13 @@ namespace FinTeczka.Infrastructure.MarketData.Eulerpool;
 /// </summary>
 public sealed class EulerpoolMarketData(EulerpoolClient client, FundSourceCache cache, IAppClock clock) : IBackupMarketData
 {
-    /// <summary>Walor pytany o bieżące notowanie najwyżej raz na tyle (darmowy klucz i tak ma notowania z końca dnia i opóźnione).</summary>
-    public static readonly TimeSpan QuoteInterval = TimeSpan.FromHours(1);
+    /// <summary>Walor pytany o bieżące notowanie najwyżej raz na dobę (darmowy klucz ma notowania z końca dnia i niski limit miesięczny).</summary>
+    public static readonly TimeSpan QuoteInterval = TimeSpan.FromHours(24);
+    /// <summary>Walor nieznany Eulerpool (404 / inna giełda główna) nie jest pytany ponownie przez tydzień.</summary>
+    public static readonly TimeSpan NotFoundQuoteInterval = TimeSpan.FromDays(7);
+    /// <summary>Zapasowe wydarzenia spółki (wyniki, dywidendy) oraz konsensus analityków są pamiętane przez tydzień, żeby zadania dzienne nie zużywały limitu.</summary>
+    public static readonly TimeSpan EventsInterval = TimeSpan.FromDays(7);
+    public static readonly TimeSpan AnalystTargetInterval = TimeSpan.FromDays(7);
     private static readonly TimeSpan ProfileLifetime = TimeSpan.FromDays(30);
     private static readonly TimeSpan EtfSymbolLifetime = TimeSpan.FromDays(7);
     private static readonly TimeSpan CryptoRatesLifetime = TimeSpan.FromHours(1);
@@ -78,7 +83,7 @@ public sealed class EulerpoolMarketData(EulerpoolClient client, FundSourceCache 
         {
             foreach (var instrument in asked.Where(i => !result.ContainsKey(i.Id)))
             {
-                cache.Unmark(Mark(instrument)); // wyczerpany limit albo odrzucony klucz - walory nie czekają godziny na kolejną próbę
+                cache.Unmark(Mark(instrument)); // wyczerpany limit albo odrzucony klucz - walory nie czekają doby na kolejną próbę
             }
         }
 
@@ -143,7 +148,7 @@ public sealed class EulerpoolMarketData(EulerpoolClient client, FundSourceCache 
 
         if (serviceDown)
         {
-            UnmarkUnanswered(); // usługa nie odpowiada - opcje (i walory niżej) bez czekania godziny na kolejną próbę
+            UnmarkUnanswered(); // usługa nie odpowiada - opcje (i walory niżej) bez czekania doby na kolejną próbę
         }
 
         foreach (var instrument in asked.Where(i => !result.ContainsKey(i.Id) && !IsUsOption(i)))
@@ -166,11 +171,17 @@ public sealed class EulerpoolMarketData(EulerpoolClient client, FundSourceCache 
                 {
                     result[instrument.Id] = quote;
                 }
+                else
+                {
+                    // Walor nieznany (404 / inna giełda główna ETF-u) - nie pytamy go codziennie, dopiero za tydzień.
+                    cache.Unmark(Mark(instrument));
+                    cache.TryMark(Mark(instrument), NotFoundQuoteInterval);
+                }
             }
             catch (Exception ex) when (ex is not (ApiQuotaExhaustedException or ApiKeyRejectedException) && !ct.IsCancellationRequested)
             {
                 // Błąd jednego waloru (np. 500 na jego ISIN) nie przerywa pozostałych; bez żadnego notowania - błąd całego zapytania.
-                cache.Unmark(Mark(instrument)); // walor nie jest winny - kolejna próba bez czekania godziny
+                cache.Unmark(Mark(instrument)); // walor nie jest winny - kolejna próba bez czekania doby
                 failure ??= ex;
                 serviceDown = IsServiceDown(ex);
             }
@@ -615,13 +626,22 @@ public sealed class EulerpoolMarketData(EulerpoolClient client, FundSourceCache 
         .OrderBy(s => s.Date)
         .ToList();
 
-    public async Task<AnalystTargetConsensus?> GetAnalystTargetAsync(Instrument instrument, CancellationToken ct = default) =>
-        instrument.Type == InstrumentType.Stock && HasIsin(instrument) && await client.IsEnabledAsync(ct)
-        // Cele po ISIN są w walucie głównej giełdy profilu - zwracamy je tylko, gdy profil zgadza się z walutą waloru (bez mieszania USD/EUR/GBp).
-        && ProfileMatches(await ProfileAsync(instrument, ct), instrument)
-        && await client.GetAsync($"equity/price-target-consensus/{Id(instrument)}", ct) is { } json
-            ? ParseAnalystTarget(json)
-            : null;
+    public async Task<AnalystTargetConsensus?> GetAnalystTargetAsync(Instrument instrument, CancellationToken ct = default)
+    {
+        if (instrument.Type != InstrumentType.Stock || !HasIsin(instrument) || !await client.IsEnabledAsync(ct))
+        {
+            return null;
+        }
+
+        // Pamiętane 7 dni (w tym brak danych) - zadania dzienne nie marnują limitu na spółki bez konsensusu na Yahoo.
+        return (await cache.GetAsync($"eulerpool:target:{instrument.Id}", AnalystTargetInterval, async () =>
+            new Cached<AnalystTargetConsensus>(
+                // Cele po ISIN są w walucie głównej giełdy profilu - zwracamy je tylko, gdy profil zgadza się z walutą waloru (bez mieszania USD/EUR/GBp).
+                ProfileMatches(await ProfileAsync(instrument, ct), instrument)
+                && await client.GetAsync($"equity/price-target-consensus/{Id(instrument)}", ct) is { } json
+                    ? ParseAnalystTarget(json)
+                    : null))).Value;
+    }
 
     /// <summary>
     /// Konsensus ceny docelowej (<c>{"latest": {"date", "target_consensus", "target_median", "target_high", "target_low"}, "history": […]}</c>):
@@ -732,7 +752,7 @@ public sealed class EulerpoolMarketData(EulerpoolClient client, FundSourceCache 
         return data.Quarters.Count > 0 ? data : null;
     }
 
-    public async Task<CorporateEvents?> GetEventsAsync(Instrument instrument, CancellationToken ct = default)
+    public async Task<CorporateEvents?> GetEventsAsync(Instrument instrument, bool needDividends = true, CancellationToken ct = default)
     {
         if (instrument.Type != InstrumentType.Stock || !HasIsin(instrument) || !await client.IsEnabledAsync(ct))
         {
@@ -740,10 +760,17 @@ public sealed class EulerpoolMarketData(EulerpoolClient client, FundSourceCache 
         }
 
         var today = clock.Today;
-        var earnings = await client.GetAsync($"calendar/earnings-by-symbol/{Uri.EscapeDataString(instrument.QuoteSymbol!.Trim())}", ct);
-        // Dywidendy po ISIN są w walucie profilu spółki - tylko gdy to waluta waloru (spółka z USA notowana we Frankfurcie ich nie dostaje,
-        // Vodafone z profilem w EUR notowany w Londynie też nie).
-        var dividends = ProfileMatches(await ProfileAsync(instrument, ct), instrument) ? await client.GetAsync($"equity/dividends/{Id(instrument)}", ct) : null;
+        // Pamiętane 7 dni osobno dla wyników i dywidend - zadania dzienne nie spalają limitu na spółkach bez daty wyników na Yahoo.
+        var earnings = (await cache.GetAsync($"eulerpool:earnings:{instrument.Id}", EventsInterval, async () =>
+            new Cached<byte[]>(await client.GetAsync($"calendar/earnings-by-symbol/{Uri.EscapeDataString(instrument.QuoteSymbol!.Trim())}", ct)))).Value;
+        // Dywidendy po ISIN są w walucie profilu spółki - pytane tylko wtedy, gdy Yahoo ich nie podało i waluta profilu zgadza się z walorem.
+        byte[]? dividends = null;
+        if (needDividends && ProfileMatches(await ProfileAsync(instrument, ct), instrument))
+        {
+            dividends = (await cache.GetAsync($"eulerpool:dividends:{instrument.Id}", EventsInterval, async () =>
+                new Cached<byte[]>(await client.GetAsync($"equity/dividends/{Id(instrument)}", ct)))).Value;
+        }
+
         return ParseEvents(earnings, dividends, today);
     }
 

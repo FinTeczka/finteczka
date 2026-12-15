@@ -1204,8 +1204,8 @@ pct exec 120 -- runuser -u finteczka -- wc -c /etc/finteczka/hostkey/host.key</c
                     <td>Serwis obligacjeskarbowe.pl.</td>
                     <td>Gdy serwis nie odpowiada, zostają serie zapisane wcześniej.</td></tr>
                 <tr><td>Składy funduszy: kraje, sektory, największe pozycje</td>
-                    <td>Publiczne dane emitentów: Vanguard, iShares, Xtrackers, Amundi i SPDR. Pozostałe fundusze - Eulerpool (z kluczem),
-                        a gdy i tam ich nie ma - same sektory z Yahoo Finance.</td>
+                    <td>Publiczne dane emitentów: Vanguard, iShares, Xtrackers, Amundi i SPDR. Pozostałe fundusze - najpierw same sektory
+                        z Yahoo Finance, a gdy i Yahoo ich nie zna - zapasowo Eulerpool (z kluczem).</td>
                     <td>Dostęp nieoficjalny. Odświeżane raz w tygodniu, najwyżej kilkanaście funduszy na dobę. iShares odrzuca zapytania
                         z adresów serwerowni - z łącza domowego odpowiada.</td></tr>
                 <tr><td>Numery ISIN i kraje emitentów</td>
@@ -1250,16 +1250,18 @@ pct exec 120 -- runuser -u finteczka -- wc -c /etc/finteczka/hostkey/host.key</c
             <h3>Eulerpool</h3>
             <p class="plain"><b>Prostymi słowami:</b> zapasowe źródło, o które program pyta tylko wtedy, gdy Yahoo czegoś nie dało.</p>
             <p>Wymaga <a class="term" href="slownik.html#klucz-api">klucza API</a> - ciągu znaków, którym serwis rozpoznaje, kto pyta.
-                Darmowy klucz zakłada się na stronie Eulerpool dla programistów i wkleja w karcie
-                <span class="ui">Eulerpool - składy i zapas po Yahoo</span>. Po zapisaniu program sprawdza klucz próbnym zapytaniem
-                (to samo robi przycisk <span class="ui">Sprawdź klucz</span>).</p>
-            <p>Z kluczem program dostaje: kraje, sektory i pozycje funduszy spoza pięciu obsługiwanych emitentów; ceny walorów, których
-                Yahoo nie zwróciło (także <a class="term" href="slownik.html#opcja">opcji</a> z giełd USA - jedno zapytanie na spółkę i termin
-                opcji); terminy wyników i dywidendy, gdy Yahoo ich nie ma; brakujące dni historii; średnią cenę docelową analityków i logo spółek.</p>
-            <p class="read"><b>Ograniczenia:</b> darmowy klucz podaje ceny z końca dnia i opóźnione, więc to zapas, a nie zamiennik.
-                Każde zapytanie liczy się do limitu 100&nbsp;000 w miesiącu. Program liczy je sam (licznik jest w karcie) i po
-                95&nbsp;000 przestaje pytać do końca miesiąca - w karcie <span class="ui">Źródła danych</span> widać to jako awarię.
-                Limit odnawia się pierwszego dnia miesiąca.</p>
+                Klucz zakłada się na stronie Eulerpool dla programistów i wkleja w karcie
+                <span class="ui">Eulerpool - zapas po Yahoo i fundamenty na żądanie</span>. Po zapisaniu program sprawdza klucz jednym próbnym
+                zapytaniem (to samo robi przycisk <span class="ui">Sprawdź klucz (1 zap.)</span>).</p>
+            <p>Pierwszeństwo wszędzie ma Yahoo Finance (oraz emitenci ETF-ów). Eulerpool działa jako zapas, gdy Yahoo nie poda kursu
+                (najwyżej raz na dobę, nieznane symbole raz na tydzień; także <a class="term" href="slownik.html#opcja">opcje</a> z giełd USA),
+                terminu wyników, dywidend, ceny docelowej analityków, sektora albo brakujących dni historii (najwyżej raz na tydzień) oraz składu
+                ETF-u nieznanego emitentowi ani Yahoo. Na ręczne kliknięcie pobiera też fundamenty spółki (do 11 zapytań), parametry ETF (TER, AUM -
+                1 zapytanie) i puls rynku (2 zapytania); nie służy już do pobierania logotypów i nie odświeża fundamentów ani pulsu w tle.</p>
+            <p class="read"><b>Ograniczenia:</b> darmowy klucz podaje ceny z końca dnia i opóźnione, a jego miesięczny limit wynosi domyślnie
+                100 zapytań (można go zmienić w polu <span class="ui">Miesięczny limit zapytań</span> dla wyższego planu). Program liczy zapytania
+                sam i zatrzymuje się na 95 ze 100 (albo natychmiast po sygnale wyczerpania limitu z API) - w karcie <span class="ui">Źródła danych</span>
+                widać to jako awarię. Limit odnawia się pierwszego dnia miesiąca.</p>
         </div>
         <div class="ind" id="alpha-vantage">
             <h3>Alpha Vantage</h3>

@@ -63,6 +63,26 @@ public class FundProfileServiceTests
     }
 
     [Fact]
+    public async Task Weekly_refresh_keeps_previously_fetched_etf_metadata()
+    {
+        var (host, jan, fund) = await ScenarioAsync();
+        using var disposeHost = host;
+        var service = host.Get<FundProfileService>();
+
+        // Ręczne pobranie (RefetchAsync) zapisało skład i parametry ETF (TER, AUM).
+        host.FundProfiles.Set("IE00AAAAAAA1", World with { ExpenseRatioPercent = 0.22m, Aum = 12_000_000_000m, AumCurrency = "USD" });
+        Assert.True(await service.RefetchAsync(jan.Id, fund.Id));
+        Assert.Equal(0.22m, (await service.GetAllAsync())[fund.Id].ExpenseRatioPercent);
+
+        // Tydzień później automatyczne odświeżenie od emitenta (bez pytania Eulerpool o metadane) zachowuje wcześniej pobrany TER i AUM.
+        host.Time.Advance(TimeSpan.FromDays(8));
+        host.FundProfiles.Set("IE00AAAAAAA1", World);
+        Assert.Equal(1, await service.RefreshAsync());
+        var refreshed = (await service.GetAllAsync())[fund.Id];
+        Assert.Equal((0.22m, 12_000_000_000m, "USD"), (refreshed.ExpenseRatioPercent, refreshed.Aum, refreshed.AumCurrency));
+    }
+
+    [Fact]
     public async Task Daily_refresh_fetches_compositions_of_funds_in_use_and_keeps_them_for_a_week()
     {
         var (host, _, fund) = await ScenarioAsync();

@@ -16,8 +16,8 @@
                     }
                 </div>
             </div>
-            <button class="btn btn-sm" disabled="@loading" @onclick="() => LoadAsync(force: true)"
-                    title="Pobierz świeże dane spółki z Eulerpool (pamiętane przez 7 dni)">
+            <button class="btn btn-sm" disabled="@(loading || string.IsNullOrWhiteSpace(Instrument.Isin))" @onclick="() => LoadAsync(force: true)"
+                    title="Pobierz na żądanie z Eulerpool (do 11 zapytań z miesięcznego limitu; dane zostają zapisane w bazie)">
                 <Icon Name="refresh" Size="15" /> @(loading ? "Pobieram…" : data is null ? "Pobierz dane" : "Odśwież")
             </button>
         </div>
@@ -35,7 +35,7 @@
                 }
                 else
                 {
-                    <span>Kliknij „Pobierz dane”, aby pobrać AAQS, Fair Value, sprawozdania 10 lat, zaskoczenia EPS, rekomendacje i transakcje insiderów (pamiętane 7 dni i dołączane do Asystenta AI).</span>
+                    <span>Kliknij „Pobierz dane”, aby pobrać na żądanie z Eulerpool: AAQS, Fair Value, sprawozdania 10 lat, zaskoczenia EPS, rekomendacje i insiderów (do 11 zapytań z miesięcznego limitu; zapisane dane są dołączane do Asystenta AI).</span>
                 }
             </p>
         }
@@ -325,12 +325,9 @@
     protected override async Task OnInitializedAsync()
     {
         enabled = await Insights.IsEnabledAsync();
+        // Bez automatycznego pobierania przy wejściu na kartę waloru - darmowy klucz Eulerpool ma niski limit miesięczny;
+        // otwarcie karty pokazuje ostatnio zapisane dane, a świeże pobiera dopiero przycisk „Pobierz dane / Odśwież”.
         data = await Insights.GetCachedCompanyAsync(Instrument);
-        // Brak danych to także świeży pusty wpis (spółka nieznana źródłu) - serwis pyta wtedy źródło dopiero po terminie.
-        if (enabled && Instrument.Isin is { Length: 12 } && Insights.IsStale(data))
-        {
-            await LoadAsync(force: false);
-        }
     }
 
     private async Task LoadAsync(bool force)
