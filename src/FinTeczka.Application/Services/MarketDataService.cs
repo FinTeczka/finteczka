@@ -390,6 +390,29 @@ public sealed class MarketDataService(
         if (result.BackupCloses.Count > 0)
         {
             await prices.UpsertAsync(result.BackupCloses.Select(b => new PricePoint { InstrumentId = instrument.Id, Date = b.Date, Close = b.Close }).ToList(), ct);
+            // Jeśli dostawca podstawowy nie zwrócił nic, a ostatnie notowanie z zapasu jest sprzed ponad 60 dni (walor wycofany z giełdy,
+            // np. przejęta spółka), oznaczamy zakres jako pobrany i uzupełniamy brakującą datę ostatniego notowania - inaczej EnsureHistoryAsync
+            // pytałoby co 15 minut o 10 lat od nowa, a walor bez LastPriceTimeUtc trafiałby wciąż do zapytań o bieżący kurs.
+            var latestBar = result.BackupCloses.MaxBy(b => b.Date)!;
+            if (result.PrimaryCount == 0 && latestBar.Date < clock.Today.AddDays(-60))
+            {
+                var today = clock.Today;
+                var loadedFrom = instrument.HistoryLoadedFrom is { } f && f <= result.From ? f : result.From;
+                var lastTime = latestBar.Date.ToDateTime(new TimeOnly(16, 0), DateTimeKind.Utc);
+                instrument.HistoryLoadedUntil = today;
+                instrument.HistoryLoadedFrom = loadedFrom;
+                instrument.LastPriceTimeUtc ??= lastTime;
+                instrument.LastPrice ??= latestBar.Close;
+                await instruments.PatchAsync(new Dictionary<Guid, Action<Instrument>>
+                {
+                    [instrument.Id] = i =>
+                    {
+                        (i.HistoryLoadedUntil, i.HistoryLoadedFrom) = (today, loadedFrom);
+                        i.LastPriceTimeUtc ??= lastTime;
+                        i.LastPrice ??= latestBar.Close;
+                    },
+                }, ct);
+            }
         }
 
         return result.PrimaryCount + result.BackupCloses.Count;
@@ -438,8 +461,10 @@ public sealed class MarketDataService(
         // Brak historii albo pobrana od zbyt późnej daty (np. sprzed zmiany głębokości) - pobranie wstecz, jednorazowo.
         bool NeedsBackfill(Instrument i) => i.HistoryLoadedFrom is not { } from || from > DesiredStart(i).AddDays(7);
 
+        var now = clock.UtcNow;
         var requests = new List<HistoryRequest>();
-        foreach (var instrument in (await GetRefreshSetAsync(ct)).Where(i => !onlyMissing || i.HistoryLoadedUntil is null || NeedsBackfill(i)))
+        foreach (var instrument in (await GetRefreshSetAsync(ct)).Where(i =>
+                     !onlyMissing || (!i.IsLikelyDelisted(now) && (i.HistoryLoadedUntil is null || NeedsBackfill(i)))))
         {
             DateOnly? from = null;
             if (NeedsBackfill(instrument))

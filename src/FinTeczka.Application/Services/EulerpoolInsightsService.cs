@@ -32,7 +32,7 @@ public sealed class EulerpoolInsightsCache
 
 /// <summary>
 /// Dane analityczne spółek (AAQS, Rating, Fair Value, fundamenty 10 lat, zaskoczenia EPS, rekomendacje, insiderzy, akcjonariat)
-/// oraz puls rynku (Fear &amp; Greed, kalendarz makro) z Eulerpool - ze wspólną pamięcią podręczną (7 dni dla spółki, 4 h dla rynku),
+/// oraz puls rynku (Fear &amp; Greed, kalendarz makro) z Eulerpool - ze wspólną pamięcią podręczną (7 dni dla spółki, 12 h dla rynku),
 /// żeby nie zużywać niepotrzebnie limitu zapytań darmowego klucza. Pobiera przez źródło danych (<see cref="IMarketDataSource"/>), które
 /// zapisuje stan w dzienniku źródeł. Nieudane albo niepełne pobranie nie kasuje tego, co było: braki uzupełnia poprzedni pakiet, a kolejna
 /// próba wypada po <see cref="FailedRetry"/> zamiast po pełnym terminie.
@@ -46,7 +46,7 @@ public sealed class EulerpoolInsightsService(
     IAppClock clock)
 {
     public static readonly TimeSpan CompanyCacheTtl = TimeSpan.FromDays(7);
-    public static readonly TimeSpan MarketPulseTtl = TimeSpan.FromHours(4);
+    public static readonly TimeSpan MarketPulseTtl = TimeSpan.FromHours(12);
     /// <summary>Po nieudanym albo niepełnym pobraniu danych spółki kolejna próba najwcześniej po tym czasie.</summary>
     public static readonly TimeSpan FailedRetry = TimeSpan.FromHours(6);
     /// <summary>Po nieudanym pobraniu pulsu rynku kolejna próba najwcześniej po tym czasie (strona Notowań nie pyta przy każdym wejściu).</summary>
@@ -185,7 +185,7 @@ public sealed class EulerpoolInsightsService(
     public async Task<MarketPulse?> GetCachedMarketPulseAsync(CancellationToken ct = default) =>
         cache.Pulse ??= await LoadPulseAsync(ct);
 
-    /// <summary>Pobiera puls rynku (Fear &amp; Greed + kalendarz makro) z pamięci podręcznej (4 h) albo świeży z Eulerpool.</summary>
+    /// <summary>Pobiera puls rynku (Fear &amp; Greed + kalendarz makro) z pamięci podręcznej (12 h) albo świeży z Eulerpool.</summary>
     public async Task<MarketPulse?> GetMarketPulseAsync(bool force = false, CancellationToken ct = default)
     {
         var now = clock.UtcNow;

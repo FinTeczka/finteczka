@@ -452,7 +452,7 @@ public sealed class LocalMarketDataSource(
         IReadOnlyList<BarDto> gap = [];
         var backupAsked = false;
         Exception? backupError = null;
-        if (allowBackup && CanUseBackupHistory(instrument)
+        if (allowBackup && CanUseBackupHistory(instrument) && !instrument.IsLikelyDelisted(clock.UtcNow)
             && !(BackupHistoryAt.TryGetValue(instrument.Id, out var askedAt) && clock.UtcNow - askedAt < BackupHistoryRetry)
             && await backupData.IsEnabledAsync(ct))
         {
@@ -624,8 +624,8 @@ public sealed class LocalMarketDataSource(
                 }
             }
 
-            // Dostawca podstawowy nie zna sektora albo nie odpowiada - drugie źródło (Eulerpool, po ISIN), najwyżej raz na tydzień.
-            if (string.IsNullOrWhiteSpace(sector) && backupEnabled && backupError is null
+            // Dostawca podstawowy nie zna sektora albo nie odpowiada - drugie źródło (Eulerpool, po ISIN), najwyżej raz na tydzień (pomija wycofane).
+            if (string.IsNullOrWhiteSpace(sector) && backupEnabled && backupError is null && !instrument.IsLikelyDelisted(now)
                 && !(BackupSectorCheckedAt.TryGetValue(instrument.Id, out var backupSectorAt) && now - backupSectorAt < BackupHistoryRetry))
             {
                 BackupSectorCheckedAt[instrument.Id] = now;
@@ -759,7 +759,7 @@ public sealed class LocalMarketDataSource(
 
             // Źródło zapasowe (tylko akcje): czysto zapasowo po Yahoo - pytane tylko wtedy, gdy źródło podstawowe nie podało najbliższych
             // wyników albo ceny docelowej analityków (oszczędzanie miesięcznego limitu darmowego klucza Eulerpool).
-            if (backupEnabled && backupError is null && !backupLimited && instrument.Type == InstrumentType.Stock)
+            if (backupEnabled && backupError is null && !backupLimited && instrument.Type == InstrumentType.Stock && !instrument.IsLikelyDelisted(clock.UtcNow))
             {
                 try
                 {
@@ -857,7 +857,7 @@ public sealed class LocalMarketDataSource(
             logger.LogInformation(ex, "Kalendarz spółek: brak danych dla {Symbol}", instrument.QuoteSymbol);
         }
 
-        var backupEnabled = instrument.Type == InstrumentType.Stock && await backupData.IsEnabledAsync(ct);
+        var backupEnabled = instrument.Type == InstrumentType.Stock && !instrument.IsLikelyDelisted(clock.UtcNow) && await backupData.IsEnabledAsync(ct);
         var backupBlocked = false;
         if (backupEnabled && events?.HasEarnings(clock.Today) != true)
         {

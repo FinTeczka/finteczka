@@ -76,7 +76,7 @@ public sealed class CorporateCalendarService(
     private static readonly SemaphoreSlim WriteGate = new(1, 1);
 
     public static bool Supports(Instrument instrument) =>
-        instrument.Type is InstrumentType.Stock or InstrumentType.Etf && !string.IsNullOrWhiteSpace(instrument.QuoteSymbol);
+        instrument.IsActive && instrument.Type is InstrumentType.Stock or InstrumentType.Etf && !string.IsNullOrWhiteSpace(instrument.QuoteSymbol);
 
     public async Task<IReadOnlyDictionary<Guid, CorporateEvents>> GetAllAsync(CancellationToken ct = default)
     {

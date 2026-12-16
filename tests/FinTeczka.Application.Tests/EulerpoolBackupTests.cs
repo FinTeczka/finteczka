@@ -167,7 +167,7 @@ public class EulerpoolBackupTests
             "market/quotes/exchanges/GB00BH4HKS39"], site.Requests);
         Assert.Equal("?stocks=" + string.Join(',', batched.Take(10).Select(i => i.QuoteSymbol)), site.Queries[0]);
         Assert.Equal("?stocks=S11.WA,S12.WA", site.Queries[1]);
-        Assert.Equal(5, await host.Settings.GetEulerpoolUsageAsync(TestHost.Today)); // zamiast 14 zapytań po jednym walorze
+        Assert.Equal(2, await host.Settings.GetEulerpoolUsageAsync(TestHost.Today)); // 2 paczki 200 OK (3 odpowiedzi 404 nie obciążają licznika)
     }
 
     [Fact]
@@ -181,30 +181,44 @@ public class EulerpoolBackupTests
         var exhausted = await Assert.ThrowsAsync<ApiQuotaExhaustedException>(() => Source(host, site).GetQuotesAsync([alfa]));
         Assert.Empty(site.Requests); // zapas wyczerpany - bez zapytania
         Assert.Equal(HttpStatusCode.TooManyRequests, exhausted.StatusCode);
-        Assert.Contains("wyczerpany zapas zapytań w tym miesiącu (95 z 100", DataSourceMonitor.Describe(exhausted), StringComparison.Ordinal);
+        Assert.Contains("wyczerpany zapas zapytań w tym miesiącu (950 z 1\u00A0000", DataSourceMonitor.Describe(exhausted), StringComparison.Ordinal);
 
         // Podniesienie limitu w Ustawieniach (np. wyższy plan) odblokowuje zapytania do nowego progu.
         var admin = (await host.Get<IUserRepository>().GetAllAsync()).Single();
-        await host.Settings.SetEulerpoolMonthlyLimitAsync(admin.Id, 1_000);
-        Assert.Equal(1_000, await host.Settings.GetEulerpoolMonthlyLimitAsync());
-        Assert.Equal(950, EulerpoolClient.BudgetFor(1_000));
+        await host.Settings.SetEulerpoolMonthlyLimitAsync(admin.Id, 2_000);
+        Assert.Equal(2_000, await host.Settings.GetEulerpoolMonthlyLimitAsync());
+        Assert.Equal(1_900, EulerpoolClient.BudgetFor(2_000));
 
-        // Odpowiedź serwera monthly_quota_exceeded (np. 429 albo 403) natychmiast blokuje dalsze zapytania do końca miesiąca.
-        var quotaSite = new Site(_ => Json("""{"error": "Monthly request limit exceeded", "code": "monthly_quota_exceeded", "message": "You used 1,577 of 100 requests on the Free plan this month."}""", HttpStatusCode.TooManyRequests));
+        // Odpowiedź serwera monthly_quota_exceeded natychmiast blokuje dalsze zapytania i synchronizuje licznik z liczbą z serwera.
+        var quotaSite = new Site(_ => Json("""{"error": "Monthly request limit exceeded", "code": "monthly_quota_exceeded", "message": "You used 2,150 of 2,000 requests on the plan this month."}""", HttpStatusCode.TooManyRequests));
         await Assert.ThrowsAsync<ApiQuotaExhaustedException>(() => Source(host, quotaSite).GetQuotesAsync([alfa]));
         Assert.Single(quotaSite.Requests);
+        Assert.Equal(2_150, await host.Settings.GetEulerpoolUsageAsync(TestHost.Today));
         await Assert.ThrowsAsync<ApiQuotaExhaustedException>(() => Source(host, quotaSite).GetQuotesAsync([alfa]));
         Assert.Single(quotaSite.Requests); // drugie wywołanie nie wysyła już żądania HTTP
 
-        // Nowy miesiąc - licznik od zera; odrzucony klucz to osobna podpowiedź, a walor nie czeka doby na kolejną próbę.
+        // Nowy miesiąc - licznik od zera; odpowiedzi 404 i 429 (chwilowy limit) nie obciążają licznika; odrzucony klucz 401 to osobna podpowiedź.
         host.Time.Advance(TimeSpan.FromDays(20));
+        var nextDay = TestHost.Today.AddDays(20);
+        var notFoundSite = new Site(_ => Json("""{"error": "No price target consensus found"}""", HttpStatusCode.NotFound));
+        Assert.Null(await EulerpoolFundSourceTests.Client(host, notFoundSite).GetAsync("equity/price-target-consensus/PLNONE000016"));
+        Assert.Equal(0, await host.Settings.GetEulerpoolUsageAsync(nextDay));
+
+        var rateLimitedSite = new Site(_ => Json("""{"error": "Too many requests, slow down"}""", HttpStatusCode.TooManyRequests));
+        await Assert.ThrowsAsync<HttpRequestException>(() => EulerpoolFundSourceTests.Client(host, rateLimitedSite).GetAsync("market/market-status"));
+        Assert.Equal(0, await host.Settings.GetEulerpoolUsageAsync(nextDay));
+
+        var serverErrorSite = new Site(_ => Json("""{"error": "Service unavailable"}""", HttpStatusCode.ServiceUnavailable));
+        await Assert.ThrowsAsync<HttpRequestException>(() => EulerpoolFundSourceTests.Client(host, serverErrorSite).GetAsync("market/market-status"));
+        Assert.Equal(0, await host.Settings.GetEulerpoolUsageAsync(nextDay));
+
         var refusing = new Site(_ => Json("""{"error": "Token not valid"}""", HttpStatusCode.Unauthorized));
         var source = Source(host, refusing);
         var rejected = await Assert.ThrowsAsync<ApiKeyRejectedException>(() => source.GetQuotesAsync([alfa]));
         Assert.Equal("klucz odrzucony (odpowiedź 401) - sprawdź klucz Eulerpool w Ustawieniach", DataSourceMonitor.Describe(rejected));
         await Assert.ThrowsAsync<ApiKeyRejectedException>(() => source.GetQuotesAsync([alfa]));
         Assert.Equal(2, refusing.Requests.Count);
-        Assert.Equal(2, await host.Settings.GetEulerpoolUsageAsync(TestHost.Today.AddDays(20)));
+        Assert.Equal(2, await host.Settings.GetEulerpoolUsageAsync(nextDay));
     }
 
     [Fact]
@@ -613,14 +627,16 @@ public class EulerpoolBackupTests
     }
 
     [Fact]
-    public async Task Events_and_analyst_targets_are_cached_for_a_week_and_skip_dividends_when_yahoo_already_gave_them()
+    public async Task Events_and_analyst_targets_refresh_daily_when_present_cache_404_for_a_week_and_skip_dividends_when_yahoo_already_gave_them()
     {
         using var host = await HostWithKeyAsync();
         var alfa = Stock("ALF.WA", "PLALFA000001", "PLN");
+        var beta = Stock("BET.WA", "PLBETA000002", "PLN");
         var site = new Site(path => path switch
         {
             "calendar/earnings-by-symbol/ALF.WA" => Json("""[{"date":"2025-11-24","epsEstimate":1.5,"revenueEstimate":2000000}]"""),
             "equity/profile/PLALFA000001" => Json("""{"sector":"Technology","industry":"Software","currency":"PLN"}"""),
+            "equity/profile/PLBETA000002" => Json("""{"sector":"Technology","industry":"Software","currency":"PLN"}"""),
             "equity/dividends/PLALFA000001" => Json("""[{"period":"2025-06-17","payDate":"2025-06-25","dividend":6.0}]"""),
             "equity/price-target-consensus/PLALFA000001" => Json("""{"latest":{"date":"2025-10-14","target_consensus":112.0,"target_low":95.0,"target_high":130.0}}"""),
             _ => Json("""{"error":"Not found"}""", HttpStatusCode.NotFound),
@@ -633,8 +649,8 @@ public class EulerpoolBackupTests
         Assert.Empty(earningsOnly.Dividends);
         Assert.Equal(["calendar/earnings-by-symbol/ALF.WA"], site.Requests);
 
-        // Następnego dnia w ciągu 7 dni: wynik z pamięci podręcznej (0 zapytań HTTP); przy needDividends: true dopytuje tylko o profil i dywidendy.
-        host.Time.Advance(TimeSpan.FromDays(1));
+        // W ciągu 24 h wynik idzie z pamięci podręcznej; przy needDividends: true dopytuje tylko o profil i dywidendy.
+        host.Time.Advance(TimeSpan.FromHours(6));
         _ = await source.GetEventsAsync(alfa, needDividends: false);
         Assert.Single(site.Requests);
 
@@ -642,18 +658,105 @@ public class EulerpoolBackupTests
         Assert.Single(withDividends!.Dividends);
         Assert.Equal(["calendar/earnings-by-symbol/ALF.WA", "equity/profile/PLALFA000001", "equity/dividends/PLALFA000001"], site.Requests);
 
-        // Konsensus analityków pamiętany przez 7 dni - kolejne zapytanie w tygodniu bez HTTP, po 8 dniach świeże.
+        // Konsensus istniejący (ALF.WA): pamiętany 24 h, a po dobie odświeża się ponownie.
         var target1 = await source.GetAnalystTargetAsync(alfa);
         Assert.Equal(112m, target1!.Price);
         var countAfterTarget = site.Requests.Count;
-        host.Time.Advance(TimeSpan.FromDays(3));
-        var target2 = await source.GetAnalystTargetAsync(alfa);
-        Assert.Equal(112m, target2!.Price);
+        host.Time.Advance(TimeSpan.FromHours(12));
+        Assert.Equal(112m, (await source.GetAnalystTargetAsync(alfa))!.Price);
         Assert.Equal(countAfterTarget, site.Requests.Count);
 
-        host.Time.Advance(TimeSpan.FromDays(5)); // łącznie 8 dni od pobrania celu
+        host.Time.Advance(TimeSpan.FromHours(13)); // łącznie 25 h
         _ = await source.GetAnalystTargetAsync(alfa);
         Assert.Equal(countAfterTarget + 1, site.Requests.Count);
+
+        // Konsensus 404 (BET.WA): pamiętany 7 dni i odpowiedź 404 nie obciąża licznika.
+        var usageBefore404 = await host.Settings.GetEulerpoolUsageAsync(host.Get<IAppClock>().Today);
+        Assert.Null(await source.GetAnalystTargetAsync(beta));
+        var requestsAfter404 = site.Requests.Count;
+        // Profil BET.WA był 200 (+1), sam price-target-consensus był 404 (+0).
+        Assert.Equal(usageBefore404 + 1, await host.Settings.GetEulerpoolUsageAsync(host.Get<IAppClock>().Today));
+
+        host.Time.Advance(TimeSpan.FromDays(3));
+        Assert.Null(await source.GetAnalystTargetAsync(beta));
+        Assert.Equal(requestsAfter404, site.Requests.Count); // nadal z cache 404 (7 dni)
+    }
+
+    [Fact]
+    public async Task Delisted_instrument_with_stale_last_price_is_skipped_by_eulerpool_for_quotes_history_and_events()
+    {
+        using var host = await HostWithKeyAsync();
+        var site = new Site(Server);
+        var source = Source(host, site);
+        var delisted = Stock("OLD.WA", "PLOLD0000001", "PLN", last: 72m);
+        delisted.LastPriceTimeUtc = host.Time.GetUtcNow().UtcDateTime.AddDays(-120);
+
+        Assert.Empty(await source.GetQuotesAsync([delisted]));
+        Assert.Empty(await source.GetHistoryAsync(delisted, TestHost.Today.AddYears(-5), TestHost.Today));
+        Assert.Null(await source.GetEventsAsync(delisted));
+        Assert.Null(await source.GetAnalystTargetAsync(delisted));
+        Assert.Empty(site.Requests);
+    }
+
+    [Fact]
+    public async Task Empty_200_events_array_is_cached_for_a_week_like_404()
+    {
+        using var host = await HostWithKeyAsync();
+        var alfa = Stock("ALF.WA", "PLALFA000001", "PLN");
+        var site = new Site(path => path switch
+        {
+            "calendar/earnings-by-symbol/ALF.WA" => Json("[]"),
+            _ => Json("""{"error":"Not found"}""", HttpStatusCode.NotFound),
+        });
+        var source = Source(host, site);
+
+        Assert.Null(await source.GetEventsAsync(alfa, needDividends: false));
+        Assert.Single(site.Requests);
+
+        // Pusta tablica [] traktowana jest jak brak danych (7 dni, nie 24 h).
+        host.Time.Advance(TimeSpan.FromDays(3));
+        Assert.Null(await source.GetEventsAsync(alfa, needDividends: false));
+        Assert.Single(site.Requests);
+    }
+
+    [Fact]
+    public async Task Inactive_instrument_is_excluded_from_refresh_calendar_and_fund_profiles_and_stale_backup_history_sets_last_price_date()
+    {
+        using var host = new TestHost();
+        var admin = await host.RegisterAsync("jan");
+        var delisted = await host.AddInstrumentAsync("OLD.WA", 72m, "PLN", exchange: "WSE");
+        var etf = await host.AddInstrumentAsync("DEL.DE", 50m, "EUR", type: "ETF", exchange: "GER");
+        await host.Get<IInstrumentRepository>().PatchAsync(new Dictionary<Guid, Action<Instrument>>
+        {
+            [delisted.Id] = i => { i.Isin = "PLOLD0000001"; i.LastPriceTimeUtc = null; i.LastPrice = null; },
+        });
+        var account = await host.CreateAccountAsync(admin.Id);
+        await host.DepositAsync(admin.Id, account, 1_000m, new DateTime(2022, 1, 10));
+        await host.TradeAsync(admin.Id, account, delisted, Domain.Transactions.TransactionType.Buy, 1, 70m, new DateTime(2022, 1, 11));
+
+        // Stara historia z zapasu (> 60 dni) przy braku danych z Yahoo zapisuje HistoryLoadedUntil i LastPriceTimeUtc -> odtąd IsLikelyDelisted.
+        host.BackupData.Enabled = true;
+        host.BackupData.History["OLD.WA"] = [new PriceBar(new DateOnly(2022, 7, 29), 72m, 72m, 72m, 72m, 0)];
+        var reloaded = (await host.Get<IInstrumentRepository>().GetByIdAsync(delisted.Id))!;
+        Assert.Equal(1, await host.Get<MarketDataService>().LoadHistoryAsync(reloaded));
+        var afterHistory = (await host.Get<IInstrumentRepository>().GetByIdAsync(delisted.Id))!;
+        Assert.Equal(TestHost.Today, afterHistory.HistoryLoadedUntil);
+        Assert.Equal(new DateTime(2022, 7, 29, 16, 0, 0, DateTimeKind.Utc), afterHistory.LastPriceTimeUtc);
+        Assert.True(afterHistory.IsLikelyDelisted(host.Time.GetUtcNow().UtcDateTime));
+
+        // Oznaczenie waloru jako wycofany z giełdy (IsActive = false) wyklucza go z odświeżania, kalendarza i składów funduszy.
+        var input = InstrumentService.ToInput(afterHistory);
+        input.IsActive = false;
+        await host.Get<InstrumentService>().UpdateAsync(admin.Id, delisted.Id, input);
+        var etfInput = InstrumentService.ToInput(etf);
+        etfInput.IsActive = false;
+        await host.Get<InstrumentService>().UpdateAsync(admin.Id, etf.Id, etfInput);
+
+        var inactiveStock = (await host.Get<IInstrumentRepository>().GetByIdAsync(delisted.Id))!;
+        var inactiveEtf = (await host.Get<IInstrumentRepository>().GetByIdAsync(etf.Id))!;
+        Assert.DoesNotContain(await host.Get<MarketDataService>().GetRefreshSetAsync(), i => i.Id == delisted.Id);
+        Assert.False(CorporateCalendarService.Supports(inactiveStock));
+        Assert.False(FundProfileService.Supports(inactiveEtf));
     }
 
     [Fact]

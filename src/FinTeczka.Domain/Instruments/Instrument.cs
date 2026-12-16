@@ -113,6 +113,12 @@ public class Instrument : Entity
             ? new OptionContract(underlying, right, strike, expiry, ContractMultiplier is > 0 and var multiplier ? multiplier : OptionContract.DefaultMultiplier)
             : null;
 
+    /// <summary>Po tylu dniach bez nowszego notowania (przy zapisanym dawnym kursie) walor traktowany jest jako prawdopodobnie wycofany z giełdy.</summary>
+    public static readonly TimeSpan StaleDelistedAge = TimeSpan.FromDays(90);
+
+    /// <summary>Czy walor ma zapisane ostatnie notowanie starsze niż <see cref="StaleDelistedAge"/> (np. spółka wycofana z giełdy albo przejęta).</summary>
+    public bool IsLikelyDelisted(DateTime utcNow) => LastPriceTimeUtc is { } last && utcNow - last > StaleDelistedAge;
+
     /// <summary>Opcja po terminie wygaśnięcia - bez notowań, a niezamknięta pozycja jest warta 0.</summary>
     public bool IsExpiredOption(DateOnly today) => Option is { } option && option.IsExpired(today);
 

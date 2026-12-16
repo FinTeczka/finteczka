@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using FinTeczka.Application.Abstractions;
 using FinTeczka.Application.Common;
 using FinTeczka.Application.Services;
@@ -15,14 +16,14 @@ namespace FinTeczka.Infrastructure.MarketData.Eulerpool;
 /// (<see cref="ApiQuotaExhaustedException"/>), zanim darmowy klucz zostanie zablokowany do końca miesiąca. Odrzucony klucz -
 /// <see cref="ApiKeyRejectedException"/>, fundusz albo walor nieznany źródłu (404) - null.
 /// </summary>
-public sealed class EulerpoolClient(HttpClient http, SettingsService settings, IAppClock clock)
+public sealed partial class EulerpoolClient(HttpClient http, SettingsService settings, IAppClock clock)
 {
     public const string HttpClientName = "Eulerpool";
     public const string Provider = "Eulerpool";
     /// <summary>Domyślny miesięczny limit darmowego klucza (odnawia się 1. dnia miesiąca, UTC; można go zmienić w Ustawieniach).</summary>
     public const int MonthlyLimit = SettingsService.DefaultEulerpoolMonthlyLimit;
     /// <summary>Domyślny bezpieczny zapas dla darmowego klucza - przy tylu zapytaniach w miesiącu klient przestaje pytać.</summary>
-    public const int MonthlyBudget = 95;
+    public const int MonthlyBudget = 950;
     private const string Api = "https://api.eulerpool.com/api/1/";
 
     /// <summary>Bezpieczny próg zatrzymania dla danego limitu miesięcznego (5% zapasu, min. 5 zapytań dla limitów &gt; 20).</summary>
@@ -58,33 +59,64 @@ public sealed class EulerpoolClient(HttpClient http, SettingsService settings, I
             throw new ApiQuotaExhaustedException(string.Create(Fmt, $"wyczerpany zapas zapytań w tym miesiącu ({budget:N0} z {limit:N0} w limicie) - pobieranie wróci 1. dnia kolejnego miesiąca"));
         }
 
-        await Task.Delay(Pause, ct);
-        using var request = new HttpRequestMessage(HttpMethod.Get, Api + pathAndQuery);
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key);
-        using var response = await http.SendAsync(request, ct);
-        if (response.StatusCode == HttpStatusCode.NotFound)
+        HttpResponseMessage response;
+        try
         {
-            return null;
+            await Task.Delay(Pause, ct);
+            using var request = new HttpRequestMessage(HttpMethod.Get, Api + pathAndQuery);
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key);
+            response = await http.SendAsync(request, ct);
+        }
+        catch
+        {
+            // Błąd połączenia, przekroczony czas albo przerwanie przed odpowiedzią - zwracamy zarezerwowane zapytanie.
+            await settings.ReleaseEulerpoolUsageAsync(day, CancellationToken.None);
+            throw;
         }
 
-        if (!response.IsSuccessStatusCode)
+        using (response)
         {
-            var body = await response.Content.ReadAsStringAsync(ct);
-            if (IsMonthlyQuotaExceeded(body))
+            if (response.StatusCode == HttpStatusCode.NotFound)
             {
-                await settings.MarkEulerpoolQuotaExhaustedAsync(day, budget, ct);
-                throw new ApiQuotaExhaustedException(string.Create(Fmt, $"Eulerpool zgłosił wyczerpany limit zapytań w tym miesiącu ({limit:N0}) - pobieranie wróci 1. dnia kolejnego miesiąca"));
+                // Odpowiedzi 404 (np. brak konsensusu dla spółki) Eulerpool nie nalicza do miesięcznego limitu.
+                await settings.ReleaseEulerpoolUsageAsync(day, ct);
+                return null;
             }
 
-            if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
+            if (!response.IsSuccessStatusCode)
             {
-                throw new ApiKeyRejectedException(Provider, response.StatusCode);
+                var body = await response.Content.ReadAsStringAsync(ct);
+                if (IsMonthlyQuotaExceeded(body))
+                {
+                    if (TryParseServerUsed(body) is { } serverUsed)
+                    {
+                        await settings.SyncEulerpoolUsageAsync(day, Math.Max(budget, serverUsed), ct);
+                    }
+                    else
+                    {
+                        await settings.MarkEulerpoolQuotaExhaustedAsync(day, budget, ct);
+                    }
+
+                    throw new ApiQuotaExhaustedException(string.Create(Fmt, $"Eulerpool zgłosił wyczerpany limit zapytań w tym miesiącu ({limit:N0}) - pobieranie wróci 1. dnia kolejnego miesiąca"));
+                }
+
+                if (response.StatusCode == HttpStatusCode.TooManyRequests || (int)response.StatusCode >= 500)
+                {
+                    // Odrzucone 429 oraz chwilowe błędy serwera 5xx nie są naliczane do miesięcznego limitu.
+                    await settings.ReleaseEulerpoolUsageAsync(day, ct);
+                    throw new HttpRequestException($"{Provider}: odpowiedź {(int)response.StatusCode}.", null, response.StatusCode);
+                }
+
+                if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
+                {
+                    throw new ApiKeyRejectedException(Provider, response.StatusCode);
+                }
+
+                throw new HttpRequestException($"{Provider}: odpowiedź {(int)response.StatusCode}.", null, response.StatusCode);
             }
 
-            throw new HttpRequestException($"{Provider}: odpowiedź {(int)response.StatusCode}.", null, response.StatusCode);
+            return (await response.Content.ReadAsByteArrayAsync(ct), response.Content.Headers.ContentType?.MediaType);
         }
-
-        return (await response.Content.ReadAsByteArrayAsync(ct), response.Content.Headers.ContentType?.MediaType);
     }
 
     /// <summary>Rozpoznaje odpowiedź API o przekroczeniu miesięcznego limitu (<c>monthly_quota_exceeded</c> / <c>request limit exceeded</c>).</summary>
@@ -99,6 +131,29 @@ public sealed class EulerpoolClient(HttpClient http, SettingsService settings, I
             || body.Contains("monthly request limit exceeded", StringComparison.OrdinalIgnoreCase)
             || body.Contains("request limit exceeded", StringComparison.OrdinalIgnoreCase);
     }
+
+    /// <summary>Odczytuje liczbę zużytych zapytań z komunikatu serwera (np. „You used 1,577 of 1,000” → 1577).</summary>
+    internal static int? TryParseServerUsed(string? body)
+    {
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            return null;
+        }
+
+        var match = ServerUsedPattern().Match(body);
+        if (!match.Success)
+        {
+            return null;
+        }
+
+        var digits = match.Groups[1].Value.Replace(",", string.Empty, StringComparison.Ordinal)
+            .Replace(" ", string.Empty, StringComparison.Ordinal)
+            .Replace("\u00A0", string.Empty, StringComparison.Ordinal);
+        return int.TryParse(digits, NumberStyles.Integer, CultureInfo.InvariantCulture, out var used) && used >= 0 ? used : null;
+    }
+
+    [GeneratedRegex(@"\bused\s+([0-9][0-9,\s\u00A0]*)\s+of\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex ServerUsedPattern();
 
     private static readonly CultureInfo Fmt = CultureInfo.GetCultureInfo("pl-PL");
 

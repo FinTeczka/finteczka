@@ -177,8 +177,8 @@ public sealed class SettingsService(ISettingsRepository repository, IUserReposit
         await repository.SetAsync(SettingKeys.EulerpoolApiKey, string.IsNullOrEmpty(key) ? string.Empty : protector.Protect(EulerpoolPurpose, key), ct);
     }
 
-    /// <summary>Domyślny miesięczny limit zapytań darmowego klucza Eulerpool (można podnieść w Ustawieniach przy wyższym planie).</summary>
-    public const int DefaultEulerpoolMonthlyLimit = 100;
+    /// <summary>Domyślny miesięczny limit zapytań darmowego klucza Eulerpool (można zmienić w Ustawieniach przy innym planie).</summary>
+    public const int DefaultEulerpoolMonthlyLimit = 1_000;
     public const int MinEulerpoolMonthlyLimit = 10;
     public const int MaxEulerpoolMonthlyLimit = 1_000_000;
 
@@ -189,7 +189,7 @@ public sealed class SettingsService(ISettingsRepository repository, IUserReposit
             ? limit
             : DefaultEulerpoolMonthlyLimit;
 
-    /// <summary>Ustawia miesięczny limit zapytań do Eulerpool (null - przywraca domyślne 100); tylko administrator.</summary>
+    /// <summary>Ustawia miesięczny limit zapytań do Eulerpool (null - przywraca domyślne 1 000); tylko administrator.</summary>
     public async Task SetEulerpoolMonthlyLimitAsync(Guid adminId, int? limit, CancellationToken ct = default)
     {
         await AdminGuard.EnsureAsync(users, adminId, ct);
@@ -247,6 +247,46 @@ public sealed class SettingsService(ISettingsRepository repository, IUserReposit
             await repository.SetAsync(SettingKeys.EulerpoolUsage,
                 $"{day.ToString("yyyy-MM", CultureInfo.InvariantCulture)};{(current + 1).ToString(CultureInfo.InvariantCulture)}", ct);
             return true;
+        }
+        finally
+        {
+            EulerpoolUsageGate.Release();
+        }
+    }
+
+    /// <summary>
+    /// Cofa rezerwację jednego zapytania w miesiącu dnia <paramref name="day"/> (np. odpowiedź 404, 429 albo błąd połączenia - nie zeszły z limitu).
+    /// </summary>
+    public async Task ReleaseEulerpoolUsageAsync(DateOnly day, CancellationToken ct = default)
+    {
+        await EulerpoolUsageGate.WaitAsync(ct);
+        try
+        {
+            var current = await GetEulerpoolUsageAsync(day, ct);
+            if (current > 0)
+            {
+                await repository.SetAsync(SettingKeys.EulerpoolUsage,
+                    $"{day.ToString("yyyy-MM", CultureInfo.InvariantCulture)};{(current - 1).ToString(CultureInfo.InvariantCulture)}", ct);
+            }
+        }
+        finally
+        {
+            EulerpoolUsageGate.Release();
+        }
+    }
+
+    /// <summary>
+    /// Synchronizuje licznik miesiąca dnia <paramref name="day"/> z dokładną liczbą podaną przez serwer (np. w komunikacie
+    /// <c>monthly_quota_exceeded</c>) - koryguje ewentualny rozjazd licznika lokalnego.
+    /// </summary>
+    public async Task SyncEulerpoolUsageAsync(DateOnly day, int count, CancellationToken ct = default)
+    {
+        await EulerpoolUsageGate.WaitAsync(ct);
+        try
+        {
+            var normalized = Math.Max(0, count);
+            await repository.SetAsync(SettingKeys.EulerpoolUsage,
+                $"{day.ToString("yyyy-MM", CultureInfo.InvariantCulture)};{normalized.ToString(CultureInfo.InvariantCulture)}", ct);
         }
         finally
         {

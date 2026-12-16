@@ -43,7 +43,7 @@ public sealed partial class FundProfileService(
     public const int MaxPerRun = 12;
     private static readonly SemaphoreSlim WriteGate = new(1, 1);
 
-    public static bool Supports(Instrument instrument) => instrument.Type is InstrumentType.Etf or InstrumentType.Fund;
+    public static bool Supports(Instrument instrument) => instrument.IsActive && instrument.Type is InstrumentType.Etf or InstrumentType.Fund;
 
     public async Task<IReadOnlyDictionary<Guid, FundProfile>> GetAllAsync(CancellationToken ct = default)
     {

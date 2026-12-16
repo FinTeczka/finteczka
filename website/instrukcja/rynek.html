@@ -184,15 +184,15 @@
         <div class="ind" id="puls-rynku-sentyment">
             <h3>Karta „Sentyment rynku (Fear &amp; Greed)”</h3>
             <p class="plain"><b>Prostymi słowami:</b> termometr nastrojów inwestorów — czy na rynkach rządzi dziś panika (strach), czy euforia (chciwość).</p>
-            <p>Karta pojawia się u góry strony <span class="ui">Notowania</span>, gdy administrator wpisał klucz Eulerpool w <a href="ustawienia.html#eulerpool">Ustawieniach → Źródła danych</a>. Ze względu na niski limit miesięczny darmowego klucza odczyt pobiera się wyłącznie na ręczne kliknięcie (<span class="ui">Pobierz puls rynku</span> / ikona odświeżania - 2 zapytania) i zostaje zapisany w bazie. Pokazuje bieżący odczyt w skali od 0 do 100, barwny pasek położenia oraz wykres zmian z ostatnich 90 dni.</p>
-            <p class="read"><b>Jak czytać:</b> wartości poniżej 25 oznaczają <b>skrajny strach</b>, 25–44 — <b>strach</b>, 45–55 — <b>neutralnie</b>, 56–75 — <b>chciwość</b>, a powyżej 75 — <b>skrajną chciwość</b>. Wskaźnik odświeża się automatycznie co 4 godziny (oraz po kliknięciu ikony odświeżania w rogu karty).</p>
+            <p>Karta pojawia się u góry strony <span class="ui">Notowania</span>, gdy administrator wpisał klucz Eulerpool w <a href="ustawienia.html#eulerpool">Ustawieniach → Źródła danych</a>. Odświeża się automatycznie co 12 godzin przy otwarciu strony <span class="ui">Notowania</span> (oraz po kliknięciu ikony odświeżania — 2 zapytania razem z kalendarzem makro) i zostaje zapisana w bazie. Pokazuje bieżący odczyt w skali od 0 do 100, barwny pasek położenia oraz wykres zmian z ostatnich 90 dni.</p>
+            <p class="read"><b>Jak czytać:</b> wartości poniżej 25 oznaczają <b>skrajny strach</b>, 25–44 — <b>strach</b>, 45–55 — <b>neutralnie</b>, 56–75 — <b>chciwość</b>, a powyżej 75 — <b>skrajną chciwość</b>.</p>
         </div>
 
         <div class="ind" id="kalendarz-makro">
             <h3>Karta „Kalendarz makroekonomiczny”</h3>
             <p class="plain"><b>Prostymi słowami:</b> lista najbliższych ważnych publikacji gospodarczych, które potrafią ruszyć rynkami.</p>
             <p>Karta obok sentymentu pokazuje nadchodzące odczyty inflacji (CPI), wzrostu PKB, danych z rynku pracy oraz decyzji banków centralnych o stopach procentowych (z serwisu Eulerpool). Pole <span class="ui">Filtruj…</span> w nagłówku pozwala szybko zawęzić listę, np. do „CPI”, „Fed” albo „ECB”.</p>
-            <p class="read"><b>Jak czytać:</b> daty są ułożone chronologicznie od najbliższych. Lista odświeża się automatycznie co 4 godziny wraz z kartą sentymentu rynku.</p>
+            <p class="read"><b>Jak czytać:</b> daty są ułożone chronologicznie od najbliższych. Lista odświeża się automatycznie co 12 godzin wraz z kartą sentymentu rynku.</p>
         </div>
 
         <h3 id="obserwowane">Obserwowane: dodawanie i usuwanie</h3>
@@ -1015,7 +1015,7 @@
             <tbody>
                 <tr><td>Yahoo Finance</td><td>Główne źródło: bieżące kursy, historia dzienna, kursy z ciągu dnia do wykresów „1D” i „1T”, wyszukiwarka walorów, terminy wyników, dywidendy i przewidywania analityków na wykresie.</td><td>działa od razu, bez klucza</td></tr>
                 <tr><td>Własne źródła notowań</td><td>Pliki z kursami wielu walorów naraz (np. udostępniane przez dom maklerski albo giełdę), które program odczytuje spod adresu podanego przez administratora. Mogą mieć pierwszeństwo przed Yahoo albo służyć jako zapas. Z nich pochodzą m.in. kursy obligacji giełdowych.</td><td>administrator</td></tr>
-                <tr><td>Eulerpool</td><td>Zapas po Yahoo (kursy brakujących walorów najwyżej raz na dobę, brakująca historia/sektor raz na tydzień, cele analityków i składy ETF tylko gdy brak ich u emitenta i w Yahoo) oraz pobierane na żądanie fundamenty spółek, dane do ceny docelowej i puls rynku.</td><td>administrator (klucz API, domyślny limit 100/mc)</td></tr>
+                <tr><td>Eulerpool</td><td>Zapas po Yahoo (kursy brakujących aktywnych walorów co 4 godziny, kalendarz i cele analityków po Yahoo, brakująca historia/sektor raz na tydzień, składy ETF tylko gdy brak ich u emitenta i w Yahoo), puls rynku (co 12 godzin) oraz pobierane na żądanie fundamenty spółek, parametry ETF i dane do ceny docelowej.</td><td>administrator (klucz API, domyślny limit 1&nbsp;000/mc)</td></tr>
                 <tr><td>Alpha Vantage</td><td>Wyniki i prognozy spółek z USA do karty ceny docelowej.</td><td>administrator (darmowy klucz)</td></tr>
                 <tr><td>Arkusz zapasowy Google</td><td>Ostatnia deska ratunku dla walorów, którym nikt inny nie dał kursu.</td><td>administrator</td></tr>
                 <tr><td>Kursy wpisane ręcznie</td><td><a href="#kurs-recznie">Kurs ręcznie</a>, <a href="#kursy-na-dzis">Kursy na dziś</a>, <a href="#historia-z-pliku">historia z pliku</a>.</td><td>każdy u siebie; administrator dla wszystkich</td></tr>

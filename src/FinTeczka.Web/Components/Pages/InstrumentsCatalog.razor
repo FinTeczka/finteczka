@@ -107,6 +107,10 @@
                     {
                         <span class="chip warn" title="@($"Dodany ręcznie przez {Author(i)} {Fmt.Date(i.CreatedAtUtc.ToLocalTime())} - sprawdź dane albo scal z walorem z wyszukiwarki")">ręczny · do sprawdzenia</span>
                     }
+                    @if (!i.IsActive)
+                    {
+                        <span class="chip" title="Walor oznaczony jako wycofany z giełdy - program nie pobiera dla niego notowań ani historii">wycofany</span>
+                    }
                 </Template>
             </AppColumn>
             <AppColumn Property="@nameof(Instrument.TypeName)" Title="Rodzaj" Width="140px">

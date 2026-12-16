@@ -1254,14 +1254,15 @@ pct exec 120 -- runuser -u finteczka -- wc -c /etc/finteczka/hostkey/host.key</c
                 <span class="ui">Eulerpool - zapas po Yahoo i fundamenty na żądanie</span>. Po zapisaniu program sprawdza klucz jednym próbnym
                 zapytaniem (to samo robi przycisk <span class="ui">Sprawdź klucz (1 zap.)</span>).</p>
             <p>Pierwszeństwo wszędzie ma Yahoo Finance (oraz emitenci ETF-ów). Eulerpool działa jako zapas, gdy Yahoo nie poda kursu
-                (najwyżej raz na dobę, nieznane symbole raz na tydzień; także <a class="term" href="slownik.html#opcja">opcje</a> z giełd USA),
-                terminu wyników, dywidend, ceny docelowej analityków, sektora albo brakujących dni historii (najwyżej raz na tydzień) oraz składu
-                ETF-u nieznanego emitentowi ani Yahoo. Na ręczne kliknięcie pobiera też fundamenty spółki (do 11 zapytań), parametry ETF (TER, AUM -
-                1 zapytanie) i puls rynku (2 zapytania); nie służy już do pobierania logotypów i nie odświeża fundamentów ani pulsu w tle.</p>
+                (najwyżej co 4 godziny dla aktywnych walorów; nieznane symbole raz na tydzień, a walory wycofane z giełdy są pomijane; także
+                <a class="term" href="slownik.html#opcja">opcje</a> z giełd USA), terminu wyników, dywidend, ceny docelowej analityków (raz na dobę
+                gdy źródło ma dane, raz na tydzień przy 404), sektora albo brakujących dni historii (raz na tydzień) oraz składu ETF-u nieznanego
+                emitentowi ani Yahoo. Puls rynku (2 zapytania) odświeża się co 12 godzin przy otwarciu Notowań, a fundamenty spółki (do 11 zapytań)
+                i parametry ETF (TER, AUM - 1 zapytanie) pobierają się na kliknięcie; nie służy już do logotypów i nie odświeża fundamentów w tle.</p>
             <p class="read"><b>Ograniczenia:</b> darmowy klucz podaje ceny z końca dnia i opóźnione, a jego miesięczny limit wynosi domyślnie
-                100 zapytań (można go zmienić w polu <span class="ui">Miesięczny limit zapytań</span> dla wyższego planu). Program liczy zapytania
-                sam i zatrzymuje się na 95 ze 100 (albo natychmiast po sygnale wyczerpania limitu z API) - w karcie <span class="ui">Źródła danych</span>
-                widać to jako awarię. Limit odnawia się pierwszego dnia miesiąca.</p>
+                1&nbsp;000 zapytań (można go zmienić w polu <span class="ui">Miesięczny limit zapytań</span> dla innego planu). Program liczy tylko
+                udane zapytania (bez odpowiedzi 404, 429 i błędów połączenia) i zatrzymuje się na 950 z 1&nbsp;000 (albo natychmiast po sygnale
+                wyczerpania limitu z API) - w karcie <span class="ui">Źródła danych</span> widać to jako awarię. Limit odnawia się pierwszego dnia miesiąca.</p>
         </div>
         <div class="ind" id="alpha-vantage">
             <h3>Alpha Vantage</h3>

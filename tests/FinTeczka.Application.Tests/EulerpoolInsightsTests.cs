@@ -270,7 +270,7 @@ public sealed class EulerpoolInsightsTests
         var service = Service(host, provider, clock);
         Assert.Equal(50m, (await service.GetMarketPulseAsync())!.FearGreed!.Value);
 
-        clock.UtcNow = clock.UtcNow.AddHours(5);
+        clock.UtcNow = clock.UtcNow.AddHours(13);
         provider.Failure = new HttpRequestException("sieć");
         Assert.Equal(50m, (await service.GetMarketPulseAsync())!.FearGreed!.Value);
         Assert.Equal(50m, (await service.GetMarketPulseAsync())!.FearGreed!.Value); // kolejne wejście przed upływem kwadransa - bez zapytania

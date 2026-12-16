@@ -11,10 +11,11 @@
         <span class="chip @(keySet ? "pos" : "")">@(keySet ? "klucz zapisany" : "wyłączone")</span>
     </div>
     <p class="muted small">
-        Pierwszeństwo wszędzie ma Yahoo Finance (oraz emitenci ETF-ów). Eulerpool działa wyłącznie jako zapas, gdy Yahoo nie poda kursu,
-        historii, terminu wyników, ceny docelowej analityków albo składu ETF-u (notowania zapasowe najwyżej raz na dobę, historia/sektor raz na tydzień).
-        Karta fundamentalna spółki (do 11 zapytań) oraz puls rynku (2 zapytania) pobierają się wyłącznie na ręczne kliknięcie „Pobierz / Odśwież” -
-        bez automatycznego zużywania limitu w tle. Darmowy plan ma niski limit miesięczny (domyślnie @SettingsService.DefaultEulerpoolMonthlyLimit.ToString("N0", Fmt.Pl) zapytań) -
+        Pierwszeństwo wszędzie ma Yahoo Finance (oraz emitenci ETF-ów). Eulerpool działa jako zapas, gdy Yahoo nie poda kursu
+        (najwyżej co 4 godziny dla aktywnych walorów; wycofane i nieznane pomijane), historii, terminu wyników, dywidend, ceny docelowej
+        analityków albo składu ETF-u. Puls rynku na stronie Notowania (Fear &amp; Greed i kalendarz makro — 2 zapytania) odświeża się
+        automatycznie co 12 godzin, a karta fundamentalna spółki (do 11 zapytań) i parametry ETF (1 zapytanie) pobierają się na kliknięcie.
+        Darmowy plan ma limit domyślnie @SettingsService.DefaultEulerpoolMonthlyLimit.ToString("N0", Fmt.Pl) zapytań miesięcznie (odpowiedzi 404 i 429 nie są wliczane) -
         program zatrzymuje się na @EulerpoolClient.BudgetFor(monthlyLimit).ToString("N0", Fmt.Pl) zapytaniach (albo natychmiast po sygnale wyczerpania limitu z API).
     </p>
     <ol class="small steps-list">

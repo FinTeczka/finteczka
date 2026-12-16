@@ -116,6 +116,13 @@
                     <div class="hint">Każdy ma własną listę obserwowanych (gwiazdka) - ta opcja dotyczy tylko list tworzonych od nowa.</div>
                 </div>
             }
+            @if (!userVersion)
+            {
+                <div class="field full">
+                    <CheckField @bind-Checked="Delisted" Label="Wycofany z giełdy (nie pobieraj notowań, historii ani kalendarza)" />
+                    <div class="hint">Zaznacz dla spółek zdjętych z giełdy albo przejętych (np. Lotos) - operacje i zapisana historia zostają bez zmian, ale program przestaje pytać o nie Yahoo i Eulerpool.</div>
+                </div>
+            }
         </div>
     </Content>
     <FooterTemplate>
@@ -133,6 +140,7 @@
     private InstrumentInput model = new();
     private string? originalQuoteSymbol;
     private bool userVersion, privateInstrument;
+    private bool Delisted { get => !model.IsActive; set => model.IsActive = !value; }
     private OkiAssetGroup? okiGroup, initialOkiGroup;
 
     public sealed record OkiGroupOption(OkiAssetGroup? Value, string Label);

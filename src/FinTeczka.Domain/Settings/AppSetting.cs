@@ -51,7 +51,7 @@ public static class SettingKeys
     public const string EulerpoolApiKey = "MarketData.EulerpoolKey";
     /// <summary>Zapytania do Eulerpool w miesiącu kalendarzowym (UTC - wtedy odnawia się limit darmowego klucza): „rrrr-mm;liczba”.</summary>
     public const string EulerpoolUsage = "MarketData.EulerpoolUsage";
-    /// <summary>Miesięczny limit zapytań do Eulerpool ustawiony przez administratora (domyślnie 100 dla darmowego klucza).</summary>
+    /// <summary>Miesięczny limit zapytań do Eulerpool ustawiony przez administratora (domyślnie 1 000 dla darmowego klucza).</summary>
     public const string EulerpoolMonthlyLimit = "MarketData.EulerpoolMonthlyLimit";
     /// <summary>Klucz API Alpha Vantage (prognozy analityków do ceny docelowej) - pusty = pobieranie wyłączone.</summary>
     public const string AlphaVantageApiKey = "Valuation.AlphaVantageKey";

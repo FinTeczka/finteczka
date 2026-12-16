@@ -85,8 +85,8 @@ else if (enabled)
     <div class="card mt-2 mb-2">
         <div class="card-header">
             <div>
-                <h3><Icon Name="activity" Size="18" /> Puls rynku (Fear &amp; Greed i kalendarz makro) <HelpTip Href="rynek.html#puls-rynku-sentyment" Text="Wskaźnik nastrojów rynkowych Fear &amp; Greed oraz najbliższe publikacje makroekonomiczne z Eulerpool (pobierane na żądanie)" /></h3>
-                <div class="card-sub">Eulerpool · pobierane wyłącznie na żądanie (2 zapytania z miesięcznego limitu)</div>
+                <h3><Icon Name="activity" Size="18" /> Puls rynku (Fear &amp; Greed i kalendarz makro) <HelpTip Href="rynek.html#puls-rynku-sentyment" Text="Wskaźnik nastrojów rynkowych Fear &amp; Greed oraz najbliższe publikacje makroekonomiczne z Eulerpool (odświeżane co 12 godzin)" /></h3>
+                <div class="card-sub">Eulerpool · odświeżany co 12 godzin przy otwarciu Notowań (2 zapytania)</div>
             </div>
             <button class="btn btn-sm" disabled="@loading" @onclick="() => LoadAsync(force: true)">
                 <Icon Name="refresh" Size="15" /> @(loading ? "Pobieram…" : "Pobierz puls rynku")
@@ -106,8 +106,15 @@ else if (enabled)
     protected override async Task OnInitializedAsync()
     {
         enabled = await Insights.IsEnabledAsync();
-        // Bez automatycznego pobierania przy wejściu na Notowania - pokazuje ostatni zapisany odczyt; świeży po kliknięciu przycisku.
-        pulse = await Insights.GetCachedMarketPulseAsync();
+        if (enabled)
+        {
+            // Pamięć podręczna 12 h - odświeża się automatycznie najwyżej dwa razy na dobę przy otwarciu strony Notowania.
+            await LoadAsync(force: false);
+        }
+        else
+        {
+            pulse = await Insights.GetCachedMarketPulseAsync();
+        }
     }
 
     private async Task LoadAsync(bool force)

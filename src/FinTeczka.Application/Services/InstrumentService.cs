@@ -37,6 +37,8 @@ public sealed class InstrumentInput
     public string? Website { get; set; }
     /// <summary>Na domyślnej liście obserwowanych (kopiowanej nowym użytkownikom) - ustawia administrator.</summary>
     public bool IsWatched { get; set; }
+    /// <summary>False - walor oznaczony jako wycofany z giełdy (nie są dla niego pobierane bieżące notowania, historia ani kalendarz).</summary>
+    public bool IsActive { get; set; } = true;
     /// <summary>Formuła do arkusza Google (zapasowe źródło cen) albo sam symbol Google Finance, np. LON:NTSX.</summary>
     public string? BackupQuoteFormula { get; set; }
     /// <summary>
@@ -250,6 +252,7 @@ public sealed class InstrumentService(
 
         var websiteChanged = instrument.Website != input.Website;
         var quoteSymbol = instrument.QuoteSymbol;
+        var wasActive = instrument.IsActive;
         var factor = instrument.PercentOfNominalFactor;
         Apply(instrument, input);
         instrument.NeedsReview = false; // poprawiony przez administratora
@@ -286,6 +289,10 @@ public sealed class InstrumentService(
             }
 
             signals.RequestQuoteRefresh(); // nowy symbol notowań - kurs i historia od razu, nie przy kolejnym cyklu odświeżania
+        }
+        else if (!wasActive && instrument.IsActive && !string.IsNullOrWhiteSpace(instrument.QuoteSymbol))
+        {
+            signals.RequestQuoteRefresh(); // reaktywowany walor (odznaczono „Wycofany z giełdy”) - kurs od razu
         }
 
         events.RaiseMarketDataUpdated();
@@ -831,6 +838,7 @@ public sealed class InstrumentService(
         i.Sector = string.IsNullOrWhiteSpace(input.Sector) ? null : input.Sector.Trim();
         i.Website = string.IsNullOrWhiteSpace(input.Website) ? null : input.Website.Trim();
         i.IsWatched = input.IsWatched; // domyślna lista obserwowanych dla nowych użytkowników
+        i.IsActive = input.IsActive;
         i.BackupQuoteFormula = backupFormula;
         var nominal = input.Type == InstrumentType.Bond && input.NominalValue is > 0 ? input.NominalValue : null;
         if (nominal > InstrumentLimits.MaxNominalValue)
@@ -930,6 +938,7 @@ public sealed class InstrumentService(
         Sector = i.Sector,
         Website = i.Website,
         IsWatched = i.IsWatched,
+        IsActive = i.IsActive,
         BackupQuoteFormula = i.BackupQuoteFormula,
         NominalValue = i.NominalValue,
         UnderlyingSymbol = i.UnderlyingSymbol,

@@ -68,6 +68,19 @@ public sealed class FundSourceCache(TimeProvider? time = null)
         return loaded;
     }
 
+    /// <summary>Jak <see cref="GetAsync{T}(string, TimeSpan, Func{Task{T}})"/>, ale czas pamiętania zależy od wyniku (np. 24 h dla danych, 7 dni dla 404).</summary>
+    public async Task<T> GetAsync<T>(string key, Func<T, TimeSpan> lifetime, Func<Task<T>> load) where T : class
+    {
+        if (_entries.TryGetValue(key, out var cached) && cached.Value is T value && UtcNow - cached.AtUtc < lifetime(value))
+        {
+            return value;
+        }
+
+        var loaded = await load();
+        _entries[key] = (loaded, UtcNow);
+        return loaded;
+    }
+
     /// <summary>
     /// Znacznik „pytano niedawno”: true i zapisanie chwili, gdy klucza nie oznaczono w ciągu <paramref name="lifetime"/>; false - oznaczony
     /// niedawno (np. walor pytany o notowanie w zapasowym źródle - darmowy klucz ma limit zapytań).

@@ -27,12 +27,13 @@
     <h1>Co nowego w FinTeczce</h1>
     <p class="lead">Najważniejsze nowości, usprawnienia i poprawki w kolejnych wydaniach programu - od najnowszego w dół. Każdy wpis podaje od razu miejsce w instrukcji, gdzie opisano daną funkcję.</p>
 
-    <section id="v2026-12-15">
-        <h2>2026.12.15 · Tryb oszczędny dla Eulerpool (limit 100 zapytań/mc) i pierwszeństwo Yahoo</h2>
+    <section id="v2026-12-16">
+        <h2>2026.12.16 · Tryb oszczędny dla Eulerpool (limit 1&nbsp;000/mc), pierwszeństwo Yahoo i obsługa walorów wycofanych z giełdy</h2>
         <ul>
-            <li><b>Bezwzględne pierwszeństwo Yahoo Finance przed Eulerpool</b> - po obniżeniu darmowego limitu Eulerpool do 100 zapytań miesięcznie Yahoo (oraz emitenci ETF-ów) ma pierwszeństwo również w cenach docelowych analityków oraz składach funduszy ETF. Eulerpool działa wyłącznie jako zapas (notowania brakujących walorów najwyżej raz na dobę, nieznane symbole raz na tydzień, brakująca historia i sektory raz na tydzień), bez zużywania limitu na logotypy.</li>
-            <li><b>Fundamenty spółek i puls rynku wyłącznie na żądanie</b> - usunięto automatyczne odświeżanie danych fundamentalnych i pulsu rynku w zadaniach dziennych oraz przy samym otwieraniu strony akcji lub Notowań; pobranie odbywa się dopiero po kliknięciu <span class="ui">Pobierz dane</span> / <span class="ui">Pobierz puls rynku</span>.</li>
-            <li><b>Konfigurowalny limit miesięczny i blokada po komunikacie z API</b> - domyślny limit w karcie <span class="ui">Ustawienia → Źródła danych → Eulerpool</span> wynosi 100 zapytań (próg zatrzymania: 95) i można go ręcznie zwiększyć dla wyższych planów. Komunikat API o przekroczeniu limitu miesięcznego natychmiast wstrzymuje kolejne zapytania do 1. dnia następnego miesiąca. Szczegóły: <a href="ustawienia.html#eulerpool">Ustawienia → Eulerpool</a>.</li>
+            <li><b>Bezwzględne pierwszeństwo Yahoo Finance i emitentów ETF przed Eulerpool</b> - Yahoo ma pierwszeństwo również w cenach docelowych analityków oraz składach ETF-ów. Eulerpool działa jako zapas dla aktywnych walorów (kursy brakujących walorów co 4 godziny, wyniki/dywidendy/cele analityków raz na dobę przy dostępnych danych i raz na tydzień przy 404, historia/sektor raz na tydzień), bez zużywania limitu na logotypy.</li>
+            <li><b>Ochrona przed odpytywaniem walorów wycofanych z giełdy</b> - w edycji instrumentu pojawiło się pole <span class="ui">Wycofany z giełdy</span> (plakietka „wycofany” w katalogu), które wyłącza walor z pobierania notowań, historii, kalendarza i składów bez usuwania jego transakcji. Dodatkowo walory z ostatnim kursem sprzed ponad 90 dni są automatycznie pomijane przez Eulerpool i cykliczne uzupełnianie historii.</li>
+            <li><b>Puls rynku co 12 godzin, fundamenty i parametry ETF na żądanie</b> - karty Fear &amp; Greed oraz kalendarza makro odświeżają się automatycznie co 12 godzin przy wejściu na Notowania, a karta fundamentalna spółki (do 11 zapytań) oraz parametry ETF (TER, AUM - 1 zapytanie, zachowywane przy tygodniowych odświeżeniach) pobierają się na kliknięcie.</li>
+            <li><b>Dokładniejszy licznik i konfigurowalny limit miesięczny (domyślnie 1&nbsp;000/mc)</b> - odpowiedzi 404, 429 oraz błędy połączenia nie obciążają już lokalnego licznika, limit można zmienić w karcie <span class="ui">Ustawienia → Źródła danych → Eulerpool</span> (próg zatrzymania: 950 z 1&nbsp;000), a komunikat API o przekroczeniu limitu natychmiast blokuje dalsze zapytania i synchronizuje licznik z liczbą podaną przez serwer. Szczegóły: <a href="ustawienia.html#eulerpool">Ustawienia → Eulerpool</a>.</li>
         </ul>
     </section>
 
