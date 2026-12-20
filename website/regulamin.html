@@ -32,7 +32,7 @@
 
     <div class="box note">
         <p class="box-title">W skrócie</p>
-        <p>Rdzeń programu (wersja Podstawowa) jest bezpłatny na zawsze, a jego kod źródłowy jest dostępny jako open source na licencji <b>GNU AGPL-3.0</b>. Do <b>31&nbsp;grudnia&nbsp;2026</b> w oficjalnych wydaniach także wszystkie funkcje FinTeczka Plus działają bezpłatnie bez wpisywania klucza. <b>Obecnie nie prowadzimy udostępniania ani aktywacji nowych kluczy FinTeczka Plus.</b> Program działa lokalnie na Twoim serwerze, a jego wyliczenia mają charakter pomocniczy.</p>
+        <p>Rdzeń programu (wersja Podstawowa) jest bezpłatny na zawsze, a jego kod źródłowy jest dostępny jako open source na licencji <b>GNU AGPL-3.0</b>. Do <b>31&nbsp;grudnia&nbsp;2026</b> w oficjalnych wydaniach także wszystkie funkcje FinTeczka Plus działają bezpłatnie bez wpisywania klucza. <b>Obecnie nie prowadzimy udostępniania ani aktywacji nowych kluczy FinTeczka Plus.</b> Program działa lokalnie na Twoim serwerze albo komputerze, a jego wyliczenia mają charakter pomocniczy.</p>
     </div>
 
     <section id="strony">
@@ -40,7 +40,7 @@
         <ol>
             <li><b>Projekt FinTeczka:</b> niezależny, niekomercyjny program do monitorowania finansów osobistych udostępniany na stronie <a href="https://finteczka.pl/">finteczka.pl</a>. Zgłoszenia błędów i pytania dotyczące programu przyjmowane są na <a href="https://github.com/FinTeczka/finteczka/issues" target="_blank" rel="noopener">GitHub Issues</a>.</li>
             <li>Korzystanie ze strony <code>finteczka.pl</code> i pobieranie programu nie wymaga rejestracji, zakładania konta ani podawania danych płatniczych.</li>
-            <li>Zasady korzystania z oprogramowania określają dwie odrębne licencje (model <i>open-core</i>): kod źródłowy wersji Podstawowej (Core) w repozytorium GitHub udostępniany jest na licencji <a href="https://github.com/FinTeczka/finteczka/blob/main/LICENSE" target="_blank" rel="noopener">GNU AGPL-3.0</a>, natomiast oficjalne skompilowane wydania (paczki z Releases oraz obraz Dockera zawierające moduł FinTeczka Plus) określa <a href="https://github.com/FinTeczka/finteczka/blob/main/LICENSE.md" target="_blank" rel="noopener">Licencja FinTeczki do użytku osobistego</a>. Niniejszy dokument uzupełnia ją w zakresie podziału funkcji na wersję Podstawową i plan FinTeczka Plus (§&nbsp;5 Licencji).</li>
+            <li>Zasady korzystania z oprogramowania określają dwie odrębne licencje (model <i>open-core</i>): kod źródłowy wersji Podstawowej (Core) w repozytorium GitHub udostępniany jest na licencji <a href="https://github.com/FinTeczka/finteczka/blob/main/LICENSE" target="_blank" rel="noopener">GNU AGPL-3.0</a>, natomiast oficjalne skompilowane wydania (paczki dla Linuksa i Windows z Releases oraz obraz Dockera zawierające moduł FinTeczka Plus) określa <a href="https://github.com/FinTeczka/finteczka/blob/main/LICENSE.md" target="_blank" rel="noopener">Licencja FinTeczki do użytku osobistego</a>. Niniejszy dokument uzupełnia ją w zakresie podziału funkcji na wersję Podstawową i plan FinTeczka Plus (§&nbsp;5 Licencji).</li>
         </ol>
     </section>
 
@@ -68,7 +68,7 @@
         <h2>§ 3. Wymagania techniczne</h2>
         <p>Do korzystania z programu FinTeczka potrzebne są:</p>
         <ul>
-            <li>własny serwer, mini&#8209;PC, NAS albo maszyna wirtualna z systemem Linux (architektura x64 lub ARM64) - środowisko Docker/Podman albo Debian 12/13 (w tym kontener LXC na Proxmoxie),</li>
+            <li>własny serwer, mini&#8209;PC, NAS albo maszyna wirtualna z systemem Linux (architektura x64 lub ARM64) - środowisko Docker/Podman albo Debian 12/13 (w tym kontener LXC na Proxmoxie), <b>albo</b> komputer z systemem Windows 10/11 (architektura x64) dla gotowej, samodzielnej paczki ZIP bez instalacji .NET (przy pierwszym uruchomieniu Windows SmartScreen może wyświetlić ostrzeżenie z powodu braku płatnego certyfikatu wydawcy; otwartą wersję Podstawową można też skompilować samodzielnie przy użyciu .NET 10 SDK),</li>
             <li>aktualna przeglądarka internetowa z obsługą WebSocketów (za serwerem pośredniczącym typu Caddy, nginx lub Traefik wymagane jest przekazywanie WebSocketów).</li>
         </ul>
     </section>

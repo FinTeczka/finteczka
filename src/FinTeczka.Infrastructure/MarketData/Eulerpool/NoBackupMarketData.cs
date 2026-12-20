@@ -10,6 +10,8 @@ public sealed class NoBackupMarketData : IBackupMarketData
 {
     public string Name => "brak";
 
+    public long NetworkCalls => 0;
+
     public Task<bool> IsEnabledAsync(CancellationToken ct = default) => Task.FromResult(false);
 
     public Task CheckAsync(CancellationToken ct = default) =>

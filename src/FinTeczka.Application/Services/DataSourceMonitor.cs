@@ -129,6 +129,18 @@ public sealed class DataSourceMonitor(ISettingsRepository settings, IUserReposit
             }
 
             health.Sources[source] = state with { Provider = provider, LastSuccessUtc = now, FailingSinceUtc = null, Failures = 0 };
+
+            // Jeśli klucz/limit dostawcy znów działa, zdejmujemy wspólny błąd limitu/klucza z jego pozostałych podźródeł -
+            // zapobiega to wysłaniu spóźnionego alertu z poprzedniego miesiąca dla podźródła, które jeszcze nie wykonało przebiegu.
+            foreach (var (otherSource, otherState) in health.Sources.ToList())
+            {
+                if (otherSource != source && otherState.IsFailing
+                    && string.Equals(otherState.Provider, provider, StringComparison.OrdinalIgnoreCase)
+                    && IsProviderWideQuotaOrAuthError(otherState.LastError))
+                {
+                    health.Sources[otherSource] = otherState with { FailingSinceUtc = null, Failures = 0 };
+                }
+            }
         }, ct);
 
     public Task RecordFailureAsync(DataSource source, string provider, string error, CancellationToken ct = default) =>
@@ -202,17 +214,35 @@ public sealed class DataSourceMonitor(ISettingsRepository settings, IUserReposit
         await settings.SetAsync(SettingKeys.DataSourceAlertHours, hours.ToString(CultureInfo.InvariantCulture), ct);
     }
 
+    /// <summary>Błąd dotyczący całego klucza/konta dostawcy (wyczerpany miesięczny limit albo odrzucony klucz) - wspólny dla wszystkich jego podźródeł.</summary>
+    internal static bool IsProviderWideQuotaOrAuthError(string? lastError) =>
+        lastError is { Length: > 0 } && (
+            lastError.Contains("wyczerpany zapas zapytań", StringComparison.OrdinalIgnoreCase)
+            || lastError.Contains("wyczerpany limit zapytań", StringComparison.OrdinalIgnoreCase)
+            || lastError.Contains("klucz odrzucony", StringComparison.OrdinalIgnoreCase));
+
     /// <summary>Powiadomienia, na które przyszła pora: awarie trwające co najmniej progową liczbę godzin i powroty po awarii, o której powiadomiono.</summary>
     public async Task<IReadOnlyList<DataSourceNotice>> DueNoticesAsync(CancellationToken ct = default)
     {
         var health = await ReadAsync(ct);
         var threshold = TimeSpan.FromHours(await GetAlertHoursAsync(ct));
         var now = clock.UtcNow;
+        // Wyczerpany limit miesięczny albo odrzucony klucz dotyczy całego dostawcy (np. wszystkich 5 podźródeł Eulerpool) -
+        // wystarczy jedno powiadomienie dla dostawcy zamiast osobnego maila z każdej gałęzi.
+        var alertedQuotaProviders = health.Sources.Values
+            .Where(s => s is { IsFailing: true, AlertedAboutCurrentFailure: true } && IsProviderWideQuotaOrAuthError(s.LastError))
+            .Select(s => s.Provider)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
         var notices = new List<DataSourceNotice>();
         foreach (var (source, state) in health.Sources.OrderBy(s => s.Key))
         {
             if (state is { IsFailing: true, AlertedAboutCurrentFailure: false } && now - state.FailingSinceUtc!.Value >= threshold)
             {
+                if (IsProviderWideQuotaOrAuthError(state.LastError) && !alertedQuotaProviders.Add(state.Provider))
+                {
+                    continue;
+                }
+
                 notices.Add(new DataSourceNotice(source, false, $"FinTeczka - nie działa źródło danych: {state.Provider}",
                 [
                     $"{state.Provider} - {Name(source)}: brak udanego pobrania od {Local(state.FailingSinceUtc.Value)} ({Attempts(state.Failures)}).",

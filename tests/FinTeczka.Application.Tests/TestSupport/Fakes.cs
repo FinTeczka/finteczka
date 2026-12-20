@@ -603,6 +603,7 @@ public sealed class FakeBackupMarketData : IBackupMarketData
     public Dictionary<string, List<StockSplit>> Splits { get; } = new(StringComparer.OrdinalIgnoreCase);
 
     public string Name => "Eulerpool";
+    public long NetworkCalls { get; private set; }
 
     public Task<bool> IsEnabledAsync(CancellationToken ct = default) => Task.FromResult(Enabled);
 
@@ -615,6 +616,8 @@ public sealed class FakeBackupMarketData : IBackupMarketData
         {
             throw Failure;
         }
+
+        NetworkCalls++;
     }
 
     /// <summary>Kursy odniesienia z ostatniego pytania o notowania.</summary>

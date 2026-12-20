@@ -30,7 +30,7 @@
         <button class="btn btn-primary" @onclick="SaveAsync" disabled="@(busy || string.IsNullOrWhiteSpace(key))">Zapisz</button>
         @if (keySet)
         {
-            <button class="btn" @onclick="CheckAsync" disabled="@busy"><Icon Name="check" Size="16" /> @(busy ? "Sprawdzam…" : "Sprawdź klucz (1 zap.)")</button>
+            <button class="btn" @onclick="CheckAsync" disabled="@busy" title="Wysyła 1 próbne zapytanie do Eulerpool (także przy lokalnej blokadzie limitu - synchronizuje licznik z odpowiedzią API)"><Icon Name="check" Size="16" /> @(busy ? "Sprawdzam…" : "Sprawdź klucz (1 zap.)")</button>
             <button class="btn" @onclick="RemoveAsync" disabled="@busy"><Icon Name="trash" Size="16" /> Usuń klucz</button>
         }
     </div>

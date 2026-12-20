@@ -760,6 +760,137 @@ public class EulerpoolBackupTests
     }
 
     [Fact]
+    public async Task Cached_backup_responses_do_not_clear_failure_state_in_data_source_monitor()
+    {
+        using var host = await HostWithKeyAsync();
+        var alfa = Stock("ALF.WA", "PLALFA000001", "PLN");
+        var site = new Site(path => path switch
+        {
+            "equity/profile/PLALFA000001" => Json("""{"sector":"Technology","industry":"Software","currency":"PLN"}"""),
+            _ => Json("""{"error":"Not found"}""", HttpStatusCode.NotFound),
+        });
+        var backup = Source(host, site);
+
+        // Rozgrzewamy pamięć podręczną (profil 30 dni, brak notowań 7 dni, brak wydarzeń/celów 7 dni).
+        Assert.Equal("Technology", (await backup.GetProfileAsync(alfa))!.Sector);
+        Assert.Empty(await backup.GetQuotesAsync([alfa]));
+        Assert.Null(await backup.GetEventsAsync(alfa));
+        Assert.Null(await backup.GetAnalystTargetAsync(alfa));
+        var callsAfterWarmup = backup.NetworkCalls;
+
+        // Zapisujemy awarię (np. wyczerpany limit miesięczny) i symulujemy wyczerpany licznik.
+        await host.Settings.AddEulerpoolUsageAsync(TestHost.Today, EulerpoolClient.MonthlyBudget);
+        var monitor = host.Get<DataSourceMonitor>();
+        await monitor.RecordFailureAsync(DataSource.BackupCompanyData, backup.Name, "wyczerpany limit");
+        await monitor.RecordFailureAsync(DataSource.BackupQuotes, backup.Name, "wyczerpany limit");
+
+        // Lokalny odczyt z cache nie wysyła zapytań HTTP -> nie może zdjąć awarii ani wysłać fałszywego „działa ponownie”.
+        var localSource = new FinTeczka.Application.DataService.LocalMarketDataSource(
+            host.Quotes, backup, host.Get<IBackupQuoteSource>(), host.Get<IPriceHistoryRepository>(),
+            host.Calendar, host.FundProfiles, [], host.Get<IIssuerRegistry>(),
+            host.Get<IEulerpoolInsightsProvider>(), host.Settings, host.Get<FinTeczka.Application.DataService.CustomQuoteSourceService>(),
+            monitor, host.Get<IAppClock>(),
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<FinTeczka.Application.DataService.LocalMarketDataSource>.Instance);
+
+        await localSource.GetQuotesAsync([alfa]);
+        await localSource.GetSectorsAsync([alfa]);
+        await localSource.GetCorporateEventsAsync([alfa]);
+
+        Assert.Equal(callsAfterWarmup, backup.NetworkCalls);
+        var states = (await monitor.GetAsync()).Sources.ToDictionary(s => s.Source, s => s.State);
+        Assert.True(states[DataSource.BackupQuotes].IsFailing);
+        Assert.True(states[DataSource.BackupCompanyData].IsFailing);
+    }
+
+    [Fact]
+    public async Task Monthly_quota_headers_sync_usage_while_short_rate_limit_headers_are_ignored()
+    {
+        using var host = await HostWithKeyAsync();
+        HttpResponseMessage WithHeaders(params (string Name, string Value)[] headers)
+        {
+            var msg = Json("""{"status":"open"}""");
+            foreach (var (name, value) in headers)
+            {
+                msg.Headers.TryAddWithoutValidation(name, value);
+            }
+
+            return msg;
+        }
+
+        // 1. Jednoznaczna para miesięczna: 1000 - 820 = 180.
+        var client1 = EulerpoolFundSourceTests.Client(host, new Site(_ => WithHeaders(("X-Monthly-Quota-Limit", "1000"), ("X-Monthly-Quota-Remaining", "820"))));
+        Assert.NotNull(await client1.GetAsync("market/market-status"));
+        Assert.Equal(180, await host.Settings.GetEulerpoolUsageAsync(TestHost.Today));
+
+        // 2. Jednoznaczny nagłówek zużycia: 215.
+        var client2 = EulerpoolFundSourceTests.Client(host, new Site(_ => WithHeaders(("X-Quota-Used", "215"))));
+        Assert.NotNull(await client2.GetAsync("market/market-status"));
+        Assert.Equal(215, await host.Settings.GetEulerpoolUsageAsync(TestHost.Today));
+
+        // 3. Ogólny X-RateLimit zgodny z miesięcznym limitem (1000 - 750 = 250).
+        var client3 = EulerpoolFundSourceTests.Client(host, new Site(_ => WithHeaders(("X-RateLimit-Limit", "1000"), ("X-RateLimit-Remaining", "750"))));
+        Assert.NotNull(await client3.GetAsync("market/market-status"));
+        Assert.Equal(250, await host.Settings.GetEulerpoolUsageAsync(TestHost.Today));
+
+        // 4. Krótki limit minutowy (60/min) ani godzinowy (500/h) nie zgadzają się z miesięcznym 1 000 - są ignorowane.
+        var client4 = EulerpoolFundSourceTests.Client(host, new Site(_ => WithHeaders(("X-RateLimit-Limit", "60"), ("X-RateLimit-Remaining", "59"))));
+        Assert.NotNull(await client4.GetAsync("market/market-status"));
+        Assert.Equal(251, await host.Settings.GetEulerpoolUsageAsync(TestHost.Today));
+
+        var client5 = EulerpoolFundSourceTests.Client(host, new Site(_ => WithHeaders(("X-RateLimit-Limit", "500"), ("X-RateLimit-Remaining", "499"))));
+        Assert.NotNull(await client5.GetAsync("market/market-status"));
+        Assert.Equal(252, await host.Settings.GetEulerpoolUsageAsync(TestHost.Today));
+
+        // 5. Standardowy IETF RateLimit bez prefiksu X- zgodny z limitem miesięcznym (1000 - 700 = 300).
+        var client6 = EulerpoolFundSourceTests.Client(host, new Site(_ => WithHeaders(("RateLimit-Limit", "1000"), ("RateLimit-Remaining", "700"))));
+        Assert.NotNull(await client6.GetAsync("market/market-status"));
+        Assert.Equal(300, await host.Settings.GetEulerpoolUsageAsync(TestHost.Today));
+    }
+
+    [Fact]
+    public async Task Check_bypasses_local_quota_lock_to_sync_usage_with_server_response()
+    {
+        using var host = await HostWithKeyAsync();
+        await host.Settings.SyncEulerpoolUsageAsync(TestHost.Today, 3_121);
+        var site = new Site(_ => Json("""{"error": "Monthly request limit exceeded", "code": "monthly_quota_exceeded", "message": "You used 1,577 of 1,000 requests on the Free plan this month."}""", HttpStatusCode.TooManyRequests));
+        var backup = Source(host, site);
+
+        await Assert.ThrowsAsync<ApiQuotaExhaustedException>(() => backup.CheckAsync());
+        Assert.Equal(["market/market-status"], site.Requests);
+        Assert.Equal(1_577, await host.Settings.GetEulerpoolUsageAsync(TestHost.Today));
+    }
+
+    [Fact]
+    public async Task Quota_exhaustion_across_multiple_eulerpool_sources_sends_only_one_notice_and_one_recovery()
+    {
+        using var host = new TestHost();
+        var monitor = host.Get<DataSourceMonitor>();
+        const string quotaError = "wyczerpany zapas zapytań w tym miesiącu (950 z 1 000 w limicie) - pobieranie wróci 1. dnia kolejnego miesiąca";
+
+        await monitor.RecordFailureAsync(DataSource.BackupQuotes, "Eulerpool", quotaError);
+        await monitor.RecordFailureAsync(DataSource.BackupCompanyData, "Eulerpool", quotaError);
+        await monitor.RecordFailureAsync(DataSource.CompanyInsights, "Eulerpool", quotaError);
+        host.Time.Advance(TimeSpan.FromHours(DataSourceMonitor.DefaultAlertHours + 1));
+
+        // Jedno powiadomienie dla całego Eulerpool zamiast 3 osobnych.
+        var notices = await monitor.DueNoticesAsync();
+        var first = Assert.Single(notices);
+        Assert.False(first.Recovered);
+        await monitor.MarkNoticeSentAsync(first, 1);
+
+        // Kolejne sprawdzenie nie wysyła już alertu dla pozostałych podźródeł Eulerpool.
+        Assert.Empty(await monitor.DueNoticesAsync());
+
+        // Po powrocie choćby jednego podźródła (np. BackupQuotes 1 stycznia o 00:15, zanim zadania dzienne odświeżą pozostałe)
+        // wychodzi dokładnie jedno powiadomienie „działa ponownie” i zero spóźnionych alertów dla pozostałych podźródeł.
+        await monitor.RecordSuccessAsync(DataSource.BackupQuotes, "Eulerpool");
+        var recovery = Assert.Single(await monitor.DueNoticesAsync());
+        Assert.True(recovery.Recovered);
+        await monitor.MarkNoticeSentAsync(recovery, 1);
+        Assert.Empty(await monitor.DueNoticesAsync());
+    }
+
+    [Fact]
     public async Task Atomic_usage_reservation_never_exceeds_budget_under_parallel_calls()
     {
         using var host = await HostWithKeyAsync();

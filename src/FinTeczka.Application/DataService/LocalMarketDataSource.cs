@@ -137,6 +137,7 @@ public sealed class LocalMarketDataSource(
         {
             try
             {
+                var callsBefore = backupData.NetworkCalls;
                 var references = await ReferencePricesAsync(missing, ct);
                 var secondary = await backupData.GetQuotesAsync(missing, references, ct);
                 var fromSecondary = 0;
@@ -163,7 +164,12 @@ public sealed class LocalMarketDataSource(
                     }
                 }
 
-                await monitor.RecordSuccessAsync(DataSource.BackupQuotes, backupData.Name, ct);
+                // Sukces zapisujemy wyłącznie po faktycznej odpowiedzi sieciowej (nie wtedy, gdy wszystkie walory były w cache albo wycofane).
+                if (backupData.NetworkCalls > callsBefore)
+                {
+                    await monitor.RecordSuccessAsync(DataSource.BackupQuotes, backupData.Name, ct);
+                }
+
                 if (fromSecondary > 0)
                 {
                     logger.LogWarning("Notowania z {Source}: {Count} z {Missing} brakujących", backupData.Name, fromSecondary, missing.Count);
@@ -457,6 +463,7 @@ public sealed class LocalMarketDataSource(
             && await backupData.IsEnabledAsync(ct))
         {
             BackupHistoryAt[instrument.Id] = clock.UtcNow;
+            var callsBefore = backupData.NetworkCalls;
             try
             {
                 var backupBars = await backupData.GetHistoryAsync(instrument, start, today, ct);
@@ -472,7 +479,7 @@ public sealed class LocalMarketDataSource(
 
                 gap = backupBars.Where(b => instrument.HistoryLoadedUntil is not { } until || b.Date > until)
                     .Select(b => new BarDto(b.Date, b.Close)).ToList();
-                backupAsked = true;
+                backupAsked = backupData.NetworkCalls > callsBefore;
             }
             catch (Exception ex) when (!ct.IsCancellationRequested)
             {
@@ -536,6 +543,7 @@ public sealed class LocalMarketDataSource(
             return (false, null);
         }
 
+        var callsBefore = backupData.NetworkCalls;
         try
         {
             var closes = (await backupData.GetHistoryAsync(instrument, fillers.Min(f => f.Date), fillers.Max(f => f.Date), ct))
@@ -550,7 +558,7 @@ public sealed class LocalMarketDataSource(
                 }
             }
 
-            return (true, null);
+            return (backupData.NetworkCalls > callsBefore, null);
         }
         catch (Exception ex) when (!ct.IsCancellationRequested)
         {
@@ -629,10 +637,14 @@ public sealed class LocalMarketDataSource(
                 && !(BackupSectorCheckedAt.TryGetValue(instrument.Id, out var backupSectorAt) && now - backupSectorAt < BackupHistoryRetry))
             {
                 BackupSectorCheckedAt[instrument.Id] = now;
+                var callsBefore = backupData.NetworkCalls;
                 try
                 {
                     sector = (await backupData.GetProfileAsync(instrument, ct))?.Sector;
-                    backupAsked = true;
+                    if (backupData.NetworkCalls > callsBefore)
+                    {
+                        backupAsked = true;
+                    }
                 }
                 catch (Exception ex) when (!ct.IsCancellationRequested)
                 {
@@ -761,6 +773,7 @@ public sealed class LocalMarketDataSource(
             // wyników albo ceny docelowej analityków (oszczędzanie miesięcznego limitu darmowego klucza Eulerpool).
             if (backupEnabled && backupError is null && !backupLimited && instrument.Type == InstrumentType.Stock && !instrument.IsLikelyDelisted(clock.UtcNow))
             {
+                var callsBefore = backupData.NetworkCalls;
                 try
                 {
                     if (events?.HasEarnings(clock.Today) != true)
@@ -769,11 +782,6 @@ public sealed class LocalMarketDataSource(
                         if (extra is not null)
                         {
                             events = events?.Supplement(extra, clock.Today) ?? extra;
-                        }
-
-                        if (extra is not null || instrument.Isin is { Length: 12 })
-                        {
-                            backupAsked = true;
                         }
                     }
 
@@ -784,11 +792,12 @@ public sealed class LocalMarketDataSource(
                         {
                             events = WithBackupTargets(events, consensus, instrument);
                         }
+                    }
 
-                        if (consensus is not null || instrument.Isin is { Length: 12 })
-                        {
-                            backupAsked = true;
-                        }
+                    // Sukces tylko po faktycznej odpowiedzi sieciowej (odczyt z cache albo brak ISIN nie może wysyłać „działa ponownie”).
+                    if (backupData.NetworkCalls > callsBefore)
+                    {
+                        backupAsked = true;
                     }
                 }
                 catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.TooManyRequests)

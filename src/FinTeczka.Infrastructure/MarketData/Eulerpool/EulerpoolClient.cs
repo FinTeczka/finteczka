@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using FinTeczka.Application.Abstractions;
 using FinTeczka.Application.Common;
 using FinTeczka.Application.Services;
+using Microsoft.Extensions.Logging;
 
 namespace FinTeczka.Infrastructure.MarketData.Eulerpool;
 
@@ -16,7 +17,7 @@ namespace FinTeczka.Infrastructure.MarketData.Eulerpool;
 /// (<see cref="ApiQuotaExhaustedException"/>), zanim darmowy klucz zostanie zablokowany do końca miesiąca. Odrzucony klucz -
 /// <see cref="ApiKeyRejectedException"/>, fundusz albo walor nieznany źródłu (404) - null.
 /// </summary>
-public sealed partial class EulerpoolClient(HttpClient http, SettingsService settings, IAppClock clock)
+public sealed partial class EulerpoolClient(HttpClient http, SettingsService settings, IAppClock clock, ILogger<EulerpoolClient>? logger = null)
 {
     public const string HttpClientName = "Eulerpool";
     public const string Provider = "Eulerpool";
@@ -31,6 +32,10 @@ public sealed partial class EulerpoolClient(HttpClient http, SettingsService set
         limit <= 20 ? limit : limit - Math.Max(5, limit / 20);
 
     private string? _key;
+    private long _networkCalls;
+
+    /// <summary>Liczba odpowiedzi sieciowych (2xx / 404) odebranych od serwera Eulerpool przez tę instancję klienta.</summary>
+    public long NetworkCalls => Interlocked.Read(ref _networkCalls);
 
     /// <summary>Odstęp przed każdym zapytaniem (w testach zero).</summary>
     public TimeSpan Pause { get; init; } = TimeSpan.FromMilliseconds(250);
@@ -45,16 +50,27 @@ public sealed partial class EulerpoolClient(HttpClient http, SettingsService set
 
     /// <summary>Treść odpowiedzi na <paramref name="pathAndQuery"/> (względem /api/1/); null - źródło nie zna waloru (404).</summary>
     public async Task<byte[]?> GetAsync(string pathAndQuery, CancellationToken ct = default) =>
-        (await GetResponseAsync(pathAndQuery, ct))?.Body;
+        (await GetResponseAsync(pathAndQuery, ignoreLocalQuota: false, ct))?.Body;
 
-    /// <summary>Jak <see cref="GetAsync"/>, z typem treści odpowiedzi (np. obrazek logo).</summary>
-    public async Task<(byte[] Body, string? MediaType)?> GetResponseAsync(string pathAndQuery, CancellationToken ct = default)
+    /// <summary>Jak <see cref="GetAsync(string, CancellationToken)"/>, z opcjonalnym ominięciem lokalnej blokady limitu (do ręcznego sprawdzenia klucza).</summary>
+    public async Task<byte[]?> GetAsync(string pathAndQuery, bool ignoreLocalQuota, CancellationToken ct = default) =>
+        (await GetResponseAsync(pathAndQuery, ignoreLocalQuota, ct))?.Body;
+
+    /// <summary>Jak <see cref="GetAsync(string, CancellationToken)"/>, z typem treści odpowiedzi (np. obrazek logo).</summary>
+    public Task<(byte[] Body, string? MediaType)?> GetResponseAsync(string pathAndQuery, CancellationToken ct = default) =>
+        GetResponseAsync(pathAndQuery, ignoreLocalQuota: false, ct);
+
+    private async Task<(byte[] Body, string? MediaType)?> GetResponseAsync(string pathAndQuery, bool ignoreLocalQuota, CancellationToken ct)
     {
         var key = await KeyAsync(ct) ?? throw new InvalidOperationException("Eulerpool: brak klucza - sprawdź IsEnabledAsync przed zapytaniem.");
         var day = DateOnly.FromDateTime(clock.UtcNow);
         var limit = await settings.GetEulerpoolMonthlyLimitAsync(ct);
         var budget = BudgetFor(limit);
-        if (!await settings.TryReserveEulerpoolUsageAsync(day, budget, ct))
+        if (ignoreLocalQuota)
+        {
+            await settings.AddEulerpoolUsageAsync(day, 1, ct);
+        }
+        else if (!await settings.TryReserveEulerpoolUsageAsync(day, budget, ct))
         {
             throw new ApiQuotaExhaustedException(string.Create(Fmt, $"wyczerpany zapas zapytań w tym miesiącu ({budget:N0} z {limit:N0} w limicie) - pobieranie wróci 1. dnia kolejnego miesiąca"));
         }
@@ -76,10 +92,24 @@ public sealed partial class EulerpoolClient(HttpClient http, SettingsService set
 
         using (response)
         {
+            if (pathAndQuery == "market/market-status")
+            {
+                LogQuotaHeaders(response.Headers, "Check");
+            }
+
             if (response.StatusCode == HttpStatusCode.NotFound)
             {
-                // Odpowiedzi 404 (np. brak konsensusu dla spółki) Eulerpool nie nalicza do miesięcznego limitu.
-                await settings.ReleaseEulerpoolUsageAsync(day, ct);
+                // Odpowiedzi 404 (np. brak konsensusu dla spółki) Eulerpool nie nalicza do miesięcznego limitu, ale serwer odpowiedział.
+                Interlocked.Increment(ref _networkCalls);
+                if (TryParseMonthlyUsageFromHeaders(response.Headers, limit) is { } headerUsedOn404)
+                {
+                    await settings.SyncEulerpoolUsageAsync(day, headerUsedOn404, ct);
+                }
+                else
+                {
+                    await settings.ReleaseEulerpoolUsageAsync(day, ct);
+                }
+
                 return null;
             }
 
@@ -88,6 +118,11 @@ public sealed partial class EulerpoolClient(HttpClient http, SettingsService set
                 var body = await response.Content.ReadAsStringAsync(ct);
                 if (IsMonthlyQuotaExceeded(body))
                 {
+                    if (pathAndQuery != "market/market-status")
+                    {
+                        LogQuotaHeaders(response.Headers, "QuotaExceeded");
+                    }
+
                     if (TryParseServerUsed(body) is { } serverUsed)
                     {
                         await settings.SyncEulerpoolUsageAsync(day, Math.Max(budget, serverUsed), ct);
@@ -115,7 +150,111 @@ public sealed partial class EulerpoolClient(HttpClient http, SettingsService set
                 throw new HttpRequestException($"{Provider}: odpowiedź {(int)response.StatusCode}.", null, response.StatusCode);
             }
 
+            Interlocked.Increment(ref _networkCalls);
+            if (TryParseMonthlyUsageFromHeaders(response.Headers, limit) is { } headerUsed)
+            {
+                await settings.SyncEulerpoolUsageAsync(day, headerUsed, ct);
+            }
+
             return (await response.Content.ReadAsByteArrayAsync(ct), response.Content.Headers.ContentType?.MediaType);
+        }
+    }
+
+    private static readonly string[] MonthlyUsedHeaders =
+    [
+        "X-Monthly-Quota-Used",
+        "X-Quota-Used",
+        "X-RateLimit-Monthly-Used",
+        "X-Eulerpool-Monthly-Used",
+    ];
+
+    private static readonly (string Limit, string Remaining)[] MonthlyLimitRemainingPairs =
+    [
+        ("X-Monthly-Quota-Limit", "X-Monthly-Quota-Remaining"),
+        ("X-Quota-Limit", "X-Quota-Remaining"),
+        ("X-RateLimit-Monthly-Limit", "X-RateLimit-Monthly-Remaining"),
+        ("X-Eulerpool-Monthly-Limit", "X-Eulerpool-Monthly-Remaining"),
+    ];
+
+    /// <summary>
+    /// Odczytuje miesięczne zużycie zapytań z nagłówków odpowiedzi HTTP (0 dodatkowych zapytań).
+    /// Pomija krótkie limity minutowe/sekundowe (np. 60/min), żeby nie nadpisać licznika miesięcznego.
+    /// </summary>
+    internal static int? TryParseMonthlyUsageFromHeaders(HttpResponseHeaders headers, int configuredLimit)
+    {
+        foreach (var name in MonthlyUsedHeaders)
+        {
+            if (TryReadHeaderInt(headers, name) is >= 0 and var used)
+            {
+                return used;
+            }
+        }
+
+        foreach (var (limitName, remainingName) in MonthlyLimitRemainingPairs)
+        {
+            if (TryReadHeaderInt(headers, limitName) is > 0 and var limit
+                && TryReadHeaderInt(headers, remainingName) is >= 0 and var remaining)
+            {
+                return Math.Max(0, limit - remaining);
+            }
+        }
+
+        foreach (var (limitName, remainingName) in GenericRateLimitPairs)
+        {
+            if (TryReadHeaderInt(headers, limitName) is >= 100 and var rateLimit
+                && TryReadHeaderInt(headers, remainingName) is >= 0 and var rateRemaining
+                && rateLimit == configuredLimit)
+            {
+                return Math.Max(0, rateLimit - rateRemaining);
+            }
+        }
+
+        return null;
+    }
+
+    private static readonly (string Limit, string Remaining)[] GenericRateLimitPairs =
+    [
+        ("X-RateLimit-Limit", "X-RateLimit-Remaining"),
+        ("RateLimit-Limit", "RateLimit-Remaining"),
+    ];
+
+    private static int? TryReadHeaderInt(HttpResponseHeaders headers, string name)
+    {
+        if (!headers.TryGetValues(name, out var values))
+        {
+            return null;
+        }
+
+        foreach (var value in values)
+        {
+            if (int.TryParse(value.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed))
+            {
+                return parsed;
+            }
+        }
+
+        return null;
+    }
+
+    private void LogQuotaHeaders(HttpResponseHeaders headers, string context)
+    {
+        if (logger is null)
+        {
+            return;
+        }
+
+        var interesting = headers
+            .Where(h => h.Key.Contains("rate", StringComparison.OrdinalIgnoreCase)
+                        || h.Key.Contains("limit", StringComparison.OrdinalIgnoreCase)
+                        || h.Key.Contains("quota", StringComparison.OrdinalIgnoreCase)
+                        || h.Key.Contains("credit", StringComparison.OrdinalIgnoreCase)
+                        || h.Key.Contains("usage", StringComparison.OrdinalIgnoreCase)
+                        || h.Key.Contains("remaining", StringComparison.OrdinalIgnoreCase))
+            .Select(h => $"{h.Key}={string.Join(",", h.Value)}")
+            .ToList();
+        if (interesting.Count > 0 || context == "Check")
+        {
+            logger.LogInformation("Eulerpool ({Context}): nagłówki limitu: {Headers}", context, interesting.Count > 0 ? string.Join("; ", interesting) : "brak");
         }
     }
 

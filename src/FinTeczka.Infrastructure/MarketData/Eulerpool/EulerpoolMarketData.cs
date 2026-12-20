@@ -48,9 +48,11 @@ public sealed class EulerpoolMarketData(EulerpoolClient client, FundSourceCache 
 
     public string Name => EulerpoolClient.Provider;
 
+    public long NetworkCalls => client.NetworkCalls;
+
     public Task<bool> IsEnabledAsync(CancellationToken ct = default) => client.IsEnabledAsync(ct);
 
-    /// <summary>Stan giełd (<c>market/market-status</c>) - najtańsze zapytanie, które wymaga ważnego klucza.</summary>
+    /// <summary>Stan giełd (<c>market/market-status</c>) - najtańsze zapytanie, które wymaga ważnego klucza (omija lokalną blokadę, żeby zsynchronizować licznik z API).</summary>
     public async Task CheckAsync(CancellationToken ct = default)
     {
         if (!await client.IsEnabledAsync(ct))
@@ -58,7 +60,7 @@ public sealed class EulerpoolMarketData(EulerpoolClient client, FundSourceCache 
             throw new InvalidOperationException("Klucz Eulerpool nie jest zapisany.");
         }
 
-        _ = await client.GetAsync("market/market-status", ct) ?? throw new HttpRequestException("Eulerpool: brak odpowiedzi na zapytanie próbne.");
+        _ = await client.GetAsync("market/market-status", ignoreLocalQuota: true, ct) ?? throw new HttpRequestException("Eulerpool: brak odpowiedzi na zapytanie próbne.");
     }
 
     private static bool HasIsin(Instrument instrument) => instrument.Isin is { Length: 12 } && !string.IsNullOrWhiteSpace(instrument.QuoteSymbol);

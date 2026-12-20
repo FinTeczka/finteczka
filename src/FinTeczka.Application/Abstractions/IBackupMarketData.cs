@@ -16,6 +16,12 @@ public interface IBackupMarketData
 {
     string Name { get; }
 
+    /// <summary>
+    /// Liczba faktycznych odpowiedzi sieciowych odebranych przez źródło w tej instancji (bez trafień w lokalnej pamięci podręcznej).
+    /// Pozwala odróżnić prawdziwe połączenie od odczytu z cache przy zapisie stanu źródła w monitorze.
+    /// </summary>
+    long NetworkCalls { get; }
+
     /// <summary>Czy źródło jest włączone (administrator podał klucz) - bez tego nie ma czego pytać ani śledzić.</summary>
     Task<bool> IsEnabledAsync(CancellationToken ct = default);
 
