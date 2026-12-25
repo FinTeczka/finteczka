@@ -60,14 +60,45 @@
         @* Kwota przed ilością i ceną - najważniejsza liczba widoczna bez przewijania w bok (jak wartość i wynik w Portfelu). *@
         <AppColumn Property="@nameof(TransactionView.CashEffect)" Title="Kwota" Width="150px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
             <Template Context="t">
-                <span class="@Fmt.Sign(t.CashEffect) nowrap">@(t.CashEffect == 0 ? "" : Fmt.SignedMoney(t.CashEffect, t.Currency))</span>
+                <span class="@Fmt.Sign(t.CashEffect) nowrap">@(t.CashEffect == 0 ? "" : Fmt.SignedMoney(t.CashEffect, t.CashCurrency))</span>
+            </Template>
+        </AppColumn>
+        <AppColumn Property="@nameof(TransactionView.CashEffectPln)" Title="Kwota (PLN)" Width="145px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+            <Template Context="t">
+                @if (t.CashEffectPln is { } pln)
+                {
+                    <span class="@Fmt.Sign(pln) nowrap" title="@FxTooltip(t)">@Fmt.SignedMoney(pln)</span>
+                }
+                else if (t.CashEffect != 0 && !Currencies.IsPln(t.CashCurrency))
+                {
+                    <span class="muted" title="Brak kursu NBP dla @t.CashCurrency na dzień @Fmt.Date(t.Date)">—</span>
+                }
             </Template>
         </AppColumn>
         <AppColumn Property="@nameof(TransactionView.Quantity)" Title="Ilość" Width="110px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
             <Template Context="t">@(t.Quantity == 0 ? "" : Fmt.Qty(t.Quantity))</Template>
         </AppColumn>
-        <AppColumn Property="@nameof(TransactionView.Price)" Title="Cena" Width="120px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
-            <Template Context="t">@(t.Price == 0 ? "" : Fmt.Price(t.Price))</Template>
+        <AppColumn Property="@nameof(TransactionView.Price)" Title="Cena" Width="135px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+            <Template Context="t">
+                @if (t.Price != 0)
+                {
+                    <span class="nowrap">@Fmt.Price(t.Price)@if (!string.IsNullOrWhiteSpace(t.PriceCurrency)) { <span class="muted small"> @t.PriceCurrency</span> }</span>
+                }
+            </Template>
+        </AppColumn>
+        <AppColumn Property="@nameof(TransactionView.ExchangeRate)" Title="Kurs wal." Width="140px" Align="ColumnAlign.Right" Filter="ColumnFilter.Condition">
+            <Template Context="t">
+                @if (t.ExchangeRate is { } rate)
+                {
+                    <span class="nowrap" title="@FxTooltip(t)">
+                        @FormatFxRate(rate)@if (!string.IsNullOrWhiteSpace(t.ExchangeRatePair)) { <span class="muted small"> @t.ExchangeRatePair</span> }
+                    </span>
+                }
+                else if (IsMissingNbpRate(t))
+                {
+                    <span class="muted" title="@MissingFxTooltip(t)">—</span>
+                }
+            </Template>
         </AppColumn>
         @if (!Compact)
         {
@@ -141,8 +172,45 @@
     private bool IsOwn(TransactionView t) => t.Transaction.OwnerUserId == Ctx.UserId;
 
     private static string BalanceTooltip(TransactionView t) =>
-        "Saldo po tej operacji: " + string.Join(", ", new[] { $"{t.BalanceAccountName} {Fmt.Money(t.BalanceAfter ?? 0, t.BalanceCurrency ?? t.Currency)}" }
+        "Saldo po tej operacji: " + string.Join(", ", new[] { $"{t.BalanceAccountName} {Fmt.Money(t.BalanceAfter ?? 0, t.BalanceCurrency ?? t.CashCurrency)}" }
             .Concat(t.OtherBalances.Select(o => $"{o.AccountName} {Fmt.Money(o.Balance, o.Currency)}")));
+
+    private static bool IsMissingNbpRate(TransactionView t) =>
+        !Currencies.IsPln(t.CashCurrency) && (t.CashEffect != 0 || t.GrossAmount > 0 || t.Price > 0);
+
+    private static string MissingFxTooltip(TransactionView t)
+    {
+        var text = $"Brak kursu NBP dla {t.CashCurrency} na dzień {Fmt.Date(t.Date)}";
+        if (t.TradeFxRate is { } tradeFx && !string.IsNullOrWhiteSpace(t.TradeFxPair))
+        {
+            text += $" · kurs w operacji ({t.TradeFxPair}): {FormatFxRate(tradeFx)}";
+        }
+
+        return text;
+    }
+
+    private static string FormatFxRate(decimal rate) => rate < 0.1m ? Fmt.Price(rate) : Fmt.Num(rate, 4);
+
+    private static string? FxTooltip(TransactionView t)
+    {
+        if (t.ExchangeRate is not { } rate)
+        {
+            return null;
+        }
+
+        var pair = string.IsNullOrWhiteSpace(t.ExchangeRatePair) ? "" : $" ({t.ExchangeRatePair})";
+        var text = t.ExchangeRateIsActual
+            ? (t.Transaction.Type == TransactionType.CurrencyExchange
+                ? $"Faktyczny kurs wymiany{pair}: {FormatFxRate(rate)}"
+                : $"Kurs przeliczenia z operacji{pair}: {FormatFxRate(rate)}")
+            : $"Kurs średni NBP z {Fmt.Date(t.ExchangeRateDate)}{pair}: {FormatFxRate(rate)}";
+        if (t.TradeFxRate is { } tradeFx && !string.IsNullOrWhiteSpace(t.TradeFxPair))
+        {
+            text += $" · kurs w operacji ({t.TradeFxPair}): {FormatFxRate(tradeFx)}";
+        }
+
+        return text;
+    }
 
     private RenderFragment EditButtons(TransactionView t) => __builder =>
     {

@@ -37,15 +37,15 @@ public class ReportServiceTests
 
         Assert.Equal(("text/csv", "transakcje-2025.csv"), (csv.ContentType, csv.FileName));
         var lines = Encoding.UTF8.GetString(csv.Content).TrimStart('﻿').Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        Assert.StartsWith("Data;Rodzaj;Konto;Symbol;Nazwa;Ilość;Cena;Waluta;Kwota;Prowizja;Podatek;Wpływ na gotówkę;Opis;Id", lines[0], StringComparison.Ordinal);
+        Assert.StartsWith("Data;Rodzaj;Konto;Symbol;Nazwa;Ilość;Cena;Waluta;Kwota;Prowizja;Podatek;Wpływ na gotówkę;Kurs waluty;Wpływ na gotówkę (PLN);Opis;Id", lines[0], StringComparison.Ordinal);
         Assert.Equal(3, lines.Length); // nagłówek, dywidenda i sprzedaż z 2025 r.
         Assert.Contains("\"Dywidenda\";\"IBKR\";\"AAPL\";\"Apple Inc.\"", lines[1], StringComparison.Ordinal);
-        Assert.Equal(["\"USD\"", "10", "0", "1,5", "8,5"], lines[1].Split(';')[7..12]); // waluta, kwota, prowizja, podatek, wpływ na gotówkę
+        Assert.Equal(["\"USD\"", "10", "0", "1,5", "8,5", "4", "34"], lines[1].Split(';')[7..14]); // waluta, kwota, prowizja, podatek, wpływ, kurs NBP, wpływ PLN
 
         Assert.Equal("transakcje-2025-10-15.xlsx", all.FileName);
         var rows = ReadWorkbook(all.Content)["Operacje"];
         Assert.Equal(5, rows.Count); // nagłówek i 4 operacje z całej historii
-        Assert.Equal(("Kupno", "AAPL", 5d, 100d, "USD", 500d), (rows[2][1], rows[2][3], rows[2][5], rows[2][6], rows[2][7], rows[2][8]));
+        Assert.Equal(("Kupno", "AAPL", 5d, 100d, "USD", 500d, 4d, -2004d), (rows[2][1], rows[2][3], rows[2][5], rows[2][6], rows[2][7], rows[2][8], rows[2][12], rows[2][13]));
         Assert.IsType<DateTime>(rows[1][0]);
     }
 

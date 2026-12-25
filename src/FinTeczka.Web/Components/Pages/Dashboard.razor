@@ -360,7 +360,7 @@ else
                                                             <div><b>@t.TypeName</b>@if (t.Symbol is not null) { @(" · ")<SymbolLink Id="t.Instrument?.Id" Text="@t.Symbol" /> }</div>
                                                             <div class="instrument-name">@Fmt.Date(t.Date) · @t.BrokerAccountName</div>
                                                         </div>
-                                                        <div class="list-value @Fmt.Sign(t.CashEffect)">@(t.CashEffect == 0 ? $"{Fmt.Qty(t.Quantity)} szt." : Fmt.SignedMoney(t.CashEffect, t.Currency))</div>
+                                                        <div class="list-value @Fmt.Sign(t.CashEffect)">@(t.CashEffect == 0 ? $"{Fmt.Qty(t.Quantity)} szt." : Fmt.SignedMoney(t.CashEffect, t.CashCurrency))</div>
                                                     </div>
                                                 }
                                             </div>

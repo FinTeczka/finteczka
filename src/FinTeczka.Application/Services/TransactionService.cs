@@ -125,6 +125,39 @@ public sealed record TransactionView(
     /// <summary>Pozycja operacji w kolejności salda narastająco (<see cref="BalanceAfter"/>) - od najstarszej.</summary>
     public int Sequence { get; init; }
 
+    /// <summary>Waluta kwoty <see cref="CashEffect"/> (dla przelewu/wymiany przychodzącej - waluta rachunku docelowego).</summary>
+    public string CashCurrency { get; init; } = Transaction.Currency;
+
+    /// <summary>Waluta ceny jednostkowej (<see cref="Price"/>) - zapisana w operacji lub z instrumentu.</summary>
+    public string? PriceCurrency => !string.IsNullOrWhiteSpace(Transaction.PriceCurrency)
+        ? Transaction.PriceCurrency
+        : Price > 0 ? Instrument?.Currency : null;
+
+    /// <summary>Wpływ na gotówkę (<see cref="CashEffect"/>) przeliczony na PLN; null przy operacji bez przepływu gotówki lub braku kursu NBP.</summary>
+    public decimal? CashEffectPln { get; init; }
+
+    /// <summary>
+    /// Kurs waluty tej operacji względem PLN: faktyczny kurs z operacji (przewalutowanie przy kupnie/sprzedaży z rachunku PLN
+    /// lub wymiana walut z udziałem PLN) albo kurs średni NBP z dnia operacji (lub ostatniego wcześniejszego) dla operacji w walucie obcej.
+    /// Null dla operacji w całości w PLN oraz bez przepływu gotówki i ceny.
+    /// </summary>
+    public decimal? ExchangeRate { get; init; }
+
+    /// <summary>Para walut dla <see cref="ExchangeRate"/>, np. „USD/PLN”.</summary>
+    public string? ExchangeRatePair { get; init; }
+
+    /// <summary>Data tabeli NBP dla <see cref="ExchangeRate"/>; null, gdy kurs pochodzi bezpośrednio z operacji.</summary>
+    public DateOnly? ExchangeRateDate { get; init; }
+
+    /// <summary>Czy <see cref="ExchangeRate"/> to faktyczny kurs z operacji (broker/wymiana), a nie kurs średni NBP.</summary>
+    public bool ExchangeRateIsActual { get; init; }
+
+    /// <summary>Dodatkowy kurs między walutą ceny a walutą rachunku (albo w wymianie walut obcych), gdy obie są inne niż PLN.</summary>
+    public decimal? TradeFxRate { get; init; }
+
+    /// <summary>Para walut dla <see cref="TradeFxRate"/>, np. „GBP/USD”.</summary>
+    public string? TradeFxPair { get; init; }
+
     public Guid Id => Transaction.Id;
     public DateTime Date => Transaction.Date;
 
@@ -467,13 +500,32 @@ public sealed class TransactionService(
         var sequence = ordered.Select((t, i) => (t.Id, i)).ToDictionary(x => x.Id, x => x.i);
         var balances = RunningBalances(ordered, scopeIds, catalog);
         // Od najnowszej, dokładnie odwrotnie niż saldo narastająco - pierwszy wiersz pokazuje saldo bieżące.
-        return list
+        var matching = list
             .Where(t => filter.InstrumentId is null || t.InstrumentId == filter.InstrumentId || t.RelatedInstrumentId == filter.InstrumentId)
             .Where(t => filter.Type is null || t.Type == filter.Type)
             .Where(t => filter.From is null || t.TradeDate >= filter.From)
             .Where(t => filter.To is null || t.TradeDate <= filter.To)
             .OrderByDescending(t => sequence[t.Id])
-            .Select(t => ToView(t, scopeIds, catalog, instrumentMap, balances.GetValueOrDefault(t.Id), sequence[t.Id]))
+            .ToList();
+
+        // Kursy NBP ładujemy wyłącznie, gdy wśród pasujących operacji są operacje w walucie obcej wymagające przeliczenia na PLN.
+        IFxRateLookup fxTable = FxRateTable.Empty;
+        var foreignNeedsNbp = matching
+            .Select(t => (Tx: t, Currency: EffectiveCashCurrency(t, scopeIds), Cash: EffectiveCashEffect(t, scopeIds)))
+            .Where(x => !Currencies.IsPln(x.Currency)
+                        && (x.Cash != 0 || x.Tx.GrossAmount > 0 || x.Tx.Price > 0)
+                        && !IsPlnCurrencyExchange(x.Tx))
+            .ToList();
+        if (foreignNeedsNbp.Count > 0)
+        {
+            var currencies = foreignNeedsNbp.Select(x => x.Currency).Distinct().ToList();
+            var minDate = foreignNeedsNbp.Min(x => x.Tx.TradeDate);
+            var maxDate = foreignNeedsNbp.Max(x => x.Tx.TradeDate);
+            fxTable = await fx.GetTableAsync(currencies, minDate, maxDate, ensure: true, ct);
+        }
+
+        return matching
+            .Select(t => ToView(t, scopeIds, catalog, instrumentMap, balances.GetValueOrDefault(t.Id), sequence[t.Id], fxTable))
             .ToList();
     }
 
@@ -504,7 +556,7 @@ public sealed class TransactionService(
 
         var instrumentIds = list.Where(t => t.InstrumentId is not null).Select(t => t.InstrumentId!.Value).Distinct().ToList();
         var instrumentMap = (await instrumentCatalog.GetAsync(ownerId, instrumentIds, ct)).ToDictionary(i => i.Id);
-        return list.Select((t, i) => ToView(t, scopeIds, catalog, instrumentMap, balance: null, sequence: list.Count - 1 - i)).ToList();
+        return list.Select((t, i) => ToView(t, scopeIds, catalog, instrumentMap, balance: null, sequence: list.Count - 1 - i, FxRateTable.Empty)).ToList();
     }
 
     private static TransactionView ToView(
@@ -513,22 +565,27 @@ public sealed class TransactionService(
         AccountCatalog catalog,
         IReadOnlyDictionary<Guid, Instrument> instrumentMap,
         BalanceAfterOperation? balance,
-        int sequence)
+        int sequence,
+        IFxRateLookup fxTable)
     {
         var incoming = !scopeIds.Contains(t.BrokerAccountId);
         var balanceAccount = balance is not null ? catalog.CashAccounts.GetValueOrDefault(balance.Account) : null;
+        var instrument = t.InstrumentId is { } i ? instrumentMap.GetValueOrDefault(i) : null;
+        var cashEffect = incoming ? t.CounterCashEffect : t.CashEffect;
+        var cashCurrency = incoming ? (t.CounterCurrency ?? t.Currency) : t.Currency;
+        var resolvedFx = ResolveFx(t, instrument, cashEffect, cashCurrency, fxTable);
         return new TransactionView(
             t,
             catalog.BrokerAccounts.TryGetValue(t.BrokerAccountId, out var ba) ? ba.Name : "(konto niedostępne)",
             t.CashAccountId is { } c && catalog.CashAccounts.TryGetValue(c, out var ca) ? ca.Name : null,
             t.SecuritiesAccountId is { } s && catalog.SecuritiesAccounts.TryGetValue(s, out var sa) ? sa.Name : null,
-            t.InstrumentId is { } i ? instrumentMap.GetValueOrDefault(i) : null,
+            instrument,
             t.CounterCashAccountId is { } cc && catalog.CashAccounts.TryGetValue(cc, out var cca)
                 ? $"{catalog.BrokerAccounts.GetValueOrDefault(cca.BrokerAccountId)?.Name} / {cca.Name}"
                 : t.CounterSecuritiesAccountId is { } cs && catalog.SecuritiesAccounts.TryGetValue(cs, out var csa)
                     ? $"{catalog.BrokerAccounts.GetValueOrDefault(csa.BrokerAccountId)?.Name} / {csa.Name}"
                     : null,
-            incoming ? t.CounterCashEffect : t.CashEffect)
+            cashEffect)
         {
             Broker = ba?.Broker ?? BrokerKind.Other,
             Wrapper = ba?.Wrapper ?? AccountWrapper.Standard,
@@ -538,7 +595,126 @@ public sealed class TransactionService(
             BalanceCurrency = balanceAccount?.Currency,
             BalanceAccountName = balanceAccount?.Name,
             OtherBalances = balance?.Others ?? [],
+            CashCurrency = cashCurrency,
+            CashEffectPln = resolvedFx.CashEffectPln,
+            ExchangeRate = resolvedFx.ExchangeRate,
+            ExchangeRatePair = resolvedFx.ExchangeRatePair,
+            ExchangeRateDate = resolvedFx.ExchangeRateDate,
+            ExchangeRateIsActual = resolvedFx.ExchangeRateIsActual,
+            TradeFxRate = resolvedFx.TradeFxRate,
+            TradeFxPair = resolvedFx.TradeFxPair,
         };
+    }
+
+    private static string EffectiveCashCurrency(Transaction t, IReadOnlySet<Guid> scopeIds) =>
+        !scopeIds.Contains(t.BrokerAccountId) ? (t.CounterCurrency ?? t.Currency) : t.Currency;
+
+    private static decimal EffectiveCashEffect(Transaction t, IReadOnlySet<Guid> scopeIds) =>
+        !scopeIds.Contains(t.BrokerAccountId) ? t.CounterCashEffect : t.CashEffect;
+
+    private static bool IsPlnCurrencyExchange(Transaction t) =>
+        t.Type == TransactionType.CurrencyExchange
+        && t.GrossAmount > 0
+        && t.CounterAmount is > 0
+        && !string.IsNullOrWhiteSpace(t.CounterCurrency)
+        && (Currencies.IsPln(t.Currency) ^ Currencies.IsPln(t.CounterCurrency));
+
+    private readonly record struct ResolvedFx(
+        decimal? CashEffectPln,
+        decimal? ExchangeRate,
+        string? ExchangeRatePair,
+        DateOnly? ExchangeRateDate,
+        bool ExchangeRateIsActual,
+        decimal? TradeFxRate,
+        string? TradeFxPair);
+
+    private static ResolvedFx ResolveFx(
+        Transaction t,
+        Instrument? instrument,
+        decimal cashEffect,
+        string cashCurrency,
+        IFxRateLookup fxTable)
+    {
+        var normalizedCash = Currencies.Normalize(cashCurrency);
+        var rawPriceCurrency = !string.IsNullOrWhiteSpace(t.PriceCurrency)
+            ? t.PriceCurrency
+            : t.Price > 0 ? instrument?.Currency : null;
+        var normalizedPrice = string.IsNullOrWhiteSpace(rawPriceCurrency) ? null : Currencies.Normalize(rawPriceCurrency);
+
+        // 1. Wymiana walut z udziałem PLN - faktyczny kurs wynika z wymienionych kwot.
+        if (IsPlnCurrencyExchange(t))
+        {
+            var src = Currencies.Normalize(t.Currency);
+            var dst = Currencies.Normalize(t.CounterCurrency);
+            if (Currencies.IsPln(src))
+            {
+                var rate = Math.Round(t.GrossAmount / t.CounterAmount!.Value, 6, MidpointRounding.AwayFromZero);
+                var pln = cashEffect == 0 ? (decimal?)null
+                    : Currencies.IsPln(normalizedCash) ? cashEffect
+                    : MoneyMath.Round2(t.GrossAmount);
+                return new ResolvedFx(pln, rate, $"{dst}/PLN", null, true, null, null);
+            }
+            else
+            {
+                var exactRate = t.CounterAmount!.Value / t.GrossAmount;
+                var rate = Math.Round(exactRate, 6, MidpointRounding.AwayFromZero);
+                var pln = cashEffect == 0 ? (decimal?)null
+                    : Currencies.IsPln(normalizedCash) ? cashEffect
+                    : t.Fee == 0 ? -t.CounterAmount.Value
+                    : MoneyMath.Round2(cashEffect * exactRate);
+                return new ResolvedFx(pln, rate, $"{src}/PLN", null, true, null, null);
+            }
+        }
+
+        // 2. Rachunek pieniężny w PLN (kwota operacji jest już w PLN).
+        if (Currencies.IsPln(normalizedCash))
+        {
+            var pln = cashEffect == 0 ? (decimal?)null : cashEffect;
+            // Walor w walucie obcej na rachunku PLN - pokazujemy faktyczny kurs z operacji (t.FxRate).
+            if (normalizedPrice is not null && !Currencies.IsPln(normalizedPrice) && t.FxRate > 0 && t.FxRate != 1m)
+            {
+                return new ResolvedFx(pln, t.FxRate, $"{normalizedPrice}/PLN", null, true, null, null);
+            }
+
+            return new ResolvedFx(pln, null, null, null, false, null, null);
+        }
+
+        // 3. Operacje bez przepływu gotówki i bez ceny/kwoty (np. split, przeniesienie papierów) - bez kursu waluty.
+        if (cashEffect == 0 && t.GrossAmount <= 0 && t.Price <= 0)
+        {
+            return default;
+        }
+
+        // 4. Operacja w walucie obcej - przeliczenie kursem średnim NBP z dnia operacji (lub ostatniego wcześniejszego).
+        var quote = fxTable.GetRateOnOrBefore(normalizedCash, t.TradeDate);
+        var plnAmount = cashEffect == 0 || quote is null ? (decimal?)null : MoneyMath.Round2(cashEffect * quote.Value.Rate);
+
+        decimal? tradeFx = null;
+        string? tradePair = null;
+        if (t.Type == TransactionType.CurrencyExchange && t.GrossAmount > 0 && t.CounterAmount is > 0 && !string.IsNullOrWhiteSpace(t.CounterCurrency))
+        {
+            var src = Currencies.Normalize(t.Currency);
+            var dst = Currencies.Normalize(t.CounterCurrency);
+            if (src != dst)
+            {
+                tradeFx = Math.Round(t.CounterAmount.Value / t.GrossAmount, 6, MidpointRounding.AwayFromZero);
+                tradePair = $"{src}/{dst}";
+            }
+        }
+        else if (normalizedPrice is not null && normalizedPrice != normalizedCash && t.FxRate > 0 && t.FxRate != 1m)
+        {
+            tradeFx = t.FxRate;
+            tradePair = $"{normalizedPrice}/{normalizedCash}";
+        }
+
+        return new ResolvedFx(
+            plnAmount,
+            quote?.Rate,
+            quote is not null ? $"{normalizedCash}/PLN" : null,
+            quote?.Date,
+            false,
+            tradeFx,
+            tradePair);
     }
 
     private sealed record BalanceAfterOperation(Guid Account, decimal Balance, IReadOnlyList<CashBalanceAfter> Others);

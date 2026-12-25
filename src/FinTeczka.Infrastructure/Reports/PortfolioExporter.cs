@@ -17,21 +17,27 @@ public sealed class PortfolioExporter : IPortfolioExporter
 
     private static XlsxHeader H(string text) => new(text);
 
+    public static readonly string[] TransactionHeader =
+    [
+        "Data", "Rodzaj", "Konto", "Symbol", "Nazwa", "Ilość", "Cena", "Waluta", "Kwota", "Prowizja", "Podatek",
+        "Wpływ na gotówkę", "Kurs waluty", "Wpływ na gotówkę (PLN)", "Opis", "Id",
+    ];
+
     public byte[] Transactions(IReadOnlyList<TransactionView> transactions, TableFormat format)
     {
-        string[] header = ["Data", "Rodzaj", "Konto", "Symbol", "Nazwa", "Ilość", "Cena", "Waluta", "Kwota", "Prowizja", "Podatek", "Wpływ na gotówkę", "Opis", "Id"];
         if (format == TableFormat.Csv)
         {
-            return Csv(header, transactions.Select(t => new[]
+            return Csv(TransactionHeader, transactions.Select(t => new[]
             {
                 t.Date.ToString("yyyy-MM-dd HH:mm", Pl), CsvText.Field(t.TypeName), CsvText.Field(t.BrokerAccountName),
                 CsvText.Field(t.Instrument?.QuoteSymbol ?? t.Symbol), CsvText.Field(t.Instrument?.Name), Num(t.Quantity), Num(t.Price),
-                CsvText.Field(t.Currency), Num(t.GrossAmount), Num(t.Fee), Num(t.Tax), Num(t.CashEffect), CsvText.Field(t.Note),
+                CsvText.Field(t.CashCurrency), Num(t.GrossAmount), Num(t.Fee), Num(t.Tax), Num(t.CashEffect),
+                t.ExchangeRate is { } fx ? Num(fx) : "", t.CashEffectPln is { } pln ? Num(pln) : "", CsvText.Field(t.Note),
                 t.Transaction.Id.ToString(),
             }));
         }
 
-        return new XlsxWriter().AddSheet("Operacje", TransactionRows(header, transactions)).Save();
+        return new XlsxWriter().AddSheet("Operacje", TransactionRows(TransactionHeader, transactions)).Save();
     }
 
     public byte[] Holdings(PortfolioSnapshot snapshot, TableFormat format)
@@ -138,7 +144,8 @@ public sealed class PortfolioExporter : IPortfolioExporter
         rows.AddRange(transactions.Select(t => new object?[]
         {
             t.Date, t.TypeName, t.BrokerAccountName, t.Instrument?.QuoteSymbol ?? t.Symbol, t.Instrument?.Name,
-            t.Quantity != 0 ? new XlsxQuantity(t.Quantity) : null, t.Price != 0 ? new XlsxRate(t.Price) : null, t.Currency, t.GrossAmount, t.Fee, t.Tax, t.CashEffect,
+            t.Quantity != 0 ? new XlsxQuantity(t.Quantity) : null, t.Price != 0 ? new XlsxRate(t.Price) : null, t.CashCurrency, t.GrossAmount, t.Fee, t.Tax, t.CashEffect,
+            t.ExchangeRate is { } fx ? new XlsxRate(fx) : null, t.CashEffectPln,
             t.Note, t.Transaction.Id.ToString(),
         }));
         return rows;

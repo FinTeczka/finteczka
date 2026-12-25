@@ -873,4 +873,202 @@ public class TransactionServiceTests
             Assert.Null(t.BalanceAfter);
         });
     }
+
+    [Fact]
+    public async Task Foreign_operations_expose_exchange_rate_and_pln_equivalent()
+    {
+        var (host, user, account, aapl) = await CreateAsync("USD");
+        using var disposeHost = host;
+        var pko = await host.AddInstrumentAsync("PKO.WA", 60m, "PLN", exchange: "WSE");
+        var ulvr = await host.AddInstrumentAsync("ULVR.L", 40m, "GBP", exchange: "LSE");
+
+        await host.DepositAsync(user.Id, account, 5_000m, DepositDate, "USD");
+
+        // 1. Zakup USD z rachunku USD -> kurs NBP (4,00 USD/PLN) i przeliczenie kwoty na PLN.
+        var usdOnUsd = await host.TradeAsync(user.Id, account, aapl, TransactionType.Buy, 10, 100m, TradeDate, fee: 2m, cashCurrency: "USD");
+
+        // 2. Zakup USD z rachunku PLN z własnym kursem brokera -> faktyczny kurs z operacji i kwota już w PLN.
+        var usdOnPln = (await host.Transactions.CreateAsync(user.Id, new TransactionInput
+        {
+            Type = TransactionType.Buy,
+            BrokerAccountId = account.Id,
+            CashAccountId = account.CashAccounts.First(c => c.Currency == "PLN").Id,
+            SecuritiesAccountId = account.SecuritiesAccounts[0].Id,
+            InstrumentId = aapl.Id,
+            Date = TradeDate.AddDays(1),
+            Quantity = 5,
+            Price = 100m,
+            FxRate = 4.1234m,
+            Fee = 5m,
+        })).Value;
+
+        // 3. Czysta operacja w PLN -> brak kursu walutowego, kwota PLN równa kwocie operacji.
+        var plnOnPln = await host.TradeAsync(user.Id, account, pko, TransactionType.Buy, 10, 50m, TradeDate.AddDays(2));
+
+        // 4. Dywidenda w USD na rachunku USD -> kurs NBP i kwota w PLN.
+        var usdDiv = (await host.Transactions.CreateAsync(user.Id, new TransactionInput
+        {
+            Type = TransactionType.Dividend,
+            BrokerAccountId = account.Id,
+            CashAccountId = account.CashAccounts.First(c => c.Currency == "USD").Id,
+            InstrumentId = aapl.Id,
+            Date = TradeDate.AddDays(3),
+            GrossAmount = 25m,
+            Tax = 3.75m,
+        })).Value;
+
+        // 5. Walor GBP kupiony z rachunku USD (przewalutowanie GBP→USD w operacji + NBP USD→PLN).
+        var gbpOnUsd = (await host.Transactions.CreateAsync(user.Id, new TransactionInput
+        {
+            Type = TransactionType.Buy,
+            BrokerAccountId = account.Id,
+            CashAccountId = account.CashAccounts.First(c => c.Currency == "USD").Id,
+            SecuritiesAccountId = account.SecuritiesAccounts[0].Id,
+            InstrumentId = ulvr.Id,
+            Date = TradeDate.AddDays(4),
+            Quantity = 10,
+            Price = 40m,
+            FxRate = 1.25m,
+        })).Value;
+
+        // 6. Split waloru w USD (brak przepływu gotówki i ceny) -> puste pola kursu i kwoty PLN.
+        var split = (await host.Transactions.CreateAsync(user.Id, new TransactionInput
+        {
+            Type = TransactionType.Split,
+            BrokerAccountId = account.Id,
+            SecuritiesAccountId = account.SecuritiesAccounts[0].Id,
+            InstrumentId = aapl.Id,
+            Date = TradeDate.AddDays(5),
+            SplitRatio = 2m,
+        })).Value;
+
+        var rows = (await host.Transactions.GetAsync(user.Id, user.Id)).ToDictionary(r => r.Id);
+
+        var r1 = rows[usdOnUsd.Id];
+        Assert.Equal("USD", r1.CashCurrency);
+        Assert.Equal("USD", r1.PriceCurrency);
+        Assert.Equal(-1002m, r1.CashEffect);
+        Assert.Equal(-4008m, r1.CashEffectPln);
+        Assert.Equal(4.00m, r1.ExchangeRate);
+        Assert.Equal("USD/PLN", r1.ExchangeRatePair);
+        Assert.Equal(DateOnly.FromDateTime(TradeDate), r1.ExchangeRateDate);
+        Assert.False(r1.ExchangeRateIsActual);
+
+        var r2 = rows[usdOnPln.Id];
+        Assert.Equal("PLN", r2.CashCurrency);
+        Assert.Equal("USD", r2.PriceCurrency);
+        Assert.Equal(-2066.70m, r2.CashEffect);
+        Assert.Equal(-2066.70m, r2.CashEffectPln);
+        Assert.Equal(4.1234m, r2.ExchangeRate);
+        Assert.Equal("USD/PLN", r2.ExchangeRatePair);
+        Assert.Null(r2.ExchangeRateDate);
+        Assert.True(r2.ExchangeRateIsActual);
+
+        var r3 = rows[plnOnPln.Id];
+        Assert.Equal("PLN", r3.CashCurrency);
+        Assert.Equal(-500m, r3.CashEffectPln);
+        Assert.Null(r3.ExchangeRate);
+        Assert.Null(r3.ExchangeRatePair);
+
+        var r4 = rows[usdDiv.Id];
+        Assert.Equal(21.25m, r4.CashEffect);
+        Assert.Equal(85.00m, r4.CashEffectPln);
+        Assert.Equal(4.00m, r4.ExchangeRate);
+        Assert.Equal("USD/PLN", r4.ExchangeRatePair);
+        Assert.False(r4.ExchangeRateIsActual);
+
+        var r5 = rows[gbpOnUsd.Id];
+        Assert.Equal(-500m, r5.CashEffect);
+        Assert.Equal(-2000m, r5.CashEffectPln);
+        Assert.Equal(4.00m, r5.ExchangeRate);
+        Assert.Equal("USD/PLN", r5.ExchangeRatePair);
+        Assert.Equal(1.25m, r5.TradeFxRate);
+        Assert.Equal("GBP/USD", r5.TradeFxPair);
+
+        var r6 = rows[split.Id];
+        Assert.Null(r6.CashEffectPln);
+        Assert.Null(r6.ExchangeRate);
+    }
+
+    [Fact]
+    public async Task Currency_exchange_shows_actual_rate_and_pln_value_on_both_accounts()
+    {
+        var (host, user, accountA, _) = await CreateAsync("EUR");
+        using var disposeHost = host;
+        var accountB = await host.CreateAccountAsync(user.Id, "Konto B", additionalCurrencies: "EUR");
+        var plnA = accountA.CashAccounts.First(c => c.Currency == "PLN");
+        var eurB = accountB.CashAccounts.First(c => c.Currency == "EUR");
+
+        var ex = (await host.Transactions.CreateAsync(user.Id, new TransactionInput
+        {
+            Type = TransactionType.CurrencyExchange,
+            BrokerAccountId = accountA.Id,
+            CashAccountId = plnA.Id,
+            CounterCashAccountId = eurB.Id,
+            Date = TradeDate,
+            GrossAmount = 4250m,
+            CounterAmount = 1000m,
+        })).Value;
+
+        var fromA = (await host.Transactions.GetAsync(user.Id, user.Id, new TransactionFilter { BrokerAccountId = accountA.Id }))
+            .Single(r => r.Id == ex.Id);
+        Assert.Equal("PLN", fromA.CashCurrency);
+        Assert.Equal(-4250m, fromA.CashEffect);
+        Assert.Equal(-4250m, fromA.CashEffectPln);
+        Assert.Equal(4.25m, fromA.ExchangeRate);
+        Assert.Equal("EUR/PLN", fromA.ExchangeRatePair);
+        Assert.True(fromA.ExchangeRateIsActual);
+
+        var onB = (await host.Transactions.GetAsync(user.Id, user.Id, new TransactionFilter { BrokerAccountId = accountB.Id }))
+            .Single(r => r.Id == ex.Id);
+        Assert.Equal("EUR", onB.CashCurrency);
+        Assert.Equal(1000m, onB.CashEffect);
+        Assert.Equal(4250m, onB.CashEffectPln);
+        Assert.Equal(4.25m, onB.ExchangeRate);
+        Assert.Equal("EUR/PLN", onB.ExchangeRatePair);
+        Assert.True(onB.ExchangeRateIsActual);
+    }
+
+    [Fact]
+    public async Task Low_unit_currency_exchange_keeps_six_decimals_and_missing_nbp_rate_returns_null_pln()
+    {
+        var (host, user, account, _) = await CreateAsync("JPY", "SEK");
+        using var disposeHost = host;
+        var pln = account.CashAccounts.First(c => c.Currency == "PLN");
+        var jpy = account.CashAccounts.First(c => c.Currency == "JPY");
+        var sek = account.CashAccounts.First(c => c.Currency == "SEK");
+
+        // 2 651,20 PLN -> 100 000 JPY => kurs 0,026512 (6 miejsc po przecinku, bez obcinania do 0,0265).
+        var ex = (await host.Transactions.CreateAsync(user.Id, new TransactionInput
+        {
+            Type = TransactionType.CurrencyExchange,
+            BrokerAccountId = account.Id,
+            CashAccountId = pln.Id,
+            CounterCashAccountId = jpy.Id,
+            Date = TradeDate,
+            GrossAmount = 2651.20m,
+            CounterAmount = 100_000m,
+        })).Value;
+
+        // SEK nie ma kursu w FakeExchangeRateProvider -> brak kursu NBP daje null w ExchangeRate i CashEffectPln.
+        var sekDep = (await host.Transactions.CreateAsync(user.Id, new TransactionInput
+        {
+            Type = TransactionType.Deposit,
+            BrokerAccountId = account.Id,
+            CashAccountId = sek.Id,
+            Date = TradeDate.AddDays(1),
+            GrossAmount = 500m,
+        })).Value;
+
+        var rows = (await host.Transactions.GetAsync(user.Id, user.Id)).ToDictionary(r => r.Id);
+
+        Assert.Equal(0.026512m, rows[ex.Id].ExchangeRate);
+        Assert.Equal("JPY/PLN", rows[ex.Id].ExchangeRatePair);
+        Assert.Equal(-2651.20m, rows[ex.Id].CashEffectPln);
+
+        Assert.Equal("SEK", rows[sekDep.Id].CashCurrency);
+        Assert.Equal(500m, rows[sekDep.Id].CashEffect);
+        Assert.Null(rows[sekDep.Id].ExchangeRate);
+        Assert.Null(rows[sekDep.Id].CashEffectPln);
+    }
 }
